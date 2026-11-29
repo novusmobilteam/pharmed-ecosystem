@@ -13,6 +13,8 @@
 //   FlavorConfig.initialize(AppFlavor.prod);
 //   runApp(const App());
 
+import 'package:pharmed_core/pharmed_core.dart';
+
 enum AppFlavor {
   /// Tamamen sahte veri. Servise hiç çıkılmaz.
   /// UI geliştirme ve demo için kullanılır.
@@ -72,7 +74,7 @@ class FlavorConfig {
       ),
       AppFlavor.dev => FlavorConfig._(
         flavor: AppFlavor.dev,
-        baseUrl: 'https://agena.novusyazilim.com/api',
+        baseUrl: ApiConstants.baseUrl, // --dart-define=API_BASE_URL
         connectTimeoutMs: 10000,
         receiveTimeoutMs: 15000,
         cacheEnabled: true,
@@ -81,7 +83,7 @@ class FlavorConfig {
       ),
       AppFlavor.prod => FlavorConfig._(
         flavor: AppFlavor.prod,
-        baseUrl: 'https://agena.novusyazilim.com/api',
+        baseUrl: ApiConstants.baseUrl, // --dart-define=API_BASE_URL
         connectTimeoutMs: 8000,
         receiveTimeoutMs: 12000,
         cacheEnabled: true,

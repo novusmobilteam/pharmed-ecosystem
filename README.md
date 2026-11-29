@@ -14,6 +14,7 @@ Hastane ilaç kabini yönetim sistemi. Kabinlerin yanındaki dokunmatik kiosk uy
 - [Bilgisayarda birden çok kabin (test cihazı)](#bilgisayarda-birden-çok-kabin-test-cihazı)
 - [Windows'ta çalıştırma ve derleme](#windowsta-çalıştırma-ve-derleme)
 - [macOS'ta çalıştırma ve derleme](#macosta-çalıştırma-ve-derleme)
+- [Kuruma özel sunucu ile build](#kuruma-özel-sunucu-ile-build)
 - [Derleme ayarları (`--dart-define`)](#derleme-ayarları---dart-define)
 - [GitHub Actions](#github-actions)
 - [Log paneli](#log-paneli)
@@ -86,10 +87,10 @@ Her Flutter uygulamasının üç giriş noktası var: `lib/main_<flavor>.dart`. 
 | Flavor | Giriş | Servis | Ne zaman |
 | --- | --- | --- | --- |
 | `mock` | `lib/main_mock.dart` | Servise çıkılmaz, sahte veri | Arayüz geliştirme, demo |
-| `dev` | `lib/main_dev.dart` | `https://agena.novusyazilim.com/api` | Geliştirme ve test |
-| `prod` | `lib/main_prod.dart` | `https://agena.novusyazilim.com/api` | Sahadaki kurulum |
+| `dev` | `lib/main_dev.dart` | `https://agena.novusyazilim.com/api` (ya da `API_BASE_URL`) | Geliştirme ve test |
+| `prod` | `lib/main_prod.dart` | `https://agena.novusyazilim.com/api` (ya da `API_BASE_URL`) | Sahadaki kurulum |
 
-> Şu an `dev` ve `prod` aynı sunucuyu gösteriyor (`apps/*/lib/core/flavor/app_flavor.dart`). Ayrı ortam açıldığında burayı da güncelleyin.
+> `dev` ve `prod` varsayılan olarak aynı sunucuyu gösterir. Adres tek yerde tanımlıdır: `packages/pharmed_core/lib/src/constants/api_constants.dart` (`ApiConstants.baseUrl`); client ve manager `core/flavor/app_flavor.dart`, hw-test `lib/main_<flavor>.dart` üzerinden kullanır. Kurumun kendi sunucusu için bkz. [Kuruma özel sunucu ile build](#kuruma-özel-sunucu-ile-build).
 
 Flavor'lar dev ve mock'ta konsola ayrıntılı log yazar; prod'da konsola yalnızca hatalar düşer. Üçünde de loglar cihazdaki dosyaya yazılır (bkz. [Cihazdaki loglar](#cihazdaki-loglar)).
 
@@ -174,9 +175,42 @@ Dikkat edilecekler:
 - **Sandbox:** Uygulama macOS sandbox'ında çalışır (`macos/Runner/*.entitlements`). Dosyalar uygulamanın container'ına yazılır, örneğin loglar `~/Library/Containers/com.example.pharmedClient/Data/Library/Logs/PharMed/`.
 - **Bundle id:** Şu an Flutter şablonundaki `com.example.pharmedClient`. Değiştirilirse yukarıdaki yollar da değişir.
 
+## Kuruma özel sunucu ile build
+
+Uygulamalar birden çok kurumda kullanılır ve her kurumun kendi sunucusu vardır. Sunucu adresi derleme zamanında `--dart-define=API_BASE_URL=<sunucu>` ile verilir; **verilmezse agena sunucusu** (`https://agena.novusyazilim.com/api`) kullanılır. Ayar client, manager ve hw-test için aynıdır; `mock` flavor'da servise çıkılmadığı için etkisizdir.
+
+- Değer sunucu köküdür: şema + IP/alan adı + port, örneğin `https://10.0.0.5:8443`. Uygulama sonuna `/api` ekler (`https://10.0.0.5:8443/api`). Swagger adresi (`/swagger/index.html`) verilmez.
+- `/api` ile birlikte verilirse tekrar eklenmez; sondaki `/` atılır.
+- `localhost` yalnızca backend uygulamayla **aynı makinede** çalışıyorsa doğrudur; başka bir makinedeki sunucu için o makinenin IP'si verilir.
+- HTTPS sertifikası uygulamanın çalıştığı Windows makinesinde güvenilir olmalıdır (self-signed / geliştirme sertifikası "Güvenilen Kök Sertifika Yetkilileri"ne eklenir); aksi halde istekler sertifika hatasıyla düşer.
+
+Gerçek cihazda (kabin / yönetim bilgisayarı / saha) çalışacak Windows build'leri — her komut kendi uygulama klasöründe, örnek sunucu `https://localhost:8443`:
+
+```powershell
+# pharmed-client (kabin; prod'da cihazlar varsayılan olarak gerçek)
+cd apps/pharmed-client
+flutter build windows --release -t lib/main_prod.dart --dart-define=API_BASE_URL=https://localhost:8443 --dart-define=HARDWARE=real --dart-define=APP_VERSION=v0.4.1
+
+# pharmed-manager
+cd apps/pharmed-manager
+flutter build windows --release -t lib/main_prod.dart --dart-define=API_BASE_URL=https://localhost:8443 --dart-define=APP_VERSION=v0.4.1
+
+# pharmed-hw-test (donanım test uygulaması)
+cd apps/pharmed-hw-test
+flutter build windows --release -t lib/main_prod.dart --dart-define=API_BASE_URL=https://localhost:8443 --dart-define=APP_VERSION=v0.4.1
+```
+
+Çıktı her uygulamada `build/windows/x64/runner/Release/` — klasörün tamamı dağıtılır. Agena'ya giden normal build için aynı komutlardan `API_BASE_URL`'yi çıkarmak yeterlidir.
+
 ## Derleme ayarları (`--dart-define`)
 
 Hepsi derleme zamanında verilir: `flutter run|build … --dart-define=AD=değer`. Verilmeyen ayar varsayılan değerini alır.
+
+**Sunucu (client, manager, hw-test)**
+
+| Ayar | Varsayılan | Ne yapar |
+| --- | --- | --- |
+| `API_BASE_URL` | — (`https://agena.novusyazilim.com`) | Kurumun backend sunucusu (kök adres, ör. `https://10.0.0.5:8443`); uygulama sonuna `/api` ekler. Bkz. [Kuruma özel sunucu ile build](#kuruma-özel-sunucu-ile-build) |
 
 **Genel (client)**
 
