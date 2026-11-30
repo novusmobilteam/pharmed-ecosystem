@@ -38,7 +38,8 @@ class MedicineAssignmentMapper {
 
   MedicineAssignmentDto toDto(MedicineAssignment entity) {
     final medicine = entity.medicine;
-    num backend(num v) => medicine?.toBackendQuantity(v) ?? v;
+    // Atama servisi min/max/kritik için tam sayı bekler (500.0 değil 500).
+    int backend(num v) => (medicine?.toBackendQuantity(v) ?? v).round();
     return MedicineAssignmentDto(
       id: entity.id,
       cabinDrawerId: entity.cabinDrawerId,
