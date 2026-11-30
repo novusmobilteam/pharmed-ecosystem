@@ -60,7 +60,7 @@ Diğer iki durumda tüm ekranlar düz adet çalışır.
 |---|---|---|
 | İlaç Atama (min/max/kritik) | Adet (N) | `N × dose` ml olarak gider ve saklanır |
 | İlaç Dolum / Dolum Listesi | Adet (N) | `+ N × dose` ml |
-| Reçete Oluşturma | Ölçü birimi adedi (`dosePiece`, stepper 1'er) | `dosePiece` olduğu gibi gider, ml'ye çevrilmez |
+| Reçete Oluşturma | Ölçü birimi adedi (`dosePiece`, stepper 1'er) | `dosePiece × doseMeasureUnit` ml (2 → 40) |
 | Reçete Görüntüleme | — | `N Adet × doseMeasureUnit` |
 | İlaç Alım | — (reçeteden) | `− dosePiece × doseMeasureUnit` ml, karekod okutulmaz |
 | İlaç Boşaltma / Kabin İmha | Şişe adedi (N) | Açık şişe dahil; açık şişe varsa onay mesajı |
@@ -112,6 +112,10 @@ yalnızca sınırda yapılır:
 
 - **Okurken (mapper):** `MedicineAssignmentMapper`, `CabinStockMapper`,
   `RefillListDetailMapper` → `Medicine.fromBackendQuantity` (460 → 4,6).
+  Reçete dozu (`PrescriptionItemMapper`, `PrescriptionTemplateItemMapper`,
+  `CabinTargetedRxItemMapper`, `RedirectedIntakeOrderMapper`,
+  `TreatmentDetailMapper`) → `Medicine.prescriptionUnitsOf` (40 ml → 2).
+  Backend reçete, alım ve fire/imha dozlarını aynı birimde (ml) karşılaştırır.
 - **Yazarken:** mapper `toDto` ve param üretimi → `Medicine.toBackendQuantity`
   (4,6 → 460). Kabin işlemlerinde `CabinOperationTarget.backendCubicCount`,
   `backendCubicSecondary`, `backendStepCount(i)`, `backendStepSecondary(i)`
@@ -140,6 +144,6 @@ silinecek; migrasyon yapılmaz.
 ❌ Boşaltma/sayımda serbest ml girişi açmak — kullanıcı şişe adedi girer
 ❌ Boşaltmada açık şişeyi dahil etmemek (3,6'dan 3 şişe = 2,6; 3 değil)
 ❌ Sayımda 3 şişe girilince 2,6 bırakmak — doğrusu 3 (açık şişe düşülür)
-❌ Reçete `dosePiece`'ini ml'ye çevirip göndermek — reçete ölçü birimi adedidir
+❌ Reçete `dosePiece`'ini domain'de ml tutmak — domain'de ölçü birimi adedidir, ml'ye yalnızca mapper çevirir
 ❌ Ölçü birimli ilacın alımında karekod istemek
 ❌ `MedicalConsumable` için herhangi bir dönüşüm yapmak

@@ -95,6 +95,13 @@ class MasterWasteNotifier extends ChangeNotifier with ApiRequestMixin, WitnessMi
     return _wasteQuantities[itemId] ?? item?.dosePiece ?? 0;
   }
 
+  /// [SWREQ-CORE-MED-UNIT-001] Ölçü birimli ilaçta fire/imha miktarı order
+  /// miktarına sabittir — kullanıcı değiştiremez (#301).
+  bool isFixedAmount(int itemId) {
+    final medicine = _disposables.firstWhereOrNull((it) => it.id == itemId)?.medicine;
+    return medicine is Drug && medicine.isMeasureUnit;
+  }
+
   /// Uygulanmış dozdan (item.dosePiece) fazlası fire/imha edilemez.
   num maxAmountFor(int itemId) {
     final item = _disposables.firstWhereOrNull((it) => it.id == itemId);
@@ -159,7 +166,7 @@ class MasterWasteNotifier extends ChangeNotifier with ApiRequestMixin, WitnessMi
   }
 
   void updateAmount(int itemId, double amount, {void Function(String message)? onFailed}) {
-    if (isSubmitting) return;
+    if (isSubmitting || isFixedAmount(itemId)) return;
     if (amount <= 0) {
       onFailed?.call(contextlessL10n().waste_error_amountZero);
       return;
@@ -270,10 +277,12 @@ class MasterWasteNotifier extends ChangeNotifier with ApiRequestMixin, WitnessMi
     VoidCallback? onSuccess,
     void Function(String message)? onFailed,
   }) async {
+    final amount = amountFor(item.id);
     final params = WasteParams(
       prescriptionItemId: item.id,
       witnessId: item.witnessContext.witness?.id,
-      quantity: amountFor(item.id).toDouble(),
+      // Reçete adedi → backend birimi: ölçü birimli ilaçta ml (2 × 20 ml → 40) (#301).
+      quantity: item.medicine?.prescriptionAmountOf(amount) ?? amount.toDouble(),
     );
 
     await executeVoid(

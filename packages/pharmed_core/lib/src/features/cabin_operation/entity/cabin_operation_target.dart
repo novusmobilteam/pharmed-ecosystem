@@ -327,6 +327,16 @@ class CabinOperationTarget implements DrawerJobTarget {
     return _toBackend(_secondaryEffect(step.countQuantity, step.recordedQuantity, step.secondaryQuantity ?? 0));
   }
 
+  /// Kübik sayımın stoğa etkisi (adet; açık şişe kuralı uygulanmış).
+  /// Sayım girilmediyse null. Alım kaydı sayımı buradan alır.
+  double? get countedCubicStock => cubicCount == null ? null : _countedStock(cubicCount, currentQuantity);
+
+  /// Birim doz gözü sayımının stoğa etkisi (adet). Sayım girilmediyse null.
+  double? countedStepStock(int i) {
+    final step = steps[i];
+    return step.countQuantity == null ? null : _countedStock(step.countQuantity, step.recordedQuantity);
+  }
+
   /// Boşaltma/imhada işleme dahil edilecek açık şişedeki miktar (ilacın
   /// biriminde, örn. 60 ml). Kullanıcıdan onay alınır; açık şişe yoksa 0.
   double get removedOpenBottleAmount {

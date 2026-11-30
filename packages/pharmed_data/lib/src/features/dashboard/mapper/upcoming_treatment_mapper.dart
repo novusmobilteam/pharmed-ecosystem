@@ -32,14 +32,17 @@ class TreatmentDetailMapper {
   const TreatmentDetailMapper();
 
   TreatmentDetail toEntity(TreatmentDetailDto dto) {
+    final medicine = MedicineMapper().toEntityOrNull(dto.medicine);
+    final dose = dto.dosePiece;
     return TreatmentDetail(
       prescriptionDetailId: dto.prescriptionDetailId,
       prescriptionId: dto.prescriptionId,
       materialId: dto.materialId,
       materialName: dto.materialName,
-      dosePiece: dto.dosePiece,
+      // Ölçü birimli ilaçta backend ml → ölçü birimi adedi (#301).
+      dosePiece: dose == null ? null : (medicine?.prescriptionUnitsOf(dose) ?? dose.toDouble()),
       time: dto.time,
-      medicine: MedicineMapper().toEntityOrNull(dto.medicine),
+      medicine: medicine,
     );
   }
 

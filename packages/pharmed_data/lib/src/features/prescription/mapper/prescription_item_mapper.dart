@@ -2,10 +2,15 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 
 /// PrescriptionItem ↔ PrescriptionItemDTO dönüşümleri.
+///
+/// [SWREQ-CORE-MED-RX-001] Ölçü birimli ilaçta backend dozu ml tutar; entity
+/// ölçü birimi adedi taşır (40 ml, 20 ml ölçü → 2) (#301).
 class PrescriptionItemMapper {
   const PrescriptionItemMapper();
 
   PrescriptionItem toEntity(PrescriptionItemDto dto) {
+    final medicine = const MedicineMapper().toEntityOrNull(dto.medicine);
+    num? units(num? v) => v == null ? null : (medicine?.prescriptionUnitsOf(v) ?? v);
     return PrescriptionItem(
       id: dto.id,
       prescriptionId: dto.prescriptionId,
@@ -14,8 +19,8 @@ class PrescriptionItemMapper {
       inpatientServiceId: dto.inpatientServiceId,
       doctorId: dto.doctorId,
       medicineId: dto.medicineId,
-      dosePiece: dto.dosePiece,
-      receiveDosePiece: dto.receiveDosePiece,
+      dosePiece: units(dto.dosePiece),
+      receiveDosePiece: units(dto.receiveDosePiece),
       firstDoseEmergency: dto.firstDoseEmergency,
       askDoctor: dto.askDoctor,
       inCaseOfNecessity: dto.inCaseOfNecessity,
@@ -46,7 +51,7 @@ class PrescriptionItemMapper {
       // Alt Mapperlar
       physicalService: const ServiceMapper().toEntityOrNull(dto.physicalService),
       inpatientService: const ServiceMapper().toEntityOrNull(dto.inpatientService),
-      medicine: const MedicineMapper().toEntityOrNull(dto.medicine),
+      medicine: medicine,
       prescription: const PrescriptionMapper().toEntityOrNull(dto.prescription),
       doctor: User.fromIdAndFullName(id: dto.doctorId, fullName: dto.doctor),
       hospitalization: HospitalizationMapper().toEntityOrNull(dto.hospitalization),
@@ -57,6 +62,7 @@ class PrescriptionItemMapper {
   }
 
   PrescriptionItemDto toDto(PrescriptionItem entity) {
+    final dose = entity.dosePiece;
     return PrescriptionItemDto(
       id: entity.id,
       prescriptionId: entity.prescriptionId,
@@ -66,7 +72,7 @@ class PrescriptionItemMapper {
       doctorId: entity.doctorId,
       doctor: entity.doctor?.fullName,
       medicineId: entity.medicineId,
-      dosePiece: entity.dosePiece,
+      dosePiece: dose == null ? null : (entity.medicine?.prescriptionAmountOf(dose) ?? dose),
       requestType: entity.requestType?.id,
       firstDoseEmergency: entity.firstDoseEmergency,
       askDoctor: entity.askDoctor,
