@@ -5802,5 +5802,7 @@
 "report_refund_refundReceiveDateColumn": "Date de réception du retour",
 "report_refund_collectUserColumn": "Retiré de l'armoire par",
 "report_refund_pharmacyReceiveUserColumn": "Reçu à la pharmacie par",
-"report_refund_refundUserColumn": "Retourné par"
+"report_refund_refundUserColumn": "Retourné par",
+"intake_hint_redirectedFrom": "Redirigé depuis {stationName}",
+"@intake_hint_redirectedFrom": {"placeholders": {"stationName": {"type": "String"}}}
 }

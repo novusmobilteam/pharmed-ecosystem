@@ -11853,5 +11853,7 @@
 "report_refund_pharmacyReceiveUserColumn": "Eczanede İadeyi Alan Kullanıcı",
 "@report_refund_pharmacyReceiveUserColumn": {"description": "Refund report table column: full name of the user who received the refund at the pharmacy"},
 "report_refund_refundUserColumn": "İade Eden Kullanıcı",
-"@report_refund_refundUserColumn": {"description": "Refund report table column: full name of the user who made the refund"}
+"@report_refund_refundUserColumn": {"description": "Refund report table column: full name of the user who made the refund"},
+"intake_hint_redirectedFrom": "{stationName} istasyonundan yönlendirildi",
+"@intake_hint_redirectedFrom": {"description": "Chip on an intake item card for an order that another station redirected to this station; it can be selected and taken here", "placeholders": {"stationName": {"type": "String"}}}
 }

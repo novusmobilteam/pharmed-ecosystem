@@ -16770,6 +16770,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refunded By'**
   String get report_refund_refundUserColumn;
+
+  /// Chip on an intake item card for an order that another station redirected to this station; it can be selected and taken here
+  ///
+  /// In en, this message translates to:
+  /// **'Redirected from {stationName}'**
+  String intake_hint_redirectedFrom(String stationName);
 }
 
 class _AppLocalizationsDelegate

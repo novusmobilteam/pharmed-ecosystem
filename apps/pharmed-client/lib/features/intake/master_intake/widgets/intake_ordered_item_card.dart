@@ -159,6 +159,16 @@ class IntakeOrderedItemCard extends StatelessWidget {
                   foreground: Colors.white,
                   showBorder: false,
                 )
+              // Bu istasyona başka istasyondan yönlendirilmiş order (#307).
+              else if (item.redirectedOrder?.sendStationName case final fromStation?)
+                MedChip(
+                  icon: PhosphorIcons.arrowBendDownRight(),
+                  label: context.l10n.intake_hint_redirectedFrom(fromStation),
+                  shape: MedChipShape.pill,
+                  background: MedColors.blueLight,
+                  foreground: MedColors.blue,
+                  showBorder: false,
+                )
               else if (overdueLocked)
                 MedChip(
                   icon: PhosphorIcons.lockSimple(),

@@ -9665,4 +9665,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get report_refund_refundUserColumn => 'Refunded By';
+
+  @override
+  String intake_hint_redirectedFrom(String stationName) {
+    return 'Redirected from $stationName';
+  }
 }

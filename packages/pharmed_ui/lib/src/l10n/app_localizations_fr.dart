@@ -9876,4 +9876,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get report_refund_refundUserColumn => 'Retourné par';
+
+  @override
+  String intake_hint_redirectedFrom(String stationName) {
+    return 'Redirigé depuis $stationName';
+  }
 }

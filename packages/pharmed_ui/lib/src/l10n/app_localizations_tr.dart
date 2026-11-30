@@ -9571,4 +9571,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get report_refund_refundUserColumn => 'İade Eden Kullanıcı';
+
+  @override
+  String intake_hint_redirectedFrom(String stationName) {
+    return '$stationName istasyonundan yönlendirildi';
+  }
 }

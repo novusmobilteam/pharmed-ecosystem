@@ -81,7 +81,8 @@ class RightPanel extends StatelessWidget {
         if (urgent != null) _UrgentHospitalizationInfo(key: Key(urgent.toString()), urgent: urgent),
 
         // Order Status
-        if (hosp != null && !hosp.isRedirected)
+        // Yönlendirilmiş order'ı olan hastada da normal order'lar listelenir (#307).
+        if (hosp != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12.0),
             child: Opacity(
@@ -167,8 +168,7 @@ class _StandartHospitalizationInfo extends StatelessWidget {
             ],
           ),
           Spacer(),
-          if (!hosp.isRedirected)
-            Container(
+          Container(
               padding: MedSpacing.insetLg,
               decoration: BoxDecoration(
                 color: MedColors.surface2,
