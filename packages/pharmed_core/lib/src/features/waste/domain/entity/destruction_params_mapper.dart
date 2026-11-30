@@ -7,6 +7,9 @@
 // ile aynı kalıp). Miad hiç gönderilmiyor (imha edilen ilacın SKT'si zaten
 // backend'de kayıtlı stok kaydından biliniyor).
 //
+// Miktar hedefin backend değeridir: ölçü birimli ilaçta girilen şişe adedi,
+// açık şişe dahil edilerek ml'ye çevrilir (#301).
+//
 // Saf domain — Flutter bağımsız.
 //
 // Sınıf: Class B
@@ -21,16 +24,16 @@ abstract final class DestructionParamsMapper {
 
     if (target.isKubik) {
       final stockId = assignment.stocks?.firstOrNull?.id;
-      final destroyQty = target.cubicSecondary;
-      if (stockId == null || destroyQty <= 0) return const [];
+      if (stockId == null || target.cubicSecondary <= 0) return const [];
+      final destroyQty = target.backendCubicSecondary;
       return [DisposeMaterialParams(stockId: stockId, dosePiece: destroyQty)];
     }
 
     final result = <DisposeMaterialParams>[];
     for (int i = 0; i < target.numberOfSteps; i++) {
       final step = target.steps[i];
-      final destroyQty = step.secondaryQuantity ?? 0;
-      if (destroyQty <= 0) continue;
+      if ((step.secondaryQuantity ?? 0) <= 0) continue;
+      final destroyQty = target.backendStepSecondary(i);
 
       final details = assignment.cabinDrawerDetail;
       final detail = (details != null && i < details.length) ? details[i] : null;

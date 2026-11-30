@@ -21,7 +21,7 @@ class MasterUnloadExecutionView extends ConsumerWidget {
       headerValues: (context, target) => [
         CabinExecutionInfoValue(
           label: context.l10n.cabinExecution_recordedQuantity,
-          value: target.assignment.quantityLabel(target.currentQuantity),
+          value: target.assignment.totalQuantityLabel,
         ),
       ],
     );

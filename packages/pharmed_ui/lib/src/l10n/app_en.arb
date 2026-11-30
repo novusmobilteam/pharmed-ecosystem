@@ -6852,5 +6852,10 @@
   "cabinOperation_openShelfDeleteRemovedOthersWarning": "The assignment was deleted, but the service also deleted the assignments of {count} other medicine(s) in the same location. A single-assignment delete service is needed; please inform your system administrator.",
   "@cabinOperation_openShelfDeleteRemovedOthersWarning": {
     "placeholders": { "count": { "type": "int" } }
-  }
+  },
+"common_stockWithMeasure": "{amount} {unit} ({count} pcs)",
+"@common_stockWithMeasure": {"placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}, "count": {"type": "String"}}},
+"cabinOperation_openBottle_dialogTitle": "Opened Bottle",
+"cabinOperation_openBottle_dialogMessage": "{medicine}: According to recorded stock, one of the bottles contains {amount} {unit}. This bottle will be included in the operation. Do you confirm?",
+"@cabinOperation_openBottle_dialogMessage": {"placeholders": {"medicine": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}}
 }

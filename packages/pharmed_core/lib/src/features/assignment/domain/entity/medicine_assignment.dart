@@ -4,9 +4,10 @@ import 'package:pharmed_utils/pharmed_utils.dart';
 
 /// Bir ilacın kabindeki bir göze ataması.
 ///
-/// Tüm miktarlar (min/max/kritik, stok, dolum) ADET cinsindendir ve backend'e
-/// olduğu gibi gönderilir. Ölçü birimli ilaçlarda ml yalnızca gösterimde
-/// türetilir: "4 Adet × 100 ml".
+/// Tüm miktarlar (min/max/kritik, stok, dolum) ADET cinsindendir. Ölçü
+/// birimli ilaçta backend bunları ml tutar; çevrim yalnızca mapper'da yapılır
+/// ve stok kesirli olabilir (460 ml → 4,6 Adet) (#301). Gösterim: eşikler
+/// "5 Adet × 100 ml", stok "360 ml (3,6 Adet)".
 class MedicineAssignment {
   final int? id;
   final int? cabinDrawerId;
@@ -42,7 +43,7 @@ class MedicineAssignment {
     this.fillingQuantity,
   });
 
-  /// Gözdeki toplam stok (adet).
+  /// Gözdeki toplam stok (adet, ölçü birimli ilaçta kesirli olabilir).
   double get totalQuantity =>
       (stocks ?? const <CabinStock>[]).fold(0.0, (sum, s) => sum + (s.quantity ?? 0).toDouble());
 
@@ -68,7 +69,9 @@ class MedicineAssignment {
   String get minQuantityLabel => quantityLabel(minQuantity);
   String get maxQuantityLabel => quantityLabel(maxQuantity);
   String get critQuantityLabel => quantityLabel(criticalQuantity);
-  String get totalQuantityLabel => quantityLabel(totalQuantity);
+  /// Stok etiketi: ölçü birimli ilaçta "360 ml (3,6 Adet)", değilse "4 Adet".
+  String get totalQuantityLabel =>
+      medicine?.stockLabel(totalQuantity) ?? contextlessL10n().common_quantityPieces(totalQuantity.formatFractional);
 
   // MedicineAssignment
 

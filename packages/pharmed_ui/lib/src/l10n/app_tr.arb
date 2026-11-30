@@ -11807,5 +11807,11 @@
 "@cabinOperation_openShelfDeleteRemovedOthersWarning": {
   "description": "Warning after deleting one assignment in a serum location holding several medicines (open shelf or unlocked-shelf tray) when the service also deleted the other medicines' assignments there",
   "placeholders": { "count": { "type": "int" } }
-}
+},
+"common_stockWithMeasure": "{amount} {unit} ({count} Adet)",
+"@common_stockWithMeasure": {"description": "Stock label for measure-unit (partially dispensable) medicines: total amount with the piece equivalent, which can be fractional (e.g. 360 ml (3,6 Adet))", "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}, "count": {"type": "String"}}},
+"cabinOperation_openBottle_dialogTitle": "Açık Şişe",
+"@cabinOperation_openBottle_dialogTitle": {"description": "Title of the confirmation dialog shown before unloading/destroying a measure-unit medicine whose stock includes an opened (partially used) bottle"},
+"cabinOperation_openBottle_dialogMessage": "{medicine}: Şişelerden birinde kayıtlı stoklara göre {amount} {unit} ilaç görünüyor. Bu şişe de işleme dahil edilecek. Onaylıyor musunuz?",
+"@cabinOperation_openBottle_dialogMessage": {"description": "Confirmation message before unloading/destroying a measure-unit medicine: one bottle is partially used according to recorded stock and will be included in the operation", "placeholders": {"medicine": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}}
 }

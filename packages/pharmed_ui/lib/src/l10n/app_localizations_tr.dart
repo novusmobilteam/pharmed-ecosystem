@@ -9498,4 +9498,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String cabinOperation_openShelfDeleteRemovedOthersWarning(int count) {
     return 'Atama silindi, ancak servis aynı yerdeki diğer $count ilacın atamasını da sildi. Tekil atama silme servisi gerekiyor; lütfen sistem yöneticinize bildirin.';
   }
+
+  @override
+  String common_stockWithMeasure(String amount, String unit, String count) {
+    return '$amount $unit ($count Adet)';
+  }
+
+  @override
+  String get cabinOperation_openBottle_dialogTitle => 'Açık Şişe';
+
+  @override
+  String cabinOperation_openBottle_dialogMessage(String medicine, String amount, String unit) {
+    return '$medicine: Şişelerden birinde kayıtlı stoklara göre $amount $unit ilaç görünüyor. Bu şişe de işleme dahil edilecek. Onaylıyor musunuz?';
+  }
 }

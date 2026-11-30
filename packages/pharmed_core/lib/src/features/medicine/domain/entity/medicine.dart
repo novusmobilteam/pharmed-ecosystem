@@ -122,8 +122,16 @@ sealed class Medicine extends Selectable {
 /// Üç senaryo:
 /// 1. MedicalConsumable → her zaman Adet bazında
 /// 2. Drug, isMeasureUnit = false → Adet bazında
-/// 3. Drug, isMeasureUnit = true → ölçü birimi (ml vb.) bazında
-///    İlaç Atama, İlaç Dolum, Dolum Listesi ve İlaç Sayım'da kullanıcı Adet girer, sistem adet×dose kaydeder
+/// 3. Drug, isMeasureUnit = true → PARÇALI ALINABİLEN ilaç (şurup vb.)
+///
+/// [SWREQ-CORE-MED-UNIT-001] Ölçü birimli ilaçta (#301):
+///  • Backend stok ve atama eşiklerini (min/max/kritik) ml tutar; 1 adet = `dose` ml.
+///  • Domain ve ekranlar ADET ile çalışır; stok kesirli olabilir (460 ml → 4,6 Adet).
+///    Çevrim yalnızca sınırda yapılır: mapper okurken [fromBackendQuantity],
+///    param/DTO yazarken [toBackendQuantity].
+///  • Aynı anda en fazla bir açık şişe olur — stoğun kesirli kısmı ([openBottleOf]).
+///  • Boşaltma/imha ve sayımda gözden çıkan ilk şişe her zaman açık şişedir
+///    ([removedQuantityOf], [censusResultOf]).
 extension MedicineDoseConfig on Medicine {
   /// true ise birim 'Adet' (lokalize edilmeli), false ise servis değeri
   bool get isUnitPiece {
@@ -145,16 +153,6 @@ extension MedicineDoseConfig on Medicine {
   // ---------------------------------------------------------------------------
   // Birim adı
   // ---------------------------------------------------------------------------
-
-  /// Kullanıcıya gösterilen birim adı.
-  /// Örn: "Adet", "ml", "mg"
-  @Deprecated('operationUnitLocalized kullanılacak')
-  String get operationUnit {
-    final self = this;
-    if (self is! Drug) return 'Adet';
-    if (!self.isMeasureUnit) return 'Adet';
-    return self.unitMeasure?.name ?? 'Adet';
-  }
 
   String operationUnitLocalized(BuildContext context) {
     final self = this;
@@ -222,39 +220,11 @@ extension MedicineDoseConfig on Medicine {
     return '${(pieces * fillingMultiplier).formatFractional} ${self.doseUnit?.name ?? 'ml'}';
   }
 
-  String fillingUnitLocalized(BuildContext context) {
-    final self = this;
-    if (self is! Drug) return context.l10n.common_defaultUnitFallback;
-    if (!self.isMeasureUnit) return context.l10n.common_defaultUnitFallback;
-    final doseLabel = self.unitMeasure?.name ?? 'ml';
-    final doseValue = self.dose?.toInt() ?? '';
-    return '${context.l10n.common_defaultUnitFallback} (×$doseValue$doseLabel)';
-  }
-
-  /// Dolum ekranında kullanılan birim adı.
-  /// isMeasureUnit true olsa bile dolumda kullanıcı Adet girer.
-  String get fillingUnit => 'Adet';
-
-  // ---------------------------------------------------------------------------
-  // Adım miktarı
-  // ---------------------------------------------------------------------------
-
-  /// Stepper'da her adımda artacak/azalacak miktar.
-  /// isMeasureUnit = true ise doseMeasureUnit (örn: 5ml), değilse 1.
-  double get operationStep {
-    final self = this;
-    if (self is! Drug) return 1.0;
-    if (!self.isMeasureUnit) return 1.0;
-    return self.doseMeasureUnit?.toDouble() ?? 1.0;
-  }
-
   // ---------------------------------------------------------------------------
   // Dolum çarpanı
   // ---------------------------------------------------------------------------
 
-  /// Dolumda kullanıcının girdiği adet değerini backend'e göndermek için
-  /// çarpılacak değer.
-  /// isMeasureUnit = true ise dose (örn: 100ml), değilse 1.
+  /// 1 adetin backend karşılığı: ölçü birimli ilaçta `dose` (örn. 100 ml), değilse 1.
   ///
   /// Örnek: kullanıcı 3 adet girdiyse → 3 × 100ml = 300ml backend'e gönderilir.
   double get fillingMultiplier {
@@ -265,41 +235,78 @@ extension MedicineDoseConfig on Medicine {
   }
 
   // ---------------------------------------------------------------------------
-  // Miktar doğrulama
+  // Backend çevrimi (#301)
   // ---------------------------------------------------------------------------
 
-  /// Girilen miktarın ölçü birimi adımına uygun olup olmadığını kontrol eder.
-  /// isMeasureUnit = false veya MedicalConsumable ise her zaman true döner.
-  ///
-  /// Örnek: operationStep = 5ml ise 10, 15, 20 geçerli; 7 geçersiz.
-  bool isValidAmount(double amount) {
-    if (operationStep <= 1.0) return true;
-    // Kayan nokta hassasiyeti için epsilon kontrolü
-    final remainder = amount % operationStep;
-    return remainder < 0.001 || (operationStep - remainder) < 0.001;
+  /// Backend miktarını (ölçü birimli ilaçta ml) adete çevirir. Kesirli olabilir:
+  /// 460 ml → 4,6. Ölçü birimsiz ilaçta / sarfta değer aynen döner.
+  double fromBackendQuantity(num? value) {
+    final v = (value ?? 0).toDouble();
+    if (!hasPieceMeasure) return v;
+    return _roundQuantity(v / fillingMultiplier);
   }
 
-  /// Girilen miktarı en yakın geçerli adıma yuvarlar.
-  double snapToStep(double amount) {
-    if (operationStep <= 1.0) return amount;
-    return (amount / operationStep).round() * operationStep;
+  /// Adet miktarını backend birimine (ölçü birimli ilaçta ml) çevirir: 4,6 → 460.
+  double toBackendQuantity(num? pieces) {
+    final p = (pieces ?? 0).toDouble();
+    if (!hasPieceMeasure) return p;
+    return _roundQuantity(p * fillingMultiplier);
   }
 
-  /// Boşaltma/imha ekranında sayım alanı birimi.
-  ///
-  /// isMeasureUnit=true → "adet × 100ml" (mevcut stok adet + doz formatında)
-  /// Diğer durumlarda → "Adet"
-  ///
-  /// ⚠ Skill §5: unload/disposal'da mevcut stok "X adet × Y ml" olarak gösterilir.
-  String get unloadCountUnit {
+  // ---------------------------------------------------------------------------
+  // Şişe hesabı (#301) — tüm değerler ADET; ölçü birimsiz ilaçta stok tam
+  // sayı olduğundan açık şişe hiç oluşmaz ve formüller düz adete iner.
+  // ---------------------------------------------------------------------------
+
+  /// Stoktaki tam şişe sayısı: 3,6 → 3.
+  int fullBottlesOf(num stock) => (stock.toDouble() + _kQuantityEps).floor();
+
+  /// Açık şişede kalan miktar (adet): 3,6 → 0,6. Açık şişe yoksa 0.
+  double openBottleOf(num stock) {
+    if (!hasPieceMeasure) return 0;
+    final open = stock.toDouble() - fullBottlesOf(stock);
+    return open < _kQuantityEps ? 0 : _roundQuantity(open);
+  }
+
+  /// Açık şişede kalan miktar, ilacın kendi biriminde (ml): 3,6 → 60.
+  double openBottleAmountOf(num stock) => _roundQuantity(openBottleOf(stock) * fillingMultiplier);
+
+  /// Kabindeki fiziksel şişe sayısı (açık şişe dahil): 3,6 → 4.
+  int physicalBottlesOf(num stock) => fullBottlesOf(stock) + (openBottleOf(stock) > 0 ? 1 : 0);
+
+  /// Sayım sonucu stok (adet). Kullanıcı şişe sayar, açık şişedeki miktarı
+  /// sayamaz; eksik sayımda gözden çıkan ilk şişe açık şişedir.
+  /// Kayıt 3,6 iken: 4 → 3,6 (değişmez), 3 → 3, 5 → 4,6.
+  double censusResultOf(num recorded, num counted) {
+    final n = counted.toDouble();
+    if (!hasPieceMeasure || n <= 0) return n < 0 ? 0.0 : n;
+    final open = openBottleOf(recorded);
+    if (open > 0 && n > fullBottlesOf(recorded)) return _roundQuantity(open + n - 1);
+    return n;
+  }
+
+  /// [bottles] şişe çıkarıldığında (boşaltma/imha) stoktan düşecek miktar
+  /// (adet). Açık şişe her zaman dahildir: stok 3,6 iken 3 şişe → 0,6 + 2 = 2,6.
+  double removedQuantityOf(num stock, num bottles) {
+    final n = bottles.toDouble();
+    if (!hasPieceMeasure || n <= 0) return n < 0 ? 0.0 : n;
+    final open = openBottleOf(stock);
+    if (open > 0) return _roundQuantity(open + n - 1);
+    return n;
+  }
+
+  /// Stok gösterimi: ölçü birimli ilaçta "360 ml (3,6 Adet)", değilse "4 Adet".
+  String stockLabel(num? pieces) {
+    final p = (pieces ?? 0).toDouble();
     final self = this;
-    if (self is Drug && self.isMeasureUnit && fillingMultiplier > 1) {
-      final dose = self.dose;
-      final doseFormatted = dose == dose?.toInt() ? '${dose?.toInt()}' : '$dose';
-      final volumeUnit = self.doseUnit?.name ?? 'ml';
-      return 'adet × $doseFormatted$volumeUnit';
+    if (self is Drug && hasPieceMeasure) {
+      return contextlessL10n().common_stockWithMeasure(
+        toBackendQuantity(p).formatFractional,
+        self.doseUnit?.name ?? 'ml',
+        p.formatFractional,
+      );
     }
-    return 'Adet';
+    return contextlessL10n().common_quantityPieces(p.formatFractional);
   }
 
   bool get canRefundable {
@@ -346,3 +353,9 @@ extension MedicineDoseConfig on Medicine {
     return contextlessL10n().common_defaultUnitFallback;
   }
 }
+
+/// Kayan nokta artıkları için tolerans (4,6 × 100 = 459,99999999999994).
+const double _kQuantityEps = 1e-6;
+
+/// Miktarı 6 ondalığa yuvarlar — çevrimlerde kayan nokta artığını temizler.
+double _roundQuantity(double v) => (v * 1e6).roundToDouble() / 1e6;

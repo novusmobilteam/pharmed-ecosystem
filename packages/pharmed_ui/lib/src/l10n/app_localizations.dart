@@ -16632,6 +16632,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The assignment was deleted, but the service also deleted the assignments of {count} other medicine(s) in the same location. A single-assignment delete service is needed; please inform your system administrator.'**
   String cabinOperation_openShelfDeleteRemovedOthersWarning(int count);
+
+  /// Stock label for measure-unit (partially dispensable) medicines: total amount with the piece equivalent, which can be fractional (e.g. 360 ml (3,6 Adet))
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {unit} ({count} pcs)'**
+  String common_stockWithMeasure(String amount, String unit, String count);
+
+  /// Title of the confirmation dialog shown before unloading/destroying a measure-unit medicine whose stock includes an opened (partially used) bottle
+  ///
+  /// In en, this message translates to:
+  /// **'Opened Bottle'**
+  String get cabinOperation_openBottle_dialogTitle;
+
+  /// Confirmation message before unloading/destroying a measure-unit medicine: one bottle is partially used according to recorded stock and will be included in the operation
+  ///
+  /// In en, this message translates to:
+  /// **'{medicine}: According to recorded stock, one of the bottles contains {amount} {unit}. This bottle will be included in the operation. Do you confirm?'**
+  String cabinOperation_openBottle_dialogMessage(String medicine, String amount, String unit);
 }
 
 class _AppLocalizationsDelegate

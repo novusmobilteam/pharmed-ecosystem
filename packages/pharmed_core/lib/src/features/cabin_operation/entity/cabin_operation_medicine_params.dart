@@ -3,7 +3,9 @@
 // Dolum/sayım/boşaltma hedeflerini backend'in tek satırlık kayıt formatına
 // çevirir. Kübikte tek satır, birim dozda göz sayısı kadar satır üretilir.
 // Hangi miktar alanının gönderileceği [CabinOperationMode]'dan gelir;
-// alanı olmayan miktarın key'i JSON'a HİÇ eklenmez.
+// alanı olmayan miktarın key'i JSON'a HİÇ eklenmez. Miktarlar hedefin
+// backend değerlerinden okunur — ölçü birimli ilaçta ml, sayım/boşaltmada
+// açık şişe kuralı uygulanmış (#301).
 //
 // Saf domain — Flutter bağımsız.
 //
@@ -116,8 +118,7 @@ abstract final class CabinOperationParamsMapper {
     if (target.isKubik) {
       if (!target.showsCount && !target.hasEntry) return const [];
 
-      final count = target.cubicCount ?? 0;
-      final isEmpty = count == 0 && target.cubicSecondary == 0;
+      final isEmpty = (target.cubicCount ?? 0) == 0 && target.cubicSecondary == 0;
       // Serum avadanlığı: göz kaydı atamanın kendisinde; göz no = raftaki sıra.
       final serumCellId = assignment.cabinDrawerDetailId;
       final serumCell = serumCellId == null
@@ -128,8 +129,8 @@ abstract final class CabinOperationParamsMapper {
           serumCellId ?? assignment.cabinDrawerDetail?.firstOrNull?.id ?? 0,
           unit?.orderNo ?? 1,
           serumCellId != null ? (serumCell?.stepNo ?? 0) : (unit?.compartmentNo ?? 0),
-          count,
-          target.cubicSecondary,
+          target.backendCubicCount,
+          target.backendCubicSecondary,
           // Birim dozla aynı kural: backend SKT'yi zorunlu tutuyor.
           isEmpty ? kEmptyCellMiad : target.cubicMiad,
         ),
@@ -147,8 +148,8 @@ abstract final class CabinOperationParamsMapper {
             cell?.id ?? 0,
             unit?.compartmentNo ?? 0,
             cell?.stepNo ?? i + 1,
-            step.countQuantity ?? 0,
-            step.secondaryQuantity ?? 0,
+            target.backendStepCount(i),
+            target.backendStepSecondary(i),
             // Backend SKT'yi zorunlu tutuyor — boş göze işaret tarihi gider.
             isEmpty ? kEmptyCellMiad : (step.miadDate ?? target.singleMiad),
           );
