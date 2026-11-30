@@ -212,8 +212,31 @@ extension MedicineDoseConfig on Medicine {
         .trim();
   }
 
+  /// [SWREQ-CORE-MED-UNIT-001] Reçete dozunun backend (stok) birimindeki
+  /// karşılığı: ölçü birimli ilaçta `dosePiece × doseMeasureUnit` ml
+  /// (2 × 20 ml → 40); diğerlerinde adet aynen (#301).
+  double prescriptionAmountOf(num dosePiece) {
+    final self = this;
+    if (self is Drug && hasPrescriptionMeasure) return _roundQuantity((dosePiece * self.doseMeasureUnit!).toDouble());
+    return toBackendQuantity(dosePiece);
+  }
+
+  /// Reçete dozunun stok adedi karşılığı: 2 × 20 ml, şişe 100 ml → 0,4.
+  double prescriptionStockPiecesOf(num dosePiece) => fromBackendQuantity(prescriptionAmountOf(dosePiece));
+
+  /// Stok adedinin kaç reçete ölçü birimine yettiği (aşağı yuvarlanır —
+  /// yarım ölçü alınamaz): 3,6 Adet × 100 ml, ölçü 20 ml → 18. Ölçü birimsiz
+  /// ilaçta / sarfta stok adedi aynen.
+  double stockPrescriptionUnitsOf(num stockPieces) {
+    final self = this;
+    if (self is Drug && hasPrescriptionMeasure) {
+      return (toBackendQuantity(stockPieces) / self.doseMeasureUnit! + _kQuantityEps).floorToDouble();
+    }
+    return stockPieces.toDouble();
+  }
+
   /// Stok adedinin toplam hacmi ile gösterimi (stok 1 adet = `dose`):
-  /// ölçü birimli ilaçta "100 ml (1 Adet × 100 ml)", değilse null.
+  /// ölçü birimli ilaçta "100 ml", değilse null.
   String? stockTotalText(num? pieces) {
     final self = this;
     if (self is! Drug || !hasPieceMeasure || pieces == null) return null;
@@ -324,15 +347,15 @@ extension MedicineDoseConfig on Medicine {
   // Kutu adedi
   // ---------------------------------------------------------------------------
 
-  /// Backend miktarını (ölçü birimli ilaçta ml, diğerlerinde adet) fiziksel
-  /// KUTU adedine çevirir — örn. karekod okutulacak kutu sayısı.
+  /// Alınan/iade edilen ADET miktarını karekod okutulacak KUTU adedine çevirir.
   ///
-  /// Örnek: dose = 100ml, amount = 400 → 4 kutu. Ölçü birimsiz ilaçta ve
-  /// sarfta fillingMultiplier = 1 olduğundan amount aynen döner.
-  /// Kısmi kutu yukarı yuvarlanır (350ml → 4); kayan nokta artığı
-  /// (400.0000001 → 5) epsilon ile engellenir.
+  /// Ölçü birimli ilaç parça parça alınır — şişe kabinden çıkmaz, içinden
+  /// alınır; karekod okutulmaz, 0 döner (#301). Diğerlerinde kısmi kutu
+  /// yukarı yuvarlanır; kayan nokta artığı (4.0000001 → 5) epsilon ile
+  /// engellenir.
   int boxCountOf(num amount) {
-    final boxes = amount.toDouble() / fillingMultiplier;
+    if (hasPieceMeasure) return 0;
+    final boxes = amount.toDouble();
     return (boxes - 1e-6).ceil().clamp(0, 1 << 31);
   }
 

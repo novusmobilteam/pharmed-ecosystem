@@ -288,7 +288,7 @@ class _DisposableItemRow extends StatelessWidget {
         children: [
           Checkbox(value: isSelected, onChanged: isLocked ? null : (_) => notifier.toggleItem(item.id)),
           Text(
-            '${item.dosePiece.formatFractional} ${item.medicine?.operationUnitLocalized(context)}',
+            item.medicine?.prescriptionDoseText(context, item.dosePiece) ?? item.dosePiece.formatFractional,
             style: MedTextStyles.titleSm(),
           ),
           SizedBox(width: 16.0),
@@ -297,6 +297,17 @@ class _DisposableItemRow extends StatelessWidget {
           Text(item.lastMovement?.performedBy?.fullName ?? '', style: MedTextStyles.bodyMd(weight: FontWeight.bold)),
           Spacer(),
 
+          // Ölçü birimli ilaçta miktar order'a sabit: yalnızca hacim (#301).
+          if (notifier.isFixedAmount(item.id))
+            SizedBox(
+              width: 130,
+              child: Text(
+                _fixedAmountText(item),
+                textAlign: TextAlign.center,
+                style: MedTextStyles.titleSm(),
+              ),
+            )
+          else
           SizedBox(
             width: 130,
             child: MedDoseStepper(
@@ -314,6 +325,12 @@ class _DisposableItemRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Ölçü birimli ilacın sabit fire/imha miktarı: "40 ml" (#301).
+String _fixedAmountText(DisposableItem item) {
+  final total = item.medicine?.prescriptionTotal(item.dosePiece);
+  return total == null ? item.dosePiece.formatFractional : '${total.value} ${total.unit}';
 }
 
 void _openWitnessDialog(BuildContext context, MasterWasteNotifier notifier, DisposableItem item) {

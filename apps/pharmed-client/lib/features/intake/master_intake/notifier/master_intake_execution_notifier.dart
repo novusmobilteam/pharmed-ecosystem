@@ -245,7 +245,10 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   /// Tek kalemin kaydı — kaynak kaleme göre üç yoldan biri.
   Future<bool> _savePlan(IntakePlan plan, List<IntakeDetail> details) async {
     final item = plan.item;
-    final firstCount = details.firstOrNull?.censusQuantity;
+    // Miktarlar stok adedi; servise ölçü birimli ilaçta ml gider (#301).
+    final stockMedicine = item.assignment?.medicine ?? item.medicine;
+    double? toBackend(double? v) => v == null ? null : (stockMedicine?.toBackendQuantity(v) ?? v);
+    final firstCount = toBackend(details.firstOrNull?.censusQuantity);
 
     final result = item.isRedirectedIntake
         ? await _completeRedirectedIntake.call(referralId: item.redirectedOrder!.id, censusQuantity: firstCount)
@@ -254,7 +257,7 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
             EquivalentIntakeParams(
               prescriptionDetailId: item.id,
               materialId: item.selectedEquivalent!.materialId ?? 0,
-              censusQuantity: firstCount ?? details.firstOrNull?.dosePiece,
+              censusQuantity: firstCount ?? toBackend(details.firstOrNull?.dosePiece),
             ),
           )
         : await _completeIntake.call(
@@ -265,6 +268,7 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
               userId: item.activeWitnessContext.witness?.id,
               details: details,
               overdueDescription: _overdueDescriptions[item.id],
+              stockMedicine: stockMedicine,
             ),
           );
 
@@ -284,12 +288,14 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   /// girilir; her detay kendi stoğunun bulunduğu gözün sayımını alır.
   /// Sayım gösterilmeyen ilaçta (noCount) detaylara sayım gitmez.
   List<IntakeDetail> _detailsWithCounts(CabinOperationTarget target, IntakePlan plan) {
+    // Kullanıcı şişe sayar; ölçü birimli ilaçta sayımın stok karşılığı açık
+    // şişe kuralıyla bulunur (kayıt 3,6 iken 4 şişe → 3,6) (#301).
     double? countFor(IntakeDetail detail) {
       if (!target.showsCount) return null;
-      if (target.isKubik) return target.cubicCount;
+      if (target.isKubik) return target.countedCubicStock;
       final stepNo = IntakeTargetMapper.stepNoOf(plan.item, detail.stockId);
       if (stepNo == null || stepNo < 1 || stepNo > target.steps.length) return null;
-      return target.steps[stepNo - 1].countQuantity;
+      return target.countedStepStock(stepNo - 1);
     }
 
     return [
@@ -312,7 +318,8 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   }
 
   /// Bir kalemin okutması gereken kutu sayısı. Miktar ADET — her kutu için
-  /// bir kod. QR zorunlu olmayan ilaçta 0.
+  /// bir kod. QR zorunlu olmayan ilaçta ve parça parça alınan ölçü birimli
+  /// ilaçta 0 (boxCountOf).
   int _qrBoxCountOf(IntakePlan plan) {
     final medicine = plan.item.medicine;
     if (medicine is! Drug || !medicine.isQrCode) return 0;
@@ -387,10 +394,8 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   );
 }
 
-/// Alım miktarı gösterimi. Ölçü birimli ilaçta toplam hacim öne alınır:
-/// "100 ml (1 Adet × 100 ml)"; diğerlerinde atamanın standart etiketi.
-String intakeQuantityLabel(MedicineAssignment assignment, num quantity) {
-  final base = assignment.quantityLabel(quantity);
-  final total = assignment.medicine?.stockTotalText(quantity);
-  return total == null ? base : '$total ($base)';
-}
+/// Alım miktarı gösterimi. Ölçü birimli ilaç parça parça alındığından
+/// yalnızca hacim gösterilir: "40 ml" (#301); diğerlerinde atamanın
+/// standart etiketi.
+String intakeQuantityLabel(MedicineAssignment assignment, num quantity) =>
+    assignment.medicine?.stockTotalText(quantity) ?? assignment.quantityLabel(quantity);
