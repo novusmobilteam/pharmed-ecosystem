@@ -316,4 +316,23 @@ class ReportRepositoryImpl implements IReportRepository {
       error: (e) => Result.error(e),
     );
   }
+
+  @override
+  Future<Result<ApiResponse<List<RefundReport>>?>> getRefundReports({
+    required RefundReportType type,
+    required int stationId,
+    PagedQueryParams? params,
+  }) async {
+    final result = await _dataSource.getRefundReports(endpoint: type.endpoint, stationId: stationId, params: params);
+    return result.when(
+      ok: (apiResponse) => Result.ok(
+        ApiResponse<List<RefundReport>>(
+          data: apiResponse?.data != null ? const RefundReportMapper().toEntityList(apiResponse!.data!) : null,
+          isSuccess: apiResponse?.isSuccess,
+          totalCount: apiResponse?.totalCount,
+        ),
+      ),
+      error: (e) => Result.error(e),
+    );
+  }
 }

@@ -21,6 +21,7 @@ import '../../refund/view/drawer_refund_screen.dart';
 import '../../refund/view/pharmacy_refund_screen.dart';
 import '../../reports/auth_summary/view/auth_summary_report_screen.dart';
 import '../../reports/authorization_breakdown/view/authorization_breakdown_report_screen.dart';
+import '../../reports/refund_report/view/refund_report_screen.dart';
 import '../../reports/cabin_temperature/view/cabin_temperature_report_screen.dart';
 import '../../reports/expired_items/view/expired_items_report_screen.dart';
 import '../../reports/expiry_date_materials/view/expiry_date_materials_report_screen.dart';
@@ -225,6 +226,7 @@ class _HomeContent extends StatelessWidget {
       'material-usage-list' => MaterialUsageReportScreen(menu: menu!),
       'authorization-list' => AuthSummaryReportScreen(menu: menu!),
       'list-of-delegated-authorities' => AuthorizationBreakdownReportScreen(menu: menu!),
+      'refund-report' => RefundReportScreen(menu: menu!),
       'heatControl' => CabinTemperatureScreen(menu: menu!),
       'station-temperature-list' => CabinTemperatureReportScreen(menu: menu!),
       'stationStock' => StationStockListScreen(menu: menu!),

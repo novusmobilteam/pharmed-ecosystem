@@ -16650,6 +16650,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{medicine}: According to recorded stock, one of the bottles contains {amount} {unit}. This bottle will be included in the operation. Do you confirm?'**
   String cabinOperation_openBottle_dialogMessage(String medicine, String amount, String unit);
+
+  /// Refund report screen: toolbar icon button tooltip that switches the combined refund report to the patient refund list
+  ///
+  /// In en, this message translates to:
+  /// **'Patient Refund List'**
+  String get report_refund_patientTypeTooltip;
+
+  /// Refund report screen: toolbar icon button tooltip that switches the combined refund report to the refund list
+  ///
+  /// In en, this message translates to:
+  /// **'Refund List'**
+  String get report_refund_refundTypeTooltip;
+
+  /// Refund report screen: toolbar icon button tooltip that switches the combined refund report to the missing refund list
+  ///
+  /// In en, this message translates to:
+  /// **'Missing Refund List'**
+  String get report_refund_missingTypeTooltip;
+
+  /// Refund report screen: toolbar icon button tooltip that switches the combined refund report to the pharmacy refund list
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy Refund List'**
+  String get report_refund_pharmacyTypeTooltip;
+
+  /// Refund report table column: cabinet the medicine was refunded from
+  ///
+  /// In en, this message translates to:
+  /// **'Cabinet'**
+  String get report_refund_cabinColumn;
+
+  /// Refund report table column: refund method (return form) of the medicine
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Method'**
+  String get report_refund_returnFormColumn;
+
+  /// Refund report table column: material code
+  ///
+  /// In en, this message translates to:
+  /// **'Material Code'**
+  String get report_refund_materialCodeColumn;
+
+  /// Refund report table column: material barcode
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get report_refund_barcodeColumn;
+
+  /// Refund report table column: material name
+  ///
+  /// In en, this message translates to:
+  /// **'Material Name'**
+  String get report_refund_materialNameColumn;
+
+  /// Refund report table column: refunded quantity
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Quantity'**
+  String get report_refund_quantityColumn;
+
+  /// Refund report table column: refund description
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get report_refund_descriptionColumn;
+
+  /// Refund report table column: patient code
+  ///
+  /// In en, this message translates to:
+  /// **'Patient Code'**
+  String get report_refund_patientCodeColumn;
+
+  /// Refund report table column: patient's national ID number (TC No)
+  ///
+  /// In en, this message translates to:
+  /// **'Patient ID No'**
+  String get report_refund_patientTcNoColumn;
+
+  /// Refund report table column: patient full name
+  ///
+  /// In en, this message translates to:
+  /// **'Patient Name'**
+  String get report_refund_patientNameColumn;
+
+  /// Refund report table column: operation date
+  ///
+  /// In en, this message translates to:
+  /// **'Operation Date'**
+  String get report_refund_operationDateColumn;
+
+  /// Refund report table column: refund date
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Date'**
+  String get report_refund_refundDateColumn;
+
+  /// Refund report table column: date the refund was received (at the pharmacy)
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Receipt Date'**
+  String get report_refund_refundReceiveDateColumn;
+
+  /// Refund report table column: full name of the user who took the medicine from the cabinet
+  ///
+  /// In en, this message translates to:
+  /// **'Collected From Cabinet By'**
+  String get report_refund_collectUserColumn;
+
+  /// Refund report table column: full name of the user who received the refund at the pharmacy
+  ///
+  /// In en, this message translates to:
+  /// **'Received at Pharmacy By'**
+  String get report_refund_pharmacyReceiveUserColumn;
+
+  /// Refund report table column: full name of the user who made the refund
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded By'**
+  String get report_refund_refundUserColumn;
 }
 
 class _AppLocalizationsDelegate

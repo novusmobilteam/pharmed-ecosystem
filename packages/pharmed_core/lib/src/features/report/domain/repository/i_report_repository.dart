@@ -62,4 +62,11 @@ abstract interface class IReportRepository {
     PagedQueryParams? params,
     required int stationId,
   });
+
+  /// İade raporları (hasta iade, iade, eksik iade, eczaneye iade) — #305
+  Future<Result<ApiResponse<List<RefundReport>>?>> getRefundReports({
+    required RefundReportType type,
+    required int stationId,
+    PagedQueryParams? params,
+  });
 }
