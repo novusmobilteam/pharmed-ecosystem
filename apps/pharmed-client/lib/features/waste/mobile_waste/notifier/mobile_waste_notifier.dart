@@ -149,12 +149,7 @@ class MobileWasteNotifier extends Notifier<MobileWasteState> {
     );
 
     final result = await _wastage.call(
-      WasteParams(
-        prescriptionItemId: current.selectedItem.id ?? 0,
-        // Ölçü birimli ilaçta backend ml bekler (#301).
-        quantity: current.selectedItem.medicine?.prescriptionAmountOf(current.quantity) ?? current.quantity,
-        witnessId: user?.id,
-      ),
+      WasteParams(prescriptionItemId: current.selectedItem.id ?? 0, quantity: current.quantity, witnessId: user?.id),
     );
 
     await result.when(
@@ -199,12 +194,7 @@ class MobileWasteNotifier extends Notifier<MobileWasteState> {
     );
 
     final result = await _destruction.call(
-      WasteParams(
-        prescriptionItemId: current.selectedItem.id ?? 0,
-        // Ölçü birimli ilaçta backend ml bekler (#301).
-        quantity: current.selectedItem.medicine?.prescriptionAmountOf(current.quantity) ?? current.quantity,
-        witnessId: user?.id,
-      ),
+      WasteParams(prescriptionItemId: current.selectedItem.id ?? 0, quantity: current.quantity, witnessId: user?.id),
     );
 
     await result.when(

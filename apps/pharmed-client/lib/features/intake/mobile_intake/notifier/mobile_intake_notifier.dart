@@ -315,14 +315,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     // Check için EPC gönderilmez (yalnızca işlem yapılabilir mi kontrolü)
     final params = current.prescriptionItems
         .where((i) => i.id != null && current.selectedItemIds.contains(i.id))
-        .map(
-          (i) => MobileIntakeParams(
-            prescriptionDetailId: i.id!,
-            // Ölçü birimli ilaçta backend ml bekler: 2 × 20 ml → 40 (#301).
-            dosePiece: i.dosePiece == null ? null : (i.medicine?.prescriptionAmountOf(i.dosePiece!) ?? i.dosePiece!.toDouble()),
-            epc: i.rfidTag,
-          ),
-        )
+        .map((i) => MobileIntakeParams(prescriptionDetailId: i.id!, dosePiece: i.dosePiece?.toDouble(), epc: i.rfidTag))
         .toList();
 
     final checkResult = await _checkIntake(params);
@@ -459,14 +452,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
           if (isRfid) return current.takenEpcs.contains(i.rfidTag);
           return true;
         })
-        .map(
-          (i) => MobileIntakeParams(
-            prescriptionDetailId: i.id!,
-            // Ölçü birimli ilaçta backend ml bekler: 2 × 20 ml → 40 (#301).
-            dosePiece: i.dosePiece == null ? null : (i.medicine?.prescriptionAmountOf(i.dosePiece!) ?? i.dosePiece!.toDouble()),
-            epc: i.rfidTag,
-          ),
-        )
+        .map((i) => MobileIntakeParams(prescriptionDetailId: i.id!, dosePiece: i.dosePiece?.toDouble(), epc: i.rfidTag))
         .toList();
 
     // Alınan hiçbir şey yoksa (hepsi notFound, RFID'siz de yok) → kayıt atlanır,
