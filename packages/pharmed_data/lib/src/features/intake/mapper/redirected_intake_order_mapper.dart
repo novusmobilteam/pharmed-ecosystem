@@ -6,15 +6,18 @@ class RedirectedIntakeOrderMapper {
 
   RedirectedIntakeOrder toEntity(RedirectedIntakeOrderDTO dto) {
     final detail = dto.prescriptionItem;
+    final medicine = detail?.medicine == null ? null : MedicineMapper().toEntity(detail!.medicine!);
+    final dose = detail?.dosePiece;
     return RedirectedIntakeOrder(
       id: dto.id,
       prescriptionDetailId: detail?.id,
-      dosePiece: detail?.dosePiece?.toDouble(),
+      // Ölçü birimli ilaçta backend ml → ölçü birimi adedi (#301).
+      dosePiece: dose == null ? null : (medicine?.prescriptionUnitsOf(dose) ?? dose.toDouble()),
       time: detail?.time,
       firstDoseEmergency: detail?.firstDoseEmergency ?? false,
       askDoctor: detail?.askDoctor ?? false,
       inCaseOfNecessity: detail?.inCaseOfNecessity ?? false,
-      medicine: detail?.medicine == null ? null : MedicineMapper().toEntity(detail!.medicine!),
+      medicine: medicine,
       hospitalization: detail?.hospitalization == null
           ? null
           : HospitalizationMapper().toEntity(detail!.hospitalization!),
@@ -23,7 +26,7 @@ class RedirectedIntakeOrderMapper {
       sendUserName: dto.sendUserName,
       receiveDate: dto.receiveDate,
       isCancel: dto.isCancel,
-      stocks: CabinStockMapper().toEntityList(dto.stocks),
+      stocks: [for (final s in dto.stocks) const CabinStockMapper().toEntity(s, fallbackMedicine: medicine)],
       prescriptionItem: PrescriptionItemMapper().toEntityOrNull(dto.prescriptionItem),
       isEquivalent: dto.isEquivalent,
     );

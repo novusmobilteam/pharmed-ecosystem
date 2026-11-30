@@ -5777,5 +5777,10 @@
   "cabinOperation_openShelfDeleteRemovedOthersWarning": "L'affectation a été supprimée, mais le service a aussi supprimé les affectations de {count} autre(s) médicament(s) au même emplacement. Un service de suppression unitaire est nécessaire ; veuillez en informer votre administrateur système.",
   "@cabinOperation_openShelfDeleteRemovedOthersWarning": {
     "placeholders": { "count": { "type": "int" } }
-  }
+  },
+"common_stockWithMeasure": "{amount} {unit} ({count} unités)",
+"@common_stockWithMeasure": {"placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}, "count": {"type": "String"}}},
+"cabinOperation_openBottle_dialogTitle": "Flacon entamé",
+"cabinOperation_openBottle_dialogMessage": "{medicine} : Selon le stock enregistré, l'un des flacons contient {amount} {unit}. Ce flacon sera inclus dans l'opération. Confirmez-vous ?",
+"@cabinOperation_openBottle_dialogMessage": {"placeholders": {"medicine": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}}
 }

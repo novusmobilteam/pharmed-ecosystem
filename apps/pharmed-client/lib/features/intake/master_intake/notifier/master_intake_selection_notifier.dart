@@ -512,13 +512,15 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
     notifyListeners();
   }
 
-  /// Alım dozunun sınırları — tümü ADET cinsinden. `MedicalConsumable`'da
-  /// yalnızca stok; `Drug`'da reçete dozu, düşürülebilirlik (`isCanLowerDose`),
-  /// günlük maksimum ve stoğun birleşik sınırı. Reçete dozu zaten adettir;
-  /// yalnızca günlük maksimum (ölçü birimli ilaçta ml) adede çevrilir.
+  /// Alım dozunun sınırları — tümü REÇETE ADEDİ cinsinden (ölçü birimli
+  /// ilaçta ölçü birimi adedi, örn. 20 ml'lik ölçüden kaç tane).
+  /// `MedicalConsumable`'da yalnızca stok; `Drug`'da reçete dozu,
+  /// düşürülebilirlik (`isCanLowerDose`), günlük maksimum ve stoğun birleşik
+  /// sınırı. Stok ve günlük maksimum (ölçü birimli ilaçta ml) reçete adedine
+  /// çevrilir: 3,6 Adet × 100 ml stok, 20 ml ölçü → 18 (#301).
   ({double min, double max}) _doseBounds(IntakeItem item) {
     final medicine = item.medicine;
-    final stock = item.assignment?.totalQuantity ?? 0.0;
+    final stock = _stockInPrescriptionUnits(item);
 
     if (medicine is MedicalConsumable) return (min: 1, max: math.min(stock, _remainingStockFor(item)));
 
@@ -593,6 +595,21 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
     return (medicineId, assignmentId);
   }
 
+  /// Gözdeki stoğun reçete adedi karşılığı — ölçü birimli ilaçta kaç ölçü
+  /// birimine yettiği (aşağı yuvarlanır), diğerlerinde stok adedi.
+  double _stockInPrescriptionUnits(IntakeItem item) {
+    final stock = item.assignment?.totalQuantity ?? 0.0;
+    return item.medicine?.stockPrescriptionUnitsOf(stock) ?? stock;
+  }
+
+  /// Reçete adedindeki dozun [stockMedicine] stoğundaki adet karşılığı:
+  /// 2 × 20 ml, 100 ml'lik şişe → 0,4. Muadilde stoğun ilacı farklıdır.
+  double _stockPiecesFor(IntakeItem item, Medicine? stockMedicine, num dose) {
+    final prescribed = item.medicine;
+    if (prescribed == null) return dose.toDouble();
+    return (stockMedicine ?? prescribed).fromBackendQuantity(prescribed.prescriptionAmountOf(dose));
+  }
+
   /// Kalemin stoktan ayıracağı miktar — seçilmişse girilen doz, değilse order dozu.
   double _allocationDose(IntakeItem item) {
     final dose = item.dosePiece ?? 0;
@@ -604,7 +621,7 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
   double _remainingStockFor(IntakeItem item) {
     final group = _stockGroupOf(item);
     if (group == null) return double.infinity;
-    final stock = item.assignment?.totalQuantity ?? 0.0;
+    final stock = _stockInPrescriptionUnits(item);
     final used = _intakeItems
         .where((o) => o.id != item.id && _selectedItemIds.contains(o.id) && _stockGroupOf(o) == group)
         .fold<double>(0, (sum, o) => sum + _allocationDose(o));
@@ -714,7 +731,7 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
   /// [SWREQ-CLI-MINTAKE-004] Muadilin kabindeki toplam stoğu alınacak
   /// miktarı (muadilin satın alma miktarı; yoksa reçete dozu) karşılıyor mu.
   bool _hasEnoughEquivalentStock(IntakeItem item, EquivalentMedicine eq) {
-    final needed = eq.purchaseQuantity ?? item.prescriptionDose ?? 0;
+    final needed = eq.purchaseQuantity ?? _stockPiecesFor(item, eq.medicine, item.prescriptionDose ?? 0);
     final available = eq.stocks.fold<double>(0, (sum, s) => sum + (s.quantity ?? 0).toDouble());
     return available > 0 && available >= needed;
   }
@@ -1049,7 +1066,9 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
     final resolvedMedicine = equivalent?.medicine;
     if (equivalent == null || resolvedMedicine == null) return null;
 
-    final neededDose = item.dosePiece ?? equivalent.purchaseQuantity ?? 0;
+    // Stok adedi: reçete dozu (ölçü birimi adedi) muadilin şişesine çevrilir (#301).
+    final dose = item.dosePiece;
+    final neededDose = dose != null ? _stockPiecesFor(item, resolvedMedicine, dose) : (equivalent.purchaseQuantity ?? 0);
     MedicineAssignment? assignmentOfCell(int? cellId) {
       if (cellId == null) return null;
       return allAssignments.firstWhereOrNull((a) => a.cabinDrawerDetail?.any((cell) => cell.id == cellId) ?? false);

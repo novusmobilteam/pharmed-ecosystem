@@ -5,7 +5,15 @@
 // Kullanıcı girdilerini tutar ve kayda hazır olup olmadığına karar verir.
 //
 // Hangi alanların var olduğu [CabinOperationMode]'dan gelir. Tüm miktarlar
-// ADET cinsindendir — stoktan okunurken de gönderilirken de çevrim yoktur.
+// ADET cinsindendir. Ölçü birimli ilaçta (#301) kayıttaki stok kesirli
+// olabilir (3,6 = 3 tam + 1 açık şişe); kullanıcı ise her zaman ŞİŞE sayar:
+//   - Sayım alanı fiziksel şişe sayısıyla başlar (3,6 → 4). Sayımın stoğa
+//     etkisi [MedicineDoseConfig.censusResultOf] ile bulunur: eksik sayımda
+//     ilk düşen açık şişedir (4 → 3,6, 3 → 3).
+//   - Boşaltma/imhada girilen şişe adedine açık şişe her zaman dahildir
+//     ([MedicineDoseConfig.removedQuantityOf]: 3,6'dan 3 şişe → 2,6).
+//   - Backend'e giden değerler [backendCubicCount] / [backendStepCount] /
+//     [backendCubicSecondary] / [backendStepSecondary] ile ml'ye çevrilir.
 //
 // Stok okuma kuralları:
 //   - Kübik: pozitif miktarlı kayıtlar arasında EN ERKEN SKT.
@@ -207,6 +215,12 @@ class CabinOperationTarget implements DrawerJobTarget {
     // gösterilmez — sayım alanı boş başlar.
     final prefillCount = countType == CountType.normalCount;
 
+    // Sayım alanı şişe sayar: ölçü birimli ilaçta açık şişe de bir şişedir
+    // (3,6 → 4). Ölçü birimsiz ilaçta kayıttaki miktar aynen.
+    final medicine = assignment.medicine;
+    double bottlesOf(double recorded) =>
+        (medicine?.hasPieceMeasure ?? false) ? medicine!.physicalBottlesOf(recorded).toDouble() : recorded;
+
     if (isKubik) {
       DateTime? miad;
       for (final s in stocks) {
@@ -216,7 +230,7 @@ class CabinOperationTarget implements DrawerJobTarget {
         mode: mode,
         assignment: assignment,
         isKubik: true,
-        cubicCount: prefillCount ? assignment.totalQuantity : null,
+        cubicCount: prefillCount ? bottlesOf(assignment.totalQuantity) : null,
         cubicSecondary: 0,
         cubicMiad: miad,
         cubicRecordedMiad: miad,
@@ -250,7 +264,7 @@ class CabinOperationTarget implements DrawerJobTarget {
       steps: List.generate(
         stepCount,
         (i) => CabinOperationStepEntry(
-          countQuantity: prefillCount ? quantities[i] : null,
+          countQuantity: prefillCount ? bottlesOf(quantities[i]) : null,
           miadDate: miads[i],
           recordedQuantity: quantities[i],
           recordedMiad: miads[i],
@@ -268,6 +282,86 @@ class CabinOperationTarget implements DrawerJobTarget {
   /// Kayıttaki mevcut stok (adet).
   double get currentQuantity => assignment.totalQuantity;
 
+  // ── Ölçü birimli ilaç: şişe hesabı ve backend değerleri (#301) ─────────
+
+  Medicine? get _medicine => assignment.medicine;
+
+  /// Girilen şişe adedini stoktan ÇIKARAN işlem (boşaltma, kabin imha).
+  /// Açık şişe her zaman çıkarılana dahildir. Alım kendi planıyla çalışır.
+  bool get removesBottles => mode == CabinOperationMode.unload || mode == CabinOperationMode.destruction;
+
+  /// Sayımın stoğa etkisi (adet): sayım girilmediyse kayıttaki miktar.
+  double _countedStock(double? count, double recorded) {
+    if (count == null) return recorded;
+    return _medicine?.censusResultOf(recorded, count) ?? count;
+  }
+
+  /// Çıkarmanın üzerinden hesaplandığı stok: sayım alanı varsa sayım sonucu.
+  double _removalBase(double? count, double recorded) => showsCount ? _countedStock(count, recorded) : recorded;
+
+  /// Girilen ikincil miktarın stok karşılığı (adet).
+  double _secondaryEffect(double? count, double recorded, double secondary) {
+    if (!removesBottles) return secondary;
+    return _medicine?.removedQuantityOf(_removalBase(count, recorded), secondary) ?? secondary;
+  }
+
+  double _toBackend(double pieces) => _medicine?.toBackendQuantity(pieces) ?? pieces;
+
+  /// Kübik sayımın backend değeri (ölçü birimli ilaçta ml). Sayım
+  /// girilmediyse 0 — eski davranış.
+  double get backendCubicCount => cubicCount == null ? 0 : _toBackend(_countedStock(cubicCount, currentQuantity));
+
+  /// Kübik ikincil miktarın backend değeri (ölçü birimli ilaçta ml).
+  double get backendCubicSecondary => _toBackend(_secondaryEffect(cubicCount, currentQuantity, cubicSecondary));
+
+  /// Birim doz gözü sayımının backend değeri.
+  double backendStepCount(int i) {
+    final step = steps[i];
+    if (step.countQuantity == null) return 0;
+    return _toBackend(_countedStock(step.countQuantity, step.recordedQuantity));
+  }
+
+  /// Birim doz gözü ikincil miktarının backend değeri.
+  double backendStepSecondary(int i) {
+    final step = steps[i];
+    return _toBackend(_secondaryEffect(step.countQuantity, step.recordedQuantity, step.secondaryQuantity ?? 0));
+  }
+
+  /// Kübik sayımın stoğa etkisi (adet; açık şişe kuralı uygulanmış).
+  /// Sayım girilmediyse null. Alım kaydı sayımı buradan alır.
+  double? get countedCubicStock => cubicCount == null ? null : _countedStock(cubicCount, currentQuantity);
+
+  /// Birim doz gözü sayımının stoğa etkisi (adet). Sayım girilmediyse null.
+  double? countedStepStock(int i) {
+    final step = steps[i];
+    return step.countQuantity == null ? null : _countedStock(step.countQuantity, step.recordedQuantity);
+  }
+
+  /// Boşaltma/imhada işleme dahil edilecek açık şişedeki miktar (ilacın
+  /// biriminde, örn. 60 ml). Kullanıcıdan onay alınır; açık şişe yoksa 0.
+  double get removedOpenBottleAmount {
+    final medicine = _medicine;
+    if (!removesBottles || medicine == null || !medicine.hasPieceMeasure) return 0;
+    if (isKubik) {
+      return cubicSecondary > 0 ? medicine.openBottleAmountOf(_removalBase(cubicCount, currentQuantity)) : 0;
+    }
+    var total = 0.0;
+    for (final i in _activeIndexes) {
+      final step = steps[i];
+      if ((step.secondaryQuantity ?? 0) <= 0) continue;
+      total += medicine.openBottleAmountOf(_removalBase(step.countQuantity, step.recordedQuantity));
+    }
+    return total;
+  }
+
+  /// Stoktan çıkarılabilecek en fazla şişe (adet). Ölçü birimli ilaçta açık
+  /// şişe de bir şişedir (3,6 → 4).
+  double _removalLimit(double base) {
+    final medicine = _medicine;
+    if (medicine == null || !medicine.hasPieceMeasure) return base;
+    return medicine.physicalBottlesOf(base).toDouble();
+  }
+
   double _entryValue(double? count, double? secondary) => (mode.hasSecondaryField ? secondary : count) ?? 0;
 
   bool hasEntryAt(int index) => _entryValue(steps[index].countQuantity, steps[index].secondaryQuantity) > 0;
@@ -283,7 +377,10 @@ class CabinOperationTarget implements DrawerJobTarget {
   /// modda sayım ya da SKT tek başına bir değişikliktir.
   bool get _tracksCorrections => mode.hasCountField && mode.hasSecondaryField && mode.requiresMiad;
 
-  bool _countChanged(double? count, double recorded) => showsCount && count != null && count != recorded;
+  /// Sayım kayıttaki stoğu değiştiriyor mu. Ölçü birimli ilaçta 3,6'lık
+  /// kayıtta 4 şişe saymak değişiklik değildir.
+  bool _countChanged(double? count, double recorded) =>
+      showsCount && count != null && (_countedStock(count, recorded) - recorded).abs() > 1e-6;
 
   bool _miadChanged(DateTime? current, DateTime? recorded) {
     final a = _isMeaningfulMiad(current) ? current : null;
@@ -294,9 +391,10 @@ class CabinOperationTarget implements DrawerJobTarget {
 
   /// İşlemden sonra gözde kalacak miktar (sayım girilmediyse kayıttaki).
   double _resultingAt(int i) =>
-      (steps[i].countQuantity ?? steps[i].recordedQuantity) + (mode.hasSecondaryField ? (steps[i].secondaryQuantity ?? 0) : 0);
+      _countedStock(steps[i].countQuantity, steps[i].recordedQuantity) +
+      (mode.hasSecondaryField ? (steps[i].secondaryQuantity ?? 0) : 0);
 
-  double get _cubicResulting => (cubicCount ?? currentQuantity) + (mode.hasSecondaryField ? cubicSecondary : 0);
+  double get _cubicResulting => _countedStock(cubicCount, currentQuantity) + (mode.hasSecondaryField ? cubicSecondary : 0);
 
   /// Sayım değişti ya da (gözde stok kalacakken) SKT değişti.
   bool _correctedAt(int i) {
@@ -372,8 +470,8 @@ class CabinOperationTarget implements DrawerJobTarget {
 
     if (mode.removesFromStock) {
       final exceeds = isKubik
-          ? cubicSecondary > currentQuantity
-          : _activeIndexes.any((i) => (steps[i].secondaryQuantity ?? 0) > steps[i].recordedQuantity);
+          ? cubicSecondary > _removalLimit(currentQuantity) + 1e-6
+          : _activeIndexes.any((i) => (steps[i].secondaryQuantity ?? 0) > _removalLimit(steps[i].recordedQuantity) + 1e-6);
       if (exceeds) return false;
     }
 

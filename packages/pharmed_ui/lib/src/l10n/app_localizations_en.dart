@@ -9591,4 +9591,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String cabinOperation_openShelfDeleteRemovedOthersWarning(int count) {
     return 'The assignment was deleted, but the service also deleted the assignments of $count other medicine(s) in the same location. A single-assignment delete service is needed; please inform your system administrator.';
   }
+
+  @override
+  String common_stockWithMeasure(String amount, String unit, String count) {
+    return '$amount $unit ($count pcs)';
+  }
+
+  @override
+  String get cabinOperation_openBottle_dialogTitle => 'Opened Bottle';
+
+  @override
+  String cabinOperation_openBottle_dialogMessage(String medicine, String amount, String unit) {
+    return '$medicine: According to recorded stock, one of the bottles contains $amount $unit. This bottle will be included in the operation. Do you confirm?';
+  }
 }

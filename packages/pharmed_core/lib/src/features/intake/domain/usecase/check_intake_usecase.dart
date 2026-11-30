@@ -26,7 +26,10 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 // yazılmaz — ilacın sayım tipine göre CabinOperationTarget belirler, kullanıcı
 // girişi kayıt anında detaylara aktarılır.
 //
-// Tüm miktarlar ADET cinsindendir.
+// Tüm miktarlar STOK ADEDİ cinsindendir. Ölçü birimli ilaçta reçete dozu
+// (ölçü birimi adedi, örn. 2 × 20 ml) callBatch'te stok adedine çevrilir
+// (40 ml / 100 ml'lik şişe → 0,4); stok kayıtları da mapper'dan adet gelir.
+// Servise giden istek ml'dir — IntakeParams.stockMedicine çevirir (#301).
 //
 // Sınıf: Class B
 
@@ -56,7 +59,7 @@ class CheckIntakeParams {
   /// FIFO'ya hiç girilmez, doğrudan bu stoktan dosePiece kadar istek kurulur.
   final CabinStock? resolvedStock;
 
-  /// Alınacak miktar (adet).
+  /// Alınacak miktar (stok adedi — ölçü birimli ilaçta kesirli olabilir).
   final double dosePiece;
   final String? overdueDescription;
 
@@ -100,7 +103,8 @@ class CheckIntakeUseCase {
     // Plan istenen miktarı karşılamıyorsa (FIFO'da gözlerde yeterli stok
     // yok) kontrol GÖNDERİLMEZ — eksik planla alım yapılmamalı.
     final planned = details.fold<double>(0, (sum, d) => sum + d.dosePiece);
-    if (details.isEmpty || planned < params.dosePiece) {
+    // Kayan nokta artığı (0,1 + 0,3 = 0,39999…) yetersiz plan sayılmasın.
+    if (details.isEmpty || planned < params.dosePiece - 1e-6) {
       // [SWREQ-CORE-LOG-004] Servise GİDİLMEDİ — client planı yetersiz.
       MedLogger.ruleRejected(
         unit: _unit,
@@ -123,6 +127,7 @@ class CheckIntakeUseCase {
       hospitalizationId: params.hospitalizationId,
       userId: params.userId,
       overdueDescription: params.overdueDescription,
+      stockMedicine: params.assignment.medicine ?? params.resolvedStock?.medicine,
     );
 
     final result = switch (params.type) {
@@ -199,7 +204,7 @@ class CheckIntakeUseCase {
           prescriptionDetailId: item.id,
           assignment: assignment ?? MedicineAssignment(),
           resolvedStock: item.stock,
-          dosePiece: item.dosePiece ?? 0,
+          dosePiece: _stockPiecesOf(item),
           overdueDescription: overdueDescriptions[item.id],
           alreadyPlanned: Map.unmodifiable(planned),
         ),
@@ -218,6 +223,19 @@ class CheckIntakeUseCase {
     }
 
     return IntakeBatchCheckResult(plans: plans, statuses: statuses);
+  }
+
+  /// Reçete dozunu (ölçü birimli ilaçta ölçü birimi adedi) gözdeki stoğun
+  /// adedine çevirir: ml karşılığı reçetedeki ilaçtan, adet karşılığı
+  /// stoğun ilacından (muadilde farklı olabilir). 2 × 20 ml, 100 ml'lik
+  /// şişe → 0,4. Ölçü birimsiz ilaçta doz aynen.
+  static double _stockPiecesOf(IntakeItem item) {
+    final dose = item.dosePiece ?? 0;
+    final prescribed = item.medicine;
+    if (prescribed == null) return dose.toDouble();
+    final amount = prescribed.prescriptionAmountOf(dose);
+    final stockMedicine = item.assignment?.medicine ?? item.stock?.medicine ?? prescribed;
+    return stockMedicine.fromBackendQuantity(amount);
   }
 
   List<IntakeDetail> _resolveDetails(CheckIntakeParams params) {
@@ -245,7 +263,7 @@ class CheckIntakeUseCase {
     if (known == null) return [IntakeDetail(stockId: id, dosePiece: params.dosePiece)];
 
     final available = known.toDouble() - (params.alreadyPlanned[id] ?? 0);
-    if (available >= params.dosePiece) return [IntakeDetail(stockId: id, dosePiece: params.dosePiece)];
+    if (available >= params.dosePiece - 1e-6) return [IntakeDetail(stockId: id, dosePiece: params.dosePiece)];
 
     final fromResolved = available > 0 ? available : 0.0;
     return [
@@ -275,11 +293,11 @@ class CheckIntakeUseCase {
       ..sort((a, b) => (a.stepNo ?? 0).compareTo(b.stepNo ?? 0));
 
     for (final cell in cells) {
-      if (remaining <= 0) break;
+      if (remaining <= 1e-6) break;
 
       final stocksInCell = (assignment.stocks ?? const <CabinStock>[]).where((s) => s.cabinDrawerDetailId == cell.id);
       for (final stock in stocksInCell) {
-        if (remaining <= 0) break;
+        if (remaining <= 1e-6) break;
         final id = stock.id;
         if (id == null || exclude.contains(id)) continue;
         final available = (stock.quantity ?? 0).toDouble() - (used[id] ?? 0);

@@ -21,7 +21,7 @@ class MasterDestructionExecutionView extends ConsumerWidget {
       headerValues: (context, target) => [
         CabinExecutionInfoValue(
           label: context.l10n.cabinExecution_recordedQuantity,
-          value: formatEntryQuantity(target.currentQuantity),
+          value: target.assignment.totalQuantityLabel,
         ),
       ],
     );

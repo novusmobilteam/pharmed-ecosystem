@@ -21,7 +21,7 @@ class DrugAssignmentFormDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final suffixText =
-        existingAssignment?.medicine?.fillingUnitLocalized(context) ?? context.l10n.common_defaultUnitFallback;
+        existingAssignment?.medicine?.pieceUnitLabel ?? context.l10n.common_defaultUnitFallback;
 
     final suffix = Text(
       suffixText,

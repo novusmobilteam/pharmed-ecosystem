@@ -146,7 +146,7 @@ class RefillSelectionRow extends StatelessWidget {
           ),
           MedDoseStepper.compact(
             value: object.quantity.toDouble(),
-            unit: object.medicine?.fillingUnit ?? context.l10n.refillList_defaultUnitFallback,
+            unit: object.medicine?.pieceUnitLabel ?? context.l10n.refillList_defaultUnitFallback,
             onChanged: onQuantityChanged,
             // 0'a inmek ilacı listeden çıkarır — silme ayrıca çöp kutusuyla.
             min: 0,

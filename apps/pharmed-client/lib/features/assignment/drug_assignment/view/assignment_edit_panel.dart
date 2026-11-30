@@ -198,7 +198,7 @@ class _QuantityFormPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final medicine = state.selectedDrug ?? state.assignment.medicine;
-    final suffix = medicine?.fillingUnitLocalized(context) ?? context.l10n.common_defaultUnitFallback;
+    final suffix = medicine?.pieceUnitLabel ?? context.l10n.common_defaultUnitFallback;
     final error = state.quantityError;
 
     return Column(

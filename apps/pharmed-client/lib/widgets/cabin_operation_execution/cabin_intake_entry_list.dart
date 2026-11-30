@@ -176,7 +176,8 @@ class _TakeBox extends StatelessWidget {
             style: MedTextStyles.bodySm(color: MedColors.blue, weight: FontWeight.w600),
           ),
           Text(
-            target.assignment.quantityLabel(take),
+            // Ölçü birimli ilaç parça parça alınır: "40 ml" (#301).
+            target.assignment.medicine?.stockTotalText(take) ?? target.assignment.quantityLabel(take),
             style: MedTextStyles.titleLg(color: MedColors.blue).copyWith(fontWeight: FontWeight.w700),
           ),
         ],

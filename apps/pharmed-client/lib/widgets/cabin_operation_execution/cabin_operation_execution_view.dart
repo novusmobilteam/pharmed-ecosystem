@@ -1,5 +1,5 @@
 // [SWREQ-CLI-CABINEXEC-001] [SWREQ-UI-NAV-001]
-// Dolum, dolum listesi, sayım ve boşaltmanın ortak yürütme ekranı. Sol:
+// Dolum, dolum listesi, sayım, boşaltma ve imhanın ortak yürütme ekranı. Sol:
 // kabin şeridi + kabin yerleşimi. Sağ: (kübikte) çekmece yerleşimi + başlık/
 // gövde/footer. Kuyruk hatası dialog'unu da kendisi yönetir. Ekrana özgü
 // tek şey başlıktaki bilgilerdir (headerValues / headerTrailing).
@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:pharmed_utils/pharmed_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/hardware/hardware.dart';
@@ -234,8 +235,34 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
         totalDrawers: jobs.length,
         isSaving: controller.isSaving,
         onStop: controller.isStopping ? null : controller.requestStop,
-        onConfirm: canConfirm ? controller.confirmCurrent : null,
+        onConfirm: canConfirm ? () => _confirmCurrent(target) : null,
       ),
+    );
+  }
+
+  /// [SWREQ-CORE-MED-UNIT-001] Ölçü birimli ilaç boşaltılırken / imha
+  /// edilirken açık şişe de işleme dahil olur — önce kullanıcıdan onay
+  /// alınır (#301). Açık şişe yoksa doğrudan kaydedilir.
+  void _confirmCurrent(CabinOperationTarget target) {
+    final controller = widget.controller;
+    final openAmount = target.removedOpenBottleAmount;
+    final medicine = target.assignment.medicine;
+    if (openAmount <= 0 || medicine is! Drug) {
+      controller.confirmCurrent();
+      return;
+    }
+    MessageUtils.showConfirmDialog(
+      context: context,
+      action: ConfirmAction.custom,
+      customTitle: context.l10n.cabinOperation_openBottle_dialogTitle,
+      customMessage: context.l10n.cabinOperation_openBottle_dialogMessage(
+        medicine.name ?? '',
+        openAmount.formatFractional,
+        medicine.doseUnit?.name ?? 'ml',
+      ),
+      iconData: PhosphorIcons.warning(),
+      color: MedColors.amber,
+      onConfirm: controller.confirmCurrent,
     );
   }
 }

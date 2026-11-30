@@ -127,7 +127,7 @@ class _CellSelectedContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final medicine = state.selectedDrug ?? state.assignment.medicine;
-    final suffix = medicine?.fillingUnitLocalized(context) ?? context.l10n.common_defaultUnitFallback;
+    final suffix = medicine?.pieceUnitLabel ?? context.l10n.common_defaultUnitFallback;
 
     return Column(
       spacing: 8.0,

@@ -154,6 +154,10 @@ class RefillListFormNotifier extends ChangeNotifier with ApiRequestMixin {
 
   /// Önerilen dolum miktarı: seçili tipin eşiği − mevcut stok. "Tümü"
   /// tipinde maksimum hedeflenir. En az 1.
+  ///
+  /// Dolum tam adet (şişe) yapılır; ölçü birimli ilaçta stok kesirli olabilir
+  /// (3,6). Min/kritikte eşiğe ulaşmak için yukarı, maksimumda kapasiteyi
+  /// aşmamak için aşağı yuvarlanır (#301).
   num suggestedQuantity(RefillObject c) {
     final limits = c.assignment;
     if (limits == null) return 1;
@@ -163,7 +167,11 @@ class RefillListFormNotifier extends ChangeNotifier with ApiRequestMixin {
       RefillType.max || RefillType.all => limits.maxQuantity,
     };
     final need = threshold - c.quantity;
-    return need > 0 ? need : 1;
+    final whole = switch (_fillingType) {
+      RefillType.min || RefillType.critic => (need - 1e-6).ceil(),
+      RefillType.max || RefillType.all => (need + 1e-6).floor(),
+    };
+    return whole > 0 ? whole : 1;
   }
 
   // ── Listedeki ilaçlar (sağ) ─────────────────────────────────────────────
@@ -268,7 +276,8 @@ class RefillListFormNotifier extends ChangeNotifier with ApiRequestMixin {
             userId: _user?.id ?? 0,
             stationId: stationId,
             medicineId: _idOf(s) ?? 0,
-            quantity: s.quantity,
+            // Ölçü birimli ilaçta backend ml bekler (#301).
+            quantity: s.medicine?.toBackendQuantity(s.quantity) ?? s.quantity,
             fillingListId: _initial?.id,
           ),
         )

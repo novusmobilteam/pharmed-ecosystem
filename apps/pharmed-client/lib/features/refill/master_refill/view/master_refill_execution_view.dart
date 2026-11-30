@@ -23,7 +23,7 @@ class MasterRefillExecutionView extends ConsumerWidget {
       headerValues: (context, target) => [
         CabinExecutionInfoValue(
           label: context.l10n.inconsistency_quantityLabel,
-          value: formatEntryQuantity(target.currentQuantity),
+          value: target.assignment.totalQuantityLabel,
         ),
         CabinExecutionInfoValue(
           label: context.l10n.enumCore_fillingTypeMinimum,

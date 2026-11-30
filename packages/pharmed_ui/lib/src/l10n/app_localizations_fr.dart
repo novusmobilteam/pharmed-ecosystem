@@ -9803,4 +9803,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String cabinOperation_openShelfDeleteRemovedOthersWarning(int count) {
     return 'L\'affectation a été supprimée, mais le service a aussi supprimé les affectations de $count autre(s) médicament(s) au même emplacement. Un service de suppression unitaire est nécessaire ; veuillez en informer votre administrateur système.';
   }
+
+  @override
+  String common_stockWithMeasure(String amount, String unit, String count) {
+    return '$amount $unit ($count unités)';
+  }
+
+  @override
+  String get cabinOperation_openBottle_dialogTitle => 'Flacon entamé';
+
+  @override
+  String cabinOperation_openBottle_dialogMessage(String medicine, String amount, String unit) {
+    return '$medicine : Selon le stock enregistré, l\'un des flacons contient $amount $unit. Ce flacon sera inclus dans l\'opération. Confirmez-vous ?';
+  }
 }
