@@ -226,7 +226,7 @@ class _HomeContent extends StatelessWidget {
       'material-usage-list' => MaterialUsageReportScreen(menu: menu!),
       'authorization-list' => AuthSummaryReportScreen(menu: menu!),
       'list-of-delegated-authorities' => AuthorizationBreakdownReportScreen(menu: menu!),
-      'refund-report' => RefundReportScreen(menu: menu!),
+      'return-reports' => RefundReportScreen(menu: menu!),
       'heatControl' => CabinTemperatureScreen(menu: menu!),
       'station-temperature-list' => CabinTemperatureReportScreen(menu: menu!),
       'stationStock' => StationStockListScreen(menu: menu!),
