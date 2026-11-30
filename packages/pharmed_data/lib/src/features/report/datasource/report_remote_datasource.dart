@@ -288,6 +288,29 @@ class ReportRemoteDataSource extends BaseRemoteDataSource {
     );
   }
 
+  /// İade raporları (#305) — dört servis aynı şemayı döner:
+  /// `/Report/{patientRefundList|refundList|missingRefundList|pharmacyRefundList}?stationId=1&startDate=…&endDate=…`
+  Future<Result<ApiResponse<List<RefundReportDto>>?>> getRefundReports({
+    required String endpoint,
+    required int stationId,
+    PagedQueryParams? params,
+  }) async {
+    return await fetchRequest(
+      path: '$_basePath/$endpoint',
+      query: {
+        'stationId': stationId,
+        if (params?.startDate != null) 'startDate': _dateOnly(params!.startDate!),
+        if (params?.endDate != null) 'endDate': _dateOnly(params!.endDate!),
+      },
+      skip: params?.skip,
+      take: params?.take,
+      searchQuery: params?.searchQuery,
+      searchFields: params?.searchFields,
+      envelope: ResponseEnvelope.raw,
+      parser: BaseRemoteDataSource.apiResponseListParser(RefundReportDto.fromJson),
+    );
+  }
+
   /// `yyyy-MM-dd` — servis tarih aralığını gün bazında alır.
   static String _dateOnly(DateTime d) => d.toIso8601String().split('T').first;
 }

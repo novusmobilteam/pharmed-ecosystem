@@ -9,6 +9,7 @@ export 'domain/entity/ordered_loaded_material.dart';
 export 'domain/entity/station_empty_compartment.dart';
 export 'domain/entity/inert_material.dart';
 export 'domain/entity/authorization_breakdown.dart';
+export 'domain/entity/refund_report.dart';
 
 export 'domain/usecase/get_expired_stocks_usecase.dart';
 export 'domain/usecase/get_expiry_date_stocks_usecase.dart';
@@ -25,6 +26,7 @@ export 'domain/usecase/get_ordered_loaded_materials_usecase.dart';
 export 'domain/usecase/get_station_empty_compartments_usecase.dart';
 export 'domain/usecase/get_inert_materials_usecase.dart';
 export 'domain/usecase/get_authorization_breakdowns_usecase.dart';
+export 'domain/usecase/get_refund_reports_usecase.dart';
 
 export 'dto/stock_transaction_dto.dart';
 export 'dto/station_transaction_dto.dart';
@@ -35,3 +37,4 @@ export 'dto/ordered_loaded_material_dto.dart';
 export 'dto/station_empty_compartment_dto.dart';
 export 'dto/inert_material_dto.dart';
 export 'dto/authorization_breakdown_dto.dart';
+export 'dto/refund_report_dto.dart';

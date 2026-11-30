@@ -9511,4 +9511,64 @@ class AppLocalizationsTr extends AppLocalizations {
   String cabinOperation_openBottle_dialogMessage(String medicine, String amount, String unit) {
     return '$medicine: Şişelerden birinde kayıtlı stoklara göre $amount $unit ilaç görünüyor. Bu şişe de işleme dahil edilecek. Onaylıyor musunuz?';
   }
+
+  @override
+  String get report_refund_patientTypeTooltip => 'Hasta İade Listesi';
+
+  @override
+  String get report_refund_refundTypeTooltip => 'İade Listesi';
+
+  @override
+  String get report_refund_missingTypeTooltip => 'Eksik İade Listesi';
+
+  @override
+  String get report_refund_pharmacyTypeTooltip => 'Eczaneye İade Listesi';
+
+  @override
+  String get report_refund_cabinColumn => 'Kabin';
+
+  @override
+  String get report_refund_returnFormColumn => 'İade Şekli';
+
+  @override
+  String get report_refund_materialCodeColumn => 'Malzeme Kodu';
+
+  @override
+  String get report_refund_barcodeColumn => 'Barkod';
+
+  @override
+  String get report_refund_materialNameColumn => 'Malzeme Adı';
+
+  @override
+  String get report_refund_quantityColumn => 'İade Miktarı';
+
+  @override
+  String get report_refund_descriptionColumn => 'Açıklama';
+
+  @override
+  String get report_refund_patientCodeColumn => 'Hasta Kodu';
+
+  @override
+  String get report_refund_patientTcNoColumn => 'Hasta TC No';
+
+  @override
+  String get report_refund_patientNameColumn => 'Hasta Ad Soyadı';
+
+  @override
+  String get report_refund_operationDateColumn => 'İşlem Tarihi';
+
+  @override
+  String get report_refund_refundDateColumn => 'İade Tarihi';
+
+  @override
+  String get report_refund_refundReceiveDateColumn => 'İade Alma Tarihi';
+
+  @override
+  String get report_refund_collectUserColumn => 'Kabinden Alan Kullanıcı';
+
+  @override
+  String get report_refund_pharmacyReceiveUserColumn => 'Eczanede İadeyi Alan Kullanıcı';
+
+  @override
+  String get report_refund_refundUserColumn => 'İade Eden Kullanıcı';
 }

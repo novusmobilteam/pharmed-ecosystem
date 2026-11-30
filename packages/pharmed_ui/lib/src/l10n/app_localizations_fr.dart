@@ -9816,4 +9816,64 @@ class AppLocalizationsFr extends AppLocalizations {
   String cabinOperation_openBottle_dialogMessage(String medicine, String amount, String unit) {
     return '$medicine : Selon le stock enregistré, l\'un des flacons contient $amount $unit. Ce flacon sera inclus dans l\'opération. Confirmez-vous ?';
   }
+
+  @override
+  String get report_refund_patientTypeTooltip => 'Liste des retours patients';
+
+  @override
+  String get report_refund_refundTypeTooltip => 'Liste des retours';
+
+  @override
+  String get report_refund_missingTypeTooltip => 'Liste des retours manquants';
+
+  @override
+  String get report_refund_pharmacyTypeTooltip => 'Liste des retours à la pharmacie';
+
+  @override
+  String get report_refund_cabinColumn => 'Armoire';
+
+  @override
+  String get report_refund_returnFormColumn => 'Mode de retour';
+
+  @override
+  String get report_refund_materialCodeColumn => 'Code article';
+
+  @override
+  String get report_refund_barcodeColumn => 'Code-barres';
+
+  @override
+  String get report_refund_materialNameColumn => 'Nom de l\'article';
+
+  @override
+  String get report_refund_quantityColumn => 'Quantité retournée';
+
+  @override
+  String get report_refund_descriptionColumn => 'Description';
+
+  @override
+  String get report_refund_patientCodeColumn => 'Code patient';
+
+  @override
+  String get report_refund_patientTcNoColumn => 'N° d\'identité du patient';
+
+  @override
+  String get report_refund_patientNameColumn => 'Nom du patient';
+
+  @override
+  String get report_refund_operationDateColumn => 'Date de l\'opération';
+
+  @override
+  String get report_refund_refundDateColumn => 'Date de retour';
+
+  @override
+  String get report_refund_refundReceiveDateColumn => 'Date de réception du retour';
+
+  @override
+  String get report_refund_collectUserColumn => 'Retiré de l\'armoire par';
+
+  @override
+  String get report_refund_pharmacyReceiveUserColumn => 'Reçu à la pharmacie par';
+
+  @override
+  String get report_refund_refundUserColumn => 'Retourné par';
 }

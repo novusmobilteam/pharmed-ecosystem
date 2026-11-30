@@ -9605,4 +9605,64 @@ class AppLocalizationsAr extends AppLocalizations {
   String cabinOperation_openBottle_dialogMessage(String medicine, String amount, String unit) {
     return '$medicine: According to recorded stock, one of the bottles contains $amount $unit. This bottle will be included in the operation. Do you confirm?';
   }
+
+  @override
+  String get report_refund_patientTypeTooltip => 'Patient Refund List';
+
+  @override
+  String get report_refund_refundTypeTooltip => 'Refund List';
+
+  @override
+  String get report_refund_missingTypeTooltip => 'Missing Refund List';
+
+  @override
+  String get report_refund_pharmacyTypeTooltip => 'Pharmacy Refund List';
+
+  @override
+  String get report_refund_cabinColumn => 'Cabinet';
+
+  @override
+  String get report_refund_returnFormColumn => 'Refund Method';
+
+  @override
+  String get report_refund_materialCodeColumn => 'Material Code';
+
+  @override
+  String get report_refund_barcodeColumn => 'Barcode';
+
+  @override
+  String get report_refund_materialNameColumn => 'Material Name';
+
+  @override
+  String get report_refund_quantityColumn => 'Refund Quantity';
+
+  @override
+  String get report_refund_descriptionColumn => 'Description';
+
+  @override
+  String get report_refund_patientCodeColumn => 'Patient Code';
+
+  @override
+  String get report_refund_patientTcNoColumn => 'Patient ID No';
+
+  @override
+  String get report_refund_patientNameColumn => 'Patient Name';
+
+  @override
+  String get report_refund_operationDateColumn => 'Operation Date';
+
+  @override
+  String get report_refund_refundDateColumn => 'Refund Date';
+
+  @override
+  String get report_refund_refundReceiveDateColumn => 'Refund Receipt Date';
+
+  @override
+  String get report_refund_collectUserColumn => 'Collected From Cabinet By';
+
+  @override
+  String get report_refund_pharmacyReceiveUserColumn => 'Received at Pharmacy By';
+
+  @override
+  String get report_refund_refundUserColumn => 'Refunded By';
 }
