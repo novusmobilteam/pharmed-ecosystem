@@ -334,8 +334,10 @@ class _EquivalentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unit = eq.medicine?.operationUnitLocalized(context) ?? context.l10n.common_defaultUnitFallback;
     final qty = displayedQuantity;
+    // Reçete adedi: ölçü birimli ilaçta "2 Adet × 20 ml", değilse "2 Adet" (#301).
+    final qtyText =
+        eq.medicine?.prescriptionDoseText(context, qty) ?? '${qty.formatFractional} ${context.l10n.common_defaultUnitFallback}';
 
     return InkWell(
       onTap: onTap,
@@ -360,7 +362,7 @@ class _EquivalentRow extends StatelessWidget {
               ),
             ),
             Text(
-              '${qty == qty.toInt() ? qty.toInt() : qty} $unit',
+              qtyText,
               style: MedTextStyles.monoMd(color: isChosen ? MedColors.blue : MedColors.text3),
             ),
           ],

@@ -50,7 +50,9 @@ class TableView extends StatelessWidget {
   }
 }
 
-String _qty(num? value, StationStock item) => '${(value ?? 0).formatFractional} ${item.medicine?.pieceUnitLabel}';
+/// Backend ham miktarı — ölçü birimli ilaçta ml: "360 ml (3.6 Adet)" (#301).
+String _qty(num? value, StationStock item) =>
+    item.medicine?.backendQuantityLabel(value) ?? (value ?? 0).formatFractional;
 
 List<TableColumnDef<StationStock>> _buildColumnDefs(BuildContext context) => [
   TableColumnDef(title: context.l10n.stationStock_table_cabinNameColumn, displayValue: (item) => item.cabin?.name),

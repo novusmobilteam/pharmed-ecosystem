@@ -78,6 +78,8 @@ Diğer iki durumda tüm ekranlar düz adet çalışır.
 | Atama eşikleri | `N Adet × dose` — `MedicineAssignment.quantityLabel` | `5 Adet × 100 ml` |
 | Giriş alanı birimi | `Adet × dose` — `Medicine.pieceUnitLabel` | `Adet × 100 ml` |
 | Reçete dozu | `Medicine.prescriptionDoseText` | `2 Adet × 20 ml` |
+| Rapor/stok listesi (mapper'dan geçmeyen ham ml) | `Medicine.backendQuantityLabel` | `360 ml (3.6 Adet)` |
+| Hareket / fiş (alınan, verilen miktar) | `Medicine.dispensedQuantityLabel` | `40 ml` |
 
 ---
 

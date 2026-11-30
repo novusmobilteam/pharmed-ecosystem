@@ -72,8 +72,8 @@ class TableView extends StatelessWidget {
 }
 
 List<TableColumnDef<Inconsistency>> _buildColumnDefs(BuildContext context, InconsistencyNotifier notifier) {
-  String dose(Medicine? medicine, num? quantity) =>
-      '${quantity.formatFractional} ${medicine?.operationUnitLocalized(context)}';
+  // Backend ham miktarı — ölçü birimli ilaçta ml (#301).
+  String dose(Medicine? medicine, num? quantity) => medicine?.backendQuantityLabel(quantity) ?? quantity.formatFractional;
   return [
     TableColumnDef(title: context.l10n.drugActivity_column_material, displayValue: (item) => item.medicine?.name),
     TableColumnDef(

@@ -344,6 +344,20 @@ extension MedicineDoseConfig on Medicine {
     return contextlessL10n().common_quantityPieces(p.formatFractional);
   }
 
+  /// Backend'in ham miktarının gösterimi — mapper'dan geçmeyen rapor/hareket
+  /// kayıtları için: ölçü birimli ilaçta 360 → "360 ml (3.6 Adet)", değilse
+  /// "4 Adet" (#301).
+  String backendQuantityLabel(num? amount) => stockLabel(fromBackendQuantity(amount));
+
+  /// Alınan/verilen miktarın gösterimi (hareket, fiş) — backend'in ham
+  /// değerinden: ölçü birimli ilaçta yalnızca hacim, 40 → "40 ml"; değilse
+  /// "2 Adet" (#301).
+  String dispensedQuantityLabel(num? amount) {
+    final self = this;
+    if (self is Drug && hasPieceMeasure) return '${(amount ?? 0).formatFractional} ${self.doseUnit?.name ?? 'ml'}';
+    return contextlessL10n().common_quantityPieces((amount ?? 0).formatFractional);
+  }
+
   bool get canRefundable {
     final self = this;
     if (self is MedicalConsumable) return false;

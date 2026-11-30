@@ -79,7 +79,7 @@ List<TableColumnDef<CabinStock>> _buildColumnDefs(BuildContext context) {
     TableColumnDef(
       title: l10n.expiredItems_table_quantityColumn,
       numeric: true,
-      displayValue: (item) => qty(item, item.quantity),
+      displayValue: (item) => item.medicine?.stockLabel(item.quantity) ?? item.quantity.formatFractional,
       sortValue: (item) => item.quantity,
     ),
     TableColumnDef(

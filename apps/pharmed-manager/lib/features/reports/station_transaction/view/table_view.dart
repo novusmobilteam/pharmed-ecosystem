@@ -89,12 +89,12 @@ List<TableColumnDef<StationTransaction>> _buildColumnDefs(BuildContext context) 
     title: context.l10n.tableCore_stationTransactionBeforeQuantityColumn,
     displayValue: (item) => item.beforeQuantity == null
         ? '-'
-        : '${item.beforeQuantity.formatFractional} ${item.medicine?.pieceUnitLabel ?? ''}',
+        : item.medicine?.backendQuantityLabel(item.beforeQuantity) ?? item.beforeQuantity.formatFractional,
     sortValue: (item) => item.beforeQuantity,
   ),
   TableColumnDef(
     title: context.l10n.tableCore_stationTransactionQuantityColumn,
-    displayValue: (item) => '${item.quantity.formatFractional} ${item.medicine?.pieceUnitLabel ?? ''}',
+    displayValue: (item) => item.medicine?.backendQuantityLabel(item.quantity) ?? item.quantity.formatFractional,
     sortValue: (item) => item.quantity,
   ),
   TableColumnDef(

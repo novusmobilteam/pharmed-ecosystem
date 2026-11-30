@@ -77,7 +77,8 @@ class _MovementBlockRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = movement.type;
-    final dose = '${movement.quantity?.formatFractional} ${medicine?.operationUnitLocalized(context)}';
+    // Hareket miktarı backend'in ham değeri — ölçü birimli ilaçta ml (#301).
+    final dose = medicine?.dispensedQuantityLabel(movement.quantity) ?? movement.quantity.formatFractional;
 
     return Padding(
       padding: const EdgeInsets.all(MedSpacing.xl2),
