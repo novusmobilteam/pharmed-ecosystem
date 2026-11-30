@@ -4,13 +4,17 @@ import 'package:pharmed_core/pharmed_core.dart';
 class PrescriptionTemplateItemMapper {
   const PrescriptionTemplateItemMapper();
 
+  /// Ölçü birimli ilaçta backend dozu ml tutar; entity ölçü birimi adedi
+  /// taşır — reçete kalemiyle aynı kural (#301).
   PrescriptionTemplateItem toEntity(PrescriptionTemplateItemDto dto) {
+    final medicine = dto.medicine?.toEntity();
+    final dose = dto.dosePiece;
     return PrescriptionTemplateItem(
       id: dto.id,
       templateId: dto.templateId,
       medicineId: dto.medicineId,
-      medicine: dto.medicine?.toEntity(),
-      dosePiece: dto.dosePiece,
+      medicine: medicine,
+      dosePiece: dose == null ? null : (medicine?.prescriptionUnitsOf(dose) ?? dose),
       times: dto.times,
       requestType: RequestType.fromId(dto.requestTypeId),
       firstDoseEmergency: dto.firstDoseEmergency,
@@ -21,12 +25,12 @@ class PrescriptionTemplateItemMapper {
   }
 
   PrescriptionTemplateItemDto toDto(PrescriptionTemplateItem entity) {
-    print(entity.times);
+    final dose = entity.dosePiece;
     return PrescriptionTemplateItemDto(
       id: entity.id,
       templateId: entity.templateId,
       medicineId: entity.medicineId,
-      dosePiece: entity.dosePiece,
+      dosePiece: dose == null ? null : (entity.medicine?.prescriptionAmountOf(dose) ?? dose),
       times: entity.times,
       requestTypeId: entity.requestType?.id,
       firstDoseEmergency: entity.firstDoseEmergency,

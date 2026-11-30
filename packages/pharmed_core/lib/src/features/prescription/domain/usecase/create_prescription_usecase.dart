@@ -10,7 +10,8 @@
 //   - medicine.isMeasureUnit = false (Adet bazlı) VE dosePiece > 1
 //     → dosePiece kadar kopya üret, her birinin dosePiece'i = 1
 //   - medicine.isMeasureUnit = true → dokunma, olduğu gibi gönder
-//     (dosePiece = ölçü birimi adedi, ör. 100 ml ölçüde 1; SWREQ-CORE-MED-RX-001)
+//     (dosePiece = ölçü birimi adedi, ör. 20 ml ölçüde 2; SWREQ-CORE-MED-RX-001).
+//     PrescriptionItemMapper backend'e ml olarak yazar (2 → 40 ml) (#301).
 //   - times listesi her kopyaya aynen aktarılır
 //
 // Sınıf: Class B

@@ -165,11 +165,13 @@ extension MedicineDoseConfig on Medicine {
   // Reçete dozu
   // ---------------------------------------------------------------------------
   //
-  // [SWREQ-CORE-MED-RX-001] Reçete kalemindeki `dosePiece` her zaman ADET'tir:
+  // [SWREQ-CORE-MED-RX-001] Reçete kalemindeki `dosePiece` domain'de her zaman ADET'tir:
   //  • Ölçü birimsiz ilaç / sarf → kaç adet
   //  • Ölçü birimli ilaç (isMeasureUnit) → kaç ölçü birimi (doseMeasureUnit)
-  //    Örn: ölçü birimi 100 ml, reçetede 100 ml isteniyorsa dosePiece = 1.
-  // Backend'e de bu adet değeri gider; ml'ye çevrim yapılmaz.
+  //    Örn: ölçü birimi 20 ml, reçetede 40 ml isteniyorsa dosePiece = 2.
+  // Backend ise ölçü birimli ilaçta ml tutar (40) — alım/fire ile aynı birim
+  // (#301). Çevrim reçete mapper'larında: [prescriptionUnitsOf] /
+  // [prescriptionAmountOf].
 
   /// Reçete dozunun birim etiketi.
   /// Ölçü birimli ilaçta "Adet × 100 ml", değilse "Adet".
@@ -219,6 +221,16 @@ extension MedicineDoseConfig on Medicine {
     final self = this;
     if (self is Drug && hasPrescriptionMeasure) return _roundQuantity((dosePiece * self.doseMeasureUnit!).toDouble());
     return toBackendQuantity(dosePiece);
+  }
+
+  /// [prescriptionAmountOf]'ın tersi: backend'in reçete dozunu (ölçü birimli
+  /// ilaçta ml) ölçü birimi adedine çevirir — 40 ml, 20 ml ölçü → 2. Reçete
+  /// mapper'ları okurken kullanır (#301).
+  double prescriptionUnitsOf(num? amount) {
+    final v = (amount ?? 0).toDouble();
+    final self = this;
+    if (self is Drug && hasPrescriptionMeasure) return _roundQuantity(v / self.doseMeasureUnit!);
+    return fromBackendQuantity(v);
   }
 
   /// Reçete dozunun stok adedi karşılığı: 2 × 20 ml, şişe 100 ml → 0,4.

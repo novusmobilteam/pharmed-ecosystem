@@ -183,8 +183,8 @@ class GetIntakeItemsUseCase {
       );
 
       final medicine = task.medicine;
-      // Reçete dozu her zaman ADET (ölçü birimli ilaçta ölçü birimi adedi) —
-      // çevrim yapılmaz (SWREQ-CORE-MED-RX-001).
+      // Reçete dozu domain'de her zaman ADET (ölçü birimli ilaçta ölçü birimi
+      // adedi) — backend'in ml değeri mapper'da çevrildi (SWREQ-CORE-MED-RX-001, #301).
       final prescribed = task.dosePiece.toDouble();
       final pieces = prescribed;
 
