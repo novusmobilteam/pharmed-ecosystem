@@ -12,10 +12,10 @@ class MedDrugActivityCard extends StatelessWidget {
   final bool maskPatient;
 
   String _doseText(BuildContext context) {
-    final piece = movement.quantity?.formatFractional ?? '-';
-    final unit =
-        movement.prescriptionItem?.medicine?.operationUnitLocalized(context) ?? context.l10n.common_defaultUnitFallback;
-    return '$piece $unit';
+    // Hareket miktarı backend'in ham değeri — ölçü birimli ilaçta ml (#301).
+    final medicine = movement.prescriptionItem?.medicine;
+    if (medicine != null) return medicine.dispensedQuantityLabel(movement.quantity);
+    return '${movement.quantity?.formatFractional ?? '-'} ${context.l10n.common_defaultUnitFallback}';
   }
 
   String get _medicine => movement.prescriptionItem?.medicine?.name ?? '-';

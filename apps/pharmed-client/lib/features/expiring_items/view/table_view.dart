@@ -37,6 +37,6 @@ List<TableColumnDef<CabinStock>> _buildColumnDefs(BuildContext context) => [
   TableColumnDef(title: context.l10n.expiredItems_table_locationColumn, displayValue: (item) => item.position),
   TableColumnDef(
     title: context.l10n.expiredItems_table_quantityColumn,
-    displayValue: (item) => '${item.quantity.formatFractional} ${item.medicine?.pieceUnitLabel ?? ''}',
+    displayValue: (item) => item.medicine?.stockLabel(item.quantity) ?? item.quantity.formatFractional,
   ),
 ];

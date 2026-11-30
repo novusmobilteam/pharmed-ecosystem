@@ -56,7 +56,7 @@ List<TableColumnDef<AuthorizationBreakdown>> _buildColumnDefs(BuildContext conte
   TableColumnDef(
     title: context.l10n.tableCore_authorizationBreakdownQuantityColumn,
     numeric: true,
-    displayValue: (item) => '${item.quantity.formatFractional} ${item.medicine?.pieceUnitLabel ?? ''}',
+    displayValue: (item) => item.medicine?.backendQuantityLabel(item.quantity) ?? item.quantity.formatFractional,
     sortValue: (item) => item.quantity,
   ),
   TableColumnDef(

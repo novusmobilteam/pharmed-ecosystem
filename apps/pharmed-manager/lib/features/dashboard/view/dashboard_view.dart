@@ -211,11 +211,10 @@ class _OutOfCabinRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unit = item.medicine?.pieceUnitLabel ?? '';
     final details = <String>[
       if (item.patientFullName != null) item.patientFullName!,
       if (item.protocolNo != null) item.protocolNo!,
-      if (item.quantity != null) '${item.quantity.formatFractional} $unit'.trim(),
+      if (item.quantity != null) item.medicine?.backendQuantityLabel(item.quantity) ?? item.quantity.formatFractional,
       if (item.orderDate != null) item.orderDate!.formattedDateTime,
     ];
 
@@ -425,7 +424,6 @@ class _ExpiredStockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unit = stock.medicine?.pieceUnitLabel ?? '';
     final location = [
       stock.assignment?.cabin?.name,
       [stock.shelfNo, stock.corpartmentNo].whereType<Object>().join('/'),
@@ -471,7 +469,7 @@ class _ExpiredStockCard extends StatelessWidget {
           const SizedBox(height: 6),
           MedInfoRow(
             label: context.l10n.dashboard_expiredStockQuantityLabel,
-            value: '${stock.quantity.formatFractional} $unit'.trim(),
+            value: stock.medicine?.stockLabel(stock.quantity) ?? stock.quantity.formatFractional,
           ),
           const SizedBox(height: 6),
           MedInfoRow(

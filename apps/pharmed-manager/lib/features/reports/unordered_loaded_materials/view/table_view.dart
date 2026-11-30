@@ -59,7 +59,7 @@ List<TableColumnDef<UnorderedLoadedMaterial>> _buildColumnDefs(BuildContext cont
   TableColumnDef(
     title: context.l10n.tableCore_unorderedLoadedMaterialQuantityColumn,
     numeric: true,
-    displayValue: (item) => '${item.quantity.formatFractional} ${item.medicine?.pieceUnitLabel ?? ''}',
+    displayValue: (item) => item.medicine?.backendQuantityLabel(item.quantity) ?? item.quantity.formatFractional,
     sortValue: (item) => item.quantity,
   ),
 ];

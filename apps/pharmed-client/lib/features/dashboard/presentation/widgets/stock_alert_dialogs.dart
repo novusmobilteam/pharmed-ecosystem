@@ -58,7 +58,6 @@ class _ExpiringStockRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unit = stock.medicine?.pieceUnitLabel ?? '';
     final location = [
       stock.assignment?.cabin?.name,
       [stock.shelfNo, stock.corpartmentNo].whereType<Object>().join('/'),
@@ -68,7 +67,7 @@ class _ExpiringStockRow extends StatelessWidget {
       title: stock.medicine?.name ?? '—',
       details: [
         if (location.isNotEmpty) location,
-        '${stock.quantity.formatFractional} $unit'.trim(),
+        stock.medicine?.stockLabel(stock.quantity) ?? stock.quantity.formatFractional,
         if (stock.miadDate != null) stock.miadDate!.formattedDate,
       ],
       trailing: MedRemainingDayChip(days: stock.remainingDay ?? 0),
@@ -114,14 +113,13 @@ class _OrderedNotLoadedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unit = item.medicine?.pieceUnitLabel ?? '';
 
     return _AlertRowShell(
       title: item.materialName ?? item.medicine?.name ?? '—',
       details: [
         if (item.patientFullName != null) item.patientFullName!,
         if (item.protocolNo != null) item.protocolNo!,
-        if (item.quantity != null) '${item.quantity.formatFractional} $unit'.trim(),
+        if (item.quantity != null) item.medicine?.backendQuantityLabel(item.quantity) ?? item.quantity.formatFractional,
         if (item.orderDate != null) item.orderDate!.formattedDateTime,
       ],
       trailing: item.serviceName == null

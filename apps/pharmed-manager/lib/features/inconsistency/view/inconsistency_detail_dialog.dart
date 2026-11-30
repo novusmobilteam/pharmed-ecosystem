@@ -52,13 +52,13 @@ class InconsistencyDetailDialog extends StatelessWidget {
                         _DetailRow(
                           label: l10n.inconsistency_quantityLabel,
                           value:
-                              '${inconsistency.quantity?.formatFractional} ${inconsistency.medicine?.operationUnitLocalized(context)}',
+                              inconsistency.medicine?.backendQuantityLabel(inconsistency.quantity) ?? inconsistency.quantity.formatFractional,
                           valueColor: MedColors.red,
                         ),
                         _DetailRow(
                           label: l10n.inconsistency_requiredQuantityLabel,
                           value:
-                              '${inconsistency.requiredQuantity?.formatFractional} ${inconsistency.medicine?.operationUnitLocalized(context)}',
+                              inconsistency.medicine?.backendQuantityLabel(inconsistency.requiredQuantity) ?? inconsistency.requiredQuantity.formatFractional,
                         ),
                         _DetailRow(label: l10n.inconsistency_miadDateLabel, value: _formatDate(inconsistency.miadDate)),
                         _DetailRow(label: l10n.inconsistency_shelfLabel, value: inconsistency.shelfNo?.toString()),

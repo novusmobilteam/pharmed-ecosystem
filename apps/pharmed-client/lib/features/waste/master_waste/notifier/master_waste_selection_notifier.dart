@@ -222,7 +222,9 @@ class MasterWasteNotifier extends ChangeNotifier with ApiRequestMixin, WitnessMi
         receiptLines.add(
           OperationReceiptLine(
             medicineName: item.medicine?.name ?? '—',
-            quantityLabel: receiptQuantityLabel(item.medicine, quantity),
+            // Reçete adedi → hacim: 2 × 20 ml → "40 ml" (#301).
+            quantityLabel: item.medicine?.dispensedQuantityLabel(item.medicine!.prescriptionAmountOf(quantity)) ??
+                receiptQuantityLabel(null, quantity),
             hospitalization: item.hospitalization,
             barcode: item.medicine?.barcode,
           ),

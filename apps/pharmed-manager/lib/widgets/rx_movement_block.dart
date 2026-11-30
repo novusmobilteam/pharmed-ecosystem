@@ -54,7 +54,9 @@ class _MovementGroup extends StatelessWidget {
 
   String _doseText(BuildContext context) {
     if (movement.quantity == null) return '-';
-    return '${movement.quantity!.formatFractional} ${medicine?.operationUnitLocalized(context) ?? context.l10n.common_defaultUnitFallback}';
+    // Hareket miktarı backend'in ham değeri — ölçü birimli ilaçta ml (#301).
+    return medicine?.dispensedQuantityLabel(movement.quantity) ??
+        '${movement.quantity!.formatFractional} ${context.l10n.common_defaultUnitFallback}';
   }
 
   @override

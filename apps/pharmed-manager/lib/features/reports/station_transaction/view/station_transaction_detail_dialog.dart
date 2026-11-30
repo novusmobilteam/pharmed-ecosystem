@@ -30,11 +30,11 @@ class StationTransactionDetailDialog extends StatelessWidget {
       (l10n.tableCore_stationTransactionCabinColumn, v(t.cabinName)),
       (
         l10n.tableCore_stationTransactionBeforeQuantityColumn,
-        v(t.beforeQuantity == null ? null : '${t.beforeQuantity.formatFractional} ${t.medicine?.pieceUnitLabel ?? ''}'),
+        v(t.beforeQuantity == null ? null : (t.medicine?.backendQuantityLabel(t.beforeQuantity) ?? t.beforeQuantity.formatFractional)),
       ),
       (
         l10n.tableCore_stationTransactionQuantityColumn,
-        v(t.quantity == null ? null : '${t.quantity.formatFractional} ${t.medicine?.pieceUnitLabel ?? ''}'),
+        v(t.quantity == null ? null : (t.medicine?.backendQuantityLabel(t.quantity) ?? t.quantity.formatFractional)),
       ),
       (l10n.tableCore_stationTransactionCodeColumn, v(t.code)),
       (l10n.tableCore_stationTransactionBarcodeColumn, v(t.barcode)),

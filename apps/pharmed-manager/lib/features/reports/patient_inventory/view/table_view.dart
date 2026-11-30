@@ -97,12 +97,12 @@ List<TableColumnDef<PrescriptionItem>> _buildColumnDefs(BuildContext context, Pa
   ),
   TableColumnDef<PrescriptionItem>(
     title: context.l10n.patientInventory_table_requestedQuantityColumn,
-    displayValue: (i) => '${i.dosePiece.formatFractional} ${i.medicine?.pieceUnitLabel ?? ''}',
+    displayValue: (i) => i.medicine?.prescriptionDoseText(context, i.dosePiece) ?? i.dosePiece.formatFractional,
     sortValue: (i) => i.dosePiece,
   ),
   TableColumnDef<PrescriptionItem>(
     title: context.l10n.patientInventory_table_processedQuantityColumn,
-    displayValue: (i) => '${(i.lastMovement?.quantity).formatFractional} ${i.medicine?.pieceUnitLabel ?? ''}',
+    displayValue: (i) => i.medicine?.backendQuantityLabel(i.lastMovement?.quantity) ?? (i.lastMovement?.quantity).formatFractional,
     sortValue: (i) => i.lastMovement?.quantity,
   ),
   TableColumnDef<PrescriptionItem>(

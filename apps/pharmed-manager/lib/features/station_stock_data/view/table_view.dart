@@ -43,7 +43,7 @@ List<TableColumnDef<MedicineAssignment>> _buildColumnDefs(BuildContext context) 
 
   return [
     TableColumnDef(title: l10n.stationStock_drugColumn, displayValue: (item) => item.medicine?.name),
-    TableColumnDef(title: l10n.stationStock_stockColumn, displayValue: (item) => item.quantityLabel(item.currentStock)),
+    TableColumnDef(title: l10n.stationStock_stockColumn, displayValue: (item) => item.totalQuantityLabel),
     TableColumnDef(
       title: l10n.stationStock_fillRateColumn,
       displayValue: (item) {
