@@ -21,7 +21,7 @@ _ItemStatus _itemStatusFor(PrescriptionItem item, MobileRefillReady ready) {
   final isRfid = item.medicine is Drug && (item.medicine as Drug).isRfidEnable && item.rfidTag != null;
   if (!isRfid) return _ItemStatus.nonRfid;
 
-  final epc = item.rfidTag!;
+  final epc = normalizeEpc(item.rfidTag!);
 
   if (ready.placedEpcs.contains(epc)) return _ItemStatus.placed;
   return _ItemStatus.awaiting;

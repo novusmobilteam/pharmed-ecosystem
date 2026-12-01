@@ -30,6 +30,10 @@ sealed class MobileRefillState {
   const MobileRefillState();
 }
 
+
+/// Etiket kodunu okuyucunun verdiği biçime getirir: boşluk/ayraç yok, büyük harf.
+String normalizeEpc(String epc) => epc.replaceAll(RegExp(r'[^0-9A-Fa-f]'), '').toUpperCase();
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Geçici / sahne state'leri
 // ─────────────────────────────────────────────────────────────────────────────
@@ -221,7 +225,10 @@ final class MobileRefillReady extends MobileRefillState {
 
   /// Seçili RFID'li ilaçların beklenen etiketleri — bu işlemde kabine
   /// yerleştirilmesi gereken tag'ler. Seçimden türetilir (tek kaynak-doğruluk).
-  Set<String> get expectedEpcs => _selectedRfidItems.map((i) => i.rfidTag!).toSet();
+  ///
+  /// Okuyucu EPC'yi boşluksuz büyük harf hex verir; kayıtlı etiket farklı
+  /// biçimde (küçük harf, boşluk) tutulmuşsa da eşleşsin diye normalize edilir.
+  Set<String> get expectedEpcs => _selectedRfidItems.map((i) => normalizeEpc(i.rfidTag!)).toSet();
 
   /// Kullanıcının seçtiği ilaçlara denk gelmeyen, fazladan/yanlış yerleştirilmiş
   /// etiketler. Boş değilse complete blokeli — kullanıcı çekmeceyi tekrar açıp

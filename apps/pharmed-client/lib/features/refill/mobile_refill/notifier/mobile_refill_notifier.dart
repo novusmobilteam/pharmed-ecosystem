@@ -384,7 +384,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     final expectedResult = await _getCabinExpectedEpcs.call(ready.cabinId);
     String? errorMessage;
     expectedResult.when(
-      ok: (value) => _expectedMap = {for (final e in value) (e.rfidTag ?? ''): e},
+      ok: (value) => _expectedMap = {for (final e in value) normalizeEpc(e.rfidTag ?? ''): e},
       error: (e) => errorMessage = e.message,
     );
 
@@ -393,13 +393,43 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
       return;
     }
 
-    // İlk snapshot → baseline (bir kez, sabit)
+    // İlk snapshot → baseline
     final observed = await _drawer.snapshot();
-    final after = state;
-    final afterReady = current.readyContext;
-    if (afterReady == null) return;
 
-    state = _withReady(after, afterReady.copyWith(baselineCompleted: true, baselineEpcs: observed));
+    // Race guard: snapshot beklenirken iptal/hata olmuş olabilir → güncel state'e yaz.
+    final after = state;
+    final afterReady = after.readyContext;
+    if (afterReady == null || after is MobileRefillError || after is MobileRefillFatalError) return;
+
+    // Dolum hedefi (seçili ilaçların) etiketleri baseline anında zaten okunuyorsa
+    // bunlar kabin stoğu DEĞİL, yerleştirilmekte olan dolum etiketleridir: kullanıcı
+    // ilaçları çekmece açılırken elinde tutuyor ya da hemen koyuyor olabilir.
+    // Baseline'a yazılırsa bir daha asla "yerleştirildi" sayılmaz ve dolum
+    // tamamlanamaz. Bu yüzden placedEpcs'e alınır, baseline'dan düşülür.
+    final expected = afterReady.expectedEpcs;
+    final placedAtBaseline = observed.intersection(expected);
+    final baseline = observed.difference(expected).difference(afterReady.placedEpcs);
+
+    MedLogger.info(
+      unit: 'MobileRefillNotifier',
+      swreq: 'SWREQ-CLI-REFILL-006',
+      message: 'Dolum baseline tamamlandı',
+      context: {
+        'expectedEpcs': expected.toList(),
+        'observedEpcs': observed.toList(),
+        'placedAtBaseline': placedAtBaseline.toList(),
+        'baselineEpcs': baseline.toList(),
+      },
+    );
+
+    state = _withReady(
+      after,
+      afterReady.copyWith(
+        baselineCompleted: true,
+        baselineEpcs: baseline,
+        placedEpcs: {...afterReady.placedEpcs, ...placedAtBaseline},
+      ),
+    );
   }
 
   /// ClosedEarly / Error → "İptal". Kayıt YOK. İşlemi bitirir, dialog kapanır.
@@ -594,6 +624,17 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
 
     // Baseline'da olmayan yeni tag → yerleştirme (dedup: set zaten idempotent)
     if (ready.placedEpcs.contains(epc)) return;
+    final isExpected = ready.expectedEpcs.contains(epc);
+    MedLogger.info(
+      unit: 'MobileRefillNotifier',
+      swreq: 'SWREQ-CLI-REFILL-007',
+      message: isExpected ? 'Dolum etiketi yerleştirildi' : 'Seçili ilaçlara ait olmayan etiket okundu',
+      context: {
+        'epc': epc,
+        'placed': ready.rfidReadCount + (isExpected ? 1 : 0),
+        'expected': ready.rfidExpectedCount,
+      },
+    );
     state = _withReady(current, ready.copyWith(placedEpcs: {...ready.placedEpcs, epc}));
   }
 
