@@ -2094,6 +2094,27 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sélectionner un responsable d\'entrepôt';
 
   @override
+  String get stationSetup_branch_createdSuccessMessage => 'Spécialité créée avec succès';
+
+  @override
+  String get stationSetup_branch_updatedSuccessMessage => 'Spécialité mise à jour avec succès';
+
+  @override
+  String get stationSetup_branch_formTitleNew => 'Nouvelle spécialité';
+
+  @override
+  String get stationSetup_branch_formTitleEdit => 'Modifier la spécialité';
+
+  @override
+  String get stationSetup_branch_formSubtitleNew => 'Renseignez les informations de la spécialité';
+
+  @override
+  String get stationSetup_branch_formSubtitleEdit => 'Mettez à jour les informations de la spécialité';
+
+  @override
+  String get stationSetup_branch_nameLabel => 'Nom de la spécialité';
+
+  @override
   String get stationSetup_screen_stationTabTitle => 'Définition de la station';
 
   @override
@@ -2102,6 +2123,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get stationSetup_screen_warehouseTabTitle =>
       'Définition de l\'entrepôt';
+
+  @override
+  String get stationSetup_screen_branchTabTitle => 'Définition des spécialités';
 
   @override
   String get stationSetup_screen_setupWizardButton =>
@@ -4715,6 +4739,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tableCore_warehouseManagerColumn => 'Responsable de l\'entrepôt';
+
+  @override
+  String get tableCore_branchNameColumn => 'Nom de la spécialité';
 
   @override
   String get tableCore_dosageFormBranchColumn => 'Nom de la spécialité';

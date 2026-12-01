@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../core/core.dart';
 import '../../../../widgets/side_panel.dart';
+import '../parts/branch/notifier/branch_notifier.dart';
+import '../parts/branch/view/branch_form_panel.dart';
+import '../parts/branch/view/branch_table_view.dart';
 import '../parts/service/view/service_form_panel.dart';
 import '../notifier/station_setup_notifier.dart';
 import '../parts/station/view/station_form_panel.dart';
@@ -37,6 +40,10 @@ class StationSetupScreen extends StatelessWidget {
           create: (_) =>
               ServiceNotifier(getServicesUseCase: context.read(), deleteServiceUseCase: context.read())..fetch(),
         ),
+        ChangeNotifierProvider(
+          create: (_) =>
+              BranchNotifier(getBranchesUseCase: context.read(), deleteBranchUseCase: context.read())..fetch(),
+        ),
       ],
       child: Consumer<StationSetupNotifier>(
         builder: (context, notifier, _) {
@@ -44,11 +51,13 @@ class StationSetupScreen extends StatelessWidget {
             context.l10n.stationSetup_screen_stationTabTitle,
             context.l10n.stationSetup_screen_serviceTabTitle,
             context.l10n.stationSetup_screen_warehouseTabTitle,
+            context.l10n.stationSetup_screen_branchTabTitle,
           ];
           final onAddLabels = [
             context.l10n.stationSetup_station_formTitleNew,
             context.l10n.stationSetup_service_formTitleNew,
             context.l10n.stationSetup_warehouse_formTitleNew,
+            context.l10n.stationSetup_branch_formTitleNew,
           ];
           return MedResponsiveLayout(
             mobile: const MedMobileLayout(),
@@ -72,13 +81,14 @@ class StationSetupScreen extends StatelessWidget {
                   StationPanelType.station => StationFormPanel(),
                   StationPanelType.service => ServiceFormPanel(),
                   StationPanelType.warehouse => WarehouseFormPanel(),
+                  StationPanelType.branch => BranchFormPanel(),
                   null => const SizedBox.shrink(),
                 },
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      width: 500,
+                      width: 660,
                       child: MedSegmentedButton(
                         selectedIndex: notifier.activeIndex,
                         onChanged: (index) => notifier.activeIndex = index,
@@ -89,7 +99,7 @@ class StationSetupScreen extends StatelessWidget {
                     Expanded(
                       child: IndexedStack(
                         index: notifier.activeIndex,
-                        children: [StationTableView(), ServiceTableView(), WarehouseTableView()],
+                        children: [StationTableView(), ServiceTableView(), WarehouseTableView(), BranchTableView()],
                       ),
                     ),
                   ],
@@ -112,6 +122,8 @@ void _onAdd(BuildContext context, int index) {
       notifier.openServicePanel();
     case 2:
       notifier.openWarehousePanel();
+    case 3:
+      notifier.openBranchPanel();
   }
 }
 

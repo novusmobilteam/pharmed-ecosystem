@@ -2055,6 +2055,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select Warehouse Manager';
 
   @override
+  String get stationSetup_branch_createdSuccessMessage => 'Branch created successfully';
+
+  @override
+  String get stationSetup_branch_updatedSuccessMessage => 'Branch updated successfully';
+
+  @override
+  String get stationSetup_branch_formTitleNew => 'New Branch';
+
+  @override
+  String get stationSetup_branch_formTitleEdit => 'Edit Branch';
+
+  @override
+  String get stationSetup_branch_formSubtitleNew => 'Fill in the branch details';
+
+  @override
+  String get stationSetup_branch_formSubtitleEdit => 'Update the branch details';
+
+  @override
+  String get stationSetup_branch_nameLabel => 'Branch Name';
+
+  @override
   String get stationSetup_screen_stationTabTitle => 'Station Definition';
 
   @override
@@ -2062,6 +2083,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stationSetup_screen_warehouseTabTitle => 'Warehouse Definition';
+
+  @override
+  String get stationSetup_screen_branchTabTitle => 'Branch Definition';
 
   @override
   String get stationSetup_screen_setupWizardButton => 'Setup Wizard';
@@ -4595,6 +4619,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tableCore_warehouseManagerColumn => 'Warehouse Manager';
+
+  @override
+  String get tableCore_branchNameColumn => 'Branch Name';
 
   @override
   String get tableCore_dosageFormBranchColumn => 'Branch Name';

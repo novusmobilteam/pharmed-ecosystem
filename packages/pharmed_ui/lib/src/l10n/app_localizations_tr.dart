@@ -2045,6 +2045,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationSetup_warehouse_managerSelectTitle => 'Depo Sorumlusu Seç';
 
   @override
+  String get stationSetup_branch_createdSuccessMessage => 'Branş başarıyla oluşturuldu';
+
+  @override
+  String get stationSetup_branch_updatedSuccessMessage => 'Branş başarıyla güncellendi';
+
+  @override
+  String get stationSetup_branch_formTitleNew => 'Yeni Branş';
+
+  @override
+  String get stationSetup_branch_formTitleEdit => 'Branş Düzenle';
+
+  @override
+  String get stationSetup_branch_formSubtitleNew => 'Branş bilgilerini doldurun';
+
+  @override
+  String get stationSetup_branch_formSubtitleEdit => 'Branş bilgilerini güncelleyin';
+
+  @override
+  String get stationSetup_branch_nameLabel => 'Branş Adı';
+
+  @override
   String get stationSetup_screen_stationTabTitle => 'İstasyon Tanımlama';
 
   @override
@@ -2052,6 +2073,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stationSetup_screen_warehouseTabTitle => 'Depo Tanımlama';
+
+  @override
+  String get stationSetup_screen_branchTabTitle => 'Branş Tanımlama';
 
   @override
   String get stationSetup_screen_setupWizardButton => 'Kurulum Sihirbazı';
@@ -4542,6 +4566,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tableCore_warehouseManagerColumn => 'Depo Sorumlusu';
+
+  @override
+  String get tableCore_branchNameColumn => 'Branş Adı';
 
   @override
   String get tableCore_dosageFormBranchColumn => 'Branş Adı';
