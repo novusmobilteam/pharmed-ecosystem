@@ -1,0 +1,6 @@
+# PharMed Log Paneli ayarları
+# Satır başında # olan satırlar açıklamadır. Değiştirdikten sonra paneli yeniden başlatın.
+# Sunucu adresi burada değil, panelin giriş ekranında girilir.
+
+# Panelin bu bilgisayarda açılacağı port. Tarayıcıda http://127.0.0.1:PORT
+PORT=8080

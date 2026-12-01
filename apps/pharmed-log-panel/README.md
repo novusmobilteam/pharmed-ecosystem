@@ -24,6 +24,31 @@ Bu durumda panel açılışta **yönetici girişi** ister (`POST /api/Login/logi
 
 `dist/` klasörü herhangi bir statik sunucudan (IIS sanal dizini dahil) yayınlanabilir; yönlendirme hash tabanlı olduğu için sunucu tarafında ek ayar gerekmez. Backend farklı bir adreste olduğu için CORS'un panelin adresine açık olması gerekir (backend'in `OPTIONS` isteklerine 500 dönmemesi dahil, bkz. #283).
 
+## Taşınabilir paket (kapalı kurum ağları)
+
+Backend'e yalnızca kurum ağından erişilebiliyorsa (ör. `https://192.168.13.34:8443`) panel o ağdaki bir Windows bilgisayarda kurulum gerektirmeyen bir paketle çalışır: Node, IIS ya da internet gerekmez. Paket GitHub Actions'taki **Log Panel Package** iş akışıyla üretilir (Actions → *Log Panel Package* → *Run workflow*; release'te otomatik).
+
+```
+PharMed-LogPaneli/
+  baslat.bat     çift tıklanınca yerel sunucuyu başlatır, tarayıcıda http://127.0.0.1:8080 açılır
+  ayarlar.txt    PORT (varsayılan 8080)
+  caddy.exe      yerel sunucu (Caddy, tek exe, Apache 2.0)
+  Caddyfile      yerel sunucu ayarı (değiştirilmez)
+  www/           VITE_API_SAME_ORIGIN=true ile derlenmiş panel
+  BENIOKU.txt    kullanıcı için kurulum ve sorun giderme
+```
+
+Paketin kaynakları `paket/` klasöründedir (Windows satır sonları korunur, bkz. `paket/.gitattributes`).
+
+**Nasıl çalışır**
+
+- `VITE_API_SAME_ORIGIN=true` ile derlenen panelde sunucu adresi derlemeye gömülmez. Giriş ekranında **Sunucu adresi** alanı çıkar (`agena.novusyazilim.com`, `https://192.168.13.34:8443` …); şema yoksa https, port yoksa varsayılan port eklenir, `/api` atılır (`src/api/server.ts` → `normalizeServer`). Giriş başarılı olunca adres tarayıcıda hatırlanır; başka sunucuya geçmek için çıkış yapılır.
+- İstekler panelin kendi adresine (`/api/...`) gider, hedef `X-PharMed-Server: https://host:port` başlığıyla bildirilir. Caddy bu başlığı doğrulayıp isteği o sunucuya iletir (`Origin`/`Referer` kaldırılır). Tarayıcı aynı kaynakla konuştuğu için backend'de CORS gerekmez.
+- Sertifika doğrulaması **açıktır**; Caddy Windows'un güvenilen kök sertifikalarını kullanır. Sunucu sertifikası güvenilir değilse, adı çözülemezse ya da sunucuya ulaşılamazsa Caddy `502` + `X-PharMed-Proxy-Error` döner, panel giriş ekranında anlaşılır mesaj gösterir. IP ile bağlanılıyorsa sertifikanın SAN alanında o IP bulunmalıdır.
+- Caddy yalnızca `127.0.0.1` dinler; özel başlık zorunlu olduğu için başka bir web sitesi yerel sunucuyu tarayıcı üzerinden kullanamaz. `baslat.bat` sistem proxy ortam değişkenlerini (`HTTP(S)_PROXY`) temizler; backend client/manager gibi doğrudan aranır.
+
+**Yerelde paketi denemek** (Windows): `$env:VITE_API_SAME_ORIGIN="true"; npm run build`, ardından `dist/` → `paket/www/` olarak kopyalanır, [Caddy'nin Windows sürümü](https://github.com/caddyserver/caddy/releases) `paket/caddy.exe` olarak eklenir ve `baslat.bat` çalıştırılır (`www/` ve `caddy.exe` commit edilmez).
+
 ## Kullanılan servisler
 
 | Servis | Panelde |

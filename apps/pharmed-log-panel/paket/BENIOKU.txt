@@ -1,0 +1,38 @@
+PharMed Log Paneli — taşınabilir paket
+=====================================
+
+Kurulum gerekmez: Node.js, IIS ya da internet bağlantısı gerekmez.
+
+Kullanım
+  1. Klasörü bilgisayarda bir yere kopyalayın (ör. C:\PharMed\LogPaneli).
+  2. baslat.bat dosyasına çift tıklayın. Tarayıcı http://127.0.0.1:8080 adresinde açılır.
+  3. Giriş ekranında sunucu adresini girin, yönetici hesabıyla giriş yapın.
+       agena.novusyazilim.com
+       https://192.168.13.34:8443
+     Şema yazılmazsa https kabul edilir. Sonuna /api yazmayın. Son girilen adres hatırlanır;
+     başka bir sunucuya geçmek için panelden "Çıkış" yapıp yeni adresi girin.
+
+  Siyah pencere açık kaldığı sürece panel çalışır; kapatınca panel de kapanır.
+  Panel yalnızca bu bilgisayardan açılabilir (http://127.0.0.1:8080).
+
+Sunucu sertifikası
+  Panel, sunucunun HTTPS sertifikasını doğrular (client ve manager gibi). Sertifika bu
+  bilgisayarda güvenilir değilse girişte "sertifikası bu bilgisayarda güvenilir değil"
+  mesajı çıkar. Çözüm: sunucunun sertifikasını (.crt / .cer) Windows'a güvenilir kök olarak
+  ekleyin ve paneli yeniden başlatın:
+    - Sertifikaya çift tıklayın → Sertifika Yükle → Yerel Makine →
+      "Tüm sertifikaları aşağıdaki depolama alanına yerleştir" → Güvenilen Kök Sertifika
+      Yetkilileri → Son
+    - ya da yönetici olarak açılmış komut isteminde:  certutil -addstore Root sunucu.crt
+  IP adresiyle bağlanılıyorsa sertifikanın SAN alanında o IP bulunmalıdır (ör. 192.168.13.34);
+  yoksa sertifika eklense bile doğrulama başarısız olur — sertifika backend ekibinden istenir.
+  Client/manager bu bilgisayarda aynı sunucuya bağlanabiliyorsa sertifika zaten eklidir.
+
+Sorun giderme
+  - "address already in use": 8080 portu dolu. ayarlar.txt'de PORT'u değiştirin (ör. 8090).
+  - "sunucusuna ulaşılamadı": adresi/portu kontrol edin; bu bilgisayardan erişimi deneyin:
+      PowerShell> Test-NetConnection 192.168.13.34 -Port 8443
+  - "adı çözülemedi": alan adı bu ağda tanınmıyor; IP adresiyle deneyin.
+  - Windows "Bilinmeyen yayımcı" uyarısı verirse "Ek bilgi" → "Yine de çalıştır".
+
+caddy.exe açık kaynaklı Caddy web sunucusudur (Apache 2.0 lisansı, https://caddyserver.com).

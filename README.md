@@ -264,7 +264,24 @@ Aynı dal ve uygulama için yeni bir çalıştırma başlarsa eskisi iptal edili
     6. `build/windows/x64/runner/Release/` zip'lenir. Ad: `<uygulama>-<YYYYMMDD-HHMM>-<etiket ya da dal-commit>-<flavor>[-pc|-kabin]-windows.zip` (saat Türkiye saati).
     7. Zip artifact olarak, release'te ayrıca release'e yüklenir.
 
-CI'da şu an test, analiz, macOS build'i ve log paneli build'i **yoktur**; bunlar yerelde çalıştırılır.
+### Log Panel Package (`.github/workflows/log-panel-package.yml`)
+
+Log panelinin kapalı kurum ağları için taşınabilir Windows paketini üretir (bkz. [Log paneli](#log-paneli)).
+
+**Tetikleme**
+
+- **Elle:** Actions → *Log Panel Package* → *Run workflow* → branch.
+- **PR:** log panelini (`apps/pharmed-log-panel/**`) ya da iş akışını değiştiren PR'larda paket derlenir; run'ın artifact'ından indirilebilir.
+- **Release:** *Publish release* edildiğinde paket release'e de eklenir.
+
+**Adımlar** (Ubuntu)
+
+1. Node 22 ile `npm ci`, `VITE_API_SAME_ORIGIN=true npm run build`.
+2. Caddy'nin Windows sürümü (`CADDY_VERSION`, iş akışında sabit) GitHub release'inden indirilir, release'in checksums dosyasıyla SHA-512 doğrulanır.
+3. `PharMed-LogPaneli/` klasörü: `www/` (derlenmiş panel), `caddy.exe`, `apps/pharmed-log-panel/paket/` içeriği (`baslat.bat`, `Caddyfile`, `ayarlar.txt`, `BENIOKU.txt`), `SURUM.txt`, `CADDY-LICENSE.txt`.
+4. Zip adı: `pharmed-log-panel-<YYYYMMDD-HHMM>-<etiket ya da dal-commit>-windows.zip`; artifact olarak, release'te ayrıca release'e yüklenir.
+
+CI'da şu an test, analiz ve macOS build'i **yoktur**; bunlar yerelde çalıştırılır.
 
 ## Log paneli
 
@@ -278,6 +295,8 @@ VITE_API_BASE_URL=https://agena.novusyazilim.com npm run build    # gerçek back
 ```
 
 `VITE_API_BASE_URL` verilmezse panel sahte veriyle çalışır; verilirse yönetici girişi ister (`/api/Login/login`) ve `FrontendLog` / `BackendLog` servislerinden okur. Değer `/api` olmadan sunucu kökü olmalı. `npm run dev` istekleri Vite proxy ile backend'e iletir, bu yüzden geliştirmede CORS gerekmez (`VITE_API_PROXY=false` ile kapatılır); yayınlanan `dist/` için backend'de CORS açık olmalı. `dist/` herhangi bir statik sunucudan (IIS sanal dizini dahil) yayınlanır; yönlendirme hash tabanlı olduğu için sunucuda ek ayar gerekmez. Ekranlar, kullanılan servisler ve teşhis kataloğu: `apps/pharmed-log-panel/README.md`.
+
+**Kapalı kurum ağı: taşınabilir paket.** Backend'e yalnızca kurum ağından erişilebiliyorsa panel, o ağdaki bir Windows bilgisayarda kurulumsuz çalışan paketle açılır. Paket [Log Panel Package](#log-panel-package-githubworkflowslog-panel-packageyml) iş akışıyla üretilir. Klasör kopyalanır, `baslat.bat` çalıştırılır, tarayıcıda `http://127.0.0.1:8080` açılır. Sunucu adresi (ör. `agena.novusyazilim.com`, `https://192.168.13.34:8443`) giriş ekranında girilir ve hatırlanır; derlemeye gömülmediği için aynı paket her kurumda kullanılır. Yanındaki yerel sunucu (Caddy) istekleri seçilen backend'e iletir: backend'de CORS gerekmez, sertifika doğrulaması açıktır (sertifika Windows'ta güvenilir olmalı, client/manager'daki gibi). Ayrıntılar: `apps/pharmed-log-panel/README.md` → *Taşınabilir paket*.
 
 ## Cihazdaki loglar
 

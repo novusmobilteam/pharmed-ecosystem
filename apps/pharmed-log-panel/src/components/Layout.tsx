@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { api, API_BASE_URL } from '../api';
+import { api, API_BASE_URL, API_SAME_ORIGIN } from '../api';
+import { getServer, serverLabel } from '../api/server';
 import { logout, useSession } from '../auth';
 import { RANGES, rangeOf } from '../format';
 import { href, updateParams, type Route } from '../router';
@@ -47,7 +48,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
           ) : (
             <>
               <p>
-                <strong>Canlı veri</strong> — {API_BASE_URL?.replace(/^https?:\/\//, '')}
+                <strong>Canlı veri</strong> — {API_SAME_ORIGIN ? serverLabel(getServer()) : API_BASE_URL?.replace(/^https?:\/\//, '')}
               </p>
               {session && (
                 <p className="side-user">

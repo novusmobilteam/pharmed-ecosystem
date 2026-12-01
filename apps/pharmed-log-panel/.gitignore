@@ -1,3 +1,5 @@
 node_modules
 dist
 *.local
+paket/www
+paket/caddy.exe
