@@ -31,6 +31,8 @@ class CabinCubicEntryCard extends StatelessWidget {
     this.miadRequired = false,
     this.enabled = true,
     this.datePicker,
+    this.badgeText,
+    this.positionText,
   }) : assert((countLabel == null) == (onCountChanged == null), 'countLabel ve onCountChanged birlikte verilmeli'),
        assert(
          (secondaryLabel == null) == (onSecondaryChanged == null),
@@ -65,6 +67,13 @@ class CabinCubicEntryCard extends StatelessWidget {
   final bool enabled;
   final CabinDatePicker? datePicker;
 
+  /// Serum (#309): rozet ve konum metni hazır verilir — "Raf N · A-n" ve
+  /// gözlere bölünmüş avadanlıkta "Göz k/m". [badgeText] verilirse
+  /// [cellLabel]/[cellNumber]/[cellCount] yerine kullanılır; [positionText]
+  /// null ise konum satırı çizilmez.
+  final String? badgeText;
+  final String? positionText;
+
   @override
   Widget build(BuildContext context) {
     final count = target.cubicCount;
@@ -79,7 +88,10 @@ class CabinCubicEntryCard extends StatelessWidget {
             spacing: 16.0,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _CellStrip(label: cellLabel, number: cellNumber, count: cellCount),
+              _CellStrip(
+                badge: badgeText ?? context.l10n.cabinEntryCard_cellBadge(cellLabel),
+                position: badgeText != null ? positionText : context.l10n.cabinEntryCard_cellPosition(cellNumber, cellCount),
+              ),
               IntrinsicHeight(
                 child: Row(
                   spacing: 12.0,
@@ -127,11 +139,10 @@ String cubicCellLabel(int unitIndex, {int columns = 4}) {
 
 /// Hangi gözde işlem yapıldığı — ilaç adı başlıkta olduğu için yalnızca göz.
 class _CellStrip extends StatelessWidget {
-  const _CellStrip({required this.label, required this.number, required this.count});
+  const _CellStrip({required this.badge, this.position});
 
-  final String label;
-  final int number;
-  final int count;
+  final String badge;
+  final String? position;
 
   @override
   Widget build(BuildContext context) {
@@ -142,14 +153,12 @@ class _CellStrip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(color: MedColors.blue, borderRadius: MedRadius.smAll),
           child: Text(
-            context.l10n.cabinEntryCard_cellBadge(label),
+            badge,
             style: MedTextStyles.monoMd(color: Colors.white).copyWith(fontWeight: FontWeight.w700),
           ),
         ),
-        Text(
-          context.l10n.cabinEntryCard_cellPosition(number, count),
-          style: MedTextStyles.bodySm(color: MedColors.text3, weight: FontWeight.w600),
-        ),
+        if (position case final text?)
+          Text(text, style: MedTextStyles.bodySm(color: MedColors.text3, weight: FontWeight.w600)),
       ],
     );
   }

@@ -58,15 +58,7 @@ extension on _AssignmentEditPanel {
     if (cellId == null) return null;
     final location = state.groups.serumTrayLocation(cellId);
     if (location == null || location.tray.size.isOpenShelf) return null;
-    final compartmentNo = location.compartmentNo;
-    if (location.tray.hasCompartments && compartmentNo != null) {
-      return context.l10n.assignment_serumCompartmentTargetLabel(
-        '${location.shelf.orderNo}',
-        '${location.stepNo}',
-        '$compartmentNo',
-      );
-    }
-    return context.l10n.cabinOperation_serumTrayTitle(location.shelf.orderNo, location.stepNo);
+    return serumTargetTitle(context, location);
   }
 }
 

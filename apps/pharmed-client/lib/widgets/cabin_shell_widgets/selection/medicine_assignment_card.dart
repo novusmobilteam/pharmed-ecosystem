@@ -4,6 +4,8 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:pharmed_utils/pharmed_utils.dart';
 
+import 'serum_location_label.dart';
+
 /// Master kabin 'İlaç Dolum', 'İlaç Sayım', 'İlaç Boşaltma' ekranlarında, 'SelectionView'da
 /// kabine atanmış ilaçları kullanmak için gösterilen widget.
 
@@ -15,7 +17,11 @@ class MedicineAssignmentCard extends StatelessWidget {
     required this.assignment,
     this.isActive = true,
     this.extra = const [],
+    this.groups = const [],
   });
+
+  /// Kabin yerleşimi — serum atamasının konumu buradan çözülür (#309).
+  final List<DrawerGroup> groups;
 
   final MedicineAssignment assignment;
   final bool selected;
@@ -60,7 +66,8 @@ class MedicineAssignmentCard extends StatelessWidget {
         : assignment.cabinDrawerDetail?.firstWhereOrNull((c) => c.id == serumCellId)?.stepNo;
 
     String addressLabel = serumCellId != null
-        ? context.l10n.assignment_idle_serumLocationLabel(assignment.drawerUnit?.orderNo ?? 0, serumStepNo ?? 0)
+        ? serumAssignmentLocationLabel(context, groups, assignment) ??
+              context.l10n.assignment_idle_serumLocationLabel(assignment.drawerUnit?.orderNo ?? 0, serumStepNo ?? 0)
         : _isKubik
         ? context.l10n.refill_chip_drawerCell(_address, '${_cellNo ?? '-'}')
         : context.l10n.refill_chip_drawer(_address);

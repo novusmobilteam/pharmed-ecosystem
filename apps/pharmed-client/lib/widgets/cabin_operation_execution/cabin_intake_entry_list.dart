@@ -11,6 +11,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 import '../../core/mixins/mixins.dart';
+import '../cabin_shell_widgets/selection/serum_location_label.dart';
 import 'cabin_operation_execution.dart';
 
 class CabinIntakeEntryList extends StatelessWidget {
@@ -49,8 +50,15 @@ class CabinIntakeEntryList extends StatelessWidget {
     final visualUnits = kubikUnitsInVisualOrder(units);
     final unitIndex = visualUnits.indexWhere((u) => u.id == target.assignment.drawerUnit?.id);
 
+    // [#309] Serum avadanlığında rozet raf/avadanlık/göz başlığıdır.
+    final cellId = target.assignment.cabinDrawerDetailId;
+    final serum = drawerGroup != null && drawerGroup!.isSerum && cellId != null
+        ? drawerGroup!.serumTrayLocation(cellId)
+        : null;
+
     return _IntakeCell(
       label: unitIndex >= 0 ? cubicCellLabel(unitIndex) : '-',
+      serumLocation: serum,
       take: target.cubicSecondary,
       count: target.cubicCount,
       recorded: target.currentQuantity,
@@ -74,6 +82,7 @@ class CabinIntakeEntryList extends StatelessWidget {
 class _IntakeCell {
   const _IntakeCell({
     required this.label,
+    this.serumLocation,
     required this.take,
     required this.count,
     required this.recorded,
@@ -81,6 +90,9 @@ class _IntakeCell {
   });
 
   final String label;
+
+  /// Serum hedefinde yeri — verilirse rozet "Raf N · A-n[ · Göz k]" olur.
+  final SerumTrayLocation? serumLocation;
   final double take;
   final double? count;
   final double recorded;
@@ -115,7 +127,10 @@ class _IntakeCellCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(color: MedColors.blue, borderRadius: MedRadius.smAll),
                 child: Text(
-                  context.l10n.cabinEntryCard_cellBadge(cell.label),
+                  switch (cell.serumLocation) {
+                    final location? => serumTargetTitle(context, location),
+                    null => context.l10n.cabinEntryCard_cellBadge(cell.label),
+                  },
                   style: MedTextStyles.monoMd(color: Colors.white).copyWith(fontWeight: FontWeight.w700),
                 ),
               ),

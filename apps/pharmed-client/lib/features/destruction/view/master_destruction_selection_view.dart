@@ -117,6 +117,7 @@ class _AssignmentGrid extends StatelessWidget {
 
         return MedicineAssignmentCard(
           assignment: a,
+          groups: selection.scope.allGroups,
           selected: selection.isSelected(a),
           onTap: selection.canSelect(a) ? () => selection.toggleAssignment(a) : null,
           isActive: isAuthorized,

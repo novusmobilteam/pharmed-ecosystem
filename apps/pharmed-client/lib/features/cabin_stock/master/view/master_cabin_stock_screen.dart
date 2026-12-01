@@ -109,6 +109,7 @@ class MasterCabinStockIdleView extends ConsumerWidget {
                 selectedItemIds: const {},
                 onToggle: null,
                 cabinLabelOf: scope.cabins.length > 1 ? scope.cabinNameOf : null,
+                groups: scope.allGroups,
               ),
       ),
     );
