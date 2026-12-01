@@ -3756,6 +3756,48 @@ abstract class AppLocalizations {
   /// **'Select Warehouse Manager'**
   String get stationSetup_warehouse_managerSelectTitle;
 
+  /// No description provided for @stationSetup_branch_createdSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch created successfully'**
+  String get stationSetup_branch_createdSuccessMessage;
+
+  /// No description provided for @stationSetup_branch_updatedSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch updated successfully'**
+  String get stationSetup_branch_updatedSuccessMessage;
+
+  /// No description provided for @stationSetup_branch_formTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New Branch'**
+  String get stationSetup_branch_formTitleNew;
+
+  /// No description provided for @stationSetup_branch_formTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Branch'**
+  String get stationSetup_branch_formTitleEdit;
+
+  /// No description provided for @stationSetup_branch_formSubtitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the branch details'**
+  String get stationSetup_branch_formSubtitleNew;
+
+  /// No description provided for @stationSetup_branch_formSubtitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the branch details'**
+  String get stationSetup_branch_formSubtitleEdit;
+
+  /// No description provided for @stationSetup_branch_nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch Name'**
+  String get stationSetup_branch_nameLabel;
+
   /// No description provided for @stationSetup_screen_stationTabTitle.
   ///
   /// In en, this message translates to:
@@ -3773,6 +3815,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warehouse Definition'**
   String get stationSetup_screen_warehouseTabTitle;
+
+  /// No description provided for @stationSetup_screen_branchTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch Definition'**
+  String get stationSetup_screen_branchTabTitle;
 
   /// No description provided for @stationSetup_screen_setupWizardButton.
   ///
@@ -8066,6 +8114,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warehouse Manager'**
   String get tableCore_warehouseManagerColumn;
+
+  /// No description provided for @tableCore_branchNameColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch Name'**
+  String get tableCore_branchNameColumn;
 
   /// No description provided for @tableCore_dosageFormBranchColumn.
   ///

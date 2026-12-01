@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/core.dart';
+import '../../../../../core/core.dart';
 
 class BranchFormNotifier extends ChangeNotifier with ApiRequestMixin {
   final CreateBranchUseCase _createBranchUseCase;
@@ -13,7 +13,7 @@ class BranchFormNotifier extends ChangeNotifier with ApiRequestMixin {
     Branch? branch,
   }) : _createBranchUseCase = createBranchUseCase,
        _updateBranchUseCase = updateBranchUseCase,
-       _branch = branch ?? Branch();
+       _branch = branch ?? Branch(isActive: true);
 
   OperationKey submitOp = OperationKey.submit();
 
@@ -23,14 +23,6 @@ class BranchFormNotifier extends ChangeNotifier with ApiRequestMixin {
   bool get isSubmitting => isLoading(submitOp);
   String? get statusMessage => message(submitOp);
 
-  // Functions
-  Future<void> submit() async {
-    await executeVoid(
-      submitOp,
-      operation: () => isCreate ? _createBranchUseCase.call(branch) : _updateBranchUseCase.call(branch),
-    );
-  }
-
   void updateName(String? value) {
     _branch = _branch.updateName(value);
     notifyListeners();
@@ -38,6 +30,21 @@ class BranchFormNotifier extends ChangeNotifier with ApiRequestMixin {
 
   void updateStatus(Status? value) {
     _branch = _branch.updateStatus(value);
+    notifyListeners();
+  }
+
+  Future<void> submit() async {
+    await executeVoid(
+      submitOp,
+      operation: () => isCreate ? _createBranchUseCase.call(_branch) : _updateBranchUseCase.call(_branch),
+      onSuccess: () {
+        if (isCreate) resetForm();
+      },
+    );
+  }
+
+  void resetForm() {
+    _branch = Branch(isActive: true);
     notifyListeners();
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
-enum StationPanelType { station, service, warehouse }
+enum StationPanelType { station, service, warehouse, branch }
 
 class StationSetupNotifier extends ChangeNotifier with SidePanelMixin<void, StationPanelType> {
   int _activeIndex = 0;
@@ -22,6 +22,9 @@ class StationSetupNotifier extends ChangeNotifier with SidePanelMixin<void, Stat
   Warehouse? _selectedWarehouse;
   Warehouse? get selectedWarehouse => _selectedWarehouse;
 
+  Branch? _selectedBranch;
+  Branch? get selectedBranch => _selectedBranch;
+
   void openStationPanel({Station? station}) {
     _selectedStation = station;
     openPanel(type: StationPanelType.station);
@@ -40,11 +43,18 @@ class StationSetupNotifier extends ChangeNotifier with SidePanelMixin<void, Stat
     notifyListeners();
   }
 
+  void openBranchPanel({Branch? branch}) {
+    _selectedBranch = branch;
+    openPanel(type: StationPanelType.branch);
+    notifyListeners();
+  }
+
   @override
   void closePanel() {
     _selectedStation = null;
     _selectedService = null;
     _selectedWarehouse = null;
+    _selectedBranch = null;
     super.closePanel();
     notifyListeners();
   }

@@ -2430,6 +2430,34 @@
   "@stationSetup_warehouse_managerSelectTitle": {
     "description": "Selection dialog title for choosing a warehouse manager"
   },
+  "stationSetup_branch_createdSuccessMessage": "Branş başarıyla oluşturuldu",
+  "@stationSetup_branch_createdSuccessMessage": {
+    "description": "Snackbar message shown after a new branch is created"
+  },
+  "stationSetup_branch_updatedSuccessMessage": "Branş başarıyla güncellendi",
+  "@stationSetup_branch_updatedSuccessMessage": {
+    "description": "Snackbar message shown after a branch is updated"
+  },
+  "stationSetup_branch_formTitleNew": "Yeni Branş",
+  "@stationSetup_branch_formTitleNew": {
+    "description": "Side panel title / add button label when creating a new branch"
+  },
+  "stationSetup_branch_formTitleEdit": "Branş Düzenle",
+  "@stationSetup_branch_formTitleEdit": {
+    "description": "Side panel title when editing an existing branch"
+  },
+  "stationSetup_branch_formSubtitleNew": "Branş bilgilerini doldurun",
+  "@stationSetup_branch_formSubtitleNew": {
+    "description": "Side panel subtitle when creating a new branch"
+  },
+  "stationSetup_branch_formSubtitleEdit": "Branş bilgilerini güncelleyin",
+  "@stationSetup_branch_formSubtitleEdit": {
+    "description": "Side panel subtitle when editing an existing branch"
+  },
+  "stationSetup_branch_nameLabel": "Branş Adı",
+  "@stationSetup_branch_nameLabel": {
+    "description": "Label of the branch name field in the branch side panel"
+  },
   "stationSetup_screen_stationTabTitle": "İstasyon Tanımlama",
   "@stationSetup_screen_stationTabTitle": {
     "description": "Segmented-button tab label / wizard step title for station definition"
@@ -2441,6 +2469,10 @@
   "stationSetup_screen_warehouseTabTitle": "Depo Tanımlama",
   "@stationSetup_screen_warehouseTabTitle": {
     "description": "Segmented-button tab label / wizard step title for warehouse definition"
+  },
+  "stationSetup_screen_branchTabTitle": "Branş Tanımlama",
+  "@stationSetup_screen_branchTabTitle": {
+    "description": "Segmented tab title for the branch definition list on the station setup screen"
   },
   "stationSetup_screen_setupWizardButton": "Kurulum Sihirbazı",
   "@stationSetup_screen_setupWizardButton": {
@@ -5728,6 +5760,10 @@
   "tableCore_warehouseManagerColumn": "Depo Sorumlusu",
   "@tableCore_warehouseManagerColumn": {
     "description": "Table column header for the warehouse manager"
+  },
+  "tableCore_branchNameColumn": "Branş Adı",
+  "@tableCore_branchNameColumn": {
+    "description": "Table column header for branch name"
   },
   "tableCore_dosageFormBranchColumn": "Branş Adı",
   "@tableCore_dosageFormBranchColumn": {
