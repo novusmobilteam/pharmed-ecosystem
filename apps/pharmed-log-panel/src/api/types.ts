@@ -206,6 +206,34 @@ export interface Capabilities {
   truncated?: boolean;
 }
 
+export type ExportFormat = 'json' | 'ndjson' | 'csv';
+
+/** Tek dışa aktarımda alınabilecek en fazla kayıt. */
+export const EXPORT_MAX = 50_000;
+/** Ayrıntılı (kayıt başına ayrı istek) dışa aktarımda en fazla kayıt. */
+export const EXPORT_DETAILED_MAX = 5_000;
+
+export interface ExportOptions {
+  /** En yeniden eskiye kaç kayıt. */
+  limit: number;
+  /**
+   * Her kaydın ayrıntısı da alınsın mı (context, session, hata, stack, breadcrumbs).
+   * Backend listede bunları döndürmediği için kayıt başına ayrı istek atılır.
+   */
+  details: boolean;
+  /** İlerleme: aşama ve o ana kadar işlenen kayıt sayısı. */
+  onProgress?: (p: { phase: 'list' | 'details'; done: number; total: number }) => void;
+  signal?: AbortSignal;
+  /** JSON çıktısının başına yazılır (sunucu, filtreler…). */
+  meta?: Record<string, unknown>;
+}
+
+export interface ExportResult {
+  url: string;
+  filename: string;
+  count: number;
+}
+
 /** Panelin konuştuğu tek arayüz — sahte veri ya da gerçek backend. */
 export interface LogApi {
   readonly isMock: boolean;
@@ -225,5 +253,6 @@ export interface LogApi {
   top(q: LogQuery, dimension: TopDimension, limit?: number): Promise<TopItem[]>;
   slow(from: string, to: string, limit?: number): Promise<SlowItem[]>;
   devices(): Promise<Device[]>;
-  exportUrl(q: LogQuery, format: 'ndjson' | 'csv'): Promise<{ url: string; filename: string }>;
+  /** Filtreye uyan en yeni `opts.limit` kaydı indirilebilir dosyaya çevirir. */
+  exportUrl(q: LogQuery, format: ExportFormat, opts: ExportOptions): Promise<ExportResult>;
 }

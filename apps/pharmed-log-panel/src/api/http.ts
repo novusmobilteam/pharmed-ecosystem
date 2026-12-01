@@ -15,10 +15,12 @@
 // aldığı değerlerdir.
 
 import { cleanError, getToken, logout } from '../auth';
-import { bucketize, buildGroup, DAY, exportFile, facetsOf, listGroupsOf, matches, slowOf, StatusStore, topOf, type Labels } from './engine';
+import { bucketize, buildGroup, DAY, exportFile, withDetails, facetsOf, listGroupsOf, matches, slowOf, StatusStore, topOf, type Labels } from './engine';
 import { fingerprintOf } from './fingerprint';
 import { apiFetch, assertProxyOk } from './server';
 import type {
+  ExportFormat,
+  ExportOptions,
   Bucket,
   Capabilities,
   Device,
@@ -38,6 +40,7 @@ import type {
   TopDimension,
   TopItem,
 } from './types';
+import { EXPORT_DETAILED_MAX, EXPORT_MAX } from './types';
 
 // ── Backend şekilleri ────────────────────────────────────────────────────
 
@@ -503,15 +506,33 @@ export class HttpLogApi implements LogApi {
     });
   }
 
-  async exportUrl(q: LogQuery, format: 'ndjson' | 'csv') {
-    if (q.fingerprint) return exportFile((await this.recent()).filter((e) => matches(e, q)), format);
-    const rows: LogEntry[] = [];
-    for (let skip = 0; rows.length < 50_000; skip += PAGE) {
-      const { items } = await this.page({ ...logParams(q), Sort: sortBy(['timestampUtc', true], ['id', true]), Skip: skip, Take: PAGE });
-      rows.push(...items);
-      if (items.length < PAGE) break;
+  async exportUrl(q: LogQuery, format: ExportFormat, opts: ExportOptions) {
+    const limit = Math.max(1, Math.min(opts.limit, opts.details ? EXPORT_DETAILED_MAX : EXPORT_MAX));
+    const aborted = () => {
+      if (opts.signal?.aborted) throw new DOMException('İptal edildi', 'AbortError');
+    };
+    let rows: LogEntry[];
+    if (q.fingerprint) {
+      rows = (await this.recent()).filter((e) => matches(e, q)).slice(0, limit);
+    } else {
+      rows = [];
+      for (let skip = 0; rows.length < limit; skip += PAGE) {
+        aborted();
+        const take = Math.min(PAGE, limit - rows.length);
+        const { items } = await this.page({ ...logParams(q), Sort: sortBy(['timestampUtc', true], ['id', true]), Skip: skip, Take: take });
+        rows.push(...items);
+        opts.onProgress?.({ phase: 'list', done: rows.length, total: limit });
+        if (items.length < take) break;
+      }
     }
-    return exportFile(rows, format);
+    if (opts.details && rows.length) {
+      rows = await withDetails(rows, (id) => this.getLog(id), {
+        signal: opts.signal,
+        onProgress: (done) => opts.onProgress?.({ phase: 'details', done, total: rows.length }),
+      });
+    }
+    aborted();
+    return exportFile(rows, format, opts.meta);
   }
 
   async listServerErrors(q: ServerErrorQuery): Promise<Page<ServerError>> {

@@ -6,6 +6,8 @@
 import { normalizePath } from './fingerprint';
 import type {
   Bucket,
+  ExportFormat,
+  ExportResult,
   Facets,
   GroupQuery,
   GroupStatus,
@@ -318,9 +320,12 @@ export function slowOf(all: LogEntry[], from: string, to: string, limit: number)
   return items.sort((a, b) => b.p95Ms - a.p95Ms).slice(0, limit);
 }
 
-export function exportFile(rows: LogEntry[], format: 'ndjson' | 'csv') {
+export function exportFile(rows: LogEntry[], format: ExportFormat, meta: Record<string, unknown> = {}): ExportResult {
   let text: string;
-  if (format === 'ndjson') {
+  if (format === 'json') {
+    // Tek dosya: üstte bağlam (ne zaman, hangi sunucu, hangi filtre), altta kayıtlar.
+    text = JSON.stringify({ exportedAt: new Date().toISOString(), ...meta, count: rows.length, logs: rows }, null, 2);
+  } else if (format === 'ndjson') {
     text = rows.map((r) => JSON.stringify(r)).join('\n');
   } else {
     const cols = ['timestamp', 'level', 'unit', 'message', 'rule', 'req', 'httpMethod', 'httpPath', 'httpStatus', 'deviceId', 'userId', 'stationId', 'screen'];
@@ -351,6 +356,38 @@ export function exportFile(rows: LogEntry[], format: 'ndjson' | 'csv') {
       ),
     ].join('\n');
   }
-  const blob = new Blob([text], { type: format === 'csv' ? 'text/csv' : 'application/x-ndjson' });
-  return { url: URL.createObjectURL(blob), filename: `pharmed-logs.${format}` };
+  const type = format === 'csv' ? 'text/csv' : format === 'json' ? 'application/json' : 'application/x-ndjson';
+  const blob = new Blob([text], { type: `${type};charset=utf-8` });
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  return { url: URL.createObjectURL(blob), filename: `pharmed-logs-${stamp}-${rows.length}.${format}`, count: rows.length };
+}
+
+/**
+ * Kayıtların ayrıntısını en çok [concurrency] eşzamanlı istekle alır. Ayrıntısı
+ * alınamayan kayıt liste hâliyle kalır. İptal edilirse AbortError fırlatır.
+ */
+export async function withDetails(
+  rows: LogEntry[],
+  get: (id: string) => Promise<LogEntry>,
+  opts: { signal?: AbortSignal; onProgress?: (done: number) => void; concurrency?: number } = {},
+): Promise<LogEntry[]> {
+  const out = rows.slice();
+  let next = 0;
+  let done = 0;
+  const worker = async () => {
+    while (next < rows.length) {
+      if (opts.signal?.aborted) throw new DOMException('İptal edildi', 'AbortError');
+      const i = next++;
+      try {
+        out[i] = await get(rows[i].id);
+      } catch {
+        // liste kaydı kalır
+      }
+      opts.onProgress?.(++done);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(opts.concurrency ?? 6, rows.length) }, worker));
+  return out;
 }
