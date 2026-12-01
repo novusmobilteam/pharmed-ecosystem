@@ -102,7 +102,9 @@ class IntakeOrderedItemCard extends StatelessWidget {
                             Text('Reçete Tarihi: ${item.time.formattedDateTime}', style: MedTextStyles.monoSm()),
                             Text('-', style: MedTextStyles.monoSm()),
                             Text(
-                              'Reçete Eden: ${item.lastMovement?.performedBy?.fullName}',
+                              // Yönlendirilmiş order'da son hareket yok — reçetenin
+                              // doktoruna düşülür; o da yoksa "-" ("null" değil).
+                              'Reçete Eden: ${item.lastMovement?.performedBy?.fullName ?? item.prescriptionItem?.doctor?.fullName ?? '-'}',
                               style: MedTextStyles.monoSm(),
                             ),
                           ],

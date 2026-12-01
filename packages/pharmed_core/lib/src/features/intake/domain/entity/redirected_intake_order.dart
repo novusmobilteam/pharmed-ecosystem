@@ -76,6 +76,9 @@ class RedirectedIntakeOrder extends Equatable {
       assignment: assignment,
       stock: resolvedStock,
       redirectedOrder: this,
+      // Kart "Reçete Tarihi"ni ve reçeteyi yazanı bunlardan okur.
+      time: time,
+      prescriptionItem: prescriptionItem,
     );
   }
 
