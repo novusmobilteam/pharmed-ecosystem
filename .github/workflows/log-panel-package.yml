@@ -1,0 +1,102 @@
+# Log paneli — taşınabilir Windows paketi (kapalı kurum ağları için).
+#
+# Elle: Actions → "Log Panel Package" → Run workflow → branch seç.
+# Release: "Publish release" edildiğinde paket release'e de eklenir.
+#
+# Paket: derlenmiş panel (VITE_API_SAME_ORIGIN=true) + Caddy (tek exe yerel sunucu) +
+# apps/pharmed-log-panel/paket/ (baslat.bat, Caddyfile, ayarlar.txt, BENIOKU.txt).
+# Sunucu adresi derlemeye gömülmez; panelin giriş ekranında girilir. Aynı paket her kurumda kullanılır.
+
+name: Log Panel Package
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+concurrency:
+  group: log-panel-package-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Caddy sürümü sabit; yükseltirken checksum kontrolü otomatik (release'in checksums dosyası).
+  CADDY_VERSION: 2.11.9
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/pharmed-log-panel/package-lock.json
+
+      - name: Paneli derle (taşınabilir mod)
+        working-directory: apps/pharmed-log-panel
+        env:
+          VITE_API_SAME_ORIGIN: 'true'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Caddy (Windows) indir ve doğrula
+        run: |
+          base="https://github.com/caddyserver/caddy/releases/download/v${CADDY_VERSION}"
+          zip="caddy_${CADDY_VERSION}_windows_amd64.zip"
+          curl -fsSL --retry 3 -o "$zip" "$base/$zip"
+          curl -fsSL --retry 3 -o sums.txt "$base/caddy_${CADDY_VERSION}_checksums.txt"
+          grep " ${zip}$" sums.txt | sha512sum -c -
+          unzip -o -q "$zip" caddy.exe LICENSE -d caddy
+
+      - name: Paket adı
+        id: name
+        run: |
+          stamp="$(date -u -d '+3 hours' +%Y%m%d-%H%M)"
+          if [ -n "${{ github.event.release.tag_name }}" ]; then
+            tag="${{ github.event.release.tag_name }}"
+          else
+            tag="${GITHUB_REF_NAME//\//-}-$(git rev-parse --short HEAD)"
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          # örn. pharmed-log-panel-20261201-2100-v0.5.0-windows
+          echo "zip=pharmed-log-panel-${stamp}-${tag}-windows" >> "$GITHUB_OUTPUT"
+
+      - name: Paketi hazırla
+        run: |
+          out="pkg/PharMed-LogPaneli"
+          mkdir -p "$out"
+          cp -r apps/pharmed-log-panel/dist "$out/www"
+          cp apps/pharmed-log-panel/paket/{baslat.bat,Caddyfile,ayarlar.txt,BENIOKU.txt} "$out/"
+          cp caddy/caddy.exe "$out/"
+          cp caddy/LICENSE "$out/CADDY-LICENSE.txt"
+          printf 'PharMed Log Paneli %s (%s)\r\nCaddy %s\r\n' "${{ steps.name.outputs.tag }}" "$(git rev-parse --short HEAD)" "$CADDY_VERSION" > "$out/SURUM.txt"
+          (cd pkg && zip -q -r "../${{ steps.name.outputs.zip }}.zip" PharMed-LogPaneli)
+          unzip -l "${{ steps.name.outputs.zip }}.zip" | tail -n +1
+
+      # Elle çalıştırmada: run sayfasının altındaki "Artifacts" bölümünden indirilir.
+      - name: Artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.zip }}
+          path: ${{ steps.name.outputs.zip }}.zip
+          retention-days: 14
+
+      - name: Release'e ekle
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: ${{ steps.name.outputs.zip }}.zip
+
+permissions:
+  contents: write   # release'e dosya eklemek için

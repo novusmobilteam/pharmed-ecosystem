@@ -4,6 +4,7 @@
 // oturum kapanır ve giriş ekranı gelir.
 
 import { useSyncExternalStore } from 'react';
+import { apiFetch, assertProxyOk, setServer } from './api/server';
 
 const KEY = 'pharmed-log-panel:token';
 
@@ -80,17 +81,26 @@ export function cleanError(message: string): string {
   return message.replace(/^[A-Z]{2}-[A-Z]\d+\s*:\s*/, '');
 }
 
-export async function login(baseUrl: string, email: string, password: string): Promise<Session> {
+/**
+ * `server`: taşınabilir pakette giriş ekranında seçilen backend (`normalizeServer` çıktısı).
+ * Giriş başarılı olursa hatırlanır; diğer modlarda yok sayılır.
+ */
+export async function login(baseUrl: string, email: string, password: string, server: string | null = null): Promise<Session> {
   let res: Response;
   try {
-    res = await fetch(`${baseUrl.replace(/\/$/, '')}/api/Login/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
+    res = await apiFetch(
+      `${baseUrl.replace(/\/$/, '')}/api/Login/login`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      },
+      server,
+    );
   } catch {
     throw new Error('Sunucuya ulaşılamadı. Bağlantıyı kontrol edin.');
   }
+  assertProxyOk(res, server);
   let body: { isSuccess?: boolean; data?: unknown; error?: string; message?: string } = {};
   try {
     body = await res.json();
@@ -104,6 +114,7 @@ export async function login(baseUrl: string, email: string, password: string): P
   const session = decode(body.data);
   if (!session) throw new Error('Sunucu geçersiz bir oturum bilgisi döndü.');
   if (!session.isAdmin) throw new Error('Log paneli yalnızca yönetici hesaplarıyla açılabilir.');
+  if (server) setServer(server);
   emit(session);
   return session;
 }

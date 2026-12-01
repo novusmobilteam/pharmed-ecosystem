@@ -17,6 +17,7 @@
 import { cleanError, getToken, logout } from '../auth';
 import { bucketize, buildGroup, DAY, exportFile, facetsOf, listGroupsOf, matches, slowOf, StatusStore, topOf, type Labels } from './engine';
 import { fingerprintOf } from './fingerprint';
+import { apiFetch, assertProxyOk } from './server';
 import type {
   Bucket,
   Capabilities,
@@ -233,10 +234,11 @@ export class HttpLogApi implements LogApi {
     const token = getToken();
     let res: Response;
     try {
-      res = await fetch(`${this.base}/api${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      res = await apiFetch(`${this.base}/api${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     } catch {
       throw new Error('Sunucuya ulaşılamadı.');
     }
+    assertProxyOk(res);
     if (res.status === 401) {
       logout();
       throw new Error('Oturum süresi doldu, tekrar giriş yapın.');

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { API_BASE_URL, API_REQUEST_BASE } from '../api';
+import { API_BASE_URL, API_REQUEST_BASE, API_SAME_ORIGIN } from '../api';
+import { getServer, normalizeServer, serverLabel } from '../api/server';
 import { login } from '../auth';
 
 /** Yönetici girişi — log servisleri yalnızca aktif yöneticiye açık. */
@@ -17,7 +18,8 @@ export function Login() {
           setBusy(true);
           setError(undefined);
           try {
-            await login(API_REQUEST_BASE!, String(f.get('email') ?? '').trim(), String(f.get('password') ?? ''));
+            const server = API_SAME_ORIGIN ? normalizeServer(String(f.get('server') ?? '')) : null;
+            await login(API_REQUEST_BASE!, String(f.get('email') ?? '').trim(), String(f.get('password') ?? ''), server);
           } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
           } finally {
@@ -33,9 +35,23 @@ export function Login() {
           </span>
         </div>
         <p className="muted">Yönetici hesabınızla giriş yapın.</p>
+        {API_SAME_ORIGIN && (
+          <label className="field">
+            <span>Sunucu adresi</span>
+            <input
+              name="server"
+              defaultValue={serverLabel(getServer())}
+              placeholder="ör. 192.168.13.34:8443"
+              autoComplete="url"
+              spellCheck={false}
+              required
+              autoFocus={!getServer()}
+            />
+          </label>
+        )}
         <label className="field">
           <span>Kullanıcı adı</span>
-          <input name="email" autoComplete="username" required autoFocus />
+          <input name="email" autoComplete="username" required autoFocus={!API_SAME_ORIGIN || !!getServer()} />
         </label>
         <label className="field">
           <span>Şifre</span>
@@ -49,7 +65,7 @@ export function Login() {
         <button className="btn btn-primary" type="submit" disabled={busy}>
           {busy ? 'Giriş yapılıyor…' : 'Giriş yap'}
         </button>
-        <p className="login-server muted">{API_BASE_URL}</p>
+        {!API_SAME_ORIGIN && <p className="login-server muted">{API_BASE_URL}</p>}
       </form>
     </div>
   );
