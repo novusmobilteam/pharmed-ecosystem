@@ -9961,4 +9961,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String assignment_serumCompartmentTargetLabel(String shelf, String tray, String compartment) {
     return 'Étagère $shelf · P-$tray · Compartiment $compartment';
   }
+
+  @override
+  String get user_newPasswordLabel => 'Nouveau mot de passe';
+
+  @override
+  String get user_newPasswordHint => 'Laisser vide pour conserver le mot de passe actuel';
 }

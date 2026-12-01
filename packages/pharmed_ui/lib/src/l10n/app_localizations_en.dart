@@ -9749,4 +9749,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String assignment_serumCompartmentTargetLabel(String shelf, String tray, String compartment) {
     return 'Shelf $shelf · T-$tray · Compartment $compartment';
   }
+
+  @override
+  String get user_newPasswordLabel => 'New Password';
+
+  @override
+  String get user_newPasswordHint => 'Leave empty to keep the current password';
 }

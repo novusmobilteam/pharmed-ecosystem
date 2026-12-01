@@ -79,7 +79,11 @@ class UserFormPanel extends StatelessWidget {
                     ),
                     _StationsField(),
                     _UsernameField(),
-                    if (notifier.isCreate) _PasswordField(),
+                    if (notifier.isCreate)
+                      _PasswordField()
+                    // [#317] Admin, düzenlemede kullanıcının şifresini değiştirebilir.
+                    else if (context.read<AuthNotifier>().currentUser?.isAdmin ?? false)
+                      _NewPasswordField(),
                     _RfidCardField(),
                     _EmergenyAccessField(),
                     _OverdueCollectField(),
@@ -364,6 +368,21 @@ class _PasswordField extends StatelessWidget {
           onChanged: (value) => notifier.changePassword(value),
         );
       },
+    );
+  }
+}
+
+class _NewPasswordField extends StatelessWidget {
+  const _NewPasswordField();
+
+  @override
+  Widget build(BuildContext context) {
+    final notifier = context.read<UserFormNotifier>();
+    return MedTextInputField(
+      label: context.l10n.user_newPasswordLabel,
+      hint: context.l10n.user_newPasswordHint,
+      obscureText: true,
+      onChanged: notifier.changeNewPassword,
     );
   }
 }

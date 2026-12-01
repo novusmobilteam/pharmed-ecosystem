@@ -11921,5 +11921,9 @@
 "assignment_idle_serumCompartmentLocationLabel": "Serum — Raf {shelf}, A-{tray}, Göz {compartment}",
 "@assignment_idle_serumCompartmentLocationLabel": {"description": "İlaç atama mevcut atamalar tablosu: gözlere bölünmüş avadanlıktaki atamanın yeri", "placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}},
 "assignment_serumCompartmentTargetLabel": "Raf {shelf} · A-{tray} · Göz {compartment}",
-"@assignment_serumCompartmentTargetLabel": {"description": "İlaç atama düzenleme paneli: seçili hedefin gözlere bölünmüş avadanlıktaki yeri", "placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}}
+"@assignment_serumCompartmentTargetLabel": {"description": "İlaç atama düzenleme paneli: seçili hedefin gözlere bölünmüş avadanlıktaki yeri", "placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}},
+"user_newPasswordLabel": "Yeni Şifre",
+"@user_newPasswordLabel": {"description": "Manager kullanıcı düzenleme formu: admin oturumunda kullanıcının şifresini değiştirmek için açılan alanın etiketi (#317)"},
+"user_newPasswordHint": "Boş bırakılırsa şifre değişmez",
+"@user_newPasswordHint": {"description": "Manager kullanıcı düzenleme formu: yeni şifre alanının altındaki açıklama — boşsa şifre güncellenmez"}
 }
