@@ -16920,6 +16920,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shelf {shelf} · T-{tray} · Compartment {compartment}'**
   String assignment_serumCompartmentTargetLabel(String shelf, String tray, String compartment);
+
+  /// Manager kullanıcı düzenleme formu: admin oturumunda kullanıcının şifresini değiştirmek için açılan alanın etiketi (#317)
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get user_newPasswordLabel;
+
+  /// Manager kullanıcı düzenleme formu: yeni şifre alanının altındaki açıklama — boşsa şifre güncellenmez
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep the current password'**
+  String get user_newPasswordHint;
 }
 
 class _AppLocalizationsDelegate

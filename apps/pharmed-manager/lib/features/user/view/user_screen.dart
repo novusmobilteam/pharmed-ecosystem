@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/core.dart';
 
+import '../../auth/notifier/auth_notifier.dart';
 import '../notifier/user_form_notifier.dart';
 import '../notifier/user_notifier.dart';
 

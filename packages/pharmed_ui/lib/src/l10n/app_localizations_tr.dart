@@ -9656,4 +9656,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String assignment_serumCompartmentTargetLabel(String shelf, String tray, String compartment) {
     return 'Raf $shelf · A-$tray · Göz $compartment';
   }
+
+  @override
+  String get user_newPasswordLabel => 'Yeni Şifre';
+
+  @override
+  String get user_newPasswordHint => 'Boş bırakılırsa şifre değişmez';
 }

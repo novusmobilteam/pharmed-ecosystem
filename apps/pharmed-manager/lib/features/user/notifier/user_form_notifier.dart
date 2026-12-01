@@ -40,10 +40,23 @@ class UserFormNotifier extends ChangeNotifier with ApiRequestMixin {
 
   bool get isCreate => _user.id == null;
 
+  /// [#317] Düzenlemede admin'in girdiği yeni şifre. Boşsa şifre değişmez —
+  /// güncelleme isteğine eklenmez (yazılıp silinen değer boş şifre olarak
+  /// gitmesin diye kullanıcı modelinden ayrı tutulur).
+  String _newPassword = '';
+
+  /// Servise gidecek kullanıcı: düzenlemede yeni şifre yalnız doluysa eklenir.
+  User get _payload {
+    if (isCreate) return _user;
+    final password = _newPassword.trim();
+    return password.isEmpty ? _user : _user.copyWith(password: password);
+  }
+
   Future<void> submit({Function(String? msg)? onFailed, Function(String? msg)? onSuccess}) async {
+    final payload = _payload;
     await executeVoid(
       submitOp,
-      operation: () => isCreate ? _createUserUseCase.call(_user) : _updateUserUseCase.call(user),
+      operation: () => isCreate ? _createUserUseCase.call(payload) : _updateUserUseCase.call(payload),
       onFailed: (error) => onFailed?.call(error.message),
       onSuccess: () => onSuccess?.call(null),
     );
@@ -126,6 +139,11 @@ class UserFormNotifier extends ChangeNotifier with ApiRequestMixin {
   void changePassword(String? value) {
     _user = _user.copyWith(password: value);
     notifyListeners();
+  }
+
+  /// [#317] Düzenlemede yeni şifre (yalnız admin).
+  void changeNewPassword(String? value) {
+    _newPassword = value ?? '';
   }
 
   void changeRfidCardData(String? value) {

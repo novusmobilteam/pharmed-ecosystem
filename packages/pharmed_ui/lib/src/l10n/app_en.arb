@@ -6916,5 +6916,7 @@
 "assignment_idle_serumCompartmentLocationLabel": "Serum — Shelf {shelf}, T-{tray}, Compartment {compartment}",
 "@assignment_idle_serumCompartmentLocationLabel": {"placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}},
 "assignment_serumCompartmentTargetLabel": "Shelf {shelf} · T-{tray} · Compartment {compartment}",
-"@assignment_serumCompartmentTargetLabel": {"placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}}
+"@assignment_serumCompartmentTargetLabel": {"placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}},
+"user_newPasswordLabel": "New Password",
+"user_newPasswordHint": "Leave empty to keep the current password"
 }
