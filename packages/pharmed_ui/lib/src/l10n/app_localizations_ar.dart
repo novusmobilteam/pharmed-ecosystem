@@ -9670,4 +9670,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String intake_hint_redirectedFrom(String stationName) {
     return 'Redirected from $stationName';
   }
+
+  @override
+  String get cabinDesign_serum_compartmentLabel => 'Compartments';
+
+  @override
+  String get cabinDesign_serum_compartmentDecreaseTooltip => 'Remove compartment';
+
+  @override
+  String get cabinDesign_serum_compartmentIncreaseTooltip => 'Add compartment';
+
+  @override
+  String get cabinDesign_serum_compartmentsHint => 'Trays on an unlocked shelf can be divided front to back. Each compartment holds one medicine.';
+
+  @override
+  String get cabinDesign_serum_compartmentsRequireUnlockHint => 'Tray compartments are only available on unlocked shelves.';
+
+  @override
+  String get cabinDesign_serum_compartmentsPreviewNotice => 'Compartment counts are kept only for this session until the service is ready.';
+
+  @override
+  String get cabinDesign_serum_frontLabel => 'Front';
+
+  @override
+  String get cabinDesign_serum_backLabel => 'Back';
 }

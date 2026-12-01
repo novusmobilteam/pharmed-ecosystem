@@ -11855,5 +11855,21 @@
 "report_refund_refundUserColumn": "İade Eden Kullanıcı",
 "@report_refund_refundUserColumn": {"description": "Refund report table column: full name of the user who made the refund"},
 "intake_hint_redirectedFrom": "{stationName} istasyonundan yönlendirildi",
-"@intake_hint_redirectedFrom": {"description": "Chip on an intake item card for an order that another station redirected to this station; it can be selected and taken here", "placeholders": {"stationName": {"type": "String"}}}
+"@intake_hint_redirectedFrom": {"description": "Chip on an intake item card for an order that another station redirected to this station; it can be selected and taken here", "placeholders": {"stationName": {"type": "String"}}},
+"cabinDesign_serum_compartmentLabel": "Bölme",
+"@cabinDesign_serum_compartmentLabel": {"description": "Kabin dizayn serum paneli: avadanlık satırındaki önden arkaya bölme sayısı seçicisinin etiketi (#309)"},
+"cabinDesign_serum_compartmentDecreaseTooltip": "Bölme azalt",
+"@cabinDesign_serum_compartmentDecreaseTooltip": {"description": "Kabin dizayn serum paneli: avadanlığın bölme sayısını bir azaltan butonun tooltip'i"},
+"cabinDesign_serum_compartmentIncreaseTooltip": "Bölme ekle",
+"@cabinDesign_serum_compartmentIncreaseTooltip": {"description": "Kabin dizayn serum paneli: avadanlığın bölme sayısını bir artıran butonun tooltip'i"},
+"cabinDesign_serum_compartmentsHint": "Kilitsiz raftaki avadanlıklar önden arkaya bölmelere ayrılabilir. Her bölmeye bir ilaç atanır.",
+"@cabinDesign_serum_compartmentsHint": {"description": "Kabin dizayn serum paneli: kilitsiz rafta avadanlık listesinin üstünde bölme kuralını açıklayan bilgi metni"},
+"cabinDesign_serum_compartmentsRequireUnlockHint": "Avadanlık bölmeleri yalnızca kilitsiz rafta kullanılabilir.",
+"@cabinDesign_serum_compartmentsRequireUnlockHint": {"description": "Kabin dizayn serum paneli: kilitli rafta bölme seçicisinin neden olmadığını açıklayan ipucu"},
+"cabinDesign_serum_compartmentsPreviewNotice": "Bölme sayısı servis hazır olana kadar yalnızca bu oturumda saklanır.",
+"@cabinDesign_serum_compartmentsPreviewNotice": {"description": "Kabin dizayn serum paneli: bölme sayısının henüz servise gönderilmediğini belirten geçici uyarı (#309)"},
+"cabinDesign_serum_frontLabel": "Ön",
+"@cabinDesign_serum_frontLabel": {"description": "Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin ön (kullanıcıya yakın) tarafı"},
+"cabinDesign_serum_backLabel": "Arka",
+"@cabinDesign_serum_backLabel": {"description": "Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin arka tarafı"}
 }

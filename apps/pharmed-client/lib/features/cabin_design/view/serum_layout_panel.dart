@@ -134,6 +134,11 @@ class _SerumShelfBody extends StatelessWidget {
     onChanged(shelf.copyWith(trays: updated));
   }
 
+  void _setCompartments(int index, int count) {
+    if (!enabled) return;
+    onChanged(shelf.withTrayCompartments(index, count));
+  }
+
   /// Raf tipi değişimi: avadanlıklar ↔ tek açık raf kaydı. Kayıtlı rafta
   /// değişim kayıtta güncelleme servisine gider; atama/stok varsa API reddeder.
   void _setOpenShelf(bool open) {
@@ -145,6 +150,7 @@ class _SerumShelfBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final open = shelf.isOpenShelf;
+    final hasCompartments = shelf.trays.any((t) => t.hasCompartments);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -203,13 +209,8 @@ class _SerumShelfBody extends StatelessWidget {
             _MedToggleSwitch(
               value: shelf.isLocked,
               onChanged: enabled
-                  ? (v) => onChanged(
-                      shelf.copyWith(
-                        lockType: v ? SerumShelfLockType.locked : SerumShelfLockType.unlocked,
-                        // Al-Ver tuşları kilit kartında — kilit kalkınca kapanır.
-                        isTakeGiveEnabled: v ? null : false,
-                      ),
-                    )
+                  // Kilitlenince bölmeler kalkar, kilit kalkınca Al-Ver kapanır.
+                  ? (v) => onChanged(shelf.withLock(v))
                   : null,
             ),
           ],
@@ -314,8 +315,13 @@ class _SerumShelfBody extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: MedSpacing.sm),
+              if (hasCompartments)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(l10n.cabinDesign_serum_backLabel, style: MedTextStyles.bodySm(color: MedColors.text4)),
+                ),
               SizedBox(
-                height: 56,
+                height: hasCompartments ? 88 : 56,
                 child: Row(
                   children: [
                     if (shelf.remainingArea > 0)
@@ -329,7 +335,7 @@ class _SerumShelfBody extends StatelessWidget {
                         flex: tray.size.areaSize,
                         child: Padding(
                           padding: const EdgeInsets.only(right: 3),
-                          child: _TrayBlock(size: tray.size),
+                          child: _TrayBlock(tray: tray),
                         ),
                       ),
                   ],
@@ -337,9 +343,17 @@ class _SerumShelfBody extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(context.l10n.cabinDesign_serum_leftLabel, style: MedTextStyles.bodySm(color: MedColors.text4)),
+                  Expanded(
+                    child: hasCompartments
+                        ? Text(
+                            l10n.cabinDesign_serum_frontLabel,
+                            textAlign: TextAlign.center,
+                            style: MedTextStyles.bodySm(color: MedColors.text4),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   Text(context.l10n.cabinDesign_serum_rightLabel, style: MedTextStyles.bodySm(color: MedColors.text4)),
                 ],
               ),
@@ -350,6 +364,8 @@ class _SerumShelfBody extends StatelessWidget {
         // ── Eklenen avadanlıklar listesi (kaldırma) ──────────────────
         if (!open && shelf.trays.isNotEmpty) ...[
           const SizedBox(height: MedSpacing.lg),
+          _CompartmentsHint(supported: shelf.supportsCompartments),
+          const SizedBox(height: MedSpacing.sm),
           for (var i = 0; i < shelf.trays.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
@@ -368,6 +384,14 @@ class _SerumShelfBody extends StatelessWidget {
                         style: MedTextStyles.bodySm(color: MedColors.text2),
                       ),
                     ),
+                    if (shelf.supportsCompartments) ...[
+                      _CompartmentStepper(
+                        count: shelf.trays[i].compartmentCount,
+                        enabled: enabled,
+                        onChanged: (count) => _setCompartments(i, count),
+                      ),
+                      const SizedBox(width: MedSpacing.md),
+                    ],
                     GestureDetector(
                       onTap: () => _removeTrayAt(i),
                       child: Icon(Icons.close_rounded, size: 16, color: MedColors.text4),
@@ -413,11 +437,12 @@ class _SerumLoadErrorBox extends StatelessWidget {
 }
 
 class _TrayBlock extends StatelessWidget {
-  const _TrayBlock({required this.size});
-  final SerumTraySize size;
+  const _TrayBlock({required this.tray});
+  final SerumTray tray;
 
   @override
   Widget build(BuildContext context) {
+    final size = tray.size;
     if (size.isOpenShelf) {
       return Container(
         decoration: BoxDecoration(
@@ -436,14 +461,136 @@ class _TrayBlock extends StatelessWidget {
         ),
       );
     }
+    if (!tray.hasCompartments) {
+      return Container(
+        decoration: BoxDecoration(
+          color: MedColors.blueLight,
+          border: Border.all(color: MedColors.border2),
+          borderRadius: MedRadius.smAll,
+        ),
+        alignment: Alignment.center,
+        child: Icon(Icons.medication_liquid_outlined, size: 18, color: MedColors.blue),
+      );
+    }
+    // Üstten görünüm: arka üstte, ön altta — bölme 1 en öndedir.
     return Container(
       decoration: BoxDecoration(
         color: MedColors.blueLight,
-        border: Border.all(color: MedColors.border2),
+        border: Border.all(color: MedColors.blue.withAlpha(90)),
         borderRadius: MedRadius.smAll,
       ),
-      alignment: Alignment.center,
-      child: Icon(Icons.medication_liquid_outlined, size: 18, color: MedColors.blue),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (final no in tray.compartmentNos.toList().reversed) ...[
+            Expanded(
+              child: Center(
+                child: Text(
+                  '$no',
+                  style: TextStyle(fontFamily: MedFonts.mono, fontSize: 10, color: MedColors.blue),
+                ),
+              ),
+            ),
+            if (no != 1) Container(height: 1, color: MedColors.blue.withAlpha(90)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Bölme kuralını anlatan bilgi satırı — kilitli rafta neden bölme
+/// olmadığını, kilitsiz rafta kuralı (ve servis hazır değilse geçici
+/// saklamayı) söyler.
+class _CompartmentsHint extends StatelessWidget {
+  const _CompartmentsHint({required this.supported});
+  final bool supported;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final lines = [
+      supported ? l10n.cabinDesign_serum_compartmentsHint : l10n.cabinDesign_serum_compartmentsRequireUnlockHint,
+      if (supported && !SerumTrayDTO.compartmentApiReady) l10n.cabinDesign_serum_compartmentsPreviewNotice,
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.view_agenda_outlined, size: 14, color: MedColors.text3),
+        const SizedBox(width: 6),
+        Expanded(child: Text(lines.join('\n'), style: MedTextStyles.bodySm(color: MedColors.text3))),
+      ],
+    );
+  }
+}
+
+/// Avadanlığın önden arkaya bölme sayısı: −  n  +
+class _CompartmentStepper extends StatelessWidget {
+  const _CompartmentStepper({required this.count, required this.enabled, required this.onChanged});
+
+  final int count;
+  final bool enabled;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final canDecrease = enabled && count > SerumTray.minCompartments;
+    final canIncrease = enabled && count < SerumTray.maxCompartments;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(l10n.cabinDesign_serum_compartmentLabel, style: MedTextStyles.bodySm(color: MedColors.text3)),
+        const SizedBox(width: MedSpacing.sm),
+        _StepButton(
+          icon: Icons.remove_rounded,
+          tooltip: l10n.cabinDesign_serum_compartmentDecreaseTooltip,
+          onTap: canDecrease ? () => onChanged(count - 1) : null,
+        ),
+        SizedBox(
+          width: 28,
+          child: Text(
+            '$count',
+            textAlign: TextAlign.center,
+            style: MedTextStyles.monoSm(color: enabled ? MedColors.text : MedColors.text4),
+          ),
+        ),
+        _StepButton(
+          icon: Icons.add_rounded,
+          tooltip: l10n.cabinDesign_serum_compartmentIncreaseTooltip,
+          onTap: canIncrease ? () => onChanged(count + 1) : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({required this.icon, required this.tooltip, required this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: enabled ? MedColors.blueLight : MedColors.surface3,
+            border: Border.all(color: enabled ? MedColors.blue.withAlpha(77) : MedColors.border2),
+            borderRadius: MedRadius.smAll,
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 16, color: enabled ? MedColors.blue : MedColors.text4),
+        ),
+      ),
     );
   }
 }

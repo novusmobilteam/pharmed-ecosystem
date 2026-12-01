@@ -59,6 +59,12 @@ class SerumShelfLayout {
   /// kilitsiz raftaki her avadanlık. Kilitli rafta kilit kartı avadanlığı tek
   /// başına açar ve Al-Ver miktarı avadanlık bazında doğrular — tek ilaç.
   bool get allowsMultipleMedicines => isOpenShelf || !isLocked;
+
+  /// Bu raftaki avadanlıklar önden arkaya bölmelere ayrılabilir mi (#309):
+  /// yalnızca kilitsiz, avadanlıklı raf. Kilitli rafta kilit kartı ve Al-Ver
+  /// avadanlık bazındadır; Açık Raf'ta avadanlık yoktur.
+  bool get supportsCompartments => !isOpenShelf && !isLocked;
+
   bool get isPersisted => id != null;
   int get usedArea => trays.fold(0, (sum, t) => sum + t.size.areaSize);
   int get remainingArea => totalArea - usedArea;
@@ -76,6 +82,24 @@ class SerumShelfLayout {
 
   /// Açık Raf'ı avadanlıklı (boş) rafa çevirir. Zaten avadanlıklıysa aynen döner.
   SerumShelfLayout toTrayShelf() => isOpenShelf ? copyWith(trays: const []) : this;
+
+  /// Kilit durumunu değiştirir. Kilitlenen rafta Al-Ver korunur ve
+  /// avadanlıkların bölmeleri kalkar (tek bölme); kilit kalkınca Al-Ver
+  /// kapanır (tuşlar kilit kartında).
+  SerumShelfLayout withLock(bool locked) => copyWith(
+    lockType: locked ? SerumShelfLockType.locked : SerumShelfLockType.unlocked,
+    isTakeGiveEnabled: locked ? null : false,
+    trays: locked ? [for (final t in trays) t.withCompartments(1)] : null,
+  );
+
+  /// [index]'teki avadanlığın bölme sayısını değiştirir (sınırlar içinde).
+  /// Bölme desteklemeyen rafta ya da geçersiz index'te aynen döner.
+  SerumShelfLayout withTrayCompartments(int index, int count) {
+    if (!supportsCompartments || index < 0 || index >= trays.length) return this;
+    final updated = [...trays];
+    updated[index] = updated[index].withCompartments(count);
+    return copyWith(trays: updated);
+  }
 
   SerumShelfLayout copyWith({SerumShelfLockType? lockType, List<SerumTray>? trays, bool? isTakeGiveEnabled}) =>
       SerumShelfLayout(
@@ -104,20 +128,40 @@ class SerumShelfLayout {
 }
 
 /// Raftaki tek avadanlık. Sırası, içinde bulunduğu listedeki konumudur.
+///
+/// BÖLMELER (#309): kilitsiz raftaki avadanlık, birim doz çekmecedeki gibi
+/// önden arkaya [compartmentCount] bölmeye ayrılır; her bölmede tek ilaç
+/// olur. Bölme 1 en öndeki (kullanıcıya en yakın) bölmedir.
 class SerumTray {
-  const SerumTray({this.id, required this.size});
+  const SerumTray({this.id, required this.size, this.compartmentCount = 1});
+
+  /// Bir avadanlığın alabileceği en az / en çok bölme sayısı.
+  static const int minCompartments = 1;
+  static const int maxCompartments = 4;
 
   /// Kayıtlı avadanlıkta DrawerCell.id; yeni eklenmişse null.
   final int? id;
   final SerumTraySize size;
 
+  /// Önden arkaya bölme sayısı — 1 ise bölmesiz (tek ilaç).
+  final int compartmentCount;
+
+  bool get hasCompartments => compartmentCount > 1;
+
+  /// Bölme numaraları, önden arkaya: 1..[compartmentCount].
+  Iterable<int> get compartmentNos => Iterable.generate(compartmentCount, (i) => i + 1);
+
+  SerumTray withCompartments(int count) =>
+      SerumTray(id: id, size: size, compartmentCount: count.clamp(minCompartments, maxCompartments));
+
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is SerumTray && other.id == id && other.size == size;
+      identical(this, other) ||
+      other is SerumTray && other.id == id && other.size == size && other.compartmentCount == compartmentCount;
 
   @override
-  int get hashCode => Object.hash(id, size);
+  int get hashCode => Object.hash(id, size, compartmentCount);
 
   @override
-  String toString() => 'SerumTray(id: $id, ${size.name})';
+  String toString() => 'SerumTray(id: $id, ${size.name}, compartments: $compartmentCount)';
 }

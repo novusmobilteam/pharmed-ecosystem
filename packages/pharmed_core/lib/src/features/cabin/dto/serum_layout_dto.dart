@@ -74,7 +74,12 @@ class SerumShelfDTO {
 
 /// Tek avadanlık (DrawerCell / `cabinDrawrDetail`).
 class SerumTrayDTO {
-  const SerumTrayDTO({this.id, required this.stepNo, required this.toolSize});
+  const SerumTrayDTO({this.id, required this.stepNo, required this.toolSize, this.compartmentCount});
+
+  /// [#309] Servis bölme alanını desteklediğinde true yapılır. false iken
+  /// `compartmentCount` JSON'a yazılmaz ve cevapta okunmaz; bölme sayısı
+  /// oturum içi önizleme deposunda tutulur (bkz. SerumCompartmentPreview).
+  static const bool compartmentApiReady = false;
 
   /// Yeni kayıtta null — JSON'a hiç yazılmaz.
   final int? id;
@@ -85,11 +90,21 @@ class SerumTrayDTO {
   /// SerumTraySize.id — 1 küçük, 2 orta, 3 büyük, 4 açık raf.
   final int? toolSize;
 
+  /// [#309] Önden arkaya bölme sayısı (kilitsiz raf). Alan adı servis
+  /// kesinleşene kadar varsayımdır.
+  final int? compartmentCount;
+
   factory SerumTrayDTO.fromJson(Map<String, dynamic> json) => SerumTrayDTO(
     id: json['id'] as int?,
     stepNo: json['stepNo'] as int? ?? 0,
     toolSize: json['toolSize'] as int?,
+    compartmentCount: compartmentApiReady ? json['compartmentCount'] as int? : null,
   );
 
-  Map<String, dynamic> toJson() => {if (id != null) 'id': id, 'stepNo': stepNo, 'toolSize': toolSize};
+  Map<String, dynamic> toJson() => {
+    if (id != null) 'id': id,
+    'stepNo': stepNo,
+    'toolSize': toolSize,
+    if (compartmentApiReady && compartmentCount != null) 'compartmentCount': compartmentCount,
+  };
 }

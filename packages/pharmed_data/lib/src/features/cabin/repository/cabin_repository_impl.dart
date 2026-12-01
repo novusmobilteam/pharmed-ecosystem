@@ -13,6 +13,8 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+import '../mapper/serum_compartment_preview.dart';
+
 class CabinRepositoryImpl implements ICabinRepository {
   CabinRepositoryImpl({
     required CabinRemoteDataSource remoteDataSource,
@@ -333,7 +335,7 @@ class CabinRepositoryImpl implements ICabinRepository {
           );
           return Result<List<SerumShelfLayout>>.error(invalid);
         }
-        return Result<List<SerumShelfLayout>>.ok(mapper.toShelves(dto));
+        return Result<List<SerumShelfLayout>>.ok(SerumCompartmentPreview.apply(slotId, mapper.toShelves(dto)));
       },
       error: Result.error,
     );
@@ -346,6 +348,7 @@ class CabinRepositoryImpl implements ICabinRepository {
     final result = isUpdate ? await _remote.updateSerumLayout(dto) : await _remote.createSerumLayout(dto);
     return result.when(
       ok: (_) async {
+        SerumCompartmentPreview.remember(slotId, shelves);
         // Raflar bu slot'un DrawerUnit'leri — unit cache'i bayatladı.
         await _local.clearUnits(slotId);
         _unitsCache.remove(slotId);

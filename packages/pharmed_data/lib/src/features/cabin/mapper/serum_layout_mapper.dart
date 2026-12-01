@@ -59,7 +59,8 @@ class SerumLayoutMapper {
         isTakeGiveEnabled: shelf.isTakeGiveButtonActive ?? false,
         trays: [
           for (final t in trays)
-            if (SerumTraySize.fromId(t.toolSize) case final size?) SerumTray(id: t.id, size: size),
+            if (SerumTraySize.fromId(t.toolSize) case final size?)
+              SerumTray(id: t.id, size: size).withCompartments(t.compartmentCount ?? 1),
         ],
       );
     }, growable: false);
@@ -82,7 +83,13 @@ class SerumLayoutMapper {
             isTakeGiveButtonActive: shelf.isTakeGiveVerified,
             trays: [
               for (final (i, tray) in shelf.trays.indexed)
-                SerumTrayDTO(id: tray.id, stepNo: i + 1, toolSize: tray.size.id),
+                SerumTrayDTO(
+                  id: tray.id,
+                  stepNo: i + 1,
+                  toolSize: tray.size.id,
+                  // Bölme yalnız kilitsiz rafta — diğerlerinde her zaman 1.
+                  compartmentCount: shelf.supportsCompartments ? tray.compartmentCount : 1,
+                ),
             ],
           ),
       ],

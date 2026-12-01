@@ -9881,4 +9881,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String intake_hint_redirectedFrom(String stationName) {
     return 'Redirigé depuis $stationName';
   }
+
+  @override
+  String get cabinDesign_serum_compartmentLabel => 'Compartiments';
+
+  @override
+  String get cabinDesign_serum_compartmentDecreaseTooltip => 'Retirer un compartiment';
+
+  @override
+  String get cabinDesign_serum_compartmentIncreaseTooltip => 'Ajouter un compartiment';
+
+  @override
+  String get cabinDesign_serum_compartmentsHint => 'Les plateaux d\'une étagère sans verrou peuvent être divisés de l\'avant vers l\'arrière. Chaque compartiment contient un médicament.';
+
+  @override
+  String get cabinDesign_serum_compartmentsRequireUnlockHint => 'Les compartiments ne sont disponibles que sur les étagères sans verrou.';
+
+  @override
+  String get cabinDesign_serum_compartmentsPreviewNotice => 'Le nombre de compartiments n\'est conservé que pour cette session jusqu\'à ce que le service soit prêt.';
+
+  @override
+  String get cabinDesign_serum_frontLabel => 'Avant';
+
+  @override
+  String get cabinDesign_serum_backLabel => 'Arrière';
 }

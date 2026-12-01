@@ -16776,6 +16776,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Redirected from {stationName}'**
   String intake_hint_redirectedFrom(String stationName);
+
+  /// Kabin dizayn serum paneli: avadanlık satırındaki önden arkaya bölme sayısı seçicisinin etiketi (#309)
+  ///
+  /// In en, this message translates to:
+  /// **'Compartments'**
+  String get cabinDesign_serum_compartmentLabel;
+
+  /// Kabin dizayn serum paneli: avadanlığın bölme sayısını bir azaltan butonun tooltip'i
+  ///
+  /// In en, this message translates to:
+  /// **'Remove compartment'**
+  String get cabinDesign_serum_compartmentDecreaseTooltip;
+
+  /// Kabin dizayn serum paneli: avadanlığın bölme sayısını bir artıran butonun tooltip'i
+  ///
+  /// In en, this message translates to:
+  /// **'Add compartment'**
+  String get cabinDesign_serum_compartmentIncreaseTooltip;
+
+  /// Kabin dizayn serum paneli: kilitsiz rafta avadanlık listesinin üstünde bölme kuralını açıklayan bilgi metni
+  ///
+  /// In en, this message translates to:
+  /// **'Trays on an unlocked shelf can be divided front to back. Each compartment holds one medicine.'**
+  String get cabinDesign_serum_compartmentsHint;
+
+  /// Kabin dizayn serum paneli: kilitli rafta bölme seçicisinin neden olmadığını açıklayan ipucu
+  ///
+  /// In en, this message translates to:
+  /// **'Tray compartments are only available on unlocked shelves.'**
+  String get cabinDesign_serum_compartmentsRequireUnlockHint;
+
+  /// Kabin dizayn serum paneli: bölme sayısının henüz servise gönderilmediğini belirten geçici uyarı (#309)
+  ///
+  /// In en, this message translates to:
+  /// **'Compartment counts are kept only for this session until the service is ready.'**
+  String get cabinDesign_serum_compartmentsPreviewNotice;
+
+  /// Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin ön (kullanıcıya yakın) tarafı
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get cabinDesign_serum_frontLabel;
+
+  /// Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin arka tarafı
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get cabinDesign_serum_backLabel;
 }
 
 class _AppLocalizationsDelegate
