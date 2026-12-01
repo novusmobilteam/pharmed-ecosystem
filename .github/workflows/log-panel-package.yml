@@ -1,6 +1,7 @@
 # Log paneli — taşınabilir Windows paketi (kapalı kurum ağları için).
 #
 # Elle: Actions → "Log Panel Package" → Run workflow → branch seç.
+# PR: log panelini ya da bu dosyayı değiştiren PR'larda derlenir (paket run'ın artifact'ında).
 # Release: "Publish release" edildiğinde paket release'e de eklenir.
 #
 # Paket: derlenmiş panel (VITE_API_SAME_ORIGIN=true) + Caddy (tek exe yerel sunucu) +
@@ -11,6 +12,10 @@ name: Log Panel Package
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - apps/pharmed-log-panel/**
+      - .github/workflows/log-panel-package.yml
   release:
     types: [published]
 
@@ -65,7 +70,8 @@ jobs:
           if [ -n "${{ github.event.release.tag_name }}" ]; then
             tag="${{ github.event.release.tag_name }}"
           else
-            tag="${GITHUB_REF_NAME//\//-}-$(git rev-parse --short HEAD)"
+            ref="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            tag="${ref//\//-}-$(git rev-parse --short HEAD)"
           fi
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           # örn. pharmed-log-panel-20261201-2100-v0.5.0-windows

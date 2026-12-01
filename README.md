@@ -271,6 +271,7 @@ Log panelinin kapalı kurum ağları için taşınabilir Windows paketini üreti
 **Tetikleme**
 
 - **Elle:** Actions → *Log Panel Package* → *Run workflow* → branch.
+- **PR:** log panelini (`apps/pharmed-log-panel/**`) ya da iş akışını değiştiren PR'larda paket derlenir; run'ın artifact'ından indirilebilir.
 - **Release:** *Publish release* edildiğinde paket release'e de eklenir.
 
 **Adımlar** (Ubuntu)
