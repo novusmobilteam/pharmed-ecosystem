@@ -65,6 +65,22 @@ class _HomeAppBarState extends State<HomeAppBar> {
               ),
             ),
             const Spacer(),
+            // Kabin dışı malzeme uyarısı (tüm istasyonlar, #315) — client
+            // app bar'ındaki uyarının karşılığı; yoksa çizilmez.
+            if (widget.isLoggedIn)
+              Consumer<OutOfCabinAlertNotifier>(
+                builder: (context, alert, _) => alert.count > 0
+                    ? Padding(
+                        padding: const EdgeInsets.only(right: 14),
+                        child: _AlertIconButton(
+                          icon: PhosphorIcons.package(),
+                          tooltip: context.l10n.dashboard_orderedNotLoadedAlertTooltip(alert.count),
+                          count: alert.count,
+                          onTap: () => showOutOfCabinDialog(context),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
             StreamBuilder<String>(
               stream: _clockStream,
               initialData: _timeStr,
@@ -106,6 +122,60 @@ class _HomeAppBarState extends State<HomeAppBar> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// App bar uyarı butonu: amber ikon butonu + sayaç rozeti (client ile aynı).
+class _AlertIconButton extends StatelessWidget {
+  const _AlertIconButton({required this.icon, required this.tooltip, required this.count, this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final int count;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        MedRectangleIconButton(
+          iconData: icon,
+          tooltip: tooltip,
+          color: MedColors.amberLight,
+          iconColor: MedColors.amber,
+          borderColor: MedColors.amber,
+          onPressed: onTap,
+        ),
+        Positioned(
+          top: -6,
+          right: -6,
+          child: IgnorePointer(
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 18),
+              height: 18,
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: MedColors.red,
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: MedColors.surface, width: 1.5),
+              ),
+              child: Text(
+                count > 99 ? '99+' : '$count',
+                style: const TextStyle(
+                  fontFamily: MedFonts.mono,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  height: 1,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
