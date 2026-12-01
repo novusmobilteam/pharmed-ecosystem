@@ -252,7 +252,8 @@ class DrawerLayoutOverviewPanel extends StatelessWidget {
 enum _CellState { idle, active, completed }
 
 /// Yürütme görselinde serum avadanlığı. Gözlere bölünmüş avadanlıkta
-/// (#309) altta göz şeridi çizilir: aktif göz mavi, tamamlanan yeşil.
+/// (#309) gözler avadanlığın içinde bölüm bölüm çizilir: en arka göz üstte,
+/// 1. göz (en ön) altta. İşlem yapılan göz mavi, tamamlanan yeşil.
 class _SerumTrayCell extends StatelessWidget {
   const _SerumTrayCell({required this.tray, required this.activeCellIds, required this.completedCellIds});
 
@@ -267,36 +268,47 @@ class _SerumTrayCell extends StatelessWidget {
     final isCompleted = !isActive && ids.any(completedCellIds.contains);
     if (!tray.hasCompartments) return _Cell(isCompleted: isCompleted, isActive: isActive);
 
-    return Stack(
-      children: [
-        _Cell(isCompleted: isCompleted, isActive: isActive),
-        Positioned(
-          left: 6,
-          right: 6,
-          bottom: 6,
-          child: Row(
-            spacing: 2,
-            children: [
-              for (final no in tray.compartmentNos)
-                Expanded(child: _compartmentBar(tray.cellIdOf(no))),
-            ],
-          ),
-        ),
-      ],
+    final border = isActive
+        ? MedColors.blue
+        : isCompleted
+        ? MedColors.green
+        : MedColors.border;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        border: Border.all(color: border, width: isActive ? 2 : 1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        spacing: 3,
+        children: [
+          for (final no in tray.compartmentNos.toList().reversed)
+            Expanded(child: _compartment(no, tray.cellIdOf(no))),
+        ],
+      ),
     );
   }
 
-  Widget _compartmentBar(int? cellId) {
+  Widget _compartment(int no, int? cellId) {
     final active = cellId != null && activeCellIds.contains(cellId);
-    final done = cellId != null && completedCellIds.contains(cellId);
-    final color = active
-        ? MedColors.blue
+    final done = !active && cellId != null && completedCellIds.contains(cellId);
+    final (Color bg, Color border, Color text) = active
+        ? (MedColors.blue, MedColors.blue, Colors.white)
         : done
-        ? MedColors.green
-        : MedColors.border2;
+        ? (MedColors.greenLight, MedColors.green, MedColors.green)
+        : (MedColors.surface2, MedColors.border2, MedColors.text4);
     return Container(
-      height: active ? 8 : 5,
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+      width: double.infinity,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: done
+          ? Icon(PhosphorIcons.check(PhosphorIconsStyle.bold), size: 12, color: text)
+          : Text('$no', style: MedTextStyles.monoXs(color: text).copyWith(fontWeight: active ? FontWeight.w700 : null)),
     );
   }
 }
