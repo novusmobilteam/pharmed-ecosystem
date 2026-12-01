@@ -6885,7 +6885,6 @@
 "cabinDesign_serum_compartmentIncreaseTooltip": "Add compartment",
 "cabinDesign_serum_compartmentsHint": "Trays on an unlocked shelf can be divided front to back. Each compartment holds one medicine.",
 "cabinDesign_serum_compartmentsRequireUnlockHint": "Tray compartments are only available on unlocked shelves.",
-"cabinDesign_serum_compartmentsPreviewNotice": "Compartment counts are kept only for this session until the service is ready.",
 "cabinDesign_serum_frontLabel": "Front",
 "cabinDesign_serum_backLabel": "Back"
 }

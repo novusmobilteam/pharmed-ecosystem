@@ -9593,9 +9593,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_serum_compartmentsRequireUnlockHint => 'Avadanlık bölmeleri yalnızca kilitsiz rafta kullanılabilir.';
 
   @override
-  String get cabinDesign_serum_compartmentsPreviewNotice => 'Bölme sayısı servis hazır olana kadar yalnızca bu oturumda saklanır.';
-
-  @override
   String get cabinDesign_serum_frontLabel => 'Ön';
 
   @override

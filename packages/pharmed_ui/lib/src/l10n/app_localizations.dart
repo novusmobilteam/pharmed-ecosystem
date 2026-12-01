@@ -16807,12 +16807,6 @@ abstract class AppLocalizations {
   /// **'Tray compartments are only available on unlocked shelves.'**
   String get cabinDesign_serum_compartmentsRequireUnlockHint;
 
-  /// Kabin dizayn serum paneli: bölme sayısının henüz servise gönderilmediğini belirten geçici uyarı (#309)
-  ///
-  /// In en, this message translates to:
-  /// **'Compartment counts are kept only for this session until the service is ready.'**
-  String get cabinDesign_serum_compartmentsPreviewNotice;
-
   /// Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin ön (kullanıcıya yakın) tarafı
   ///
   /// In en, this message translates to:

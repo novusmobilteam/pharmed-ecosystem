@@ -60,7 +60,14 @@ class SerumLayoutMapper {
         trays: [
           for (final t in trays)
             if (SerumTraySize.fromId(t.toolSize) case final size?)
-              SerumTray(id: t.id, size: size).withCompartments(t.compartmentCount ?? 1),
+              SerumTray(
+                id: t.id,
+                size: size,
+                compartments: [
+                  for (final c in [...t.compartments]..sort((a, b) => a.stepNo.compareTo(b.stepNo)))
+                    SerumTrayCompartment(id: c.id),
+                ],
+              ),
         ],
       );
     }, growable: false);
@@ -87,8 +94,15 @@ class SerumLayoutMapper {
                   id: tray.id,
                   stepNo: i + 1,
                   toolSize: tray.size.id,
-                  // Bölme yalnız kilitsiz rafta — diğerlerinde her zaman 1.
-                  compartmentCount: shelf.supportsCompartments ? tray.compartmentCount : 1,
+                  // Bölme sayısı = eleman sayısı. Bölme yalnız kilitsiz rafta;
+                  // diğerlerinde her zaman tek bölme (mevcut id korunur).
+                  compartments: [
+                    for (final (j, c) in (shelf.supportsCompartments
+                            ? tray.effectiveCompartments
+                            : tray.effectiveCompartments.take(1))
+                        .indexed)
+                      SerumCompartmentDTO(id: c.id, stepNo: j + 1),
+                  ],
                 ),
             ],
           ),

@@ -130,38 +130,78 @@ class SerumShelfLayout {
 /// Raftaki tek avadanlık. Sırası, içinde bulunduğu listedeki konumudur.
 ///
 /// BÖLMELER (#309): kilitsiz raftaki avadanlık, birim doz çekmecedeki gibi
-/// önden arkaya [compartmentCount] bölmeye ayrılır; her bölmede tek ilaç
-/// olur. Bölme 1 en öndeki (kullanıcıya en yakın) bölmedir.
+/// önden arkaya bölmelere ([compartments]) ayrılır; her bölmede tek ilaç
+/// olur. Bölme 1 (`stepNo = 1`) en öndeki (kullanıcıya en yakın) bölmedir.
+/// Bölmesiz avadanlık tek bölmelidir — servise de tek elemanla gider.
 class SerumTray {
-  const SerumTray({this.id, required this.size, this.compartmentCount = 1});
+  const SerumTray({this.id, required this.size, this.compartments = const []});
 
   /// Bir avadanlığın alabileceği en az / en çok bölme sayısı.
   static const int minCompartments = 1;
-  static const int maxCompartments = 4;
+  static const int maxCompartments = 8;
 
   /// Kayıtlı avadanlıkta DrawerCell.id; yeni eklenmişse null.
   final int? id;
   final SerumTraySize size;
 
-  /// Önden arkaya bölme sayısı — 1 ise bölmesiz (tek ilaç).
-  final int compartmentCount;
+  /// Önden arkaya bölmeler (sırası = stepNo - 1). Boş liste tek ve
+  /// kayıtsız bölme demektir — bkz. [effectiveCompartments].
+  final List<SerumTrayCompartment> compartments;
+
+  /// Her zaman en az bir elemanlı bölme listesi.
+  List<SerumTrayCompartment> get effectiveCompartments =>
+      compartments.isEmpty ? const [SerumTrayCompartment()] : compartments;
+
+  int get compartmentCount => effectiveCompartments.length;
 
   bool get hasCompartments => compartmentCount > 1;
 
   /// Bölme numaraları, önden arkaya: 1..[compartmentCount].
   Iterable<int> get compartmentNos => Iterable.generate(compartmentCount, (i) => i + 1);
 
-  SerumTray withCompartments(int count) =>
-      SerumTray(id: id, size: size, compartmentCount: count.clamp(minCompartments, maxCompartments));
+  /// Bölme sayısını [count]'a getirir (sınırlar içinde). Öndeki mevcut
+  /// bölmeler id'leriyle korunur; artan bölmeler arkaya kayıtsız eklenir,
+  /// azalan bölmeler arkadan silinir.
+  SerumTray withCompartments(int count) {
+    final target = count.clamp(minCompartments, maxCompartments);
+    final current = effectiveCompartments;
+    return SerumTray(
+      id: id,
+      size: size,
+      compartments: [
+        for (var i = 0; i < target; i++) i < current.length ? current[i] : const SerumTrayCompartment(),
+      ],
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is SerumTray && other.id == id && other.size == size && other.compartmentCount == compartmentCount;
+      other is SerumTray &&
+          other.id == id &&
+          other.size == size &&
+          const ListEquality<SerumTrayCompartment>().equals(other.effectiveCompartments, effectiveCompartments);
 
   @override
-  int get hashCode => Object.hash(id, size, compartmentCount);
+  int get hashCode => Object.hash(id, size, Object.hashAll(effectiveCompartments));
 
   @override
   String toString() => 'SerumTray(id: $id, ${size.name}, compartments: $compartmentCount)';
+}
+
+/// Avadanlıktaki tek bölme. Sırası, avadanlıktaki listede konumudur.
+class SerumTrayCompartment {
+  const SerumTrayCompartment({this.id});
+
+  /// Kayıtlı bölmede id; yeni eklenmişse null.
+  final int? id;
+
+  @override
+  bool operator ==(Object other) => identical(this, other) || other is SerumTrayCompartment && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+
+  @override
+  String toString() => 'SerumTrayCompartment(id: $id)';
 }

@@ -61,18 +61,98 @@ void main() {
           id: 2,
           orderNo: 2,
           lockType: SerumShelfLockType.locked,
-          trays: [SerumTray(id: 20, size: SerumTraySize.medium, compartmentCount: 3)],
+          trays: [
+            SerumTray(
+              id: 20,
+              size: SerumTraySize.medium,
+              compartments: [SerumTrayCompartment(id: 1), SerumTrayCompartment(id: 2)],
+            ),
+          ],
         ),
         const SerumShelfLayout(id: 3, orderNo: 3),
       ];
       final dto = const SerumLayoutMapper().toDto(slotId: 5, shelves: shelves);
-      expect(dto.shelves[0].trays.map((t) => t.compartmentCount), [1, 3]);
-      expect(dto.shelves[1].trays.single.compartmentCount, 1);
+      expect(dto.shelves[0].trays.map((t) => t.compartments.length), [1, 3]);
+      // Kilitli raf: tek bölme, mevcut id korunur.
+      expect(dto.shelves[1].trays.single.compartments.map((c) => c.toJson()), [
+        {'id': 1, 'stepNo': 1},
+      ]);
     });
 
-    test('servis hazır değilken bölme JSON\'a yazılmaz', () {
-      const dto = SerumTrayDTO(stepNo: 1, toolSize: 1, compartmentCount: 3);
-      expect(dto.toJson().containsKey('compartmentCount'), SerumTrayDTO.compartmentApiReady);
+    test('POST: yeni bölmeler id 0 ve sıra no ile gider', () {
+      final dto = const SerumLayoutMapper().toDto(
+        slotId: 5,
+        shelves: [
+          const SerumShelfLayout(orderNo: 1, trays: [SerumTray(size: SerumTraySize.small)]).withTrayCompartments(0, 3),
+        ],
+      );
+      final json = dto.shelves.single.trays.single.toJson();
+      expect(json.containsKey('id'), isFalse);
+      expect(json['compartments'], [
+        {'id': 0, 'stepNo': 1},
+        {'id': 0, 'stepNo': 2},
+        {'id': 0, 'stepNo': 3},
+      ]);
+    });
+
+    test('PUT: mevcut bölmeler gerçek id ile, eklenen bölme 0 ile gider', () {
+      const tray = SerumTray(
+        id: 11,
+        size: SerumTraySize.large,
+        compartments: [SerumTrayCompartment(id: 70), SerumTrayCompartment(id: 71)],
+      );
+      final shelf = const SerumShelfLayout(id: 1, orderNo: 1, trays: [tray]).withTrayCompartments(0, 3);
+      final json = const SerumLayoutMapper().toDto(slotId: 5, shelves: [shelf]).shelves.single.trays.single.toJson();
+      expect(json['id'], 11);
+      expect(json['compartments'], [
+        {'id': 70, 'stepNo': 1},
+        {'id': 71, 'stepNo': 2},
+        {'id': 0, 'stepNo': 3},
+      ]);
+    });
+
+    test('bölme azalınca arkadakiler silinir, öndekiler id ile kalır', () {
+      const tray = SerumTray(
+        id: 11,
+        size: SerumTraySize.large,
+        compartments: [SerumTrayCompartment(id: 70), SerumTrayCompartment(id: 71), SerumTrayCompartment(id: 72)],
+      );
+      expect(tray.withCompartments(1).compartments, const [SerumTrayCompartment(id: 70)]);
+    });
+
+    test('GET: bölmeler stepNo sırasıyla okunur', () {
+      final dto = SerumLayoutDTO.fromJson({
+        'cabinDesignId': 5,
+        'cabinDrawrs': [
+          for (var o = 1; o <= 3; o++)
+            {
+              'id': o,
+              'orderNo': o,
+              'compartmentNo': o,
+              'toolType': 2,
+              'cabinDrawrDetails': [
+                if (o == 1)
+                  {
+                    'id': 11,
+                    'stepNo': 1,
+                    'toolSize': 2,
+                    'compartments': [
+                      {'id': 81, 'stepNo': 2},
+                      {'id': 80, 'stepNo': 1},
+                    ],
+                  },
+              ],
+            },
+        ],
+      });
+      final tray = const SerumLayoutMapper().toShelves(dto).first.trays.single;
+      expect(tray.compartments, const [SerumTrayCompartment(id: 80), SerumTrayCompartment(id: 81)]);
+    });
+
+    test('bölmesiz avadanlık tek bölme sayılır', () {
+      const a = SerumTray(id: 1, size: SerumTraySize.small);
+      expect(a.compartmentCount, 1);
+      expect(a, const SerumTray(id: 1, size: SerumTraySize.small, compartments: [SerumTrayCompartment()]));
     });
   });
 }

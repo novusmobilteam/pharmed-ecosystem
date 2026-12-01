@@ -151,6 +151,7 @@ class _SerumShelfBody extends StatelessWidget {
     final l10n = context.l10n;
     final open = shelf.isOpenShelf;
     final hasCompartments = shelf.trays.any((t) => t.hasCompartments);
+    final maxCompartments = shelf.trays.fold(1, (m, t) => t.compartmentCount > m ? t.compartmentCount : m);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -321,7 +322,7 @@ class _SerumShelfBody extends StatelessWidget {
                   child: Text(l10n.cabinDesign_serum_backLabel, style: MedTextStyles.bodySm(color: MedColors.text4)),
                 ),
               SizedBox(
-                height: hasCompartments ? 88 : 56,
+                height: hasCompartments ? 40 + maxCompartments * 12.0 : 56,
                 child: Row(
                   children: [
                     if (shelf.remainingArea > 0)
@@ -487,7 +488,7 @@ class _TrayBlock extends StatelessWidget {
               child: Center(
                 child: Text(
                   '$no',
-                  style: TextStyle(fontFamily: MedFonts.mono, fontSize: 10, color: MedColors.blue),
+                  style: TextStyle(fontFamily: MedFonts.mono, fontSize: 9, color: MedColors.blue),
                 ),
               ),
             ),
@@ -500,8 +501,7 @@ class _TrayBlock extends StatelessWidget {
 }
 
 /// Bölme kuralını anlatan bilgi satırı — kilitli rafta neden bölme
-/// olmadığını, kilitsiz rafta kuralı (ve servis hazır değilse geçici
-/// saklamayı) söyler.
+/// olmadığını, kilitsiz rafta kuralı söyler.
 class _CompartmentsHint extends StatelessWidget {
   const _CompartmentsHint({required this.supported});
   final bool supported;
@@ -511,7 +511,6 @@ class _CompartmentsHint extends StatelessWidget {
     final l10n = context.l10n;
     final lines = [
       supported ? l10n.cabinDesign_serum_compartmentsHint : l10n.cabinDesign_serum_compartmentsRequireUnlockHint,
-      if (supported && !SerumTrayDTO.compartmentApiReady) l10n.cabinDesign_serum_compartmentsPreviewNotice,
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

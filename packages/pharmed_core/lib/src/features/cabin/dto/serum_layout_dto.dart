@@ -74,12 +74,7 @@ class SerumShelfDTO {
 
 /// Tek avadanlık (DrawerCell / `cabinDrawrDetail`).
 class SerumTrayDTO {
-  const SerumTrayDTO({this.id, required this.stepNo, required this.toolSize, this.compartmentCount});
-
-  /// [#309] Servis bölme alanını desteklediğinde true yapılır. false iken
-  /// `compartmentCount` JSON'a yazılmaz ve cevapta okunmaz; bölme sayısı
-  /// oturum içi önizleme deposunda tutulur (bkz. SerumCompartmentPreview).
-  static const bool compartmentApiReady = false;
+  const SerumTrayDTO({this.id, required this.stepNo, required this.toolSize, this.compartments = const []});
 
   /// Yeni kayıtta null — JSON'a hiç yazılmaz.
   final int? id;
@@ -90,21 +85,41 @@ class SerumTrayDTO {
   /// SerumTraySize.id — 1 küçük, 2 orta, 3 büyük, 4 açık raf.
   final int? toolSize;
 
-  /// [#309] Önden arkaya bölme sayısı (kilitsiz raf). Alan adı servis
-  /// kesinleşene kadar varsayımdır.
-  final int? compartmentCount;
+  /// [#309] Önden arkaya bölmeler — eleman sayısı bölme sayısıdır.
+  final List<SerumCompartmentDTO> compartments;
 
   factory SerumTrayDTO.fromJson(Map<String, dynamic> json) => SerumTrayDTO(
     id: json['id'] as int?,
     stepNo: json['stepNo'] as int? ?? 0,
     toolSize: json['toolSize'] as int?,
-    compartmentCount: compartmentApiReady ? json['compartmentCount'] as int? : null,
+    compartments: (json['compartments'] as List? ?? const [])
+        .map((e) => SerumCompartmentDTO.fromJson(e as Map<String, dynamic>))
+        .toList(),
   );
 
   Map<String, dynamic> toJson() => {
     if (id != null) 'id': id,
     'stepNo': stepNo,
     'toolSize': toolSize,
-    if (compartmentApiReady && compartmentCount != null) 'compartmentCount': compartmentCount,
+    'compartments': compartments.map((c) => c.toJson()).toList(),
   };
+}
+
+/// Avadanlığın tek bölmesi (`compartments[]`).
+///   POST → id 0, PUT → kayıtlı bölmede gerçek id, yeni bölmede 0.
+class SerumCompartmentDTO {
+  const SerumCompartmentDTO({this.id, required this.stepNo});
+
+  /// Kayıtsız bölmede null — JSON'a 0 yazılır.
+  final int? id;
+
+  /// Önden arkaya sıra — 1 en ön.
+  final int stepNo;
+
+  factory SerumCompartmentDTO.fromJson(Map<String, dynamic> json) {
+    final id = json['id'] as int?;
+    return SerumCompartmentDTO(id: id == 0 ? null : id, stepNo: json['stepNo'] as int? ?? 0);
+  }
+
+  Map<String, dynamic> toJson() => {'id': id ?? 0, 'stepNo': stepNo};
 }

@@ -9898,9 +9898,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_serum_compartmentsRequireUnlockHint => 'Les compartiments ne sont disponibles que sur les étagères sans verrou.';
 
   @override
-  String get cabinDesign_serum_compartmentsPreviewNotice => 'Le nombre de compartiments n\'est conservé que pour cette session jusqu\'à ce que le service soit prêt.';
-
-  @override
   String get cabinDesign_serum_frontLabel => 'Avant';
 
   @override

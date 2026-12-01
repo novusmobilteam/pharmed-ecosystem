@@ -9687,9 +9687,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cabinDesign_serum_compartmentsRequireUnlockHint => 'Tray compartments are only available on unlocked shelves.';
 
   @override
-  String get cabinDesign_serum_compartmentsPreviewNotice => 'Compartment counts are kept only for this session until the service is ready.';
-
-  @override
   String get cabinDesign_serum_frontLabel => 'Front';
 
   @override

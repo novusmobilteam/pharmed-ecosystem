@@ -11866,8 +11866,6 @@
 "@cabinDesign_serum_compartmentsHint": {"description": "Kabin dizayn serum paneli: kilitsiz rafta avadanlık listesinin üstünde bölme kuralını açıklayan bilgi metni"},
 "cabinDesign_serum_compartmentsRequireUnlockHint": "Avadanlık bölmeleri yalnızca kilitsiz rafta kullanılabilir.",
 "@cabinDesign_serum_compartmentsRequireUnlockHint": {"description": "Kabin dizayn serum paneli: kilitli rafta bölme seçicisinin neden olmadığını açıklayan ipucu"},
-"cabinDesign_serum_compartmentsPreviewNotice": "Bölme sayısı servis hazır olana kadar yalnızca bu oturumda saklanır.",
-"@cabinDesign_serum_compartmentsPreviewNotice": {"description": "Kabin dizayn serum paneli: bölme sayısının henüz servise gönderilmediğini belirten geçici uyarı (#309)"},
 "cabinDesign_serum_frontLabel": "Ön",
 "@cabinDesign_serum_frontLabel": {"description": "Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin ön (kullanıcıya yakın) tarafı"},
 "cabinDesign_serum_backLabel": "Arka",
