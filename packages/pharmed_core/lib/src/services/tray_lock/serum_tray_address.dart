@@ -19,14 +19,14 @@ final class SerumTrayAddress {
   /// Avadanlığın kart üzerindeki portu (1-8).
   final int port;
 
-  /// Avadanlığın DrawerCell.id'si — log ve eşleştirme için.
+  /// Aranan hücre (avadanlık ya da gözü) id'si — log ve eşleştirme için.
   final int cellId;
 
   /// Rafta Al-Ver tuşlarıyla miktar doğrulaması açık mı (raf ayarı).
   /// İlacın ayarıyla birlikte değerlendirilir — bkz. CabinOperationTarget.
   final bool isTakeGiveEnabled;
 
-  /// [cellId]'li avadanlığın adresini serum yerleşiminden çözer.
+  /// [cellId]'li avadanlığın (ya da gözünün) adresini serum yerleşiminden çözer.
   ///
   /// Avadanlık bulunamazsa ya da rafı kilitli DEĞİLSE null döner — kilitsiz
   /// rafta kilit kartı yoktur, çağıran taraf yalnızca serum kapağıyla ilerler.
@@ -40,7 +40,7 @@ final class SerumTrayAddress {
     for (final shelf in shelves) {
       var areaOffset = 0;
       for (final tray in shelf.trays) {
-        if (tray.id == cellId) {
+        if (tray.ownsCell(cellId)) {
           // Açık rafta kilit kartı kullanılmaz.
           if (!shelf.isLocked || shelf.isOpenShelf) return null;
           return SerumTrayAddress(

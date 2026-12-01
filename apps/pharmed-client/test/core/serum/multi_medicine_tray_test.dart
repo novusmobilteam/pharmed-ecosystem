@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 
-// [#295] Kilitsiz raftaki avadanlıklara çoklu ilaç ataması.
+// [#295] Çoklu ilaç ataması — [#309] ile yalnız Açık Raf'ta kaldı; kilitsiz
+// raftaki avadanlıklar gözlere bölünür, her gözde tek ilaç.
 void main() {
   const locked = SerumShelfLayout(
     id: 1,
@@ -17,9 +18,9 @@ void main() {
   const openShelf = SerumShelfLayout(id: 3, orderNo: 3, trays: [SerumTray(id: 30, size: SerumTraySize.openShelf)]);
 
   group('allowsMultipleMedicines', () {
-    test('kilitli rafta tek ilaç, kilitsiz rafta ve Açık Raf\'ta çoklu', () {
+    test('yalnız Açık Raf\'ta çoklu ilaç', () {
       expect(locked.allowsMultipleMedicines, isFalse);
-      expect(unlocked.allowsMultipleMedicines, isTrue);
+      expect(unlocked.allowsMultipleMedicines, isFalse);
       expect(openShelf.allowsMultipleMedicines, isTrue);
     });
   });
@@ -45,7 +46,7 @@ void main() {
     test('çekmece listesi üzerinden çoklu ilaç kuralı', () {
       final groups = [group];
       expect(groups.allowsMultipleMedicines(10), isFalse);
-      expect(groups.allowsMultipleMedicines(20), isTrue);
+      expect(groups.allowsMultipleMedicines(20), isFalse);
       expect(groups.allowsMultipleMedicines(30), isTrue);
       expect(groups.allowsMultipleMedicines(99), isFalse);
     });

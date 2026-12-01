@@ -6904,5 +6904,17 @@
 "cabinDesign_serum_compartmentsHint": "Trays on an unlocked shelf can be divided front to back. Each compartment holds one medicine.",
 "cabinDesign_serum_compartmentsRequireUnlockHint": "Tray compartments are only available on unlocked shelves.",
 "cabinDesign_serum_frontLabel": "Front",
-"cabinDesign_serum_backLabel": "Back"
+"cabinDesign_serum_backLabel": "Back",
+"cabinOperation_trayCompartmentLabel": "Compartment {no}",
+"@cabinOperation_trayCompartmentLabel": {"placeholders": {"no": {"type": "String"}}},
+"cabinOperation_trayCompartmentFrontTag": "Front",
+"cabinOperation_trayCompartmentBackTag": "Back",
+"cabinOperation_trayCompartmentFill": "{filled}/{total} compartments",
+"@cabinOperation_trayCompartmentFill": {"placeholders": {"filled": {"type": "String"}, "total": {"type": "String"}}},
+"cabinOperation_trayCompartmentsAssignHint": "Select a compartment to assign or edit its medicine. Compartment 1 is at the front.",
+"cabinOperation_trayCompartmentsSelectHint": "Select the compartments to process. Compartment 1 is at the front.",
+"assignment_idle_serumCompartmentLocationLabel": "Serum — Shelf {shelf}, T-{tray}, Compartment {compartment}",
+"@assignment_idle_serumCompartmentLocationLabel": {"placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}},
+"assignment_serumCompartmentTargetLabel": "Shelf {shelf} · T-{tray} · Compartment {compartment}",
+"@assignment_serumCompartmentTargetLabel": {"placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}}
 }

@@ -1,6 +1,7 @@
 // [SWREQ-CLI-CABIN-SERUM-OPEN-001] [IEC 62304 §5.5]
-// Serumda çoklu ilaçlı yerler: Açık Raf (avadanlıksız raf, tek blok) ve
-// kilitsiz raftaki avadanlıklar (#295) — bkz. SerumShelfLayout.allowsMultipleMedicines.
+// Serumda çoklu ilaçlı yer: Açık Raf (avadanlıksız raf, tek blok) — bkz.
+// SerumShelfLayout.allowsMultipleMedicines. Gözlere bölünmüş avadanlıklar
+// (#309) tray_compartments_dialog.dart ile seçilir.
 // Kabin görselinde dokununca bu pencere oradaki ilaçları listeler.
 //   - İşlem seçim ekranları (dolum/sayım/boşaltma/imha): ilaç bazında seçim
 //     ([onToggle]) — bkz. [onSerumTrayTapForSelection].
@@ -12,10 +13,15 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import 'tray_compartments_dialog.dart';
+
 /// İşlem seçim ekranlarında (dolum/sayım/boşaltma/imha) serum avadanlığına
-/// dokunma. Avadanlıkta birden çok ilaç varsa ya da Açık Raf ise ilaç listesi
-/// penceresi açılır ve ilaçlar ayrı seçilir; tek ilaçlı avadanlık doğrudan
-/// [onToggleTray] ile seçilir.
+/// dokunma.
+///   - Açık Raf: ilaç listesi penceresi, ilaçlar ayrı seçilir.
+///   - Gözlere bölünmüş avadanlık (#309): göz penceresi, ilaçlı gözler ayrı
+///     seçilir.
+///   - Tek gözlü avadanlık: doğrudan [onToggleTray] ile, atamanın bağlı
+///     olduğu hücre (göz) id'siyle seçilir.
 void onSerumTrayTapForSelection({
   required BuildContext context,
   required Iterable<DrawerGroup> groups,
@@ -29,15 +35,29 @@ void onSerumTrayTapForSelection({
 }) {
   final cellId = tray.id;
   if (cellId == null) return;
-  final inTray = AssignmentSelection.serumAssignments(cellId, assignments);
+  final inTray = AssignmentSelection.trayAssignments(tray, assignments);
+  final trayStepNo = groups.serumTrayLocation(cellId)?.stepNo;
+  if (!tray.size.isOpenShelf && tray.hasCompartments && trayStepNo != null) {
+    showTrayCompartmentsDialog(
+      context: context,
+      shelfNo: shelf.orderNo ?? 0,
+      trayStepNo: trayStepNo,
+      tray: tray,
+      assignments: inTray,
+      isSelected: isSelected,
+      canSelect: canSelect,
+      onToggle: onToggle,
+    );
+    return;
+  }
   if (!tray.size.isOpenShelf && inTray.length <= 1) {
-    onToggleTray(cellId);
+    onToggleTray(inTray.firstOrNull?.cabinDrawerDetailId ?? cellId);
     return;
   }
   showOpenShelfDialog(
     context: context,
     shelfNo: shelf.orderNo ?? 0,
-    trayStepNo: tray.size.isOpenShelf ? null : groups.serumTrayLocation(cellId)?.stepNo,
+    trayStepNo: tray.size.isOpenShelf ? null : trayStepNo,
     assignments: inTray,
     isSelected: isSelected,
     canSelect: canSelect,

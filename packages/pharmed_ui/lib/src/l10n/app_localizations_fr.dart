@@ -9929,4 +9929,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cabinDesign_serum_backLabel => 'Arrière';
+
+  @override
+  String cabinOperation_trayCompartmentLabel(String no) {
+    return 'Compartiment $no';
+  }
+
+  @override
+  String get cabinOperation_trayCompartmentFrontTag => 'Avant';
+
+  @override
+  String get cabinOperation_trayCompartmentBackTag => 'Arrière';
+
+  @override
+  String cabinOperation_trayCompartmentFill(String filled, String total) {
+    return '$filled/$total compartiments';
+  }
+
+  @override
+  String get cabinOperation_trayCompartmentsAssignHint => 'Sélectionnez un compartiment pour attribuer ou modifier son médicament. Le compartiment 1 est à l\'avant.';
+
+  @override
+  String get cabinOperation_trayCompartmentsSelectHint => 'Sélectionnez les compartiments à traiter. Le compartiment 1 est à l\'avant.';
+
+  @override
+  String assignment_idle_serumCompartmentLocationLabel(String shelf, String tray, String compartment) {
+    return 'Sérum — Étagère $shelf, P-$tray, Compartiment $compartment';
+  }
+
+  @override
+  String assignment_serumCompartmentTargetLabel(String shelf, String tray, String compartment) {
+    return 'Étagère $shelf · P-$tray · Compartiment $compartment';
+  }
 }

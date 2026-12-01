@@ -1,12 +1,13 @@
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
-/// Serum avadanlığının yeri: rafı, kendisi ve raftaki sırası (sağdan 1..n).
-typedef SerumTrayLocation = ({SerumShelfLayout shelf, SerumTray tray, int stepNo});
+/// Serum avadanlığının yeri: rafı, kendisi, raftaki sırası (sağdan 1..n) ve
+/// aranan hücre bir gözse gözün numarası (1 en ön; avadanlığın kendisiyse null).
+typedef SerumTrayLocation = ({SerumShelfLayout shelf, SerumTray tray, int stepNo, int? compartmentNo});
 
 /// Çekmece listesi üzerinde serum avadanlığı araması.
 extension SerumTrayLookup on Iterable<DrawerGroup> {
-  /// [cellId]'li avadanlığın yeri (hangi serum çekmecesinde olursa olsun).
+  /// [cellId]'li avadanlığın ya da gözün yeri (hangi serum çekmecesinde olursa olsun).
   SerumTrayLocation? serumTrayLocation(int cellId) {
     for (final group in this) {
       if (!group.isSerum) continue;
@@ -51,17 +52,19 @@ class DrawerGroup {
   SerumTrayLocation? serumTrayLocation(int cellId) {
     for (final shelf in serumShelves ?? const <SerumShelfLayout>[]) {
       for (final (i, tray) in shelf.trays.indexed) {
-        if (tray.id == cellId) return (shelf: shelf, tray: tray, stepNo: i + 1);
+        if (tray.ownsCell(cellId)) {
+          return (shelf: shelf, tray: tray, stepNo: i + 1, compartmentNo: tray.compartmentNoOf(cellId));
+        }
       }
     }
     return null;
   }
 
-  /// Serum çekmecesindeki kayıtlı avadanlıkların (DrawerCell) id'leri.
+  /// Serum çekmecesindeki kayıtlı avadanlıkların ve gözlerinin
+  /// (cabinDrawrDetail) id'leri — atamalar göz id'sine bağlıdır.
   Set<int> get serumTrayIds => {
     for (final shelf in serumShelves ?? const <SerumShelfLayout>[])
-      for (final tray in shelf.trays)
-        if (tray.id != null) tray.id!,
+      for (final tray in shelf.trays) ...tray.cellIds,
   };
 
   String get name {

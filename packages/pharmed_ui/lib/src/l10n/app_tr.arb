@@ -11905,5 +11905,21 @@
 "cabinDesign_serum_frontLabel": "Ön",
 "@cabinDesign_serum_frontLabel": {"description": "Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin ön (kullanıcıya yakın) tarafı"},
 "cabinDesign_serum_backLabel": "Arka",
-"@cabinDesign_serum_backLabel": {"description": "Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin arka tarafı"}
+"@cabinDesign_serum_backLabel": {"description": "Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin arka tarafı"},
+"cabinOperation_trayCompartmentLabel": "Göz {no}",
+"@cabinOperation_trayCompartmentLabel": {"description": "Serum avadanlığının göz listesi: gözün numarası (1 en ön) — atama ve işlem ekranlarındaki göz penceresi (#309)", "placeholders": {"no": {"type": "String"}}},
+"cabinOperation_trayCompartmentFrontTag": "Ön",
+"@cabinOperation_trayCompartmentFrontTag": {"description": "Serum avadanlığı göz penceresi: en öndeki (kullanıcıya en yakın) gözün etiketi"},
+"cabinOperation_trayCompartmentBackTag": "Arka",
+"@cabinOperation_trayCompartmentBackTag": {"description": "Serum avadanlığı göz penceresi: en arkadaki gözün etiketi"},
+"cabinOperation_trayCompartmentFill": "{filled}/{total} göz",
+"@cabinOperation_trayCompartmentFill": {"description": "Kabin görselinde gözlere bölünmüş avadanlık hücresi: ilaç atanmış göz sayısı / toplam göz", "placeholders": {"filled": {"type": "String"}, "total": {"type": "String"}}},
+"cabinOperation_trayCompartmentsAssignHint": "İlaç atamak ya da atamayı düzenlemek için bir göz seçin. 1. göz en öndedir.",
+"@cabinOperation_trayCompartmentsAssignHint": {"description": "İlaç atama ekranı göz penceresi: kullanıcıya göz seçmesini anlatan ipucu"},
+"cabinOperation_trayCompartmentsSelectHint": "İşlem yapılacak gözleri seçin. 1. göz en öndedir.",
+"@cabinOperation_trayCompartmentsSelectHint": {"description": "İşlem seçim ekranları (dolum/sayım/boşaltma/imha) göz penceresi: ilaçlı gözlerin seçileceğini anlatan ipucu"},
+"assignment_idle_serumCompartmentLocationLabel": "Serum — Raf {shelf}, A-{tray}, Göz {compartment}",
+"@assignment_idle_serumCompartmentLocationLabel": {"description": "İlaç atama mevcut atamalar tablosu: gözlere bölünmüş avadanlıktaki atamanın yeri", "placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}},
+"assignment_serumCompartmentTargetLabel": "Raf {shelf} · A-{tray} · Göz {compartment}",
+"@assignment_serumCompartmentTargetLabel": {"description": "İlaç atama düzenleme paneli: seçili hedefin gözlere bölünmüş avadanlıktaki yeri", "placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}}
 }

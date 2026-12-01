@@ -18,6 +18,16 @@ class _AssignmentEditPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_serumTargetLabel(context) case final label?) ...[
+            Row(
+              children: [
+                Icon(PhosphorIcons.rows(), size: 16, color: MedColors.blue),
+                const SizedBox(width: MedSpacing.sm),
+                Text(label, style: MedTextStyles.titleSm()),
+              ],
+            ),
+            const SizedBox(height: MedSpacing.md),
+          ],
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,6 +47,26 @@ class _AssignmentEditPanel extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+extension on _AssignmentEditPanel {
+  /// Serum hedefinin yeri: "Raf N · A-n" ya da gözlere bölünmüş avadanlıkta
+  /// "Raf N · A-n · Göz k" (#309). Serum dışı hedefte null.
+  String? _serumTargetLabel(BuildContext context) {
+    final cellId = state.target.cellId;
+    if (cellId == null) return null;
+    final location = state.groups.serumTrayLocation(cellId);
+    if (location == null || location.tray.size.isOpenShelf) return null;
+    final compartmentNo = location.compartmentNo;
+    if (location.tray.hasCompartments && compartmentNo != null) {
+      return context.l10n.assignment_serumCompartmentTargetLabel(
+        '${location.shelf.orderNo}',
+        '${location.stepNo}',
+        '$compartmentNo',
+      );
+    }
+    return context.l10n.cabinOperation_serumTrayTitle(location.shelf.orderNo, location.stepNo);
   }
 }
 
