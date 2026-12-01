@@ -393,13 +393,58 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
       return;
     }
 
-    // İlk snapshot → baseline (bir kez, sabit)
     final observed = await _drawer.snapshot();
     final after = state;
-    final afterReady = current.readyContext;
+    if (after is MobileRefillError) return;
+    // Tarama sürerken state değişmiş olabilir (ör. çekmece erken kapandı) —
+    // en güncel sahne üzerinden hesapla.
+    final afterReady = after.readyContext;
     if (afterReady == null) return;
 
-    state = _withReady(after, afterReady.copyWith(baselineCompleted: true, baselineEpcs: observed));
+    state = _withReady(after, _reconcileBaseline(afterReady, observed));
+  }
+
+  /// Çekmece açılışındaki taramayı (OBSERVED) mevcut kümelerle birleştirir.
+  ///
+  /// Kural: seçili dolum ilaçlarının etiketleri (EXPECTED) ASLA kabin stoğu
+  /// (baseline) sayılmaz. Taramada görülen EXPECTED etiket zaten çekmecededir →
+  /// yerleştirilmiş kabul edilir. Önceden bu etiketler baseline'a düşüyor,
+  /// [_onEpcRead] baseline etiketlerini yok saydığı için ekranda hiç
+  /// "yerleştirildi" görünmüyor ve dolum tamamlanamıyordu (kutular açılış
+  /// anında antenin menzilindeyse).
+  ///
+  /// İlk açılışta önceki kümeler boştur. Yeniden açılışta (retryEarlyClose):
+  ///   - baseline korunur, yalnızca yeni görülen ve bilinmeyen etiketler eklenir
+  ///   - placed: hâlâ görülen eski yerleştirmeler + görülen EXPECTED etiketler
+  ///   - baselineLost: geri konmuş (yeniden görülen) etiketler çıkarılır
+  ///
+  /// SWREQ-CLI-REFILL-006
+  MobileRefillReady _reconcileBaseline(MobileRefillReady ready, Set<String> observed) {
+    final expected = ready.expectedEpcs;
+    final placed = {...ready.placedEpcs.intersection(observed), ...observed.intersection(expected)};
+    final baseline = {...ready.baselineEpcs, ...observed.difference(expected).difference(ready.placedEpcs)}
+      ..removeAll(expected);
+    final baselineLost = ready.baselineLostEpcs.difference(observed);
+
+    MedLogger.info(
+      unit: 'MobileRefillNotifier',
+      swreq: 'SWREQ-CLI-REFILL-006',
+      message: 'Dolum: açılış taraması değerlendirildi',
+      context: {
+        'gorulen': observed.toList(),
+        'beklenen': expected.toList(),
+        'yerlestirilmis': placed.toList(),
+        'kabinStogu': baseline.length,
+        'eksikBeklenen': expected.difference(placed).toList(),
+      },
+    );
+
+    return ready.copyWith(
+      baselineCompleted: true,
+      baselineEpcs: baseline,
+      placedEpcs: placed,
+      baselineLostEpcs: baselineLost,
+    );
   }
 
   /// ClosedEarly / Error → "İptal". Kayıt YOK. İşlemi bitirir, dialog kapanır.
@@ -430,7 +475,8 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   }
 
   /// ClosedEarly / Error → "Tekrar Dene". Çekmece yeniden açılır.
-  /// Baseline KORUNUR (reopen), _expectedMap KORUNUR — _scanCabin reopen dalına girer.
+  /// Baseline KORUNUR (reopen), _expectedMap KORUNUR — _scanCabin yeni taramayı
+  /// mevcut kümelerle birleştirir (bkz. [_reconcileBaseline]).
   /// Runtime kümeleri (placedEpcs / baselineLostEpcs) de KORUNUR.
   /// SWREQ-CLI-REFILL-012
   Future<void> retryEarlyClose() async {
@@ -594,6 +640,13 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
 
     // Baseline'da olmayan yeni tag → yerleştirme (dedup: set zaten idempotent)
     if (ready.placedEpcs.contains(epc)) return;
+    final expected = ready.expectedEpcs.contains(epc);
+    MedLogger.info(
+      unit: 'MobileRefillNotifier',
+      swreq: 'SWREQ-CLI-REFILL-007',
+      message: expected ? 'Dolum: beklenen etiket yerleştirildi' : 'Dolum: beklenmeyen etiket çekmecede',
+      context: {'epc': epc, 'yerlestirilen': ready.rfidReadCount + (expected ? 1 : 0), 'beklenen': ready.rfidExpectedCount},
+    );
     state = _withReady(current, ready.copyWith(placedEpcs: {...ready.placedEpcs, epc}));
   }
 
