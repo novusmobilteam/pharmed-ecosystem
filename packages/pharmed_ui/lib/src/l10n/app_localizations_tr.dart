@@ -9576,4 +9576,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String intake_hint_redirectedFrom(String stationName) {
     return '$stationName istasyonundan yönlendirildi';
   }
+
+  @override
+  String get cabinDesign_serum_compartmentLabel => 'Bölme';
+
+  @override
+  String get cabinDesign_serum_compartmentDecreaseTooltip => 'Bölme azalt';
+
+  @override
+  String get cabinDesign_serum_compartmentIncreaseTooltip => 'Bölme ekle';
+
+  @override
+  String get cabinDesign_serum_compartmentsHint => 'Kilitsiz raftaki avadanlıklar önden arkaya bölmelere ayrılabilir. Her bölmeye bir ilaç atanır.';
+
+  @override
+  String get cabinDesign_serum_compartmentsRequireUnlockHint => 'Avadanlık bölmeleri yalnızca kilitsiz rafta kullanılabilir.';
+
+  @override
+  String get cabinDesign_serum_frontLabel => 'Ön';
+
+  @override
+  String get cabinDesign_serum_backLabel => 'Arka';
 }

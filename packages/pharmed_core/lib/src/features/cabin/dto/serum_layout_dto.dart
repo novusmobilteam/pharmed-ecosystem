@@ -74,7 +74,7 @@ class SerumShelfDTO {
 
 /// Tek avadanlık (DrawerCell / `cabinDrawrDetail`).
 class SerumTrayDTO {
-  const SerumTrayDTO({this.id, required this.stepNo, required this.toolSize});
+  const SerumTrayDTO({this.id, required this.stepNo, required this.toolSize, this.compartments = const []});
 
   /// Yeni kayıtta null — JSON'a hiç yazılmaz.
   final int? id;
@@ -85,11 +85,41 @@ class SerumTrayDTO {
   /// SerumTraySize.id — 1 küçük, 2 orta, 3 büyük, 4 açık raf.
   final int? toolSize;
 
+  /// [#309] Önden arkaya bölmeler — eleman sayısı bölme sayısıdır.
+  final List<SerumCompartmentDTO> compartments;
+
   factory SerumTrayDTO.fromJson(Map<String, dynamic> json) => SerumTrayDTO(
     id: json['id'] as int?,
     stepNo: json['stepNo'] as int? ?? 0,
     toolSize: json['toolSize'] as int?,
+    compartments: (json['compartments'] as List? ?? const [])
+        .map((e) => SerumCompartmentDTO.fromJson(e as Map<String, dynamic>))
+        .toList(),
   );
 
-  Map<String, dynamic> toJson() => {if (id != null) 'id': id, 'stepNo': stepNo, 'toolSize': toolSize};
+  Map<String, dynamic> toJson() => {
+    if (id != null) 'id': id,
+    'stepNo': stepNo,
+    'toolSize': toolSize,
+    'compartments': compartments.map((c) => c.toJson()).toList(),
+  };
+}
+
+/// Avadanlığın tek bölmesi (`compartments[]`).
+///   POST → id 0, PUT → kayıtlı bölmede gerçek id, yeni bölmede 0.
+class SerumCompartmentDTO {
+  const SerumCompartmentDTO({this.id, required this.stepNo});
+
+  /// Kayıtsız bölmede null — JSON'a 0 yazılır.
+  final int? id;
+
+  /// Önden arkaya sıra — 1 en ön.
+  final int stepNo;
+
+  factory SerumCompartmentDTO.fromJson(Map<String, dynamic> json) {
+    final id = json['id'] as int?;
+    return SerumCompartmentDTO(id: id == 0 ? null : id, stepNo: json['stepNo'] as int? ?? 0);
+  }
+
+  Map<String, dynamic> toJson() => {'id': id ?? 0, 'stepNo': stepNo};
 }

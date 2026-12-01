@@ -6879,5 +6879,12 @@
 "report_refund_pharmacyReceiveUserColumn": "Received at Pharmacy By",
 "report_refund_refundUserColumn": "Refunded By",
 "intake_hint_redirectedFrom": "Redirected from {stationName}",
-"@intake_hint_redirectedFrom": {"placeholders": {"stationName": {"type": "String"}}}
+"@intake_hint_redirectedFrom": {"placeholders": {"stationName": {"type": "String"}}},
+"cabinDesign_serum_compartmentLabel": "Compartments",
+"cabinDesign_serum_compartmentDecreaseTooltip": "Remove compartment",
+"cabinDesign_serum_compartmentIncreaseTooltip": "Add compartment",
+"cabinDesign_serum_compartmentsHint": "Trays on an unlocked shelf can be divided front to back. Each compartment holds one medicine.",
+"cabinDesign_serum_compartmentsRequireUnlockHint": "Tray compartments are only available on unlocked shelves.",
+"cabinDesign_serum_frontLabel": "Front",
+"cabinDesign_serum_backLabel": "Back"
 }
