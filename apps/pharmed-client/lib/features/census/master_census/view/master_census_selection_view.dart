@@ -101,6 +101,7 @@ class MasterCensusSelectionView extends ConsumerWidget {
                 isAssignmentSelected: isMedicineMode ? selection.isSelected : null,
                 onToggleAssignment: isMedicineMode ? selection.toggleAssignment : null,
                 cabinLabelOf: scope.cabins.length > 1 ? scope.cabinNameOf : null,
+                groups: scope.allGroups,
               ),
         footer: selection.canStart
             ? MedButton(

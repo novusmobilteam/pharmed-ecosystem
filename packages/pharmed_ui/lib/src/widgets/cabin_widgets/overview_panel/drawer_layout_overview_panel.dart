@@ -52,7 +52,8 @@ class DrawerLayoutOverviewPanel extends StatelessWidget {
   /// Aktif avadanlık yoksa (geçiş anı) son tamamlananın rafı gösterilir.
   Widget _serumShelves(BuildContext context) {
     final shelves = item.group.serumShelves ?? SerumShelfLayout.emptyShelves();
-    bool contains(SerumShelfLayout shelf, Set<int> ids) => shelf.trays.any((t) => t.id != null && ids.contains(t.id));
+    // Atamalar avadanlığa ya da gözüne (#309) bağlı olabilir.
+    bool contains(SerumShelfLayout shelf, Set<int> ids) => shelf.trays.any((t) => t.cellIds.any(ids.contains));
 
     final shelf =
         shelves.firstWhereOrNull((s) => contains(s, item.activeSerumCellIds)) ??
@@ -89,9 +90,10 @@ class DrawerLayoutOverviewPanel extends StatelessWidget {
         for (final tray in shelf.trays.reversed)
           Expanded(
             flex: tray.size.areaSize,
-            child: _Cell(
-              isCompleted: tray.id != null && item.completedSerumCellIds.contains(tray.id),
-              isActive: tray.id != null && item.activeSerumCellIds.contains(tray.id),
+            child: _SerumTrayCell(
+              tray: tray,
+              activeCellIds: item.activeSerumCellIds,
+              completedCellIds: item.completedSerumCellIds,
             ),
           ),
       ],
@@ -248,6 +250,68 @@ class DrawerLayoutOverviewPanel extends StatelessWidget {
 }
 
 enum _CellState { idle, active, completed }
+
+/// Yürütme görselinde serum avadanlığı. Gözlere bölünmüş avadanlıkta
+/// (#309) gözler avadanlığın içinde bölüm bölüm çizilir: en arka göz üstte,
+/// 1. göz (en ön) altta. İşlem yapılan göz mavi, tamamlanan yeşil.
+class _SerumTrayCell extends StatelessWidget {
+  const _SerumTrayCell({required this.tray, required this.activeCellIds, required this.completedCellIds});
+
+  final SerumTray tray;
+  final Set<int> activeCellIds;
+  final Set<int> completedCellIds;
+
+  @override
+  Widget build(BuildContext context) {
+    final ids = tray.cellIds;
+    final isActive = ids.any(activeCellIds.contains);
+    final isCompleted = !isActive && ids.any(completedCellIds.contains);
+    if (!tray.hasCompartments) return _Cell(isCompleted: isCompleted, isActive: isActive);
+
+    final border = isActive
+        ? MedColors.blue
+        : isCompleted
+        ? MedColors.green
+        : MedColors.border;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        border: Border.all(color: border, width: isActive ? 2 : 1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        spacing: 3,
+        children: [
+          for (final no in tray.compartmentNos.toList().reversed)
+            Expanded(child: _compartment(no, tray.cellIdOf(no))),
+        ],
+      ),
+    );
+  }
+
+  Widget _compartment(int no, int? cellId) {
+    final active = cellId != null && activeCellIds.contains(cellId);
+    final done = !active && cellId != null && completedCellIds.contains(cellId);
+    final (Color bg, Color border, Color text) = active
+        ? (MedColors.blue, MedColors.blue, Colors.white)
+        : done
+        ? (MedColors.greenLight, MedColors.green, MedColors.green)
+        : (MedColors.surface2, MedColors.border2, MedColors.text4);
+    return Container(
+      width: double.infinity,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: done
+          ? Icon(PhosphorIcons.check(PhosphorIconsStyle.bold), size: 12, color: text)
+          : Text('$no', style: MedTextStyles.monoXs(color: text).copyWith(fontWeight: active ? FontWeight.w700 : null)),
+    );
+  }
+}
 
 class _Cell extends StatelessWidget {
   const _Cell({required this.isCompleted, required this.isActive});

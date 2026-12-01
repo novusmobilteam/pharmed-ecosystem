@@ -4,6 +4,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/mixins/mixins.dart';
+import '../cabin_shell_widgets/selection/serum_location_label.dart';
 import 'cabin_operation_execution.dart';
 
 /// Kübik / birim doz ayrımını, göz etiketini ve SKT kurallarını tek yerde
@@ -47,6 +48,8 @@ class CabinOperationEntryBody extends StatelessWidget {
     if (!target.hasEditableEntry) return const _NoEntryHint();
 
     if (target.isKubik) {
+      // [#309] Serum avadanlığı: konum raf/avadanlık/göz olarak gösterilir.
+      final serum = _serumBadge(context);
       final units = drawerGroup?.units ?? const [];
       final visualUnits = kubikUnitsInVisualOrder(units);
       final unitIndex = visualUnits.indexWhere((u) => u.id == target.assignment.drawerUnit?.id);
@@ -63,6 +66,8 @@ class CabinOperationEntryBody extends StatelessWidget {
         showMiad: mode.requiresMiad,
         onMiadChanged: handlers.onCubicMiadChanged,
         miadRequired: target.miadRequired,
+        badgeText: serum?.badge,
+        positionText: serum?.position,
       );
     }
 
@@ -79,6 +84,23 @@ class CabinOperationEntryBody extends StatelessWidget {
       onCellMiadChanged: handlers.onStepMiadChanged,
       onSharedMiadChanged: handlers.onSingleMiadChanged,
     );
+  }
+}
+
+extension on CabinOperationEntryBody {
+  /// Serum hedefinde rozet ("Raf N · A-n") ve gözlere bölünmüş avadanlıkta
+  /// konum ("Göz k/m"). Serum değilse ya da yerleşimde bulunamazsa null.
+  ({String badge, String? position})? _serumBadge(BuildContext context) {
+    final group = drawerGroup;
+    final cellId = target.assignment.cabinDrawerDetailId;
+    if (group == null || !group.isSerum || cellId == null) return null;
+    final location = group.serumTrayLocation(cellId);
+    if (location == null) return null;
+    final no = location.compartmentNo;
+    final position = location.tray.hasCompartments && no != null
+        ? context.l10n.cabinEntryCard_cellPosition(no, location.tray.compartmentCount)
+        : null;
+    return (badge: serumTargetTitle(context, location), position: position);
   }
 }
 

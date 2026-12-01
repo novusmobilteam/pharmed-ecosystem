@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_client/widgets/cabin_shell_widgets/selection/serum_location_label.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 
 // [#309] Kilitsiz raftaki avadanlıkların önden arkaya bölmeleri.
@@ -216,6 +217,46 @@ void main() {
         MedicineAssignment(id: 3, cabinDrawerDetailId: 9087),
       ];
       expect(AssignmentSelection.trayAssignments(split, all).map((a) => a.id), [1, 2]);
+    });
+  });
+
+  group('İşlem ekranları — atamanın konumu', () {
+    const split = SerumTray(
+      id: 9072,
+      size: SerumTraySize.medium,
+      compartments: [SerumTrayCompartment(id: 9080), SerumTrayCompartment(id: 9081), SerumTrayCompartment(id: 9082)],
+    );
+    final groups = [
+      DrawerGroup(
+        slot: const DrawerSlot(
+          id: 469,
+          drawerConfig: DrawerConfig(drawerTypeId: 14, numberOfSteps: 1, deviceTypeNo: 250),
+        ),
+        units: const [],
+        serumShelves: const [
+          SerumShelfLayout(id: 2239, orderNo: 1, trays: [SerumTray(id: 9063, size: SerumTraySize.large), split]),
+          SerumShelfLayout(id: 2240, orderNo: 2),
+          SerumShelfLayout(id: 2241, orderNo: 3),
+        ],
+      ),
+    ];
+
+    test('göze yapılmış atama avadanlığın sırası ve göz numarasıyla çözülür', () {
+      // Atamanın kendi cabinDrawerDetail[].stepNo'su gözün sırasıdır (3) —
+      // avadanlığın raftaki sırası (2) yerleşimden gelir.
+      final a = MedicineAssignment(
+        id: 1,
+        cabinDrawerDetailId: 9082,
+        cabinDrawerDetail: const [DrawerCell(id: 9082, stepNo: 3)],
+      );
+      final location = serumAssignmentLocation(groups, a);
+      expect(location?.shelf.orderNo, 1);
+      expect(location?.stepNo, 2);
+      expect(location?.compartmentNo, 3);
+    });
+
+    test('yerleşimde olmayan atama çözülmez', () {
+      expect(serumAssignmentLocation(groups, MedicineAssignment(id: 2, cabinDrawerDetailId: 1)), isNull);
     });
   });
 }

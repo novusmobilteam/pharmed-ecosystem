@@ -80,6 +80,7 @@ class MasterRefillSelectionView extends ConsumerWidget {
                 isAssignmentSelected: selection.isSelected,
                 onToggleAssignment: selection.toggleAssignment,
                 cabinLabelOf: scope.cabins.length > 1 ? scope.cabinNameOf : null,
+                groups: scope.allGroups,
                 showMiad: true,
               ),
         footer: selection.canStart

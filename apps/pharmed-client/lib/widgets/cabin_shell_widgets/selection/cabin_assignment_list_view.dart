@@ -4,6 +4,8 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import 'serum_location_label.dart';
+
 class CabinAssignmentListView extends StatelessWidget {
   const CabinAssignmentListView({
     super.key,
@@ -18,7 +20,12 @@ class CabinAssignmentListView extends StatelessWidget {
     this.onReplace,
     this.cabinLabelOf,
     this.showMiad = false,
+    this.groups = const [],
   });
+
+  /// Kabin yerleşimi — serum atamasının raf/avadanlık/göz konumu buradan
+  /// çözülür (#309). Boşsa atamanın kendi kaydına düşülür.
+  final List<DrawerGroup> groups;
 
   final List<MedicineAssignment> items;
   final Set<int> selectedItemIds;
@@ -126,7 +133,8 @@ class CabinAssignmentListView extends StatelessWidget {
                   ? null
                   : assignment.cabinDrawerDetail?.firstWhereOrNull((c) => c.id == serumCellId);
               final konum = serumCellId != null
-                  ? context.l10n.assignment_idle_serumLocationLabel(
+                  ? serumAssignmentLocationLabel(context, groups, assignment) ??
+                        context.l10n.assignment_idle_serumLocationLabel(
                       assignment.drawerUnit?.orderNo ?? 0,
                       serumCell?.stepNo ?? 0,
                     )
