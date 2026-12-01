@@ -6,6 +6,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:pharmed_manager/core/flavor/app_flavor.dart';
 
+import 'package:pharmed_manager/features/dashboard/notifier/out_of_cabin_alert_notifier.dart';
 import 'package:pharmed_manager/features/home/notifier/home_notifier.dart';
 import 'package:pharmed_manager/features/settings/notifier/settings_notifier.dart';
 import 'package:provider/provider.dart';
@@ -39,6 +40,11 @@ class ManagerApp extends StatelessWidget {
         ...UsecaseProviders.providers(),
         ChangeNotifierProvider(
           create: (ctx) => HomeNotifier(getFilteredMenusUseCase: ctx.read(), authNotifier: ctx.read()),
+        ),
+        // Kabin dışı malzeme uyarısı — app bar'da her ekranda (#315).
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (ctx) => OutOfCabinAlertNotifier(getOrderedNotLoaded: ctx.read(), authNotifier: ctx.read()),
         ),
         ChangeNotifierProvider(
           create: (ctx) => SettingsNotifier(
