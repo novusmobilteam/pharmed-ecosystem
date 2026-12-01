@@ -156,6 +156,15 @@ class DrugDTO extends MedicineDto {
     this.independentServices,
   });
 
+  /// Bazı servisler bu alanları ad olarak (String), bazıları nesne olarak
+  /// (`{"id": 9, "name": "MG", ...}`) döner — ör. `referral/pending` (#307).
+  /// İkisinde de adı alır.
+  static String? _nameOf(Object? value) => switch (value) {
+    String() => value,
+    Map() => value['name'] as String?,
+    _ => null,
+  };
+
   factory DrugDTO.fromJson(Map<String, dynamic> json) {
     return DrugDTO(
       id: json['id'] as int?,
@@ -173,23 +182,23 @@ class DrugDTO extends MedicineDto {
       volume: json['volume'] as num?,
       volumeUnit: json['unitVolume'] != null ? UnitDTO.fromJson(json['unitVolume']) : null,
       firmId: json['firmId'] as num?,
-      firm: json['firm'] as String?,
+      firm: _nameOf(json['firm']),
       dailyMaxUsage: json['dailyMaxUsage'] as num?,
       drugTypeId: json['drugTypeId'] as num?,
-      drugType: json['drugType'] as String?,
+      drugType: _nameOf(json['drugType']),
       returnFormId: json['returnFormId'] as num?,
-      returnForm: json['returnForm'] as String?,
+      returnForm: _nameOf(json['returnForm']),
       isQrCode: json['isQrCode'] as bool? ?? false,
       piece: json['piece'] as num?,
       drugClassId: json['drugClassId'] as num?,
-      drugClass: json['drugClass'] as String?,
+      drugClass: _nameOf(json['drugClass']),
       purchaseFormId: json['purchaseFormId'] as num? ?? 1,
-      purchaseForm: json['purchaseForm'] as String?,
+      purchaseForm: _nameOf(json['purchaseForm']),
       isOrderlessStation: json['isOrderlessStation'] as bool? ?? false,
       dosageFormUnitId: json['dosageFormUnitId'] as num?,
-      dosageFormUnit: json['dosageFormUnit'] as String?,
+      dosageFormUnit: _nameOf(json['dosageFormUnit']),
       countTypeId: json['countTypeId'] as num? ?? 1,
-      countType: json['countType'] as String?,
+      countType: _nameOf(json['countType']),
       atcCode: json['atcCode'] as String?,
       isActive: json['isActive'] as bool? ?? true,
       isMultiplePatientAccess: json['isMultiplePatientAccess'] as bool? ?? false,

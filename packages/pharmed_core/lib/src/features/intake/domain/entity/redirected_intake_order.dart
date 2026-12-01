@@ -43,12 +43,19 @@ class RedirectedIntakeOrder extends Equatable {
 
   bool get isPending => receiveDate == null && !isCancel;
 
-  /// Mevcut intake pipeline'ına (check/complete-Redirected hariç) sokabilmek
-  /// için IntakeItem'a çevirir — assignment burada VERİLMEZ (stocks'tan
-  /// _buildRedirectedTarget çözer), doz/hasta/prescriptionItem bağlamı taşınır.
+  /// Mevcut intake pipeline'ına sokabilmek için IntakeItem'a çevirir.
+  ///
+  /// [SWREQ-CLI-MINTAKE-REDIRECT-001] Kalemin id'si REÇETE KALEMİ id'sidir
+  /// (prescriptionDetailId) — referral id ([id]) reçete kalemi id'leriyle
+  /// çakışabileceği için seçim/şahit/doz anahtarı olarak kullanılmaz; check ve
+  /// kayıt `redirectedOrder.id` ile yapılır (#307).
   IntakeItem toIntakeItem() {
-    final neededDose = dosePiece ?? 0;
-    final resolvedStock = stocks.firstWhereOrNull((s) => (s.quantity ?? 0) >= neededDose) ?? stocks.firstOrNull;
+    // Reçete dozu ölçü birimi adedi, stok adet — ölçü birimli ilaçta 3 × 10 mg
+    // 100 mg'lık şişenin 0,3'ü (#301).
+    final dose = dosePiece ?? 0;
+    final neededPieces = medicine?.prescriptionStockPiecesOf(dose) ?? dose;
+    final resolvedStock =
+        stocks.firstWhereOrNull((s) => (s.quantity ?? 0) >= neededPieces - 1e-6) ?? stocks.firstOrNull;
 
     // Yönlendirilen order yanıtındaki stoklar gerçek bir atama taşımıyor;
     // CabinStockMapper cabinDrawrDetail zincirinden STOKSUZ sentetik bir
@@ -58,7 +65,7 @@ class RedirectedIntakeOrder extends Equatable {
     final assignment = resolvedStock == null ? null : resolvedStock.assignment?.copyWith(stocks: [resolvedStock]);
 
     return IntakeItem(
-      id: id,
+      id: prescriptionDetailId ?? id,
       type: IntakeType.ordered,
       medicine: medicine,
       dosePiece: dosePiece,
@@ -69,6 +76,9 @@ class RedirectedIntakeOrder extends Equatable {
       assignment: assignment,
       stock: resolvedStock,
       redirectedOrder: this,
+      // Kart "Reçete Tarihi"ni ve reçeteyi yazanı bunlardan okur.
+      time: time,
+      prescriptionItem: prescriptionItem,
     );
   }
 

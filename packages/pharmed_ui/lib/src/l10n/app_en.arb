@@ -6877,5 +6877,7 @@
 "report_refund_refundReceiveDateColumn": "Refund Receipt Date",
 "report_refund_collectUserColumn": "Collected From Cabinet By",
 "report_refund_pharmacyReceiveUserColumn": "Received at Pharmacy By",
-"report_refund_refundUserColumn": "Refunded By"
+"report_refund_refundUserColumn": "Refunded By",
+"intake_hint_redirectedFrom": "Redirected from {stationName}",
+"@intake_hint_redirectedFrom": {"placeholders": {"stationName": {"type": "String"}}}
 }

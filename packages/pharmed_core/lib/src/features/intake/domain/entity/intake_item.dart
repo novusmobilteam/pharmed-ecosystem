@@ -160,7 +160,10 @@ extension IntakeItemExtensions on IntakeItem {
 
     // Ordered alımda istenen miktar bilinir — stok ondan azsa da yetersiz.
     // Orderless/free'de dosePiece null gelir — yalnızca stok sıfır mı bakılır.
+    // dosePiece reçete adedi (ölçü birimli ilaçta ölçü birimi adedi); stok
+    // aynı birime çevrilerek karşılaştırılır (#301).
     final requested = dosePiece ?? 0;
-    return requested > 0 ? totalAmount < requested : totalAmount <= 0;
+    final available = medicine?.stockPrescriptionUnitsOf(totalAmount) ?? totalAmount;
+    return requested > 0 ? available < requested : available <= 0;
   }
 }

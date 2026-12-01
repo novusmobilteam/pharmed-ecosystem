@@ -102,7 +102,10 @@ class IntakeOrderedItemCard extends StatelessWidget {
                             Text('Reçete Tarihi: ${item.time.formattedDateTime}', style: MedTextStyles.monoSm()),
                             Text('-', style: MedTextStyles.monoSm()),
                             Text(
-                              'Reçete Eden: ${item.lastMovement?.performedBy?.fullName}',
+                              // Yönlendirilmiş order'da son hareket yok — reçetenin
+                              // doktoruna düşülür; o da yoksa "-". Yalnız id'si gelen
+                              // kullanıcıda fullName "null null" olur, ad boş sayılır.
+                              'Reçete Eden: ${_personName(item.lastMovement?.performedBy) ?? _personName(item.prescriptionItem?.doctor) ?? '-'}',
                               style: MedTextStyles.monoSm(),
                             ),
                           ],
@@ -157,6 +160,16 @@ class IntakeOrderedItemCard extends StatelessWidget {
                   shape: MedChipShape.pill,
                   background: MedColors.purple,
                   foreground: Colors.white,
+                  showBorder: false,
+                )
+              // Bu istasyona başka istasyondan yönlendirilmiş order (#307).
+              else if (item.redirectedOrder?.sendStationName case final fromStation?)
+                MedChip(
+                  icon: PhosphorIcons.arrowBendDownRight(),
+                  label: context.l10n.intake_hint_redirectedFrom(fromStation),
+                  shape: MedChipShape.pill,
+                  background: MedColors.blueLight,
+                  foreground: MedColors.blue,
                   showBorder: false,
                 )
               else if (overdueLocked)
@@ -434,4 +447,11 @@ class _OtherStationRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Kullanıcının adı soyadı; ikisi de boşsa null (ör. servis yalnızca id
+/// döndüğünde) — "null null" yazmamak için.
+String? _personName(User? user) {
+  final parts = [user?.name, user?.surname].whereType<String>().where((s) => s.trim().isNotEmpty);
+  return parts.isEmpty ? null : parts.join(' ');
 }

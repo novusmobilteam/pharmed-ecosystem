@@ -28,6 +28,7 @@ final masterIntakeSelectionNotifierProvider = ChangeNotifierProvider.autoDispose
     redirectIntakeUseCase: ref.read(redirectIntakeUseCaseProvider),
     getPrescriptionDetailUseCase: ref.read(getPrescriptionDetailUseCaseProvider),
     getRedirectedOrdersUseCase: ref.read(getRedirectedIntakeOrdersUseCaseProvider),
+    checkRedirectedIntakeUseCase: ref.read(checkRedirectedIntakeUseCaseProvider),
     checkIntakeUseCase: ref.read(checkIntakeUseCaseProvider),
     checkEquivalentIntakeUseCase: ref.read(checkEquivalentIntakeUseCaseProvider),
     getStationAssignmentsUseCase: ref.read(getStationAssignmentsUseCaseProvider),
@@ -45,6 +46,7 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
     required RedirectIntakeUseCase redirectIntakeUseCase,
     required GetPrescriptionDetailUseCase getPrescriptionDetailUseCase,
     required GetRedirectedIntakeOrdersUseCase getRedirectedOrdersUseCase,
+    required CheckRedirectedIntakeUseCase checkRedirectedIntakeUseCase,
     required CheckIntakeUseCase checkIntakeUseCase,
     required CheckEquivalentIntakeUseCase checkEquivalentIntakeUseCase,
     required GetStationAssignmentsUseCase getStationAssignmentsUseCase,
@@ -57,6 +59,7 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
        _redirectIntakeUseCase = redirectIntakeUseCase,
        _getPrescriptionDetailUseCase = getPrescriptionDetailUseCase,
        _getRedirectedOrdersUseCase = getRedirectedOrdersUseCase,
+       _checkRedirectedIntakeUseCase = checkRedirectedIntakeUseCase,
        _checkIntakeUseCase = checkIntakeUseCase,
        _checkEquivalentIntakeUseCase = checkEquivalentIntakeUseCase,
        _getStationAssignmentsUseCase = getStationAssignmentsUseCase,
@@ -86,8 +89,12 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
   /// çekmek için — kalıcı kilit UI'ı buna göre şekillenir.
   final GetPrescriptionDetailUseCase _getPrescriptionDetailUseCase;
 
-  /// Yönlendirilmiş orderları sorgular
+  /// Bu istasyona başka istasyondan yönlendirilmiş (bekleyen) order'ları
+  /// sorgular — `GET /Prescription/referral/pending/{hospitalizationId}`.
   final GetRedirectedIntakeOrdersUseCase _getRedirectedOrdersUseCase;
+
+  /// Yönlendirilmiş order'ı doğrular — `POST /Prescription/referral/check/{referralId}`.
+  final CheckRedirectedIntakeUseCase _checkRedirectedIntakeUseCase;
 
   /// Seçili kalemleri toplu doğrular (stok + şahit uygunluğu) — hangi
   /// stoktan alınacağı bilgisini de döner.
@@ -107,11 +114,6 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
   /// Alım kalemlerini yeniden çekme işleminin durumunu (loading/success/failed)
   /// izlemek için — ApiRequestMixin'in genel operasyon anahtarı.
   final OperationKey fetchIntakeItemsOp = OperationKey.fetch();
-
-  /// Yönlendirilen siparişleri çekme operasyonunun durumu — normal kalem
-  /// çekiminden (`fetchIntakeItemsOp`) AYRI bir key, çünkü ikisi asla eşzamanlı
-  /// çalışmaz ama ayrı izlenmesi loading göstergesini karıştırmaz.
-  final OperationKey fetchRedirectedItemsOp = OperationKey.custom('fetch-redirected-items');
 
   /// Toplu check akışının genel kapısı — "Alıma Başla" butonunun loading/
   /// disabled durumu bundan okunur. Her kalemin KENDİ check durumu ayrıca
@@ -383,44 +385,83 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
     notifyListeners();
   }
 
-  /// Kalem listesini, o anki sekmeye (`_intakeMode`) göre doğru kaynaktan çeker.
+  /// Kalem listesini çeker. Order'lı alımda reçete kalemleri ile bu istasyona
+  /// yönlendirilmiş order'lar birlikte gelir (#307); diğer tiplerde yalnızca
+  /// reçete/serbest kalemler.
   Future<void> _getIntakeItems() async {
     if (_hospitalization == null) return;
 
-    final isRedirected = _hospitalization!.isRedirected;
-
-    if (isRedirected) {
-      _fetchRedirectedItems();
+    if (_intakeType == IntakeType.ordered) {
+      await _fetchOrderedItems();
     } else {
-      _fetchPrescriptionItems();
+      await _fetchPrescriptionItems();
     }
+  }
+
+  GetIntakeItemsParams _intakeItemsParams() => GetIntakeItemsParams(
+    type: _intakeType,
+    refreshAssignments: false,
+    hospitalizationId: _hospitalization?.id,
+    filter: _intakeType == IntakeType.ordered ? _patientFilter : PatientFilterType.ordersDue,
+    serviceId: _activeServiceNotifier.activeService?.id,
+  );
+
+  /// [SWREQ-CLI-MINTAKE-REDIRECT-001] Order'lı alım: `getCollect` ve
+  /// `referral/pending` PARALEL çekilip birleştirilir (#307). Hastanın
+  /// `hasReferredPrescriptionDetail` bayrağına bakılmaz — alıcı istasyonda bu
+  /// bayrak gelmeyebiliyor ve hastanın hem normal hem yönlendirilmiş order'ı
+  /// olabilir. Yönlendirme servisi hata verirse reçete kalemleri yine gösterilir.
+  Future<void> _fetchOrderedItems() async {
+    final hospitalizationId = _hospitalization?.id;
+    await execute(
+      fetchIntakeItemsOp,
+      operation: () async {
+        final itemsFuture = _getIntakeItemsUseCase.call(_intakeItemsParams());
+        final redirectedFuture = hospitalizationId == null
+            ? Future.value(const Result<List<RedirectedIntakeOrder>>.ok([]))
+            : _getRedirectedOrdersUseCase.call(hospitalizationId);
+        final itemsResult = await itemsFuture;
+        final redirectedResult = await redirectedFuture;
+
+        final redirected = redirectedResult.when(
+          ok: (orders) => orders,
+          error: (e) {
+            MedLogger.warn(
+              unit: _logUnit,
+              swreq: 'SWREQ-CLI-MINTAKE-REDIRECT-001',
+              message: 'Yönlendirilen order\'lar alınamadı, yalnızca reçete kalemleri gösteriliyor',
+              context: {'hospitalizationId': hospitalizationId, ...e.logContext},
+            );
+            return const <RedirectedIntakeOrder>[];
+          },
+        );
+
+        return itemsResult.when(
+          error: (e) => Result<List<IntakeItem>>.error(e),
+          ok: (items) => Result.ok(_mergeRedirectedOrders(items, redirected)),
+        );
+      },
+      onData: (items) => _applyFetchedItems(items, autoSelectAll: true),
+    );
+  }
+
+  /// Bekleyen yönlendirmeleri reçete kalemleriyle birleştirir: aynı reçete
+  /// kalemi `getCollect`'te durum 14 (yönlendirildi) olarak da gelir — o kayıt
+  /// listeden çıkarılır, yerine alınabilir yönlendirilmiş kalem konur. Pending'de
+  /// karşılığı olmayan durum-14 kalemler BAŞKA istasyona gitmiştir, kilitli kalır.
+  List<IntakeItem> _mergeRedirectedOrders(List<IntakeItem> items, List<RedirectedIntakeOrder> orders) {
+    final pending = orders.where((o) => o.isPending).toList();
+    if (pending.isEmpty) return items;
+    final incoming = pending.map((o) => o.toIntakeItem()).toList();
+    final incomingIds = {for (final it in incoming) it.id};
+    return [...items.where((it) => !incomingIds.contains(it.id)), ...incoming];
   }
 
   Future<void> _fetchPrescriptionItems() async {
     await execute(
       fetchIntakeItemsOp,
-      operation: () => _getIntakeItemsUseCase.call(
-        GetIntakeItemsParams(
-          type: _intakeType,
-          refreshAssignments: false,
-          hospitalizationId: _hospitalization?.id,
-          filter: _intakeType == IntakeType.ordered ? _patientFilter : PatientFilterType.ordersDue,
-          serviceId: _activeServiceNotifier.activeService?.id,
-        ),
-      ),
+      operation: () => _getIntakeItemsUseCase.call(_intakeItemsParams()),
       onData: (items) => _applyFetchedItems(items, autoSelectAll: _intakeType == IntakeType.ordered),
-    );
-  }
-
-  /// Yönlendirilen siparişler her zaman kullanıcının kendisinin tek tek
-  /// işaretlemesi gerekir — otomatik seçim YOK (eski RedirectedIntakeOrdersNotifier
-  /// ile aynı davranış; bunlar başka istasyondan gelen, dikkatle onaylanması
-  /// gereken kalemler).
-  Future<void> _fetchRedirectedItems() async {
-    await execute(
-      fetchRedirectedItemsOp,
-      operation: () => _getRedirectedOrdersUseCase.call(_hospitalization!.id!),
-      onData: (orders) => _applyFetchedItems(orders.map((o) => o.toIntakeItem()).toList(), autoSelectAll: false),
     );
   }
 
@@ -437,8 +478,10 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
     if (autoSelectAll && !isOverdueSelectionLocked) {
       // Order saatine göre sırayla: stok önce erken orderı karşılar. Gözün
       // kalan stoğuna tam sığmayan order seçilmez (yetersiz stok — muadil).
+      // Yönlendirilmiş order'lar otomatik seçilmez — başka istasyondan gelen
+      // kalemi kullanıcı tek tek işaretler.
       final candidates = _intakeItems
-          .where((it) => !it.hasNoStock && !it.isRedirected && !it.inCaseOfNecessity)
+          .where((it) => !it.hasNoStock && !it.isRedirected && !it.isRedirectedIntake && !it.inCaseOfNecessity)
           .toList()
         ..sort(_byOrderTime);
       for (final it in candidates) {
@@ -898,12 +941,18 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
     _pendingJobs = const [];
     _pendingPlans = const [];
 
-    final normalItems = selectedItems.where((it) => !it.isEquivalentIntake).toList();
     final equivalentItems = selectedItems.where((it) => it.isEquivalentIntake).toList();
+    final redirectedItems = selectedItems.where((it) => it.isRedirectedIntake && !it.isEquivalentIntake).toList();
+    final normalItems = selectedItems.where((it) => !it.isEquivalentIntake && !it.isRedirectedIntake).toList();
 
+    // Yönlendirilmiş kalem normal kalemlerle aynı stok kaydını paylaşabilir —
+    // aşım kontrolüne birlikte girer.
     final plans = <IntakePlan>[
       ...await _checkEquivalentItems(equivalentItems),
-      ..._rejectOverAllocated(await _checkNormalItems(normalItems)),
+      ..._rejectOverAllocated([
+        ...await _checkNormalItems(normalItems),
+        ...await _checkRedirectedItems(redirectedItems),
+      ]),
     ];
 
     // Aynı ilacın aynı gözden alınacak kalemleri (farklı order saatleri) tek
@@ -998,6 +1047,53 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
       },
     );
     return result.plans;
+  }
+
+  /// [SWREQ-CLI-MINTAKE-REDIRECT-001] Bu istasyona yönlendirilmiş kalemler —
+  /// `referral/check/{referralId}` ile tek tek kontrol edilir (#307). Plan,
+  /// yönlendirme kaydının döndürdüğü stoktan kurulur (toIntakeItem'da çözülen
+  /// `item.stock`); kayıt `referral/collect/{referralId}` ile yapılır.
+  Future<List<IntakePlan>> _checkRedirectedItems(List<IntakeItem> items) async {
+    final plans = <IntakePlan>[];
+
+    for (final item in items) {
+      final referralId = item.redirectedOrder?.id;
+      if (referralId == null) continue;
+      setLoading(checkItemOpFor(item.id));
+
+      final result = await _checkRedirectedIntakeUseCase.call(referralId);
+      final error = result.when(ok: (_) => null, error: (e) => e);
+      if (error != null) {
+        setFailed(
+          checkItemOpFor(item.id),
+          message: error.message,
+          rule: 'INTAKE_REDIRECTED_CHECK_FAILED',
+          logContext: {..._itemLog(item), 'referralId': referralId, ...error.logContext},
+        );
+        continue;
+      }
+
+      final stockId = item.stock?.id;
+      if (stockId == null || item.assignment == null) {
+        setFailed(
+          checkItemOpFor(item.id),
+          message: contextlessL10n().cabinCore_targetDrawerNotFound,
+          rule: 'INTAKE_REDIRECTED_TARGET_NOT_FOUND',
+          logContext: {..._itemLog(item), 'referralId': referralId},
+        );
+        continue;
+      }
+
+      // Reçete adedi → stok adedi (ölçü birimli ilaçta 3 × 10 mg, 100 mg'lık
+      // şişe → 0,3) (#301).
+      final dose = item.dosePiece ?? 0.0;
+      final pieces = item.medicine?.prescriptionStockPiecesOf(dose) ?? dose;
+
+      setSuccess(checkItemOpFor(item.id));
+      plans.add((item: item, details: [IntakeDetail(stockId: stockId, dosePiece: pieces)]));
+    }
+
+    return plans;
   }
 
   /// Muadil seçilmiş kalemler — tek tek kontrol. Hedef atama istasyon
