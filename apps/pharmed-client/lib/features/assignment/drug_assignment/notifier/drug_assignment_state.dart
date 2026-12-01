@@ -19,12 +19,13 @@ enum AssignmentQuantityError {
 
 /// Atama yapılan hedef.
 ///   - Normal göz (kübik / birim doz): yalnızca [unitId] (DrawerUnit).
-///   - Serum avadanlığı: [unitId] = raf (DrawerUnit), [cellId] = avadanlık (DrawerCell).
+///   - Serum avadanlığı: [unitId] = raf (DrawerUnit), [cellId] = avadanlığın
+///     gözü (#309; göz de bir cabinDrawrDetail kaydıdır, her gözde tek ilaç).
 ///     Serumda bir rafta birden fazla atama olduğu için raf tek başına yetmez.
-///   - Çoklu ilaçlı avadanlık (Açık Raf ve kilitsiz raftaki avadanlıklar —
-///     bkz. SerumShelfLayout.allowsMultipleMedicines): avadanlıkta birden çok
-///     ilaç olabilir; [assignmentId] mevcut bir atamayı, [isMultiMedicine] &&
-///     assignmentId == null yeni atamayı (aynı avadanlığa ilaç ekleme) belirtir.
+///   - Çoklu ilaçlı yer (yalnız Açık Raf — bkz.
+///     SerumShelfLayout.allowsMultipleMedicines): birden çok ilaç olabilir;
+///     [assignmentId] mevcut bir atamayı, [isMultiMedicine] &&
+///     assignmentId == null yeni atamayı (rafa ilaç ekleme) belirtir.
 final class AssignmentTarget {
   const AssignmentTarget({required this.unitId, this.cellId, this.assignmentId, this.isMultiMedicine = false});
 

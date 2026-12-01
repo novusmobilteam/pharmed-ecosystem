@@ -58,7 +58,10 @@ class SerumShelfLayout {
   /// Bu raftaki avadanlıklara birden çok ilaç atanabilir mi: Açık Raf ve
   /// kilitsiz raftaki her avadanlık. Kilitli rafta kilit kartı avadanlığı tek
   /// başına açar ve Al-Ver miktarı avadanlık bazında doğrular — tek ilaç.
-  bool get allowsMultipleMedicines => isOpenShelf || !isLocked;
+  ///
+  /// [#309] Kilitsiz raftaki avadanlıklar artık gözlere bölünür ve her gözde
+  /// tek ilaç olur; birden çok ilaç yalnızca Açık Raf'ta kalır.
+  bool get allowsMultipleMedicines => isOpenShelf;
 
   /// Bu raftaki avadanlıklar önden arkaya bölmelere ayrılabilir mi (#309):
   /// yalnızca kilitsiz, avadanlıklı raf. Kilitli rafta kilit kartı ve Al-Ver
@@ -155,6 +158,30 @@ class SerumTray {
   int get compartmentCount => effectiveCompartments.length;
 
   bool get hasCompartments => compartmentCount > 1;
+
+  /// Avadanlığa ait tüm hücre id'leri: avadanlığın kendisi ve gözleri.
+  /// Gözler de servis tarafında cabinDrawrDetail kaydıdır (avadanlığın
+  /// çocuğu); atama göz id'siyle (cabinDrawerDetailId) yapılır.
+  Set<int> get cellIds => {?id, for (final c in compartments) ?c.id};
+
+  /// [cellId] bu avadanlığın ya da gözlerinden birinin id'si mi.
+  bool ownsCell(int cellId) => cellId == id || compartments.any((c) => c.id == cellId);
+
+  /// [cellId]'li gözün numarası (1 en ön). Avadanlığın kendi id'siyse ya
+  /// da bu avadanlığa ait değilse null.
+  int? compartmentNoOf(int cellId) {
+    final i = compartments.indexWhere((c) => c.id == cellId);
+    return i == -1 ? null : i + 1;
+  }
+
+  /// [compartmentNo]'lu gözün atama hücresi (cabinDrawerDetailId). Göz
+  /// kayıtlı değilse, tek gözlü avadanlıkta avadanlığın kendi id'sine düşer
+  /// (gözler gelmeden yapılmış eski atamalar); yoksa null.
+  int? cellIdOf(int compartmentNo) {
+    final compartmentId = compartments.elementAtOrNull(compartmentNo - 1)?.id;
+    if (compartmentId != null) return compartmentId;
+    return compartmentCount == 1 && compartmentNo == 1 ? id : null;
+  }
 
   /// Bölme numaraları, önden arkaya: 1..[compartmentCount].
   Iterable<int> get compartmentNos => Iterable.generate(compartmentCount, (i) => i + 1);

@@ -16818,6 +16818,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get cabinDesign_serum_backLabel;
+
+  /// Serum avadanlığının göz listesi: gözün numarası (1 en ön) — atama ve işlem ekranlarındaki göz penceresi (#309)
+  ///
+  /// In en, this message translates to:
+  /// **'Compartment {no}'**
+  String cabinOperation_trayCompartmentLabel(String no);
+
+  /// Serum avadanlığı göz penceresi: en öndeki (kullanıcıya en yakın) gözün etiketi
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get cabinOperation_trayCompartmentFrontTag;
+
+  /// Serum avadanlığı göz penceresi: en arkadaki gözün etiketi
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get cabinOperation_trayCompartmentBackTag;
+
+  /// Kabin görselinde gözlere bölünmüş avadanlık hücresi: ilaç atanmış göz sayısı / toplam göz
+  ///
+  /// In en, this message translates to:
+  /// **'{filled}/{total} compartments'**
+  String cabinOperation_trayCompartmentFill(String filled, String total);
+
+  /// İlaç atama ekranı göz penceresi: kullanıcıya göz seçmesini anlatan ipucu
+  ///
+  /// In en, this message translates to:
+  /// **'Select a compartment to assign or edit its medicine. Compartment 1 is at the front.'**
+  String get cabinOperation_trayCompartmentsAssignHint;
+
+  /// İşlem seçim ekranları (dolum/sayım/boşaltma/imha) göz penceresi: ilaçlı gözlerin seçileceğini anlatan ipucu
+  ///
+  /// In en, this message translates to:
+  /// **'Select the compartments to process. Compartment 1 is at the front.'**
+  String get cabinOperation_trayCompartmentsSelectHint;
+
+  /// İlaç atama mevcut atamalar tablosu: gözlere bölünmüş avadanlıktaki atamanın yeri
+  ///
+  /// In en, this message translates to:
+  /// **'Serum — Shelf {shelf}, T-{tray}, Compartment {compartment}'**
+  String assignment_idle_serumCompartmentLocationLabel(String shelf, String tray, String compartment);
+
+  /// İlaç atama düzenleme paneli: seçili hedefin gözlere bölünmüş avadanlıktaki yeri
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf {shelf} · T-{tray} · Compartment {compartment}'**
+  String assignment_serumCompartmentTargetLabel(String shelf, String tray, String compartment);
 }
 
 class _AppLocalizationsDelegate

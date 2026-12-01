@@ -9691,4 +9691,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cabinDesign_serum_backLabel => 'Back';
+
+  @override
+  String cabinOperation_trayCompartmentLabel(String no) {
+    return 'Compartment $no';
+  }
+
+  @override
+  String get cabinOperation_trayCompartmentFrontTag => 'Front';
+
+  @override
+  String get cabinOperation_trayCompartmentBackTag => 'Back';
+
+  @override
+  String cabinOperation_trayCompartmentFill(String filled, String total) {
+    return '$filled/$total compartments';
+  }
+
+  @override
+  String get cabinOperation_trayCompartmentsAssignHint => 'Select a compartment to assign or edit its medicine. Compartment 1 is at the front.';
+
+  @override
+  String get cabinOperation_trayCompartmentsSelectHint => 'Select the compartments to process. Compartment 1 is at the front.';
+
+  @override
+  String assignment_idle_serumCompartmentLocationLabel(String shelf, String tray, String compartment) {
+    return 'Serum — Shelf $shelf, T-$tray, Compartment $compartment';
+  }
+
+  @override
+  String assignment_serumCompartmentTargetLabel(String shelf, String tray, String compartment) {
+    return 'Shelf $shelf · T-$tray · Compartment $compartment';
+  }
 }

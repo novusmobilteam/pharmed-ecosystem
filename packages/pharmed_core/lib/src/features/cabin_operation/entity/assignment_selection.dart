@@ -121,6 +121,13 @@ class AssignmentSelection {
   static List<MedicineAssignment> serumAssignments(int cellId, Iterable<MedicineAssignment> all) =>
       all.where((a) => a.cabinDrawerDetailId == cellId).toList();
 
+  /// [tray] avadanlığının tüm gözlerindeki atamalar (avadanlığın kendi id'sine
+  /// yapılmış eski atamalar dahil).
+  static List<MedicineAssignment> trayAssignments(SerumTray tray, Iterable<MedicineAssignment> all) {
+    final ids = tray.cellIds;
+    return all.where((a) => a.cabinDrawerDetailId != null && ids.contains(a.cabinDrawerDetailId)).toList();
+  }
+
   /// [unitId]'li normal gözün ataması (serum avadanlıkları hariç).
   static MedicineAssignment? unitAssignment(int unitId, Iterable<MedicineAssignment> all) {
     for (final a in all) {

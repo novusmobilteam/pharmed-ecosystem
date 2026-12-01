@@ -116,13 +116,22 @@ class _AssignmentTable extends StatelessWidget {
     return '—';
   }
 
-  /// Serum: raf + avadanlığın raftaki sırası (sağdan sola, A-n).
+  /// Serum: raf + avadanlığın raftaki sırası (sağdan sola, A-n) + gözlere
+  /// bölünmüş avadanlıkta göz numarası (#309, 1 en ön).
   String? _serumLocationLabel(MedicineAssignment assignment, List<DrawerGroup> groups, BuildContext context) {
-    for (final group in groups.where((g) => g.isSerum)) {
-      for (final shelf in group.serumShelves ?? const <SerumShelfLayout>[]) {
-        final trayIndex = shelf.trays.indexWhere((t) => t.id != null && assignment.ownsCell(t.id!));
-        if (trayIndex != -1) return context.l10n.assignment_idle_serumLocationLabel(shelf.orderNo, trayIndex + 1);
+    final cellIds = <int>{?assignment.cabinDrawerDetailId, for (final c in assignment.cabinDrawerDetail ?? const <DrawerCell>[]) ?c.id};
+    for (final cellId in cellIds) {
+      final location = groups.serumTrayLocation(cellId);
+      if (location == null) continue;
+      final compartmentNo = location.compartmentNo;
+      if (location.tray.hasCompartments && compartmentNo != null) {
+        return context.l10n.assignment_idle_serumCompartmentLocationLabel(
+          '${location.shelf.orderNo}',
+          '${location.stepNo}',
+          '$compartmentNo',
+        );
       }
+      return context.l10n.assignment_idle_serumLocationLabel(location.shelf.orderNo, location.stepNo);
     }
     return null;
   }

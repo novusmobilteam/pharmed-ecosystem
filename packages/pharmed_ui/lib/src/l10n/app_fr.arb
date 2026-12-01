@@ -5811,5 +5811,17 @@
 "cabinDesign_serum_compartmentsHint": "Les plateaux d'une étagère sans verrou peuvent être divisés de l'avant vers l'arrière. Chaque compartiment contient un médicament.",
 "cabinDesign_serum_compartmentsRequireUnlockHint": "Les compartiments ne sont disponibles que sur les étagères sans verrou.",
 "cabinDesign_serum_frontLabel": "Avant",
-"cabinDesign_serum_backLabel": "Arrière"
+"cabinDesign_serum_backLabel": "Arrière",
+"cabinOperation_trayCompartmentLabel": "Compartiment {no}",
+"@cabinOperation_trayCompartmentLabel": {"placeholders": {"no": {"type": "String"}}},
+"cabinOperation_trayCompartmentFrontTag": "Avant",
+"cabinOperation_trayCompartmentBackTag": "Arrière",
+"cabinOperation_trayCompartmentFill": "{filled}/{total} compartiments",
+"@cabinOperation_trayCompartmentFill": {"placeholders": {"filled": {"type": "String"}, "total": {"type": "String"}}},
+"cabinOperation_trayCompartmentsAssignHint": "Sélectionnez un compartiment pour attribuer ou modifier son médicament. Le compartiment 1 est à l'avant.",
+"cabinOperation_trayCompartmentsSelectHint": "Sélectionnez les compartiments à traiter. Le compartiment 1 est à l'avant.",
+"assignment_idle_serumCompartmentLocationLabel": "Sérum — Étagère {shelf}, P-{tray}, Compartiment {compartment}",
+"@assignment_idle_serumCompartmentLocationLabel": {"placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}},
+"assignment_serumCompartmentTargetLabel": "Étagère {shelf} · P-{tray} · Compartiment {compartment}",
+"@assignment_serumCompartmentTargetLabel": {"placeholders": {"shelf": {"type": "String"}, "tray": {"type": "String"}, "compartment": {"type": "String"}}}
 }

@@ -9597,4 +9597,36 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cabinDesign_serum_backLabel => 'Arka';
+
+  @override
+  String cabinOperation_trayCompartmentLabel(String no) {
+    return 'Göz $no';
+  }
+
+  @override
+  String get cabinOperation_trayCompartmentFrontTag => 'Ön';
+
+  @override
+  String get cabinOperation_trayCompartmentBackTag => 'Arka';
+
+  @override
+  String cabinOperation_trayCompartmentFill(String filled, String total) {
+    return '$filled/$total göz';
+  }
+
+  @override
+  String get cabinOperation_trayCompartmentsAssignHint => 'İlaç atamak ya da atamayı düzenlemek için bir göz seçin. 1. göz en öndedir.';
+
+  @override
+  String get cabinOperation_trayCompartmentsSelectHint => 'İşlem yapılacak gözleri seçin. 1. göz en öndedir.';
+
+  @override
+  String assignment_idle_serumCompartmentLocationLabel(String shelf, String tray, String compartment) {
+    return 'Serum — Raf $shelf, A-$tray, Göz $compartment';
+  }
+
+  @override
+  String assignment_serumCompartmentTargetLabel(String shelf, String tray, String compartment) {
+    return 'Raf $shelf · A-$tray · Göz $compartment';
+  }
 }

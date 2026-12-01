@@ -509,9 +509,17 @@ class _SerumShelvesView extends StatelessWidget {
             child: _SerumTrayCell(
               stepNo: i + 1,
               isOpenShelf: tray.size.isOpenShelf,
-              assignments: tray.id == null ? const [] : (byCellId[tray.id] ?? const []),
+              // Atamalar gözlere (#309) ya da avadanlığın kendisine bağlı olabilir.
+              assignments: [
+                for (final id in tray.cellIds) ...?byCellId[id],
+              ].toSet().toList(),
+              compartmentCount: tray.compartmentCount,
+              filledCompartments: {
+                for (final no in tray.compartmentNos)
+                  if (tray.cellIdOf(no) case final id? when (byCellId[id] ?? const []).any((a) => a.medicine != null)) no,
+              },
               isSelected:
-                  (tray.id != null && selectedCellIds.contains(tray.id)) ||
+                  tray.cellIds.any(selectedCellIds.contains) ||
                   (shelf.id != null && selectedShelfIds.contains(shelf.id)),
               status: _shelfStatus(shelf),
               onTap: _tapHandler(shelf, tray),
@@ -528,16 +536,22 @@ class _SerumTrayCell extends StatelessWidget {
     required this.assignments,
     required this.isSelected,
     this.isOpenShelf = false,
+    this.compartmentCount = 1,
+    this.filledCompartments = const {},
     this.status = CabinWorkingStatus.working,
     this.onTap,
   });
+
+  /// [#309] Avadanlığın göz sayısı (önden arkaya) ve ilaç atanmış gözler.
+  final int compartmentCount;
+  final Set<int> filledCompartments;
 
   /// Rafın arıza/bakım durumu — normal gözlerle aynı renk diliyle gösterilir.
   final CabinWorkingStatus status;
   final int stepNo;
 
-  /// Avadanlığın atamaları — kilitli rafta en fazla bir; Açık Raf'ta ve
-  /// kilitsiz raftaki avadanlıkta birden çok ilaç olabilir.
+  /// Avadanlığın atamaları — tek gözlü avadanlıkta en fazla bir; gözlere
+  /// bölünmüş avadanlıkta göz başına bir; Açık Raf'ta birden çok ilaç olabilir.
   final List<MedicineAssignment> assignments;
   final bool isOpenShelf;
   final bool isSelected;
@@ -546,6 +560,10 @@ class _SerumTrayCell extends StatelessWidget {
   /// Hücrede gösterilecek metin: tek ilaçta adı, birden çoksa ilaç sayısı.
   String _label(BuildContext context) {
     final named = assignments.where((a) => a.medicine != null).toList();
+    if (compartmentCount > 1) {
+      if (named.length == 1) return named.single.medicine!.name.toString();
+      return context.l10n.cabinOperation_trayCompartmentFill('${filledCompartments.length}', '$compartmentCount');
+    }
     if (named.isEmpty) return context.l10n.drawerStatus_empty;
     if (named.length == 1) return named.single.medicine!.name.toString();
     return context.l10n.cabinOperation_openShelfMedicineCount(named.length);
@@ -596,7 +614,9 @@ class _SerumTrayCell extends StatelessWidget {
                 if (isSelected)
                   Icon(PhosphorIcons.checkCircle(), size: 14, color: textColor)
                 else if (isFaulty)
-                  Icon(PhosphorIcons.wrench(), size: 14, color: textColor),
+                  Icon(PhosphorIcons.wrench(), size: 14, color: textColor)
+                else if (compartmentCount > 1)
+                  _CompartmentStrip(count: compartmentCount, filled: filledCompartments, color: textColor),
               ],
             ),
             Text(
@@ -608,6 +628,37 @@ class _SerumTrayCell extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// [#309] Gözlere bölünmüş avadanlığın göz şeridi: önden (sol) arkaya her
+/// göz bir çubuk; ilaç atanmış gözler dolu.
+class _CompartmentStrip extends StatelessWidget {
+  const _CompartmentStrip({required this.count, required this.filled, this.color});
+
+  final int count;
+  final Set<int> filled;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? MedColors.blue;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 2,
+      children: [
+        for (var no = 1; no <= count; no++)
+          Container(
+            width: 5,
+            height: 12,
+            decoration: BoxDecoration(
+              color: filled.contains(no) ? c : Colors.transparent,
+              border: Border.all(color: c.withAlpha(160)),
+              borderRadius: BorderRadius.circular(1.5),
+            ),
+          ),
+      ],
     );
   }
 }

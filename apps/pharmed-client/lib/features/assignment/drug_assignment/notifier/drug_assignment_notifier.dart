@@ -137,15 +137,18 @@ class DrugAssignmentNotifier extends Notifier<DrugAssignmentUiState> {
   /// DrawerUnit'i, [tray] avadanlık (DrawerCell). Aynı avadanlığa tekrar
   /// dokunulursa Idle'a döner.
   ///
-  /// Çoklu ilaçlı avadanlıkta (Açık Raf, kilitsiz raf) [existing] verilirse o
-  /// atama düzenlenir, verilmezse avadanlığa yeni ilaç eklenir (view,
-  /// avadanlığın ilaç listesinden seçtirir).
-  void onSerumTrayTap(DrawerUnit shelf, SerumTray tray, {MedicineAssignment? existing}) {
+  /// [#309] Atama göze yapılır: hedef hücre [compartmentNo]'lu gözün id'sidir
+  /// (verilmezse 1. göz — tek gözlü avadanlık). Göz kayıtlı değilse ve
+  /// avadanlık tek gözlüyse avadanlığın kendi id'si kullanılır.
+  ///
+  /// Açık Raf'ta (çoklu ilaç) [existing] verilirse o atama düzenlenir,
+  /// verilmezse rafa yeni ilaç eklenir (view, ilaç listesinden seçtirir).
+  void onSerumTrayTap(DrawerUnit shelf, SerumTray tray, {int compartmentNo = 1, MedicineAssignment? existing}) {
     final current = state;
     if (current is! DrugAssignmentIdle && current is! DrugAssignmentCellSelected) return;
 
     final unitId = shelf.id;
-    final cellId = tray.id;
+    final cellId = _compartmentCellId(tray, compartmentNo, _extractAssignments(current));
     if (unitId == null || cellId == null) return;
     final groups = _extractGroups(current);
     final isMultiMedicine = groups.allowsMultipleMedicines(cellId);
@@ -269,13 +272,19 @@ class DrugAssignmentNotifier extends Notifier<DrugAssignmentUiState> {
   }
 
   /// Avadanlığın (DrawerCell) bulunduğu serum rafının DrawerUnit id'si.
-  int? _findSerumShelfIdForCell(int cellId, List<DrawerGroup> groups) {
-    for (final group in groups.where((g) => g.isSerum)) {
-      for (final shelf in group.serumShelves ?? const <SerumShelfLayout>[]) {
-        if (shelf.trays.any((t) => t.id == cellId)) return shelf.id;
-      }
-    }
-    return null;
+  int? _findSerumShelfIdForCell(int cellId, List<DrawerGroup> groups) => groups.serumTrayLocation(cellId)?.shelf.id;
+
+  /// [tray]'in [compartmentNo]'lu gözünün atama hücresi. Tek gözlü
+  /// avadanlıkta göz id'sine atama yoksa ama avadanlığın kendi id'sine
+  /// (gözler gelmeden) yapılmış bir atama varsa o hedeflenir — mevcut atama
+  /// yeni atama gibi açılmasın.
+  int? _compartmentCellId(SerumTray tray, int compartmentNo, List<MedicineAssignment> assignments) {
+    final cellId = tray.cellIdOf(compartmentNo);
+    final trayId = tray.id;
+    if (cellId == null || trayId == null || tray.hasCompartments || cellId == trayId) return cellId;
+    final onCompartment = assignments.any((a) => a.cabinDrawerDetailId == cellId);
+    final onTray = assignments.any((a) => a.cabinDrawerDetailId == trayId);
+    return !onCompartment && onTray ? trayId : cellId;
   }
 
   DrawerGroup? _findGroupForUnit(int? unitId, List<DrawerGroup> groups) {

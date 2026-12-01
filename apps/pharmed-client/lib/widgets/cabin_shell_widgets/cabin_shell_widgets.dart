@@ -19,6 +19,7 @@ export 'selection/cabin_selection_content_shell.dart';
 export 'cabin_operation_selection_layout.dart';
 export 'selection/medicine_assignment_card.dart';
 export 'selection/open_shelf_dialog.dart';
+export 'selection/tray_compartments_dialog.dart';
 
 /// Execution
 export 'execution/cabin_execution_top_strip.dart';

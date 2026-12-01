@@ -78,26 +78,36 @@ class _DrugAssignmentViewState extends ConsumerState<DrugAssignmentView> {
           // kabinin çekmeceleri çizilir.
           groups: scope.viewedGroups,
           assignments: assignments,
-          // Serumda raf değil avadanlık seçilidir — raf (unit) vurgulanmaz.
+          // Serumda raf değil avadanlık (gözü) seçilidir — raf (unit) vurgulanmaz.
           selectedUnitIds: selectedUnitId != null && selectedCellId == null ? {selectedUnitId} : const {},
           selectedCellIds: selectedCellId != null ? {selectedCellId} : const {},
           onCellTap: (unit) => notifier.onCellTap(unit, null),
           onSerumTrayTap: (shelf, tray) {
             final cellId = tray.id;
-            final existing = cellId == null
-                ? const <MedicineAssignment>[]
-                : AssignmentSelection.serumAssignments(cellId, assignments);
-            // Tek ilaçlı (kilitli raf) avadanlık ya da henüz ilaç atanmamış
-            // avadanlık doğrudan açılır.
-            if (cellId == null || !scope.viewedGroups.allowsMultipleMedicines(cellId) || existing.isEmpty) {
+            if (cellId == null) return;
+            final existing = AssignmentSelection.trayAssignments(tray, assignments);
+            // [#309] Gözlere bölünmüş avadanlık: önce göz seçilir, her gözde tek ilaç.
+            final stepNo = scope.viewedGroups.serumTrayLocation(cellId)?.stepNo;
+            if (!tray.size.isOpenShelf && tray.hasCompartments && stepNo != null) {
+              showTrayCompartmentsDialog(
+                context: context,
+                shelfNo: shelf.orderNo ?? 0,
+                trayStepNo: stepNo,
+                tray: tray,
+                assignments: existing,
+                onOpenCompartment: (no) => notifier.onSerumTrayTap(shelf, tray, compartmentNo: no),
+              );
+              return;
+            }
+            // Tek gözlü avadanlık ya da henüz ilaç atanmamış Açık Raf doğrudan açılır.
+            if (!tray.size.isOpenShelf || existing.isEmpty) {
               notifier.onSerumTrayTap(shelf, tray);
               return;
             }
-            // Çoklu ilaçlı avadanlık / Açık Raf: ilaçlardan biri düzenlenir ya da yeni ilaç eklenir.
+            // Açık Raf: ilaçlardan biri düzenlenir ya da yeni ilaç eklenir.
             showOpenShelfDialog(
               context: context,
               shelfNo: shelf.orderNo ?? 0,
-              trayStepNo: tray.size.isOpenShelf ? null : scope.viewedGroups.serumTrayLocation(cellId)?.stepNo,
               assignments: existing,
               onOpen: (a) => notifier.onSerumTrayTap(shelf, tray, existing: a),
               onAdd: () => notifier.onSerumTrayTap(shelf, tray),

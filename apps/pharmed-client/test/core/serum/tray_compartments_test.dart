@@ -155,4 +155,67 @@ void main() {
       expect(a, const SerumTray(id: 1, size: SerumTraySize.small, compartments: [SerumTrayCompartment()]));
     });
   });
+
+  group('Göz atama hücreleri', () {
+    const split = SerumTray(
+      id: 9063,
+      size: SerumTraySize.large,
+      compartments: [SerumTrayCompartment(id: 9075), SerumTrayCompartment(id: 9076), SerumTrayCompartment(id: 9077)],
+    );
+    const single = SerumTray(id: 9064, size: SerumTraySize.medium, compartments: [SerumTrayCompartment(id: 9087)]);
+    const legacy = SerumTray(id: 9070, size: SerumTraySize.large);
+    final group = DrawerGroup(
+      slot: const DrawerSlot(
+        id: 5,
+        drawerConfig: DrawerConfig(drawerTypeId: 14, numberOfSteps: 1, deviceTypeNo: 250),
+      ),
+      units: const [],
+      serumShelves: const [
+        SerumShelfLayout(id: 1, orderNo: 1, trays: [single, split]),
+        SerumShelfLayout(id: 2, orderNo: 2, lockType: SerumShelfLockType.locked, trays: [legacy]),
+        SerumShelfLayout(id: 3, orderNo: 3),
+      ],
+    );
+
+    test('göz id\'si atama hücresidir; avadanlık ve gözleri ona aittir', () {
+      expect(split.cellIdOf(1), 9075);
+      expect(split.cellIdOf(3), 9077);
+      expect(split.cellIdOf(4), isNull);
+      expect(split.cellIds, {9063, 9075, 9076, 9077});
+      expect(split.ownsCell(9076), isTrue);
+      expect(split.compartmentNoOf(9076), 2);
+      expect(split.compartmentNoOf(9063), isNull);
+    });
+
+    test('gözü kayıtsız tek gözlü avadanlıkta avadanlık id\'sine düşer', () {
+      expect(legacy.cellIdOf(1), 9070);
+      expect(single.cellIdOf(1), 9087);
+    });
+
+    test('göz id\'sinden avadanlığın yeri ve göz numarası bulunur', () {
+      final location = group.serumTrayLocation(9076);
+      expect(location?.shelf.id, 1);
+      expect(location?.stepNo, 2);
+      expect(location?.compartmentNo, 2);
+      expect(group.serumTrayLocation(9063)?.compartmentNo, isNull);
+      expect(group.serumTrayIds, containsAll([9063, 9075, 9076, 9077, 9064, 9087, 9070]));
+    });
+
+    test('kilitli raftaki tek göz, avadanlığın kilit adresine çözülür', () {
+      const lockedTray = SerumTray(id: 30, size: SerumTraySize.small, compartments: [SerumTrayCompartment(id: 31)]);
+      const shelves = [SerumShelfLayout(id: 2, orderNo: 2, lockType: SerumShelfLockType.locked, trays: [lockedTray])];
+      final address = SerumTrayAddress.resolve(shelves: shelves, cellId: 31);
+      expect(address?.deviceId, 2);
+      expect(address?.port, 1);
+    });
+
+    test('avadanlığın tüm gözlerindeki atamalar toplanır', () {
+      final all = [
+        MedicineAssignment(id: 1, cabinDrawerDetailId: 9075),
+        MedicineAssignment(id: 2, cabinDrawerDetailId: 9077),
+        MedicineAssignment(id: 3, cabinDrawerDetailId: 9087),
+      ];
+      expect(AssignmentSelection.trayAssignments(split, all).map((a) => a.id), [1, 2]);
+    });
+  });
 }
