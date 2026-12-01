@@ -103,8 +103,9 @@ class IntakeOrderedItemCard extends StatelessWidget {
                             Text('-', style: MedTextStyles.monoSm()),
                             Text(
                               // Yönlendirilmiş order'da son hareket yok — reçetenin
-                              // doktoruna düşülür; o da yoksa "-" ("null" değil).
-                              'Reçete Eden: ${item.lastMovement?.performedBy?.fullName ?? item.prescriptionItem?.doctor?.fullName ?? '-'}',
+                              // doktoruna düşülür; o da yoksa "-". Yalnız id'si gelen
+                              // kullanıcıda fullName "null null" olur, ad boş sayılır.
+                              'Reçete Eden: ${_personName(item.lastMovement?.performedBy) ?? _personName(item.prescriptionItem?.doctor) ?? '-'}',
                               style: MedTextStyles.monoSm(),
                             ),
                           ],
@@ -446,4 +447,11 @@ class _OtherStationRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Kullanıcının adı soyadı; ikisi de boşsa null (ör. servis yalnızca id
+/// döndüğünde) — "null null" yazmamak için.
+String? _personName(User? user) {
+  final parts = [user?.name, user?.surname].whereType<String>().where((s) => s.trim().isNotEmpty);
+  return parts.isEmpty ? null : parts.join(' ');
 }
