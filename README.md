@@ -33,7 +33,7 @@ Hastane ilaç kabini yönetim sistemi. Kabinlerin yanındaki dokunmatik kiosk uy
 | `apps/pharmed-widgetbook` | `pharmed_ui` bileşen kataloğu | Flutter, Widgetbook | Tarayıcı / Windows |
 | `packages/pharmed_core` | Domain: entity'ler, use case'ler, `Result<T>`, `AppException` | Dart | client + manager |
 | `packages/pharmed_data` | Veri katmanı: `APIManager`, remote/local datasource'lar, repository'ler, ağ loglama | Dart, Dio, Hive | client + manager |
-| `packages/pharmed_hardware` | Kabin donanımı servisleri: RS485 seri port, yönetim/çekmece/kübik kart komutları, UHFEx10 RFID okuyucu — TCP ya da RS232 (gerçek + mock). Protokol: [`docs/hardware/rs485-protokol.md`](docs/hardware/rs485-protokol.md) | Flutter, flutter_libserialport | client + hw-test |
+| `packages/pharmed_hardware` | Kabin donanımı servisleri: RS485 seri port, yönetim/çekmece/kübik kart komutları, UHFEx10 RFID okuyucu — TCP ya da RS232 (gerçek + mock); Hikvision IP kamera kurulumu (SADP ile ağda bulma, ISAPI ile etkinleştirme / kayıt hesabı / IP). Protokol: [`docs/hardware/rs485-protokol.md`](docs/hardware/rs485-protokol.md) | Flutter, flutter_libserialport | client + hw-test |
 | `packages/pharmed_ui` | Tasarım sistemi (`MedColors`, `MedTextStyles`…), ortak widget'lar, l10n (TR/EN/FR), `MedLogger` | Flutter | client + manager |
 | `packages/pharmed_utils` | Ortak yardımcılar | Dart | client + manager |
 
@@ -152,6 +152,7 @@ Dikkat edilecekler:
 
 - **Video bileşeni (media_kit):** CMake aşamasında ANGLE ve libmpv arşivleri GitHub'dan indirilir. İlk build internet ister; arşivler `build/windows/x64/*.7z` altında kalır ve sonraki build'lerde tekrar indirilmez.
 - **Kamera kaydı (client):** `ffmpeg.exe`, exe'nin yanındaki `ffmpeg\` klasöründe aranır; yoksa `PATH`'teki `ffmpeg` kullanılır. CI build'i ffmpeg'i paketlemez, kurulumda ayrıca konur. Geliştirmede `--dart-define=FFMPEG_PATH=C:\...\ffmpeg.exe` verilebilir.
+- **Kamera kurulumu (client):** Kabin Dizayn → Kamera formu ağdaki Hikvision kameraları SADP çoklu yayınıyla bulur (UDP 37020; Windows Güvenlik Duvarı ilk aramada izin isteyebilir, SADP aracı açıksa port çakışır). Fabrika ayarındaki kamerayı etkinleştirir, yalnızca izleme yetkili `pharmed` kayıt hesabını açar (şifresini uygulama üretir, DPAPI'de saklar), istenirse IP'yi değiştirir. Kameranın PC ile aynı alt ağda olması gerekir; kamera için ayrı ağ kartı önerilir.
 - **Cihazlar (client):** `dev` build varsayılan olarak sahte cihazlarla çalışır; kabinde `--dart-define=HARDWARE=real` verin (bkz. [Test sürümleri](#test-sürümleri-bilgisayar-ve-kabin)).
 - **Parmak izi (client, hw-test):** SecuGen / Suprema BioMini SDK DLL'leri gerekir. DLL'ler `packages/pharmed_hardware/third_party/` altındadır; client ve hw-test'in Windows CMake'i build sırasında exe'nin yanına kopyalar. Sürücü kodu (parmak izi okuyucu, ESC/POS fiş yazıcı) `pharmed_hardware` paketindedir. Okuyucusuz makinede `--dart-define=FINGERPRINT_MOCK=true`.
 - **Fiş yazıcı (client):** Yazıcısız makinede `--dart-define=PRINTER_MOCK=true` — fişler PNG olarak kaydedilir.
@@ -281,7 +282,22 @@ Log panelinin kapalı kurum ağları için taşınabilir Windows paketini üreti
 3. `PharMed-LogPaneli/` klasörü: `www/` (derlenmiş panel), `caddy.exe`, `apps/pharmed-log-panel/paket/` içeriği (`baslat.bat`, `Caddyfile`, `ayarlar.txt`, `BENIOKU.txt`), `SURUM.txt`, `CADDY-LICENSE.txt`.
 4. Zip adı: `pharmed-log-panel-<YYYYMMDD-HHMM>-<etiket ya da dal-commit>-windows.zip`; artifact olarak, release'te ayrıca release'e yüklenir.
 
-CI'da şu an test, analiz ve macOS build'i **yoktur**; bunlar yerelde çalıştırılır.
+### Tests (`.github/workflows/tests.yml`)
+
+Dart kodu değişen PR'larda analiz ve birim testlerini çalıştırır.
+
+**Tetikleme**
+
+- **PR:** `packages/**`, `apps/pharmed-client/**`, `apps/pharmed-hw-test/**`, kök `pubspec.yaml` ya da iş akışı değişince.
+- **Elle:** Actions → *Tests* → *Run workflow* → branch.
+
+**Adımlar** (Ubuntu, Flutter 3.38.6)
+
+1. `flutter pub get` (workspace) ve `pharmed_data`'da `build_runner`.
+2. `flutter analyze --no-fatal-infos --no-fatal-warnings`: `pharmed_core`, `pharmed_ui`, `pharmed_hardware`, client, hw-test. Yalnızca **hatalar** işi düşürür; derleme hatası Windows build'den önce burada görünür.
+3. `apps/pharmed-client`'ta `flutter test` (cihaz gerektirmeyen testler: sahte kamera, okuyucu, yazıcı). Şablondan kalan `test/widget_test.dart` ve `main`'i olmayan (yorum satırına alınmış) test dosyaları atlanır.
+
+CI'da macOS build'i **yoktur**; yerelde alınır.
 
 ## Log paneli
 

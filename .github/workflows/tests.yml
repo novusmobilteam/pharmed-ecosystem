@@ -55,6 +55,11 @@ jobs:
           done
           if [ -n "$failed" ]; then echo "::error::Analiz hatası:$failed"; exit 1; fi
 
+      # Şablondan kalan widget_test.dart (sayaç örneği) ve tamamı yorum satırına
+      # alınmış (main'i olmayan) test dosyaları atlanır.
       - name: Birim testleri (pharmed-client)
         working-directory: apps/pharmed-client
-        run: flutter test --reporter expanded
+        run: |
+          files=$(find test -name '*_test.dart' ! -path test/widget_test.dart -print0 | xargs -0 grep -l '^void main' | sort)
+          echo "$files"
+          flutter test --reporter expanded $files
