@@ -1,4 +1,4 @@
-import 'package:pharmed_manager/core/core.dart';
+import 'package:pharmed_core/pharmed_core.dart';
 
 class UserMenuAuthorization {
   final int? id;

@@ -3,7 +3,6 @@
 // Kabin oluşturur, standart kabinlerde çekmece slot'larını kaydeder.
 // Sınıf: Class B
 
-import 'package:pharmed_client/core/cache/app_settings_cache.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
@@ -12,16 +11,16 @@ class FinishCabinSetupUseCase {
     required CreateCabinUseCase createCabin,
     required SaveCabinDesignUseCase saveCabinDesign,
     required SaveMobileCabinDesignUseCase saveMobileCabinDesign,
-    required AppSettingsCache appSettingsCache,
+    required ICurrentCabinStore currentCabinStore,
   }) : _createCabin = createCabin,
        _saveCabinDesign = saveCabinDesign,
        _saveMobileCabinDesign = saveMobileCabinDesign,
-       _appSettingsCache = appSettingsCache;
+       _currentCabinStore = currentCabinStore;
 
   final CreateCabinUseCase _createCabin;
   final SaveCabinDesignUseCase _saveCabinDesign;
   final SaveMobileCabinDesignUseCase _saveMobileCabinDesign;
-  final AppSettingsCache _appSettingsCache;
+  final ICurrentCabinStore _currentCabinStore;
 
   /// Wizard konfigürasyonunu alır, kabini oluşturur ve tasarımı kaydeder.
   ///
@@ -66,7 +65,7 @@ class FinishCabinSetupUseCase {
           );
         }
 
-        await _appSettingsCache.saveCurrentCabinId(cabinId, stationId: config.stationScope.station.id);
+        await _currentCabinStore.saveCurrentCabinId(cabinId, stationId: config.stationScope.station.id);
 
         // 2. Mobil kabin → manuel çekmece yapısını kaydet
         if (config.cabinType == CabinType.mobile) {

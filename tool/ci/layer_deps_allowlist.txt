@@ -40,8 +40,6 @@ packages/pharmed_core/lib/src/features/assignment/domain/usecase/create_bed_assi
 packages/pharmed_core/lib/src/features/assignment/domain/usecase/delete_bed_assignment_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/assignment/domain/usecase/update_bed_assignment_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/assignment/dto/medicine_assignment_dto.dart -> pharmed_data
-packages/pharmed_core/lib/src/features/authorization/domain/entity/role_menu_authorization.dart -> pharmed_manager
-packages/pharmed_core/lib/src/features/authorization/domain/entity/user_menu_authorization.dart -> pharmed_manager
 packages/pharmed_core/lib/src/features/authorization/domain/usecase/get_role_drug_authorization_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/branch/domain/model/branch.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/branch/domain/repository/i_branch_repository.dart -> pharmed_data
@@ -51,7 +49,6 @@ packages/pharmed_core/lib/src/features/cabin/domain/entity/drawer_type.dart -> p
 packages/pharmed_core/lib/src/features/cabin/domain/usecase/add_serum_lids_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/cabin/domain/usecase/cabin_visualizer_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/cabin/domain/usecase/create_cabin_usecase.dart -> pharmed_ui
-packages/pharmed_core/lib/src/features/cabin/domain/usecase/finish_cabin_setup_usecase.dart -> pharmed_client
 packages/pharmed_core/lib/src/features/cabin/domain/usecase/finish_cabin_setup_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/cabin/domain/usecase/remove_serum_lid_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/cabin/domain/usecase/save_cabin_design_usecase.dart -> pharmed_data
@@ -66,10 +63,8 @@ packages/pharmed_core/lib/src/features/cabin_stock/domain/entity/station_stock.d
 packages/pharmed_core/lib/src/features/cabin_stock/domain/repository/i_cabin_stock_repository.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/cabin_stock/domain/usecase/get_expiring_stocks_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/cabin_stock/dto/cabin_stock_dto.dart -> pharmed_data
-packages/pharmed_core/lib/src/features/cabin_stock/dto/station_stock_dto.dart -> pharmed_manager
 packages/pharmed_core/lib/src/features/cabin_temperature/domain/usecase/get_cabin_thresholds_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/cabin_temperature/domain/usecase/save_sensor_values_usecase.dart -> pharmed_ui
-packages/pharmed_core/lib/src/features/cabin_temperature/dto/cabin_temperature_dto.dart -> pharmed_manager
 packages/pharmed_core/lib/src/features/dosage_form/domain/entity/dosage_form.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/dosage_form/domain/repository/i_dosage_form_repository.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/dosage_form/domain/usecase/get_dosage_forms_usecase.dart -> pharmed_data
@@ -84,12 +79,10 @@ packages/pharmed_core/lib/src/features/hospitalization/domain/usecase/get_active
 packages/pharmed_core/lib/src/features/hospitalization/domain/usecase/get_hospitalizations_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/inconsistency/domain/repository/i_inconsistency_repository.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/inconsistency/domain/usecase/get_inconsistencies_usecase.dart -> pharmed_data
-packages/pharmed_core/lib/src/features/inconsistency/dto/inconsistency_dto.dart -> pharmed_manager
 packages/pharmed_core/lib/src/features/intake/domain/usecase/check_intake_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/intake/domain/usecase/get_intake_items_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/kit/domain/repository/i_kit_repository.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/kit/domain/usecase/get_kits_usecase.dart -> pharmed_data
-packages/pharmed_core/lib/src/features/kit_content/data/kit_content_dto.dart -> pharmed_manager
 packages/pharmed_core/lib/src/features/material_type/domain/repository/i_material_type_repository.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/material_type/domain/usecase/get_material_types_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/medicine/data/medicine_dto.dart -> pharmed_data
@@ -101,10 +94,9 @@ packages/pharmed_core/lib/src/features/medicine/domain/usecase/get_medical_consu
 packages/pharmed_core/lib/src/features/medicine/domain/usecase/get_medicines_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/patient/domain/repository/i_patient_repository.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/patient/domain/usecase/get_patients_usecase.dart -> pharmed_data
-packages/pharmed_core/lib/src/features/prescription/domain/entity/prescription_grouping.dart -> pharmed_manager
 packages/pharmed_core/lib/src/features/prescription/domain/entity/prescription_item.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/prescription/domain/repository/i_prescription_repository.dart -> pharmed_data
-packages/pharmed_core/lib/src/features/prescription/domain/usecase/assign_rfid_tag_usecase.dart -> pharmed_manager
+packages/pharmed_core/lib/src/features/prescription/domain/usecase/assign_rfid_tag_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/prescription/domain/usecase/create_prescription_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/prescription/domain/usecase/get_current_station_drug_activity_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/prescription/domain/usecase/get_deleted_barcodes_usecase.dart -> pharmed_data
@@ -113,7 +105,6 @@ packages/pharmed_core/lib/src/features/prescription/domain/usecase/get_unapplied
 packages/pharmed_core/lib/src/features/prescription/domain/usecase/get_unscanned_barcodes_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/prescription/domain/usecase/submit_prescription_action_usecase.dart -> pharmed_ui
 packages/pharmed_core/lib/src/features/refill_list/domain/entity/refill_list_detail.dart -> pharmed_ui
-packages/pharmed_core/lib/src/features/refill_list/dto/refill_list_detail_dto.dart -> pharmed_manager
 packages/pharmed_core/lib/src/features/refund/domain/repository/i_refund_repository.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/refund/domain/usecase/get_completed_pharmacy_refunds_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/refund/domain/usecase/get_drawer_refunds_usecase.dart -> pharmed_data
@@ -140,7 +131,6 @@ packages/pharmed_core/lib/src/features/role/domain/repository/i_role_repository.
 packages/pharmed_core/lib/src/features/role/domain/usecase/get_roles_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/service/domain/repository/i_service_repository.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/service/domain/usecase/get_services_usecase.dart -> pharmed_data
-packages/pharmed_core/lib/src/features/service/dto/service_dto.dart -> pharmed_manager
 packages/pharmed_core/lib/src/features/station/domain/repository/i_station_repository.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/station/domain/usecase/get_stations_usecase.dart -> pharmed_data
 packages/pharmed_core/lib/src/features/unit/domain/repository/i_unit_repository.dart -> pharmed_data
@@ -179,7 +169,6 @@ packages/pharmed_data/lib/src/features/fingerprint/repository/fake_fingerprint_r
 packages/pharmed_data/lib/src/features/firm/repository/firm_repository_impl.dart -> pharmed_ui
 packages/pharmed_data/lib/src/features/hospitalization/datasource/hospitalization_remote_datasource.dart -> pharmed_ui
 packages/pharmed_data/lib/src/features/hospitalization/repository/hospitalization_repository_impl.dart -> pharmed_ui
-packages/pharmed_data/lib/src/features/inconsistency/mapper/inconsistency_mapper.dart -> pharmed_manager
 packages/pharmed_data/lib/src/features/kit/repository/kit_repository_impl.dart -> pharmed_ui
 packages/pharmed_data/lib/src/features/kit_content/repository/kit_content_repository_impl.dart -> pharmed_ui
 packages/pharmed_data/lib/src/features/material_type/repository/material_type_repository_impl.dart -> pharmed_ui
