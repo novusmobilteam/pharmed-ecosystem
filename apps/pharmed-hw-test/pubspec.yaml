@@ -1,7 +1,7 @@
 name: pharmed_hw_test
 description: PharMed kabin donanımı saha test uygulaması (teknisyenler için)
 publish_to: 'none'
-version: 0.1.0
+version: 0.4.1+1
 
 environment:
   sdk: ^3.10.7

@@ -44,6 +44,15 @@ jobs:
     outputs:
       include: ${{ steps.pick.outputs.include }}
     steps:
+      # Release: etiket vX.Y.Z[-rc.N] olmalı ve X.Y.Z uygulamaların pubspec sürümüyle aynı olmalı (#349).
+      - uses: actions/checkout@v4
+        if: github.event_name == 'release'
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - name: Sürüm kontrolü
+        if: github.event_name == 'release'
+        run: python3 tool/release/check_version.py "${{ github.event.release.tag_name }}"
+
       # Açık `safety` issue'su varken release build'i alınmaz (#341, README → Geliştirme akışı).
       # Elle çalıştırmada (test build'leri) yalnızca uyarı verir.
       - name: Açık safety issue kontrolü
@@ -211,8 +220,11 @@ jobs:
             version="${GITHUB_REF_NAME//\//-}-$(git rev-parse --short HEAD)"
           fi
           hw="${{ matrix.hardware }}"
+          # Exe dosya sürümü: pubspec sürümü (tek kaynak, #349) + çalıştırma numarası.
+          name="$(python ../../tool/release/check_version.py)"
           # HARDWARE: cihaz servisleri gerçek mi sahte mi (bkz. lib/core/hardware/hardware_mode.dart).
           flutter build windows --release -t lib/main_${{ env.FLAVOR }}.dart \
+            --build-name="$name" --build-number="${{ github.run_number }}" \
             --dart-define=APP_VERSION="$version" \
             ${hw:+--dart-define=HARDWARE=$hw}
 
