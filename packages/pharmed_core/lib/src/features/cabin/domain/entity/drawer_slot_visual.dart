@@ -54,12 +54,18 @@ final class MobileSlotVisual extends DrawerSlotVisual {
 
   /// Fiziksel çekmece numarası (1..5) → kontrol kartı port numarası.
   ///
-  /// Çekmece N → port N. Kart rev.2'deki kablolama kayması (çekmece N → port
-  /// N-1, çekmece 1 → port 5) kartta düzeltildi; uygulamadaki ters kaydırma
-  /// kaldırıldı. Kaydırma kalırsa 2. çekmece seçilince 1. çekmece açılıyordu.
+  /// Kartta port N, çekmece N+1'i açıyor (sahada ölçüldü: port 1 → 2. çekmece).
+  /// Bu yüzden çekmece N → port N-1, çekmece 1 → port 5 (kart rev.2 eşlemesi).
+  ///
+  /// Geçmiş: #212'de kart düzeltildiği için harita birebire çekilmişti;
+  /// donanım yeniden değişince kayma geri geldi (#335). Donanım tekrar
+  /// değişirse yalnız bu harita güncellenir; hw-test aynı haritayı kullanır.
   ///
   /// [SWREQ-CLI-CABIN-OP-005] Mobil kart çekmece→port haritası.
-  static const Map<int, int> _drawerToPort = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5};
+  static const Map<int, int> _drawerToPort = {1: 5, 2: 1, 3: 2, 4: 3, 5: 4};
+
+  /// Fiziksel çekmece numarasının (1-tabanlı) kart portu; haritada yoksa null.
+  static int? portForDrawer(int drawerNumber) => _drawerToPort[drawerNumber];
 
   /// Verilen [slot]'un fiziksel kontrol kartı portunu döner (1-tabanlı).
   ///
