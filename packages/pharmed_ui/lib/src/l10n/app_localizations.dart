@@ -2718,6 +2718,12 @@ abstract class AppLocalizations {
   /// **'Connecting to port: {portName}...'**
   String core_serialConnectingStatus(String portName);
 
+  /// No description provided for @core_errorReferenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Error reference: {reference}'**
+  String core_errorReferenceLabel(String reference);
+
   /// No description provided for @core_serialConnectSuccessStatus.
   ///
   /// In en, this message translates to:

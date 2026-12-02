@@ -14,6 +14,10 @@
 // State manipülasyonu YAPMAZ — feature notifier callback'lerle kendi state'ini
 // yönetir.
 //
+// İŞLEM AKIŞI (#343): her open() yeni bir MedLogger akışı başlatır (önceki
+// çekmecenin akışı `superseded` ile kapanır); dispose() akışı kapatır. Bu
+// aradaki loglar, ağ istekleri ve RFID olayları aynı flowId'yi taşır.
+//
 // Sınıf: Class B
 
 import 'dart:async';
@@ -50,6 +54,12 @@ class MobileDrawerOrchestrator {
 
   bool _initialized = false;
   bool _isConnecting = false;
+
+  /// Log'daki işlem akışının adı (init'te verilir, ör. `mobileRefill`).
+  String _flowName = 'mobileDrawer';
+
+  /// Bu orkestratörün başlattığı işlem akışı.
+  String? _flowId;
   static bool _globalConnecting = false;
 
   IRfidService get _rfid => ref.read(rfidServiceProvider);
@@ -58,7 +68,13 @@ class MobileDrawerOrchestrator {
   ///
   /// [onStageChange] her drawer stage geçişinde çağrılır.
   /// [onEpcRead] her yeni okunan EPC için çağrılır (deduplication oturum içinde).
-  void init({DrawerStageCallback? onStageChange, EpcReadCallback? onEpcRead, EpcLostCallback? onEpcLost}) {
+  /// [flowName]: log'daki işlem akışının adı (bkz. dosya başı).
+  void init({
+    DrawerStageCallback? onStageChange,
+    EpcReadCallback? onEpcRead,
+    EpcLostCallback? onEpcLost,
+    String flowName = 'mobileDrawer',
+  }) {
     if (_initialized) {
       MedLogger.warn(
         unit: 'MobileDrawerOrchestrator',
@@ -68,6 +84,7 @@ class MobileDrawerOrchestrator {
       return;
     }
     _initialized = true;
+    _flowName = flowName;
 
     _onStage = onStageChange;
     _onEpc = onEpcRead;
@@ -84,6 +101,10 @@ class MobileDrawerOrchestrator {
 
   /// Tüm subscription'ları kapatır. Feature notifier ref.onDispose'da çağırmalı.
   Future<void> dispose() async {
+    final flowId = _flowId;
+    _flowId = null;
+    if (flowId != null && MedLogger.currentFlowId == flowId) MedLogger.endFlow('screenClosed');
+
     _drawerSub?.close();
     _drawerSub = null;
     await _epcSub?.cancel();
@@ -113,6 +134,7 @@ class MobileDrawerOrchestrator {
   /// RFID polling otomatik olarak Opened anında başlar.
   Future<void> open({required List<MobileSlotVisual> slots, required MobileSlotVisual slot}) async {
     final index = slots.indexWhere((s) => s.slotId == slot.slotId);
+    _flowId = MedLogger.beginFlow(_flowName, context: {'slotId': slot.slotId, 'cekmeceSirasi': index + 1});
     final int port;
     try {
       port = MobileSlotVisual.portOf(slots, slot);

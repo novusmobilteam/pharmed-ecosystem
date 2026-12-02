@@ -823,6 +823,15 @@ export class MockLogApi implements LogApi {
     );
   }
 
+  async flowTrace(correlationId: string): Promise<LogEntry[]> {
+    const id = correlationId.toLowerCase();
+    return delay(
+      this.entries
+        .filter((x) => x.correlationId?.toLowerCase().startsWith(id))
+        .sort((a, b) => a.timestamp.localeCompare(b.timestamp)),
+    );
+  }
+
   async facets(from: string, to: string): Promise<Facets> {
     return delay(facetsOf(this.entries, from, to, LABELS));
   }

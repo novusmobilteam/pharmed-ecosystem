@@ -1478,6 +1478,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String core_errorReferenceLabel(String reference) {
+    return 'Référence d\'erreur : $reference';
+  }
+
+  @override
   String core_serialConnectSuccessStatus(String portName) {
     return 'Connexion réussie : $portName';
   }

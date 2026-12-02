@@ -1,7 +1,7 @@
 import { api, type LogEntry } from '../api';
 import { operationIdOf } from '../api/engine';
 import { diagnoseEntry } from '../diagnosis';
-import { fmtDateTime, fmtMillis, fmtMs, shortType } from '../format';
+import { fmtDateTime, fmtMillis, fmtMs, shortRef, shortType } from '../format';
 import { useAsync } from '../hooks';
 import { useDeviceName, useStationName } from '../lookups';
 import { href } from '../router';
@@ -48,6 +48,11 @@ function EntryBody({ e }: { e: LogEntry }) {
       {e.error && <p className="detail-error">{e.error}</p>}
 
       <nav className="detail-actions" aria-label="İlgili kayıtlar">
+        {e.correlationId && (
+          <a className="btn" href={href('/trace', { flow: e.correlationId, from: e.id })}>
+            İşlemin izi ({shortRef(e.correlationId)})
+          </a>
+        )}
         {e.req && (
           <a className="btn" href={href('/trace', { appRunId: e.appRunId, req: e.req, from: e.id })}>
             İsteğin izi ({e.req})

@@ -190,8 +190,13 @@ function logParams(q: LogQuery): Params {
     Rule: one(q.rule),
     AppRunId: q.appRunId,
     Req: q.req,
+    // Tam kimlik eşitlikle, kısa referans (ilk 8 karakter) önekle aranır.
+    CorrelationId: q.correlationId && q.correlationId.length > 8 ? q.correlationId.toLowerCase() : undefined,
     Search: q.search,
     Filter: combine([
+      q.correlationId && q.correlationId.length <= 8
+        ? ['correlationId', 'startswith', q.correlationId.toLowerCase()]
+        : undefined,
       many('level', q.level),
       many('deviceId', q.deviceId),
       many('userId', q.userId),
@@ -441,6 +446,16 @@ export class HttpLogApi implements LogApi {
 
   async trace(appRunId: string, req: string): Promise<LogEntry[]> {
     const { items } = await this.page({ AppRunId: appRunId, Req: req, Sort: sortBy(['timestampUtc', false], ['id', false]), Take: 500 });
+    return items;
+  }
+
+  async flowTrace(correlationId: string): Promise<LogEntry[]> {
+    const id = correlationId.toLowerCase();
+    const { items } = await this.page({
+      ...(id.length > 8 ? { CorrelationId: id } : { Filter: JSON.stringify(['correlationId', 'startswith', id]) }),
+      Sort: sortBy(['timestampUtc', false], ['id', false]),
+      Take: 1000,
+    });
     return items;
   }
 

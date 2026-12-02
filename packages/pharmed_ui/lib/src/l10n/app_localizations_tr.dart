@@ -1448,6 +1448,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String core_errorReferenceLabel(String reference) {
+    return 'Hata referansı: $reference';
+  }
+
+  @override
   String core_serialConnectSuccessStatus(String portName) {
     return 'Bağlantı başarılı: $portName';
   }

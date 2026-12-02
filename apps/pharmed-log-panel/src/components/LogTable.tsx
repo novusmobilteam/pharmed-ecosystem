@@ -1,5 +1,5 @@
 import type { LogEntry } from '../api';
-import { fmtMillis, fmtShort, fmtTime } from '../format';
+import { fmtMillis, fmtShort, fmtTime, shortRef } from '../format';
 import { useDeviceName } from '../lookups';
 import { LevelTag } from './ui';
 
@@ -62,6 +62,11 @@ export function LogTable({
             {e.message}
             {e.rule && <code className="chip">{e.rule}</code>}
             {e.http?.status && e.http.status >= 400 && <code className="chip chip-status">{e.http.status}</code>}
+            {e.correlationId && (
+              <code className="chip chip-muted" title="İşlem referansı">
+                {shortRef(e.correlationId)}
+              </code>
+            )}
             {e.req && <code className="chip chip-muted">{e.req}</code>}
           </span>
           {!compact && (

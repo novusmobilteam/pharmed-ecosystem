@@ -619,6 +619,14 @@
       }
     }
   },
+  "core_errorReferenceLabel": "Référence d'erreur : {reference}",
+  "@core_errorReferenceLabel": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
   "core_serialConnectSuccessStatus": "Connexion réussie : {portName}",
   "@core_serialConnectSuccessStatus": {
     "placeholders": {

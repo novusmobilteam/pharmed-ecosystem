@@ -70,7 +70,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     // Drawer + RFID composition. Callback'ler operasyon semantiğine göre
     // küme geçişlerini yönetir.
     _drawer = MobileDrawerOrchestrator(ref: ref)
-      ..init(onStageChange: _onDrawerStageChange, onEpcRead: _onEpcRead, onEpcLost: _onEpcLost);
+      ..init(onStageChange: _onDrawerStageChange, onEpcRead: _onEpcRead, onEpcLost: _onEpcLost, flowName: 'mobileRefill');
     ref.onDispose(() => _drawer.dispose());
 
     return const MobileRefillUninitialized();

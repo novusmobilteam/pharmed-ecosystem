@@ -16,6 +16,7 @@
 // Mock/Dev'de debugPrint kullanılır.
 
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
@@ -55,6 +56,7 @@ class LogEntry {
     this.stackTrace,
     this.session,
     this.breadcrumbs,
+    this.flowId,
   });
 
   final DateTime timestamp;
@@ -74,6 +76,11 @@ class LogEntry {
   /// debug adımları — "hatadan önce ne oldu". Bkz. [MedLogger.breadcrumbCapacity].
   final List<String>? breadcrumbs;
 
+  /// Kaydın ait olduğu işlem akışı (bkz. [MedLogger.beginFlow]). Bir kabin
+  /// işlemi boyunca yazılan bütün kayıtlarda — ağ istekleri, donanım
+  /// komutları, kamera — aynıdır. Log gönderiminde `correlationId` olur.
+  final String? flowId;
+
   Map<String, dynamic> toJson() => {
     'timestamp': timestamp.toIso8601String(),
     'level': level.tag.trim(),
@@ -85,6 +92,7 @@ class LogEntry {
     if (session != null && session!.isNotEmpty) 'session': session,
     if (stackTrace != null) 'stackTrace': stackTrace.toString(),
     if (breadcrumbs != null && breadcrumbs!.isNotEmpty) 'breadcrumbs': breadcrumbs,
+    if (flowId != null) 'flowId': flowId,
   };
 
   /// "Önceki adımlar" listesindeki tek satır: saat + mesaj + kısa bağlam.
@@ -104,6 +112,7 @@ class LogEntry {
     final b = StringBuffer()
       ..write(timestamp.toIso8601String())
       ..write(' ${level.tag} [$unit][$swreq] $message');
+    if (flowId != null) b.write(' | flow=$flowId');
     if (context != null && context!.isNotEmpty) b.write(' | ctx=${_json(context)}');
     if (session != null && session!.isNotEmpty) b.write(' | session=${_json(session)}');
     if (error != null) b.write(' | error=$error');
@@ -205,6 +214,103 @@ abstract final class MedLogger {
 
   static Map<String, Object?> get session => Map.unmodifiable(_session);
 
+  // ── İşlem akışı (flow) ─────────────────────────────────────
+  // [SWREQ-CORE-LOG-005] (#343) Bir kabin işlemini (ör. alım) oluşturan bütün
+  // kayıtları — N API isteği, M seri komut, RFID olayları, kamera kaydı —
+  // tek bir kimlikle bağlar. Kimlik:
+  //   • bu süreçteki her kayda [LogEntry.flowId] olarak eklenir,
+  //   • log gönderiminde `correlationId` alanına yazılır (panelde aranabilir),
+  //   • HTTP isteklerinde `X-Flow-Id` başlığıyla sunucuya gider,
+  //   • kısa hali ([shortRef]) hata mesajlarında kullanıcıya gösterilir.
+  //
+  // Kioskta aynı anda tek bir kabin işlemi yürür (gezinme kilitli), bu yüzden
+  // akış global tutulur. İşlem sırasında arka planda yazılan kayıtlar (sensör
+  // yoklaması vb.) da akışın kimliğini taşır; bu bilinçlidir — işlemle aynı
+  // anda olan her şey teşhiste görülmek istenir.
+
+  static String? _flowId;
+  static String? _flowName;
+  static DateTime? _flowStartedAt;
+  static String? _lastFlowId;
+  static DateTime? _lastFlowEndedAt;
+
+  /// Biten bir akışın kimliği bu süre boyunca [recentFlowId]'den dönmeye
+  /// devam eder — işlem bittikten hemen sonra gösterilen hata da referans taşısın.
+  static const Duration recentFlowWindow = Duration(minutes: 2);
+
+  static final Random _random = Random.secure();
+
+  /// Süren işlem akışının kimliği (yoksa null).
+  static String? get currentFlowId => _flowId;
+
+  /// Süren işlem akışının adı (yoksa null).
+  static String? get currentFlowName => _flowName;
+
+  /// Süren akış; yoksa [recentFlowWindow] içinde biten son akış.
+  static String? get recentFlowId {
+    if (_flowId != null) return _flowId;
+    final endedAt = _lastFlowEndedAt;
+    if (_lastFlowId != null && endedAt != null && DateTime.now().difference(endedAt) < recentFlowWindow) {
+      return _lastFlowId;
+    }
+    return null;
+  }
+
+  /// Kullanıcıya gösterilen kısa referans: kimliğin ilk 8 hex karakteri, büyük harf.
+  /// Panelde bu referansla arama yapılabilir.
+  static String shortRef(String flowId) {
+    final hex = flowId.replaceAll('-', '');
+    return (hex.length > 8 ? hex.substring(0, 8) : hex).toUpperCase();
+  }
+
+  /// Rastgele kimlik. [hexLength] 32 ise UUID v4 biçiminde (8-4-4-4-12),
+  /// değilse o uzunlukta düz hex döner.
+  static String newId({int hexLength = 32}) {
+    final bytes = List<int>.generate(16, (_) => _random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final h = bytes.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+    if (hexLength != 32) return h.substring(0, hexLength.clamp(1, 32));
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+  }
+
+  /// Yeni bir işlem akışı başlatır ve kimliğini döner. Süren bir akış varsa
+  /// önce `superseded` sonucuyla kapatılır.
+  static String beginFlow(String name, {Map<String, dynamic>? context}) {
+    if (_flowId != null) endFlow('superseded');
+    final id = newId();
+    _flowId = id;
+    _flowName = name;
+    _flowStartedAt = DateTime.now();
+    setSessionValue('flow', name);
+    _log(LogLevel.info, 'SW-UNIT-LOG', 'SWREQ-CORE-LOG-005', 'İşlem başladı: $name', {
+      'flow': name,
+      'ref': shortRef(id),
+      ...?context,
+    });
+    return id;
+  }
+
+  /// Süren akışı kapatır. [result]: `completed`, `stoppedByUser`,
+  /// `abortedAfterError`, `screenClosed`… Akış yoksa bir şey yapmaz.
+  static void endFlow(String result, {Map<String, dynamic>? context}) {
+    final id = _flowId;
+    if (id == null) return;
+    final startedAt = _flowStartedAt;
+    _log(LogLevel.info, 'SW-UNIT-LOG', 'SWREQ-CORE-LOG-005', 'İşlem bitti: $_flowName', {
+      'flow': _flowName,
+      'result': result,
+      if (startedAt != null) 'sureMs': DateTime.now().difference(startedAt).inMilliseconds,
+      ...?context,
+    });
+    _lastFlowId = id;
+    _lastFlowEndedAt = DateTime.now();
+    _flowId = null;
+    _flowName = null;
+    _flowStartedAt = null;
+    setSessionValue('flow', null);
+  }
+
   // ── Public API ──────────────────────────────────────────────
 
   /// Kalıcı loga yazılmaz — bkz. [LogLevel.debug].
@@ -303,6 +409,7 @@ abstract final class MedLogger {
         swreq: swreq,
         message: message,
         context: context,
+        flowId: _flowId,
       );
       _breadcrumbs.add(entry);
       if (_breadcrumbs.length > breadcrumbCapacity) _breadcrumbs.removeAt(0);
@@ -342,6 +449,7 @@ abstract final class MedLogger {
       stackTrace: stackTrace,
       session: _session.isEmpty ? null : Map.of(_session),
       breadcrumbs: breadcrumbs,
+      flowId: _flowId,
     );
 
     _addToBuffer(entry);

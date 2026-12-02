@@ -56,7 +56,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
   @override
   MobileUnloadState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
-      ..init(onStageChange: _onDrawerStageChange, onEpcRead: _onEpcRead, onEpcLost: _onEpcLost);
+      ..init(onStageChange: _onDrawerStageChange, onEpcRead: _onEpcRead, onEpcLost: _onEpcLost, flowName: 'mobileUnload');
 
     ref.onDispose(() => _drawer.dispose());
 

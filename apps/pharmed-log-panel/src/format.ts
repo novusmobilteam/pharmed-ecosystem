@@ -54,6 +54,12 @@ export function fmtMs(ms?: number) {
   return ms >= 1000 ? `${(ms / 1000).toFixed(ms >= 10_000 ? 0 : 1)} sn` : `${ms} ms`;
 }
 
+/** İşlem akışı kimliğinin kullanıcıya gösterilen kısa hali (#343): ilk 8 hex, büyük harf. */
+export const shortRef = (correlationId: string) => correlationId.replace(/-/g, '').slice(0, 8).toUpperCase();
+
+/** Kullanıcının hata mesajında gördüğü kısa referans mı (8 hex karakter)? */
+export const isShortRef = (s: string) => /^[0-9a-f]{8}$/i.test(s.trim());
+
 export const fmtCount = (n: number) => new Intl.NumberFormat('tr-TR').format(n);
 
 /** `System.ArgumentException` → `ArgumentException` */

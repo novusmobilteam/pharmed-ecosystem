@@ -7,6 +7,14 @@
 // Amaç: sahadaki bir cihazda "işlem neden kesildi" sorusunun, hangi servise
 // hangi parametrelerle gidildiği ve servisin ne döndüğüyle cevaplanabilmesi.
 //
+// KORELASYON (#343):
+//   - `req` her istek için rastgele 16 hex karakterdir (eskiden süreç içi
+//     sayaç `r1, r2…` idi; uygulama yeniden açılınca tekrar ediyordu).
+//   - İstek `X-Request-Id: <req>` başlığıyla gider; backend kendi logunda bu
+//     değeri tutarsa kiosk ve sunucu logları birleştirilebilir.
+//   - Süren bir işlem akışı varsa ([MedLogger.currentFlowId]) `X-Flow-Id`
+//     başlığı da eklenir.
+//
 // LOG POLİTİKASI (#115) — dosya ve uzak hedef için aynı:
 //   - Okuma (GET) ve rutin yazma istekleri ([_routinePaths]: telemetri,
 //     kamera parça yüklemesi) başarılıysa DEBUG — kalıcı loga yazılmaz,
@@ -31,7 +39,11 @@ class NetworkLogInterceptor extends Interceptor {
   static const _idKey = 'logRequestId';
   static const _watchKey = 'logStopwatch';
 
-  static int _seq = 0;
+  /// İstek kimliğini taşıyan başlık.
+  static const requestIdHeader = 'X-Request-Id';
+
+  /// İşlem akışı kimliğini taşıyan başlık.
+  static const flowIdHeader = 'X-Flow-Id';
 
   /// Bu süreyi aşan yanıtlar WARN olarak kalıcı loga yazılır.
   static const slowThreshold = Duration(seconds: 5);
@@ -53,9 +65,13 @@ class NetworkLogInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final id = 'r${++_seq}';
+    // Yeniden denemede (ör. token yenileme sonrası) aynı kimlik korunur.
+    final id = (options.extra[_idKey] as String?) ?? MedLogger.newId(hexLength: 16);
     options.extra[_idKey] = id;
     options.extra[_watchKey] = Stopwatch()..start();
+    options.headers[requestIdHeader] = id;
+    final flowId = MedLogger.currentFlowId;
+    if (flowId != null) options.headers[flowIdHeader] = flowId;
 
     final context = {
       'req': id,

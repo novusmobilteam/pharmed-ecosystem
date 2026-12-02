@@ -2,18 +2,22 @@ import { api, type LogEntry } from '../api';
 import { LogDetail } from '../components/LogDetail';
 import { LogTable } from '../components/LogTable';
 import { Empty, ErrorBox, Loading } from '../components/ui';
-import { fmtDateTime, fmtMs } from '../format';
+import { fmtDateTime, fmtMs, shortRef } from '../format';
 import { useAsync } from '../hooks';
 import { useDeviceName } from '../lookups';
 import { href, updateParams, type Route } from '../router';
 
-/** Bir isteğin (appRunId + req) tüm kayıtları, aralarındaki sürelerle. */
+/**
+ * Bir isteğin (appRunId + req) ya da bir kabin işleminin (flow = correlationId,
+ * #343) tüm kayıtları, aralarındaki sürelerle.
+ */
 export function Trace({ route }: { route: Route }) {
   const appRunId = route.params.get('appRunId') ?? '';
   const req = route.params.get('req') ?? '';
+  const flow = route.params.get('flow') ?? '';
   const anchor = route.params.get('from') ?? undefined;
   const selected = route.params.get('sel') ?? undefined;
-  const trace = useAsync(() => api.trace(appRunId, req), [appRunId, req]);
+  const trace = useAsync(() => (flow ? api.flowTrace(flow) : api.trace(appRunId, req)), [appRunId, req, flow]);
   const deviceName = useDeviceName();
   const items = trace.data ?? [];
   const first = items[0];
@@ -26,7 +30,16 @@ export function Trace({ route }: { route: Route }) {
         </a>
         <header className="page-head">
           <h1>
-            İstek izi <code className="chip">{req}</code>
+            {flow ? (
+              <>
+                İşlem izi <code className="chip">{shortRef(flow)}</code>
+                {items[0]?.session?.flow && <span className="muted"> {items[0].session.flow}</span>}
+              </>
+            ) : (
+              <>
+                İstek izi <code className="chip">{req}</code>
+              </>
+            )}
           </h1>
           {anchor && (
             <div className="page-tools">
@@ -43,7 +56,9 @@ export function Trace({ route }: { route: Route }) {
         )}
         {trace.error && <ErrorBox message={trace.error} onRetry={trace.reload} />}
         {trace.loading && !trace.data && <Loading />}
-        {trace.data && !items.length && <Empty title="Bu isteğe ait kayıt bulunamadı." hint="Kayıtlar saklama süresini aşmış olabilir." />}
+        {trace.data && !items.length && (
+          <Empty title={flow ? 'Bu işleme ait kayıt bulunamadı.' : 'Bu isteğe ait kayıt bulunamadı.'} hint="Kayıtlar saklama süresini aşmış olabilir." />
+        )}
         {items.length > 0 && (
           <ol className="steps">
             {items.map((e, i) => (
