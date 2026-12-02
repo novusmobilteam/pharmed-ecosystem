@@ -1,7 +1,14 @@
-# Analiz + birim testleri — PR'larda otomatik, elle de tetiklenebilir.
+# PR kontrolleri: katman kuralı, yasak kalıplar, format, analiz, birim testleri.
+# PR'larda otomatik, elle de tetiklenebilir (#342).
 #
-# PR: Dart kodu (packages/**, apps/pharmed-client/**, apps/pharmed-hw-test/**) değişince çalışır.
+# PR: Dart kodu (packages/**, apps/pharmed-client/**, apps/pharmed-manager/**,
+#     apps/pharmed-hw-test/**) ya da tool/ci/** değişince çalışır.
 # Elle: Actions → "Tests" → Run workflow → branch seç.
+#
+# katman:  tool/ci/check_layer_deps.py — yeni katman ihlali işi düşürür (bilinenler allowlist'te).
+# kalıp:   tool/ci/check_forbidden_patterns.py — PR'ın EKLEDİĞİ satırlarda print(, GEÇİCİ,
+#          badCertificateCallback işi düşürür (yalnızca PR'da).
+# format:  PR'da değişen .dart dosyaları (120 sütun); şimdilik yalnızca uyarı.
 #
 # analyze: yalnızca HATALAR işi düşürür (uyarı/bilgi notları raporlanır ama düşürmez);
 #          derleme hatası Windows build'den çok daha hızlı burada görünür.
@@ -16,8 +23,11 @@ on:
     paths:
       - packages/**
       - apps/pharmed-client/**
+      - apps/pharmed-manager/**
       - apps/pharmed-hw-test/**
       - pubspec.yaml
+      - analysis_options.yaml
+      - tool/ci/**
       - .github/workflows/tests.yml
 
 concurrency:
@@ -31,6 +41,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # PR'da taban dalla karşılaştırma (yasak kalıp, format) için geçmiş gerekir.
+          fetch-depth: 0
+
+      - name: Katman kuralı (paket bağımlılık yönü)
+        run: python3 tool/ci/check_layer_deps.py
+
+      - name: Yasak kalıplar (yalnızca PR'ın eklediği satırlar)
+        if: github.event_name == 'pull_request'
+        run: python3 tool/ci/check_forbidden_patterns.py "origin/${{ github.base_ref }}"
 
       - name: Flutter kur
         uses: subosito/flutter-action@v2
@@ -47,9 +67,22 @@ jobs:
         working-directory: packages/pharmed_data
         run: dart run build_runner build --delete-conflicting-outputs
 
+      # Repo henüz bir kez toptan formatlanmadığı için yalnızca uyarı verir.
+      - name: Format (PR'da değişen dosyalar, uyarı)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          files=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.dart' \
+            | grep -v -E '\.(g|freezed)\.dart$' | grep -v '/l10n/' || true)
+          if [ -z "$files" ]; then echo "Değişen Dart dosyası yok."; exit 0; fi
+          if ! dart format --output=none --set-exit-if-changed $files; then
+            echo "::warning::Formatlanmamış dosyalar var. Düzeltmek için: dart format <dosya>"
+            exit 1
+          fi
+
       - name: Analiz (yalnızca hatalar düşürür)
         run: |
-          for dir in packages/pharmed_core packages/pharmed_ui packages/pharmed_hardware apps/pharmed-client apps/pharmed-hw-test; do
+          for dir in packages/pharmed_utils packages/pharmed_core packages/pharmed_data packages/pharmed_ui packages/pharmed_hardware apps/pharmed-client apps/pharmed-manager apps/pharmed-hw-test; do
             echo "::group::flutter analyze $dir"
             (cd "$dir" && flutter analyze --no-fatal-infos --no-fatal-warnings) || failed="$failed $dir"
             echo "::endgroup::"
