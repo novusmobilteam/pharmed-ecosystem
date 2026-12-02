@@ -242,7 +242,6 @@ class AuthNotifier extends Notifier<AuthState> {
   void _setLoggedIn(AppUser user) {
     // [SWREQ-CORE-LOG-003] Bundan sonraki her log satırı bu kullanıcıyla etiketlenir.
     MedLogger.setSessionValue('userId', user.id);
-    MedLogger.setSessionValue('user', user.fullName);
     MedLogger.info(
       unit: LogUnit.ui,
       swreq: 'SWREQ-CORE-LOG-003',

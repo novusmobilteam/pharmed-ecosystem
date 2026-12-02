@@ -168,25 +168,23 @@ class NetworkLogInterceptor extends Interceptor {
 /// Log'a yazılan istek/yanıt gövdelerinden hassas alanları maskeler ve
 /// boyutu sınırlar.
 abstract final class LogRedactor {
-  /// Anahtar adında bu parçalardan biri geçen alanlar maskelenir
-  /// (büyük/küçük harf duyarsız): password, newPassword, accessToken…
-  static const _sensitiveKeyParts = ['password', 'token', 'secret', 'authorization', 'fingerprint', 'template'];
+  // Hangi alanların maskeleneceği [LogPrivacy]'de tanımlı (#345): gizli bilgi
+  // (parola, token…), kişisel veri (soyad, TC no, doğum tarihi, telefon…), kişi
+  // nesnesindeki ad/adres ve metin içindeki TC kimlik no / e-posta.
 
   static const int maxLength = 4000;
   static const int _maxStringLength = 500;
   static const int _maxListItems = 50;
 
-  static const masked = '***';
+  static const masked = LogPrivacy.masked;
 
   static Object? redact(Object? value) => switch (value) {
     null || num() || bool() => value,
-    String s => s.length > _maxStringLength ? '${s.substring(0, _maxStringLength)}…(+${s.length - _maxStringLength})' : s,
+    String s => _truncate(LogPrivacy.scrubText(s)),
     Uint8List b => '<${b.length} bytes>',
     FormData f => '<multipart: ${f.fields.map((e) => e.key).join(', ')}; files: ${f.files.length}>',
     Stream() => '<stream>',
-    Map m => {
-      for (final e in m.entries) e.key.toString(): _isSensitive(e.key.toString()) ? masked : redact(e.value),
-    },
+    Map m => _redactMap(m),
     List l when l.length > 256 && l.every((e) => e is int) => '<${l.length} bytes>',
     List l => [
       for (final e in l.take(_maxListItems)) redact(e),
@@ -208,8 +206,16 @@ abstract final class LogRedactor {
     return text.length > maxLength ? '${text.substring(0, maxLength)}…(+${text.length - maxLength})' : text;
   }
 
-  static bool _isSensitive(String key) {
-    final k = key.toLowerCase();
-    return _sensitiveKeyParts.any(k.contains);
+  static Map<String, Object?> _redactMap(Map<dynamic, dynamic> m) {
+    final person = LogPrivacy.isPersonMap(m);
+    return {
+      for (final e in m.entries)
+        e.key.toString(): LogPrivacy.shouldMask(e.key.toString(), inPersonMap: person) && e.value != null
+            ? masked
+            : redact(e.value),
+    };
   }
+
+  static String _truncate(String s) =>
+      s.length > _maxStringLength ? '${s.substring(0, _maxStringLength)}…(+${s.length - _maxStringLength})' : s;
 }

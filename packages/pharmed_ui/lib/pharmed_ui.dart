@@ -1,3 +1,4 @@
+export 'src/logging/log_privacy.dart';
 export 'src/logging/med_logger.dart';
 export 'src/logging/file_log_sink.dart';
 export 'src/extensions/extensions.dart';

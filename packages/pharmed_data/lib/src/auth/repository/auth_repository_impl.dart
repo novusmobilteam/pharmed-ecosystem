@@ -75,7 +75,6 @@ class AuthRepositoryImpl implements IAuthRepository {
         return Result.error(ServiceException(message: contextlessL10n().authError_userInfoEmpty, statusCode: 404));
       }
 
-      print(userDto.toString());
       // 4. Slim AppUser'a dönüştür
       final appUser = AppUser(
         id: userDto.id ?? 0,
@@ -156,7 +155,6 @@ class AuthRepositoryImpl implements IAuthRepository {
 
   @override
   Future<Result<AuthToken>> loginWithFingerprint(FingerprintLoginRequest request) async {
-    print(request.toString());
     try {
       final tokens = await _remote.loginWithFingerprint(const FingerprintMapper().toLoginDto(request));
       return await _completeLogin(tokens);
