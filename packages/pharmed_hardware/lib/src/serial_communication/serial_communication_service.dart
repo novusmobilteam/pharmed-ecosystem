@@ -2,7 +2,11 @@
 // Seri port haberleşme servisi — gerçek implementasyon.
 //
 // ÖZELLİKLER:
-//   - Mutex ile eşzamanlı komut koruması
+//   - FIFO komut kuyruğu ([SerialCommandQueue]): komutlar geliş sırasıyla tek
+//     tek çalışır; süren komut asla kesilmez, sırada çok bekleyen çağıran
+//     kendisi hata alır (#340)
+//   - Yanıt-komut aile denetimi ([SerialResponseMatcher]): geç gelen yanıt
+//     sonraki komutun yanıtı sanılmaz (#340)
 //   - Otomatik fallback port taraması
 //   - Protokol bitiş karakteri tespiti (-, ,, ;, ] ve kilit kartı için \)
 //   - Buffer biriktirme ile parçalı veri desteği
@@ -37,12 +41,26 @@ import 'package:flutter_libserialport/flutter_libserialport.dart';
 import 'package:pharmed_core/pharmed_core.dart' hide TimeoutException;
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+import 'serial_command_queue.dart';
+import 'serial_response_matcher.dart';
+
 class SerialCommunicationService implements ISerialCommunicationService {
   SerialPort? _port;
   SerialPortReader? _reader;
   StreamSubscription<Uint8List>? _subscription;
 
-  bool _isBusy = false;
+  /// Hattaki komutları sırayla çalıştırır (eski `_isBusy` bayrağının yerine).
+  final SerialCommandQueue _queue = SerialCommandQueue();
+
+  /// Bir komutun sırada en fazla bekleyeceği süre. Tek komut en kötü
+  /// durumda ~5,5 sn sürer (2,5 sn timeout × 2 deneme); birkaç komut
+  /// sıraya girebileceği için pay bırakıldı.
+  static const _queueWaitTimeout = Duration(seconds: 15);
+
+  /// Şu an hatta olan komut — gelen yanıtın bu komuta ait olup olmadığını
+  /// denetlemek için.
+  String? _activeCommand;
+
   Completer<String?>? _completer;
   final StringBuffer _buffer = StringBuffer();
 
@@ -247,38 +265,53 @@ class SerialCommunicationService implements ISerialCommunicationService {
 
   @override
   Future<String?> sendAndReceive(String command, {Duration? timeout, int retryCount = 1}) async {
+    try {
+      return await _queue.run(
+        () => _sendAndReceiveInQueue(command, timeout: timeout, retryCount: retryCount),
+        waitTimeout: _queueWaitTimeout,
+      );
+    } on SerialQueueTimeoutException catch (e) {
+      // Hattaki komuta dokunulmaz; yalnızca bu komut gönderilmeden geri döner.
+      MedLogger.warn(
+        unit: 'SW-UNIT-SER',
+        swreq: 'SWREQ-HW-SER-003',
+        message: 'Komut sırada beklerken süre doldu — gönderilmedi',
+        context: {'komut': command, 'beklemeMs': e.waited.inMilliseconds, 'ondekiIs': e.queuedAhead},
+      );
+      throw SerialPortException(message: contextlessL10n().core_serialPortBusyTimeoutError);
+    }
+  }
+
+  /// Kuyrukta sırası gelmiş tek bir komutu gönderir ve yanıtını bekler.
+  /// Yalnızca [_queue] içinden çağrılır; aynı anda tek örneği çalışır.
+  Future<String?> _sendAndReceiveInQueue(String command, {Duration? timeout, required int retryCount}) async {
     await _recoverIfNeeded();
 
     if (!isConnected) {
       throw SerialPortException(message: contextlessL10n().core_serialNoConnectionError);
     }
-    // debugPrint(command);
 
-    await _waitForAvailability();
-    if (!isConnected) {
-      // Beklerken başka bir çağrının kurtarması başarısız olmuş olabilir.
-      throw SerialPortException(message: contextlessL10n().core_serialNoConnectionError);
-    }
-    _isBusy = true;
     _completer = Completer<String?>();
     _buffer.clear();
 
     final bytes = Uint8List.fromList(utf8.encode(command));
     _lastSentBytes = bytes;
+    _activeCommand = command;
 
     try {
       for (int attempt = 0; attempt <= retryCount; attempt++) {
         try {
           await Future.delayed(const Duration(milliseconds: _rs485DelayBeforeTxMs));
+
+          // Önceki komuttan hatta kalmış (geç gelmiş) baytlar bu komutun
+          // yanıtına karışmasın.
+          try {
+            _port!.flush(SerialPortBuffer.input);
+          } catch (_) {}
+          _buffer.clear();
+
           _setTransmitMode();
           final written = _port?.write(bytes);
-
-          // MedLogger.info(
-          //   unit: 'SW-UNIT-SER',
-          //   swreq: 'SWREQ-HW-SER-001',
-          //   message: 'TX',
-          //   context: {'komut': command, 'bytes': written, 'attempt': attempt + 1},
-          // );
 
           if (written == null || written <= 0) {
             throw SerialPortException(message: contextlessL10n().core_serialWriteFailedError);
@@ -298,22 +331,8 @@ class SerialCommunicationService implements ISerialCommunicationService {
           final response = await _completer!.future.timeout(effectiveTimeout);
           _consecutiveSilentCommands = 0;
 
-          // MedLogger.info(
-          //   unit: 'SW-UNIT-SER',
-          //   swreq: 'SWREQ-HW-SER-001',
-          //   message: 'RX',
-          //   context: {'komut': command, 'yanit': response, 'attempt': attempt + 1},
-          // );
-
           return response;
         } on TimeoutException {
-          // MedLogger.warn(
-          //   unit: 'SW-UNIT-SER',
-          //   swreq: 'SWREQ-HW-SER-001',
-          //   message: 'TIMEOUT — yanıt gelmedi',
-          //   context: {'komut': command, 'attempt': attempt + 1, 'bufferAnlik': _buffer.toString()},
-          // );
-
           if (attempt < retryCount) {
             _buffer.clear();
             _completer = Completer<String?>();
@@ -326,30 +345,12 @@ class SerialCommunicationService implements ISerialCommunicationService {
       }
       return null;
     } finally {
+      _activeCommand = null;
       _lastSentBytes = null;
       _completer = null;
-      _isBusy = false;
       _buffer.clear();
+      // Komutlar arası hat boşluğu — kuyruk bu süre boyunca bir sonrakini bekletir.
       await Future.delayed(const Duration(milliseconds: 60));
-    }
-  }
-
-  Future<void> _waitForAvailability() async {
-    final recovery = _recovery;
-    if (recovery != null) await recovery;
-
-    int waitCount = 0;
-    const maxWait = 100;
-
-    while (_isBusy) {
-      await Future.delayed(const Duration(milliseconds: 50));
-      waitCount++;
-      if (waitCount > maxWait) {
-        // debugPrint('⚠️ Mutex timeout — kilit zorla kırılıyor.');
-        _cancelPendingCompleter(contextlessL10n().core_serialPortBusyTimeoutError);
-        _isBusy = false;
-        break;
-      }
     }
   }
 
@@ -405,6 +406,19 @@ class SerialCommunicationService implements ISerialCommunicationService {
           current.endsWith(']') ||
           // Serum avadanlık kilit kartı yanıtları `/…\` çerçevelidir.
           current.endsWith(TrayLockProtocol.responseTerminator)) {
+        final active = _activeCommand;
+        if (active != null && !SerialResponseMatcher.matches(active, current)) {
+          // Başka bir komut ailesinin çerçevesi: büyük olasılıkla zaman aşımına
+          // düşmüş önceki komutun geç gelen yanıtı. Bu komutun yanıtı sayılmaz.
+          MedLogger.warn(
+            unit: 'SW-UNIT-SER',
+            swreq: 'SWREQ-HW-SER-004',
+            message: 'Komutla eşleşmeyen yanıt atıldı (geç gelen yanıt olabilir)',
+            context: {'komut': active, 'yanit': current},
+          );
+          _buffer.clear();
+          return;
+        }
         // MedLogger.info(
         //   unit: 'SW-UNIT-SER',
         //   swreq: 'SWREQ-HW-SER-001',
@@ -491,13 +505,7 @@ class SerialCommunicationService implements ISerialCommunicationService {
   }
 
   Future<void> _recover(String portName, {required String reason}) async {
-    // Süren bir komut varsa bitmesini (veya zaman aşımını) bekle.
-    var waitCount = 0;
-    while (_isBusy && waitCount < 100) {
-      await Future.delayed(const Duration(milliseconds: 50));
-      waitCount++;
-    }
-
+    // Kurtarma kuyruktaki bir komutun içinden çalışır; hatta başka komut yoktur.
     MedLogger.warn(
       unit: 'SW-UNIT-SER',
       swreq: 'SWREQ-HW-SER-002',
@@ -536,8 +544,8 @@ class SerialCommunicationService implements ISerialCommunicationService {
   }
 
   Future<void> _forceCleanup() async {
-    _isBusy = false;
     _lastSentBytes = null;
+    _activeCommand = null;
 
     _cancelPendingCompleter(contextlessL10n().hw_serial_reconnectingStatus);
 
