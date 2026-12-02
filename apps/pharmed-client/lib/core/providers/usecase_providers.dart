@@ -186,7 +186,7 @@ final finishCabinSetupUseCaseProvider = Provider((ref) {
   return FinishCabinSetupUseCase(
     createCabin: ref.read(createCabinUseCaseProvider),
     saveCabinDesign: ref.read(saveCabinDesignUseCaseProvider),
-    appSettingsCache: ref.read(appSettingsCacheProvider),
+    currentCabinStore: ref.read(appSettingsCacheProvider),
     saveMobileCabinDesign: ref.read(saveMobileCabinDesignUseCaseProvider),
   );
 });

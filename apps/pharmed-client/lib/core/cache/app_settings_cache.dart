@@ -31,7 +31,7 @@ final deviceModeProvider = FutureProvider<CabinType?>((ref) async {
   return mode;
 });
 
-class AppSettingsCache {
+class AppSettingsCache implements ICurrentCabinStore {
   static const _boxName = 'app_settings';
   static const _keySetupDone = 'setup_done';
   static const _keyDeviceMode = 'device_mode';
@@ -73,6 +73,7 @@ class AppSettingsCache {
     return type;
   }
 
+  @override
   Future<void> saveCurrentCabinId(int cabinId, {int? stationId}) async {
     await _open();
     await _box!.put(_keyCurrentCabinId, cabinId);

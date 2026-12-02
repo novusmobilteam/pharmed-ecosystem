@@ -28,6 +28,7 @@ export 'domain/entity/drawer_group_visual_order.dart';
 export 'domain/entity/serum_shelf_layout.dart';
 
 export 'domain/repository/i_cabin_repository.dart';
+export 'domain/repository/i_current_cabin_store.dart';
 
 export 'domain/usecase/cabin_visualizer_usecase.dart';
 export 'domain/usecase/create_cabin_usecase.dart';

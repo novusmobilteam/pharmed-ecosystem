@@ -17,7 +17,8 @@
 
 import 'dart:async';
 
-import 'package:pharmed_manager/core/core.dart';
+import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_ui/pharmed_ui.dart';
 
 class AssignRfidTagUseCase {
   const AssignRfidTagUseCase(this._rfidService, this._prescriptionRepository);

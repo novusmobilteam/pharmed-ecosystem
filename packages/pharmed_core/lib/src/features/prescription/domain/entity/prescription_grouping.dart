@@ -1,4 +1,5 @@
-import 'package:pharmed_manager/core/core.dart';
+import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_utils/pharmed_utils.dart';
 
 extension PrescriptionGrouping on List<PrescriptionItem> {
   /// PrescriptionItem listesini prescriptionId'ye göre gruplar.
