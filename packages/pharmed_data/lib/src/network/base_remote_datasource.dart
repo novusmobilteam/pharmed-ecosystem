@@ -399,7 +399,7 @@ abstract class BaseRemoteDataSource {
                   return Result.ok(parsed);
                 } catch (e) {
                   MedLogger.error(unit: logUnit, swreq: logSwreq, message: 'Parse Hatası', error: e);
-                  return Result.error(MalformedDataException(cause: e, message: ''));
+                  return Result.error(MalformedDataException(cause: e, message: contextlessL10n().dataError_malformedResponse));
                 }
               }
               final apiError = ApiError.fromJson(rawData);
@@ -461,7 +461,7 @@ abstract class BaseRemoteDataSource {
             return Result.ok(parsed);
           } catch (e) {
             MedLogger.error(unit: logUnit, swreq: logSwreq, message: 'Parse Hatası', error: e);
-            return Result.error(MalformedDataException(cause: e, message: ''));
+            return Result.error(MalformedDataException(cause: e, message: contextlessL10n().dataError_malformedResponse));
           }
         },
         error: (failure) {

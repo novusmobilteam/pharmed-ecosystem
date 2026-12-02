@@ -81,7 +81,9 @@ Future<CubicProbe> probeCubic(
         targetRow: row,
         commandPayload: buildCubicFrame(DeviceAction.ping, card: card, lid: lid),
       );
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+    }
     response = response?.trim();
     raw[at] = response;
     onResponse?.call(at, response);

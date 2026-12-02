@@ -133,7 +133,9 @@ class SerialCommunicationService implements ISerialCommunicationService {
     try {
       try {
         _port!.flush(SerialPortBuffer.input);
-      } catch (_) {}
+      } catch (_) {
+        // Bilinçli: Tampon temizleme en iyi çaba; port kapalıysa sonraki yazma hatayı bildirir.
+      }
 
       final bytes = utf8.encode(command);
       debugPrint('>> Giden: $command'); // Log kirliliği olmaması için kapatılabilir

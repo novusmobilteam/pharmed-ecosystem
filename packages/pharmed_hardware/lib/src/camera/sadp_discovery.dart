@@ -82,7 +82,9 @@ class SadpDiscovery {
     }
     try {
       socket.broadcastEnabled = true;
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Yayın izni verilmezse keşif yine denenir; sonuç boş dönebilir.
+    }
 
     var sent = 0;
     final sendErrors = <String>{};

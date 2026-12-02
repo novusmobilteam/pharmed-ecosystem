@@ -97,8 +97,16 @@ class AuthRepositoryImpl implements IAuthRepository {
       return Result.ok(AuthToken(accessToken: token, user: appUser));
     } on DioException catch (e) {
       return Result.error(ServiceException(message: _parseDioError(e), statusCode: e.response?.statusCode ?? 0));
-    } catch (e) {
-      return Result.error(ServiceException(message: e.toString(), statusCode: 0));
+    } catch (e, st) {
+      // #351 — ham exception metni kullanıcıya gösterilmez; ayrıntı logda.
+      MedLogger.error(
+        unit: _unit,
+        swreq: 'SWREQ-DATA-AUTH-003',
+        message: 'Oturum işlemi beklenmedik hata',
+        error: e,
+        stackTrace: st,
+      );
+      return Result.error(UnexpectedException(message: contextlessL10n().appException_unexpected, cause: e));
     }
   }
 
@@ -148,8 +156,16 @@ class AuthRepositoryImpl implements IAuthRepository {
       return Result.ok(AuthToken(accessToken: token, user: appUser));
     } on DioException catch (e) {
       return Result.error(ServiceException(message: _parseDioError(e), statusCode: e.response?.statusCode ?? 0));
-    } catch (e) {
-      return Result.error(ServiceException(message: e.toString(), statusCode: 0));
+    } catch (e, st) {
+      // #351 — ham exception metni kullanıcıya gösterilmez; ayrıntı logda.
+      MedLogger.error(
+        unit: _unit,
+        swreq: 'SWREQ-DATA-AUTH-003',
+        message: 'Oturum işlemi beklenmedik hata',
+        error: e,
+        stackTrace: st,
+      );
+      return Result.error(UnexpectedException(message: contextlessL10n().appException_unexpected, cause: e));
     }
   }
 
@@ -160,8 +176,16 @@ class AuthRepositoryImpl implements IAuthRepository {
       return await _completeLogin(tokens);
     } on DioException catch (e) {
       return Result.error(ServiceException(message: _parseDioError(e), statusCode: e.response?.statusCode ?? 0));
-    } catch (e) {
-      return Result.error(ServiceException(message: e.toString(), statusCode: 0));
+    } catch (e, st) {
+      // #351 — ham exception metni kullanıcıya gösterilmez; ayrıntı logda.
+      MedLogger.error(
+        unit: _unit,
+        swreq: 'SWREQ-DATA-AUTH-003',
+        message: 'Oturum işlemi beklenmedik hata',
+        error: e,
+        stackTrace: st,
+      );
+      return Result.error(UnexpectedException(message: contextlessL10n().appException_unexpected, cause: e));
     }
   }
 
@@ -248,7 +272,7 @@ class AuthRepositoryImpl implements IAuthRepository {
       return Result.error(ServiceException(message: _parseDioError(e), statusCode: status));
     } catch (e, st) {
       MedLogger.error(unit: _unit, swreq: _swreqRefresh, message: 'Oturum yenileme hatası', error: e, stackTrace: st);
-      return Result.error(ServiceException(message: e.toString(), statusCode: 0));
+      return Result.error(UnexpectedException(message: contextlessL10n().appException_unexpected, cause: e));
     }
   }
 
@@ -260,8 +284,16 @@ class AuthRepositoryImpl implements IAuthRepository {
     try {
       await _cache.clear();
       return const Result.ok(null);
-    } catch (e) {
-      return Result.error(ServiceException(message: e.toString(), statusCode: 0));
+    } catch (e, st) {
+      // #351 — ham exception metni kullanıcıya gösterilmez; ayrıntı logda.
+      MedLogger.error(
+        unit: _unit,
+        swreq: 'SWREQ-DATA-AUTH-003',
+        message: 'Oturum işlemi beklenmedik hata',
+        error: e,
+        stackTrace: st,
+      );
+      return Result.error(UnexpectedException(message: contextlessL10n().appException_unexpected, cause: e));
     }
   }
 
@@ -279,7 +311,9 @@ class AuthRepositoryImpl implements IAuthRepository {
         final message = data['message'] as String?;
         return error ?? message ?? contextlessL10n().authError_genericLoginError;
       }
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Gövde beklenen biçimde değilse aşağıdaki genel mesaja düşülür.
+    }
     return e.message ?? contextlessL10n().authError_genericLoginError;
   }
 }

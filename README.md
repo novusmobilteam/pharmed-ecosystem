@@ -370,6 +370,8 @@ Klasöre uygulamada **Ayarlar → Debug → Uygulama logları → Klasörü aç*
 
 **Birim ve olay kodu:** `unit` alanı yalnızca `LogUnit` sabitlerinden gelir (`LogUnit.serial`, `LogUnit.cabin`, `LogUnit.net` …; serbest metin ya da sınıf adı yazılmaz). Kayıtlara dil bağımsız bir olay kodu eklenebilir: `MedLogger.warn(…, event: 'serial.queue_timeout')`. Olay kodu context'te `event` olarak durur; WARN/ERROR'da `errorType` yoksa backend'e `errorType` olarak gider, böylece panel sorunları mesaj metninden bağımsız gruplar. Kullanıcıya gösterilen her kabin işlemi hatası `cabin.<tür>.<neden>` koduyla loglanır. Olay kodları kademeli eklenir; şu an ağ (`net.*`), seri port (`serial.*`), işlem akışı (`flow.begin`/`flow.end`) ve kabin işlemi hataları (`cabin.*`) kodludur.
 
+**Hata kodu (#351):** Her `AppException` dil bağımsız bir `code` (`net.timeout`, `service.server_error`, `service.rejected`, `rule.<kural>`, `printer.<neden>` …), bir `category` (`user` / `rule` / `infra` / `hardware` / `bug` — hatayı kim düzeltir), `retryable` ve `params` taşır. `message` çevrilmiş metindir ve yalnızca kullanıcıya gösterilir; loglarda `errorCode` ve `category` alanlarıyla gruplanır (panelde ayrıntıda "Hata kodu"). Ağ hataları isteğin `req` kimliğini de taşır. Boş `catch` yazılmaz: en az log ya da `// Bilinçli: <gerekçe>` yorumu (CI yeni eklenenleri yakalar).
+
 Log politikası: işlem yapan istekler (POST/PUT/DELETE), hatalı istekler, 5 sn'yi aşan yanıtlar, uygulama kuralı redleri ve yakalanmamış hatalar yazılır.
 
 **Kişisel veri (KVKK, #345):** Hiçbir log kaydına — debug adımları, istek/yanıt gövdeleri ve hata metinleri dahil — hasta ya da personel kimliği açık metin girmez (`LogPrivacy`, `packages/pharmed_ui/lib/src/logging/log_privacy.dart`). Üç kural uygulanır:

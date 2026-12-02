@@ -148,14 +148,18 @@ class SerialRfidTransport implements RfidTransport {
     // Önce okuyucu isolate'i, sonra port (SerialCommunicationService ile aynı sıra).
     try {
       _reader.close();
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Kapatma/temizleme: kaynak zaten kapalı ya da yoksa hata önemsizdir.
+    }
     _release(_port);
   }
 
   static void _release(SerialPort port) {
     try {
       if (port.isOpen) port.close();
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Kapatma/temizleme: kaynak zaten kapalı ya da yoksa hata önemsizdir.
+    }
     port.dispose();
   }
 }

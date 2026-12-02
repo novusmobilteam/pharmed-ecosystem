@@ -202,7 +202,9 @@ class CabinScanner {
           timeout: _probeTimeout,
         );
         if (response != null && response.contains('ok')) return true;
-      } catch (_) {}
+      } catch (_) {
+        // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+      }
     }
     return false;
   }
@@ -214,6 +216,8 @@ class CabinScanner {
         CommandBuilder.buildManagementCommand(addressIndex: address, row: 0),
         timeout: _probeTimeout,
       );
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+    }
   }
 }

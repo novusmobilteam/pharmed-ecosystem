@@ -38,7 +38,9 @@ class LogOutbox {
   void ensureCreated() {
     try {
       directory.createSync(recursive: true);
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Log altyapısının kendi hatası loglanamaz (döngü); en iyi çaba.
+    }
   }
 
   /// Bir kaydı ekler. JSON'a çevrilemeyen değerler metin olarak yazılır.
@@ -65,7 +67,9 @@ class LogOutbox {
         cur.renameSync(p.join(directory.path, 'batch-${DateTime.now().microsecondsSinceEpoch}.ndjson'));
       }
       _pendingInCurrent = 0;
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Log altyapısının kendi hatası loglanamaz (döngü); en iyi çaba.
+    }
     return _enforceLimit();
   }
 
@@ -118,7 +122,9 @@ class LogOutbox {
         flush: true,
       );
       tmp.renameSync(batch.path);
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Log altyapısının kendi hatası loglanamaz (döngü); en iyi çaba.
+    }
   }
 
   int get totalBytes {
@@ -127,7 +133,9 @@ class LogOutbox {
       for (final f in directory.listSync().whereType<File>()) {
         total += f.lengthSync();
       }
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Log altyapısının kendi hatası loglanamaz (döngü); en iyi çaba.
+    }
     return total;
   }
 
@@ -142,7 +150,9 @@ class LogOutbox {
         dropped += read(f).length;
         f.deleteSync();
         total -= size;
-      } catch (_) {}
+      } catch (_) {
+        // Bilinçli: Log altyapısının kendi hatası loglanamaz (döngü); en iyi çaba.
+      }
     }
     return dropped;
   }

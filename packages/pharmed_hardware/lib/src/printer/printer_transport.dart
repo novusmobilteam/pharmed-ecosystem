@@ -119,7 +119,9 @@ _SendFailure? _serialSend(String portName, int baudRate, Uint8List data) {
     // Temizleme sırası: close → dispose (SerialCommunicationService ile aynı ilke).
     try {
       if (port?.isOpen ?? false) port!.close();
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Kapatma/temizleme: kaynak zaten kapalı ya da yoksa hata önemsizdir.
+    }
     port?.dispose();
   }
 }
