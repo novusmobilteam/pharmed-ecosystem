@@ -294,11 +294,12 @@ Dart kodu değişen PR'larda katman kuralı, yasak kalıp, format, analiz ve bir
 
 **Tetikleme**
 
-- **PR:** `packages/**`, `apps/pharmed-client/**`, `apps/pharmed-manager/**`, `apps/pharmed-hw-test/**`, kök `pubspec.yaml` / `analysis_options.yaml`, `tool/ci/**` ya da iş akışı değişince.
+- **PR:** `packages/**`, `apps/pharmed-client/**`, `apps/pharmed-manager/**`, `apps/pharmed-hw-test/**`, kök `pubspec.yaml` / `pubspec.lock` / `analysis_options.yaml`, `tool/ci/**`, `tool/compliance/**`, `docs/soup.md` ya da iş akışı değişince.
 - **Elle:** Actions → *Tests* → *Run workflow* → branch. Elle çalıştırmada PR'a özel adımlar (yasak kalıp, format) atlanır.
 
 **Adımlar** (Ubuntu, Flutter 3.38.6)
 
+0. **SOUP listesi** (`tool/compliance/soup_report.py --check`): `pubspec.lock`'taki doğrudan bağımlılıklar `docs/soup.md` ile uyuşmuyorsa iş düşer. Bağımlılık ekleyince/yükseltince `python3 tool/compliance/soup_report.py` çalıştırılıp dosya commit edilir; yeni bir risk varsa elle yazılan risk tablosuna satır eklenir (IEC 62304 §8.1.2, #355).
 1. **Katman kuralı** (`tool/ci/check_layer_deps.py`): hedef yön `utils ← core ← data / hardware ← ui ← uygulamalar`. Kurala aykırı yeni bir `package:` importu işi düşürür. Bugünkü ihlaller `tool/ci/layer_deps_allowlist.txt`'tedir; bu liste yalnızca küçülür. Bir ihlali giderince satırını silin (silinmezse uyarı verilir). Yerelde: `python3 tool/ci/check_layer_deps.py`.
 2. **Yasak kalıplar** (yalnızca PR, `tool/ci/check_forbidden_patterns.py <taban>`): PR'ın **eklediği** satırlarda `lib/` altında `print(`, her yerde `GEÇİCİ` ve `badCertificateCallback` işi düşürür. Mevcut kod etkilenmez.
 3. `flutter pub get` (workspace) ve `pharmed_data`'da `build_runner`.
@@ -306,6 +307,7 @@ Dart kodu değişen PR'larda katman kuralı, yasak kalıp, format, analiz ve bir
 5. `flutter analyze --no-fatal-infos --no-fatal-warnings`: `pharmed_utils`, `pharmed_core`, `pharmed_data`, `pharmed_ui`, `pharmed_hardware`, client, manager, hw-test. Yalnızca **hatalar** işi düşürür; derleme hatası Windows build'den önce burada görünür. Paketlerin lint kuralları kökteki `analysis_options.yaml`'dadır (`avoid_print`, `empty_catches`, `unawaited_futures` …).
 6. `apps/pharmed-client`'ta `flutter test` (cihaz gerektirmeyen testler: sahte kamera, okuyucu, yazıcı). Şablondan kalan `test/widget_test.dart` ve `main`'i olmayan (yorum satırına alınmış) test dosyaları atlanır.
 7. `packages/pharmed_hardware`'de `flutter test` (seri port komut kuyruğu ve yanıt eşleştirme gibi cihazsız testler).
+8. **İzlenebilirlik raporu** (`tool/compliance/trace_report.py`): kod ve testlerdeki `SWREQ-*` / `HAZ-*` etiketlerinden gereksinim → kod → test eşlemesi (`trace.md`, `trace.csv`). Özeti iş sayfasında, tamamı **swreq-trace** artefaktında (90 gün). Bir testin hangi gereksinimi doğruladığı test dosyasının başına `// [SWREQ-…]` yazılarak belirtilir. Yerelde: `python3 tool/compliance/trace_report.py`.
 
 CI'da macOS build'i **yoktur**; yerelde alınır.
 
