@@ -335,6 +335,20 @@ client ve manager yerel depolarını (Hive: ayarlar, kabin tanımı önbelleği,
 - hw-test, client'ın kabin tanımını önce yeni klasörde, yoksa Belgeler'de arar (salt okunur kopya).
 - Bilgisayar test sürümünde seçili test cihazının deposu değişmedi: `<veri kökü>/dev-devices/<profil>/hive`.
 
+### Önbellek politikası (#347)
+
+Ortak kurallar `packages/pharmed_data/lib/src/cache/cache_policy.dart` içinde (`readThrough`, `MemoryCache`, `CacheTtl`).
+
+| Veri | Politika |
+| --- | --- |
+| Stok, order, hasta (işlem verisi) | Önbellek yok, her zaman ağdan |
+| Kabin geometrisi (slot, göz, mobil çekmece) | 10 dk taze; sonra ağdan yenilenir |
+| Çekmece tip/konfigürasyonları | 24 sa taze; sonra ağdan yenilenir |
+
+- Ağ yoksa bayat kopya kullanılır ve WARN loglanır (`cache.stale_used`, kopyanın yaşıyla). Kopya da yoksa ağ hatası döner. `forceRefresh` bayata düşmez.
+- Manager'da kabin dizaynı değişirse kiosk en geç 10 dk içinde yeni geometriyi alır. Bunu anında yapmak için backend'den dizayn sürümü bekleniyor.
+- Zaman damgaları sunucu saatiyle tutulur. Önbellek biçimi değişince `CabinLocalDataSource.schemaVersion` artırılır; eski kayıtlar ilk açılışta silinir. Bozuk kayıt cache-miss sayılır.
+
 ## Cihazdaki loglar
 
 client, `MedLogger` kayıtlarını cihazda günlük dosyalara yazar: `pharmed-client-YYYY-MM-DD.log`, 14 gün saklanır.

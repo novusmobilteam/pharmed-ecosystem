@@ -28,15 +28,16 @@ class CabinStockRepositoryImpl implements ICabinStockRepository {
   Future<Result<List<CabinStock>>> getCurrentCabinStock() async {
     final result = await _dataSource.getCurrentCabinStock();
 
-    return result.when(
-      ok: (dtos) async {
-        // Başarılı → cache'e yaz
-        await _local.saveCurrentStock(dtos);
-        return Result.ok(_cabinMapper.toEntityList(dtos));
-      },
-      error: (e) => Result.error(e),
-    );
+    // #347 — stok işlem verisidir, önbelleğe alınmaz (bkz. cache_policy.dart).
+    // Eski sürümlerin yazdığı, hiç okunmayan kopya bir kez silinir.
+    if (!_legacyStockCleared) {
+      _legacyStockCleared = true;
+      await _local.clearCurrentStock();
+    }
+    return result.when(ok: (dtos) => Result.ok(_cabinMapper.toEntityList(dtos)), error: (e) => Result.error(e));
   }
+
+  bool _legacyStockCleared = false;
 
   @override
   Future<Result<List<CabinStock>>> getStocks(int cabinId) async {

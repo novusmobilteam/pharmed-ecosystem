@@ -7,6 +7,12 @@
 //                     Cache var  → RepoStale döndür
 //                     Cache yok  → RepoFailure döndür
 // Write operasyonları (create/update/delete) cache'i invalidate eder.
+//
+// #347 — kabin geometrisi (slot, göz, mobil çekmece) CacheTtl.geometry (10 dk),
+// çekmece tip/konfigürasyonları CacheTtl.reference (24 sa) taze sayılır; süresi
+// dolan kopya önce ağdan yenilenir, ağ yoksa bayat kopya kullanılır ve WARN
+// loglanır (`cache.stale_used`). Bellek önbelleği de aynı sürelerle bayatlar.
+// Bkz. cache/cache_policy.dart.
 // Sınıf: Class B
 
 import 'package:pharmed_core/pharmed_core.dart';
@@ -41,9 +47,18 @@ class CabinRepositoryImpl implements ICabinRepository {
   final DrawerTypeMapper _drawerTypeMapper;
   final MobileDrawerSlotMapper _mobileDrawerSlotMapper;
 
-  final Map<int, List<DrawerSlot>> _slotsCache = {};
-  final Map<int, List<DrawerUnit>> _unitsCache = {};
-  final Map<int, List<MobileDrawerSlot>> _mobileSlotsCache = {};
+  final _slotsCache = MemoryCache<int, List<DrawerSlot>>(CacheTtl.geometry);
+  final _unitsCache = MemoryCache<int, List<DrawerUnit>>(CacheTtl.geometry);
+  final _mobileSlotsCache = MemoryCache<int, List<MobileDrawerSlot>>(CacheTtl.geometry);
+
+  /// Ağ yokken bayat kopya kullanıldı.
+  StaleUsed _staleLogger(String what, Map<String, dynamic> ctx) => (age, error) => MedLogger.warn(
+    unit: LogUnit.data,
+    swreq: 'SWREQ-DATA-CACHE-001',
+    message: 'Ağdan alınamadı, önbellekteki bayat kopya kullanıldı: $what',
+    event: 'cache.stale_used',
+    context: {...ctx, 'yasSn': age?.inSeconds, 'error': error.toString()},
+  );
 
   @override
   Future<Result<List<Cabin>>> getCabins() async {
@@ -144,24 +159,24 @@ class CabinRepositoryImpl implements ICabinRepository {
   @override
   Future<Result<List<DrawerSlot>>> getCabinSlots(int cabinId, {bool forceRefresh = false}) async {
     if (!forceRefresh) {
-      final memCached = _slotsCache[cabinId];
-      if (memCached != null) return Result.ok(memCached);
-
-      final cached = await _local.readSlots(cabinId);
-      if (cached != null) {
-        final entities = _drawerSlotMapper.toEntityList(cached);
-        _slotsCache[cabinId] = entities;
-        return Result.ok(entities);
-      }
+      final mem = _slotsCache.get(cabinId);
+      if (mem != null) return Result.ok(mem);
     }
-
-    final result = await _remote.getCabinSlots(cabinId);
-
+    final result = await readThrough<List<DrawerSlotDTO>>(
+      readCache: () async {
+        final dtos = await _local.readSlots(cabinId);
+        return dtos == null ? null : CachedValue(dtos, await _local.slotsSavedAt(cabinId));
+      },
+      fetch: () => _remote.getCabinSlots(cabinId),
+      writeCache: (dtos) => _local.saveSlots(cabinId, dtos),
+      ttl: CacheTtl.geometry,
+      forceRefresh: forceRefresh,
+      onStale: _staleLogger('kabin slotları', {'cabinId': cabinId}),
+    );
     return result.when(
-      ok: (dtos) async {
-        await _local.saveSlots(cabinId, dtos);
+      ok: (dtos) {
         final entities = _drawerSlotMapper.toEntityList(dtos);
-        _slotsCache[cabinId] = entities;
+        _slotsCache.put(cabinId, entities);
         return Result.ok(entities);
       },
       error: Result.error,
@@ -171,24 +186,24 @@ class CabinRepositoryImpl implements ICabinRepository {
   @override
   Future<Result<List<MobileDrawerSlot>>> getMobileCabinSlots(int cabinId, {bool forceRefresh = false}) async {
     if (!forceRefresh) {
-      final memCached = _mobileSlotsCache[cabinId];
-      if (memCached != null) return Result.ok(memCached);
-
-      final cached = await _local.readMobileDrawers(cabinId);
-      if (cached != null) {
-        final entities = _mobileDrawerSlotMapper.toEntityList(cached);
-        _mobileSlotsCache[cabinId] = entities;
-        return Result.ok(entities);
-      }
+      final mem = _mobileSlotsCache.get(cabinId);
+      if (mem != null) return Result.ok(mem);
     }
-
-    final result = await _remote.getMobileCabinSlots(cabinId);
-
+    final result = await readThrough<List<MobileDrawerSlotDTO>>(
+      readCache: () async {
+        final dtos = await _local.readMobileDrawers(cabinId);
+        return dtos == null ? null : CachedValue(dtos, await _local.mobileDrawersSavedAt(cabinId));
+      },
+      fetch: () => _remote.getMobileCabinSlots(cabinId),
+      writeCache: (dtos) => _local.saveMobileDrawers(cabinId, dtos),
+      ttl: CacheTtl.geometry,
+      forceRefresh: forceRefresh,
+      onStale: _staleLogger('mobil çekmeceler', {'cabinId': cabinId}),
+    );
     return result.when(
-      ok: (dtos) async {
-        await _local.saveMobileDrawers(cabinId, dtos);
+      ok: (dtos) {
         final entities = _mobileDrawerSlotMapper.toEntityList(dtos);
-        _mobileSlotsCache[cabinId] = entities;
+        _mobileSlotsCache.put(cabinId, entities);
         return Result.ok(entities);
       },
       error: Result.error,
@@ -198,24 +213,24 @@ class CabinRepositoryImpl implements ICabinRepository {
   @override
   Future<Result<List<DrawerUnit>>> getDrawerUnits(int slotId, {bool forceRefresh = false}) async {
     if (!forceRefresh) {
-      final memCached = _unitsCache[slotId];
-      if (memCached != null) return Result.ok(memCached);
-
-      final cached = await _local.readUnits(slotId);
-      if (cached != null) {
-        final entities = _drawerUnitMapper.toEntityList(cached);
-        _unitsCache[slotId] = entities;
-        return Result.ok(entities);
-      }
+      final mem = _unitsCache.get(slotId);
+      if (mem != null) return Result.ok(mem);
     }
-
-    final result = await _remote.getDrawerUnits(slotId);
-
+    final result = await readThrough<List<DrawerUnitDTO>>(
+      readCache: () async {
+        final dtos = await _local.readUnits(slotId);
+        return dtos == null ? null : CachedValue(dtos, await _local.unitsSavedAt(slotId));
+      },
+      fetch: () => _remote.getDrawerUnits(slotId),
+      writeCache: (dtos) => _local.saveUnits(slotId, dtos),
+      ttl: CacheTtl.geometry,
+      forceRefresh: forceRefresh,
+      onStale: _staleLogger('çekmece gözleri', {'slotId': slotId}),
+    );
     return result.when(
-      ok: (dtos) async {
-        await _local.saveUnits(slotId, dtos);
+      ok: (dtos) {
         final entities = _drawerUnitMapper.toEntityList(dtos);
-        _unitsCache[slotId] = entities;
+        _unitsCache.put(slotId, entities);
         return Result.ok(entities);
       },
       error: Result.error,
@@ -366,40 +381,34 @@ class CabinRepositoryImpl implements ICabinRepository {
 
   @override
   Future<Result<List<DrawerConfig>>> getDrawerConfigs({bool forceRefresh = false}) async {
-    if (!forceRefresh) {
-      final cached = await _local.readDrawerConfigs();
-      if (cached != null) {
-        return Result.ok(_drawerConfigMapper.toEntityList(cached));
-      }
-    }
-
-    final result = await _remote.getDrawerConfigs();
-    return result.when(
-      ok: (dtos) async {
-        await _local.saveDrawerConfigs(dtos);
-        return Result.ok(_drawerConfigMapper.toEntityList(dtos));
+    final result = await readThrough<List<DrawerConfigDTO>>(
+      readCache: () async {
+        final dtos = await _local.readDrawerConfigs();
+        return dtos == null ? null : CachedValue(dtos, await _local.drawerConfigsSavedAt());
       },
-      error: Result.error,
+      fetch: _remote.getDrawerConfigs,
+      writeCache: _local.saveDrawerConfigs,
+      ttl: CacheTtl.reference,
+      forceRefresh: forceRefresh,
+      onStale: _staleLogger('çekmece konfigürasyonları', const {}),
     );
+    return result.when(ok: (dtos) => Result.ok(_drawerConfigMapper.toEntityList(dtos)), error: Result.error);
   }
 
   @override
   Future<Result<List<DrawerType>>> getDrawerTypes({bool forceRefresh = false}) async {
-    if (!forceRefresh) {
-      final cached = await _local.readDrawerTypes();
-      if (cached != null) {
-        return Result.ok(_drawerTypeMapper.toEntityList(cached));
-      }
-    }
-
-    final result = await _remote.getDrawerTypes();
-    return result.when(
-      ok: (dtos) async {
-        await _local.saveDrawerTypes(dtos);
-        return Result.ok(_drawerTypeMapper.toEntityList(dtos));
+    final result = await readThrough<List<DrawerTypeDTO>>(
+      readCache: () async {
+        final dtos = await _local.readDrawerTypes();
+        return dtos == null ? null : CachedValue(dtos, await _local.drawerTypesSavedAt());
       },
-      error: Result.error,
+      fetch: _remote.getDrawerTypes,
+      writeCache: _local.saveDrawerTypes,
+      ttl: CacheTtl.reference,
+      forceRefresh: forceRefresh,
+      onStale: _staleLogger('çekmece tipleri', const {}),
     );
+    return result.when(ok: (dtos) => Result.ok(_drawerTypeMapper.toEntityList(dtos)), error: Result.error);
   }
 
   @override
