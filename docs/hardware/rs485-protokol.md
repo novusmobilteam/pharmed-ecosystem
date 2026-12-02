@@ -37,6 +37,8 @@ PC ──RS485── Yönetim kartı A (master kabin) ── satır 01..26 ─�
 - Cevaplar en erken 10 ms, en geç 250 ms sonra gelir.
 - Cevap için sabit bekleme konmamalı; gelen veri sürekli dinlenmelidir.
 
+> **Uygulamada (#340):** Komutlar `SerialCommandQueue` ile geliş sırasıyla tek tek gönderilir; hattaki komut hiçbir koşulda kesilmez, sırada 15 sn'den fazla bekleyen komut gönderilmeden hata ile döner. Cevaplar adres taşımadığı için `SerialResponseMatcher` yalnızca çerçeve ailesini denetler: `:Y` komutuna `+…-`, `:T` komutuna `.…,`, kilit kartı komutuna `/…\` beklenir. Başka bir ailenin çerçevesi (zaman aşımına düşmüş önceki komutun geç cevabı) atılır ve WARN loglanır. `Z` cevaplarının çerçevesi belgelenmediği için denetlenmez. Her denemeden önce giriş tamponu boşaltılır.
+
 ## Yönetim kartı komutları (`Y`)
 
 **PC → Kart:** `:Yattc;`

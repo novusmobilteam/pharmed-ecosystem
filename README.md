@@ -298,6 +298,7 @@ Dart kodu değişen PR'larda analiz ve birim testlerini çalıştırır.
 1. `flutter pub get` (workspace) ve `pharmed_data`'da `build_runner`.
 2. `flutter analyze --no-fatal-infos --no-fatal-warnings`: `pharmed_core`, `pharmed_ui`, `pharmed_hardware`, client, hw-test. Yalnızca **hatalar** işi düşürür; derleme hatası Windows build'den önce burada görünür.
 3. `apps/pharmed-client`'ta `flutter test` (cihaz gerektirmeyen testler: sahte kamera, okuyucu, yazıcı). Şablondan kalan `test/widget_test.dart` ve `main`'i olmayan (yorum satırına alınmış) test dosyaları atlanır.
+4. `packages/pharmed_hardware`'de `flutter test` (seri port komut kuyruğu ve yanıt eşleştirme gibi cihazsız testler).
 
 CI'da macOS build'i **yoktur**; yerelde alınır.
 

@@ -5,7 +5,8 @@
 #
 # analyze: yalnızca HATALAR işi düşürür (uyarı/bilgi notları raporlanır ama düşürmez);
 #          derleme hatası Windows build'den çok daha hızlı burada görünür.
-# test:    pharmed-client birim testleri (cihaz gerektirmeyen; sahte kamera/okuyucu/yazıcı).
+# test:    pharmed-client ve pharmed_hardware birim testleri (cihaz gerektirmeyen;
+#          sahte kamera/okuyucu/yazıcı, seri port kuyruğu).
 
 name: Tests
 
@@ -63,3 +64,7 @@ jobs:
           files=$(find test -name '*_test.dart' ! -path test/widget_test.dart -print0 | xargs -0 grep -l '^void main' | sort)
           echo "$files"
           flutter test --reporter expanded $files
+
+      - name: Birim testleri (pharmed_hardware)
+        working-directory: packages/pharmed_hardware
+        run: flutter test --reporter expanded
