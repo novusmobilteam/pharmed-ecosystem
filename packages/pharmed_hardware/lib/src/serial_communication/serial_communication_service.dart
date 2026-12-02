@@ -231,7 +231,9 @@ class SerialCommunicationService implements ISerialCommunicationService {
     try {
       _port!.flush(SerialPortBuffer.input);
       _port!.flush(SerialPortBuffer.output);
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Tampon temizleme en iyi çaba; port kapalıysa sonraki yazma hatayı bildirir.
+    }
 
     _portName = portName;
     _readerDead = false;
@@ -323,7 +325,9 @@ class SerialCommunicationService implements ISerialCommunicationService {
           // yanıtına karışmasın.
           try {
             _port!.flush(SerialPortBuffer.input);
-          } catch (_) {}
+          } catch (_) {
+            // Bilinçli: Tampon temizleme en iyi çaba; port kapalıysa sonraki yazma hatayı bildirir.
+          }
           _buffer.clear();
 
           _setTransmitMode();

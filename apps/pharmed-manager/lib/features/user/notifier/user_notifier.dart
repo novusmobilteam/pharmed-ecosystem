@@ -73,7 +73,16 @@ class UserNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<
       _totalCountByType[UserType.temporary] = results[2].data?.totalCount ?? 0;
 
       notifyListeners();
-    } catch (_) {}
+    } catch (e, st) {
+      // #351 — sessizce yutulmuyor; liste boş kalırsa nedeni logda görünür.
+      MedLogger.error(
+        unit: LogUnit.ui,
+        swreq: 'SWREQ-MGR-USER-001',
+        message: 'Kullanıcı listeleri yüklenemedi',
+        error: e,
+        stackTrace: st,
+      );
+    }
   }
 
   @override

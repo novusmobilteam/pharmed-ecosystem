@@ -244,7 +244,9 @@ class DrawerFlowRunner {
         CommandBuilder.buildManagementCommand(addressIndex: address, row: 0),
         timeout: const Duration(milliseconds: 300),
       );
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+    }
   }
 
   /// Kübik gözleri karttan yoklar (`Z M`: önce sıra kartları, sonra her

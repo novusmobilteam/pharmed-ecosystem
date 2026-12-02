@@ -37,7 +37,9 @@ Future<void> initManagerStorage() async {
   String? legacy;
   try {
     legacy = (await getApplicationDocumentsDirectory()).path;
-  } catch (_) {}
+  } catch (_) {
+    // Bilinçli: Belgeler klasörü yoksa taşınacak eski veri de yoktur.
+  }
 
   final report = await AppHiveStorage.init(
     directory: pharmedHiveDirectory('manager'),

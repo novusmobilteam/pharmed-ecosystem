@@ -589,7 +589,9 @@ abstract final class MedLogger {
     for (final sink in [?_remoteSink, ..._sinks]) {
       try {
         sink.write(entry);
-      } catch (_) {}
+      } catch (_) {
+        // Bilinçli: Log altyapısının kendi hatası loglanamaz (döngü); en iyi çaba.
+      }
     }
   }
 

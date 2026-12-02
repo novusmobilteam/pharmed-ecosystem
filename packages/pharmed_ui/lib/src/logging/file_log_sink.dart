@@ -59,7 +59,9 @@ class FileLogSink implements LogSink {
         final day = pattern.firstMatch(name)?.group(1);
         if (day != null && day.compareTo(cutoff) < 0) f.deleteSync();
       }
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Log altyapısının kendi hatası loglanamaz (döngü); en iyi çaba.
+    }
   }
 
   static String _day(DateTime t) =>

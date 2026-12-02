@@ -33,6 +33,9 @@ function EntryBody({ e }: { e: LogEntry }) {
   const d = e.level !== 'INFO' ? diagnoseEntry(e) : undefined;
   // Donanım hatalarında istemcinin eklediği son seri port / RFID çerçeveleri (#344)
   // ayrı bölümde gösterilir; bağlamdan çıkarılır.
+  // #351 — dil bağımsız hata kodu ve kategorisi (AppException.code/category).
+  const errorCode = typeof e.context?.errorCode === 'string' ? e.context.errorCode : undefined;
+  const errorCategory = typeof e.context?.category === 'string' ? e.context.category : undefined;
   const rawHw = e.context?.hw;
   const hw = Array.isArray(rawHw) ? rawHw.filter((x): x is string => typeof x === 'string') : [];
   const ctx = hw.length && e.context ? Object.fromEntries(Object.entries(e.context).filter(([k]) => k !== 'hw')) : e.context;
@@ -132,6 +135,15 @@ function EntryBody({ e }: { e: LogEntry }) {
             <dt>Hata tipi</dt>
             <dd>
               <code>{e.errorType}</code>
+            </dd>
+          </>
+        )}
+        {errorCode && (
+          <>
+            <dt>Hata kodu</dt>
+            <dd>
+              <code>{errorCode}</code>
+              {errorCategory && <> · {errorCategory}</>}
             </dd>
           </>
         )}

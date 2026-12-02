@@ -114,7 +114,9 @@ class _DrawerVisualPageState extends ConsumerState<DrawerVisualPage> {
             CommandBuilder.buildManagementCommand(addressIndex: address, row: 0),
             timeout: const Duration(milliseconds: 300),
           );
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+    }
   }
 
   /// [stream]'i [done] sağlanana, süre dolana ya da durdurulana kadar dinler.

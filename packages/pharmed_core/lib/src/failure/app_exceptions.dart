@@ -10,14 +10,100 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 // Temel sınıf
 // ─────────────────────────────────────────────────────────────────
 
+/// Hatayı kimin düzelteceği (#351). Loglarda ve panelde gruplama içindir.
+enum ErrorCategory {
+  /// Kullanıcı girdisi / seçimi (eksik alan, kayıt yok).
+  user,
+
+  /// İş kuralı ya da sunucunun reddettiği işlem.
+  rule,
+
+  /// Ağ, sunucu, depolama.
+  infra,
+
+  /// Kabin donanımı, kamera, parmak izi, yazıcı.
+  hardware,
+
+  /// Yazılım hatası (beklenmeyen yanıt, eşleme, yakalanmamış durum).
+  bug,
+}
+
 sealed class AppException implements Exception {
   const AppException({required this.message, this.cause});
 
+  /// Kullanıcıya gösterilebilecek, çevrilmiş metin. Log ve gruplama için
+  /// [code] kullanılır — [message] cihaz diline göre değişir.
   final String message;
   final Object? cause;
 
+  /// Dil bağımsız, sabit hata kodu (#351). Ör. `net.timeout`,
+  /// `service.server_error`, `rule.FILL_CAPACITY_EXCEEDED`, `printer.paperOut`.
+  /// Loglarda ve log panelinde bununla aranır/gruplanır; değiştirilmez.
+  String get code => switch (this) {
+    NetworkUnavailableException() => 'net.unavailable',
+    TimeoutException() => 'net.timeout',
+    ServiceException(:final statusCode) => switch (statusCode) {
+      >= 500 => 'service.server_error',
+      401 || 403 => 'service.unauthorized',
+      404 => 'service.not_found',
+      >= 400 => 'service.client_error',
+      _ => 'service.rejected',
+    },
+    MalformedDataException() => 'data.malformed',
+    EmptyResponseException() => 'data.empty',
+    MappingException() => 'data.mapping',
+    ValidationException() => 'validation.invalid',
+    CacheException() => 'cache.io',
+    StaleCacheException() => 'cache.stale',
+    BusinessRuleException(:final ruleCode) => 'rule.$ruleCode',
+    NotFoundException() => 'not_found',
+    CheckException() => 'service.check',
+    CustomException() => 'custom',
+    UnexpectedException() => 'unexpected',
+    SerialPortException() => 'hw.serial',
+    CameraRecordingException(:final reason) => 'camera.recording.${reason.name}',
+    CameraSetupException(:final reason) => 'camera.setup.${reason.name}',
+    FingerprintException(:final reason) => 'fingerprint.${reason.name}',
+    PrinterException(:final reason) => 'printer.${reason.name}',
+  };
+
+  ErrorCategory get category => switch (this) {
+    NetworkUnavailableException() || TimeoutException() || CacheException() || StaleCacheException() =>
+      ErrorCategory.infra,
+    ServiceException(:final statusCode) => switch (statusCode) {
+      >= 500 => ErrorCategory.infra,
+      401 || 403 => ErrorCategory.user,
+      404 || 0 => ErrorCategory.rule,
+      _ => ErrorCategory.bug,
+    },
+    MalformedDataException() || EmptyResponseException() || MappingException() || UnexpectedException() =>
+      ErrorCategory.bug,
+    ValidationException() || NotFoundException() => ErrorCategory.user,
+    BusinessRuleException() || CheckException() || CustomException() => ErrorCategory.rule,
+    SerialPortException() ||
+    CameraRecordingException() ||
+    CameraSetupException() ||
+    FingerprintException() ||
+    PrinterException() => ErrorCategory.hardware,
+  };
+
+  /// true → aynı işlemi tekrar denemek anlamlı (kısa süreli altyapı hatası).
+  bool get retryable => switch (this) {
+    NetworkUnavailableException() || TimeoutException() => true,
+    ServiceException(:final statusCode) => statusCode >= 500,
+    _ => false,
+  };
+
+  /// [code] ile birlikte çeviride/logda kullanılacak, dil bağımsız değerler.
+  Map<String, Object?> get params => switch (this) {
+    ServiceException(:final statusCode) => {'statusCode': statusCode},
+    ValidationException(:final field) => {'field': ?field},
+    NotFoundException(:final resourceType, :final id) => {'resourceType': ?resourceType, 'id': ?id},
+    _ => const {},
+  };
+
   @override
-  String toString() => '${runtimeType}: $message';
+  String toString() => '${runtimeType}[$code]: $message';
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -26,7 +112,10 @@ sealed class AppException implements Exception {
 
 /// Ağa hiç ulaşılamadı — WiFi yok, DNS çözümlenemiyor
 final class NetworkUnavailableException extends AppException {
-  const NetworkUnavailableException({required super.message, super.cause});
+  const NetworkUnavailableException({required super.message, this.requestId, super.cause});
+
+  /// İsteğin `X-Request-Id`'si (logdaki `req`).
+  final String? requestId;
 }
 
 final class SerialPortException extends AppException {
@@ -39,9 +128,12 @@ final class CustomException extends AppException {
 
 /// Sunucu yanıt verdi ama beklenen dışı HTTP kodu döndü
 final class ServiceException extends AppException {
-  const ServiceException({required super.message, required this.statusCode, this.traceId, super.cause});
+  const ServiceException({required super.message, required this.statusCode, this.traceId, this.requestId, super.cause});
 
   final int statusCode;
+
+  /// İsteğin `X-Request-Id`'si (logdaki `req`); sunucu logu ile eşleştirmek için.
+  final String? requestId;
 
   /// Sunucu tarafında iz bırakmak için — log'a yazılır
   final String? traceId;
@@ -49,7 +141,10 @@ final class ServiceException extends AppException {
 
 /// Servis yanıt vermedi (timeout)
 final class TimeoutException extends AppException {
-  const TimeoutException({required super.message, super.cause});
+  const TimeoutException({required super.message, this.requestId, super.cause});
+
+  /// İsteğin `X-Request-Id`'si (logdaki `req`).
+  final String? requestId;
 }
 
 /// Servis yanıtı beklenen JSON formatında değil
@@ -240,15 +335,8 @@ extension AppExceptionUiMessage on AppException {
     };
   }
 
-  /// true → yeniden deneme butonu gösterilsin
-  bool get isRetryable {
-    return switch (this) {
-      NetworkUnavailableException() => true,
-      TimeoutException() => true,
-      ServiceException(:final statusCode) => statusCode >= 500,
-      _ => false,
-    };
-  }
+  /// true → yeniden deneme butonu gösterilsin. Bkz. [AppException.retryable].
+  bool get isRetryable => retryable;
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -260,9 +348,17 @@ extension AppExceptionUiMessage on AppException {
 extension AppExceptionLogContext on AppException {
   Map<String, dynamic> get logContext => {
     'errorType': runtimeType.toString(),
+    'errorCode': code,
+    'category': category.name,
+    if (retryable) 'retryable': true,
     'message': message,
     ...switch (this) {
-      ServiceException(:final statusCode, :final traceId) => {'statusCode': statusCode, 'traceId': ?traceId},
+      ServiceException(:final statusCode, :final traceId, :final requestId) => {
+        'statusCode': statusCode,
+        'traceId': ?traceId,
+        'req': ?requestId,
+      },
+      TimeoutException(:final requestId) || NetworkUnavailableException(:final requestId) => {'req': ?requestId},
       BusinessRuleException(:final ruleCode) => {'rule': ruleCode},
       ValidationException(:final field, :final value) => {'field': ?field, 'value': ?value?.toString()},
       CacheException(:final boxName, :final key) => {'box': ?boxName, 'key': ?key},

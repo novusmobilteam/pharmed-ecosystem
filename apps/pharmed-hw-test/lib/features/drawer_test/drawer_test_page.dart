@@ -183,7 +183,9 @@ class _DrawerTestPageState extends ConsumerState<DrawerTestPage> {
             CommandBuilder.buildManagementCommand(addressIndex: a, row: 0),
             timeout: const Duration(milliseconds: 300),
           );
-        } catch (_) {}
+        } catch (_) {
+          // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+        }
         lines.add('${addressLabel(a)}: ${r?.trim() ?? 'cevap yok'}');
       }
       return lines.join('\n');

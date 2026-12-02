@@ -171,7 +171,9 @@ class CabinOperationService implements ICabinOperationService {
           CommandBuilder.buildManagementCommand(addressIndex: 1, row: 0),
           timeout: const Duration(milliseconds: 800),
         );
-      } catch (_) {}
+      } catch (_) {
+        // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+      }
       await Future.delayed(const Duration(milliseconds: 200));
     }
 
@@ -243,7 +245,9 @@ class CabinOperationService implements ICabinOperationService {
           );
           return ManagementCard(addressIndex: 1);
         }
-      } catch (_) {}
+      } catch (_) {
+        // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+      }
       await Future.delayed(const Duration(milliseconds: 150));
     }
 
@@ -266,7 +270,9 @@ class CabinOperationService implements ICabinOperationService {
             );
             return ManagementCard(addressIndex: i);
           }
-        } catch (_) {}
+        } catch (_) {
+          // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+        }
         await Future.delayed(const Duration(milliseconds: 80));
       }
     }
@@ -284,7 +290,9 @@ class CabinOperationService implements ICabinOperationService {
           timeout: const Duration(milliseconds: 250),
         );
         if (response != null && response.trim() == '+ok-') found.add(i);
-      } catch (_) {}
+      } catch (_) {
+        // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+      }
       await Future.delayed(const Duration(milliseconds: 80));
     }
     return found;
@@ -334,7 +342,9 @@ class CabinOperationService implements ICabinOperationService {
             foundCards.add(ControlCard(rowAddress: row, rawTypeResponse: typeResponse));
             break;
           }
-        } catch (_) {}
+        } catch (_) {
+          // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+        }
 
         await Future.delayed(const Duration(milliseconds: 100));
       }
@@ -673,7 +683,9 @@ class CabinOperationService implements ICabinOperationService {
         CommandBuilder.buildManagementCommand(addressIndex: managerAddress, row: 0),
         timeout: const Duration(milliseconds: 500),
       );
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+    }
     _managersWithSelection.remove(managerAddress);
   }
 
@@ -705,7 +717,9 @@ class CabinOperationService implements ICabinOperationService {
           CommandBuilder.buildManagementCommand(addressIndex: address, row: 0),
           timeout: const Duration(milliseconds: 250),
         );
-      } catch (_) {}
+      } catch (_) {
+        // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+      }
     }
   }
 

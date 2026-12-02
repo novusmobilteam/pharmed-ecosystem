@@ -47,7 +47,9 @@ class DeviceIdentity {
         final text = file.readAsStringSync().trim();
         if (_guid.hasMatch(text)) id = text;
       }
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Kimlik dosyası okunamazsa yeni kimlik üretilir.
+    }
     if (id == null) {
       id = uuidV4();
       try {

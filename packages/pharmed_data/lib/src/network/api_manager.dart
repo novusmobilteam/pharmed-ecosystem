@@ -179,18 +179,21 @@ class APIManager {
   AppException _mapDioException(DioException e, String path) {
     // Her durumda önce response body'den mesaj okumaya çalış
     final msg = _extractResponseMessage(e) ?? e.message;
+    final req = NetworkLogInterceptor.requestIdOf(e.requestOptions);
 
     final exception = switch (e.type) {
       DioExceptionType.connectionTimeout || DioExceptionType.receiveTimeout || DioExceptionType.sendTimeout =>
-        TimeoutException(message: msg ?? contextlessL10n().dataError_requestTimeout, cause: e),
+        TimeoutException(message: msg ?? contextlessL10n().dataError_requestTimeout, requestId: req, cause: e),
       DioExceptionType.connectionError => NetworkUnavailableException(
         message: msg ?? contextlessL10n().dataError_networkUnavailable,
+        requestId: req,
         cause: e,
       ),
       DioExceptionType.badResponse => ServiceException(
         message: msg ?? contextlessL10n().dataError_genericApiError,
         statusCode: e.response?.statusCode ?? 0,
         traceId: e.response?.headers.value('x-trace-id'),
+        requestId: req,
         cause: e,
       ),
       DioExceptionType.cancel => UnexpectedException(
@@ -206,7 +209,7 @@ class APIManager {
       unit: LogUnit.net,
       swreq: 'SWREQ-NET-001',
       message: 'DioException: ${e.type.name} → ${exception.runtimeType}',
-      context: {'path': path, 'req': NetworkLogInterceptor.requestIdOf(e.requestOptions), ...exception.logContext},
+      context: {'path': path, ...exception.logContext},
     );
 
     return exception;

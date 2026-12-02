@@ -19,6 +19,12 @@ RULES = [
     ("print", re.compile(r"(?<![A-Za-z_.])print\("), "Production kodunda print() yerine MedLogger kullanın.", True),
     ("gecici", re.compile(r"GEÇİCİ|GECICI", re.IGNORECASE), "Geçici/test kodu dev'e girmemeli (bkz. #341 safety kuralı).", False),
     ("tls", re.compile(r"badCertificateCallback"), "TLS sertifika doğrulaması kapatılamaz.", False),
+    (
+        "bos-catch",
+        re.compile(r"catch\s*\([^)]*\)\s*\{\s*\}"),
+        "Boş catch yok: en az DEBUG log ya da '// Bilinçli: <gerekçe>' yorumu yazın (#351).",
+        True,
+    ),
 ]
 
 SKIP_SUFFIXES = (".g.dart", ".freezed.dart")

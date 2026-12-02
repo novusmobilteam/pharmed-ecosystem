@@ -298,7 +298,9 @@ class ScanCabinUseCase {
         CommandBuilder.buildManagementCommand(addressIndex: managerAddress, row: 0),
         timeout: const Duration(milliseconds: 300),
       );
-    } catch (_) {}
+    } catch (_) {
+      // Bilinçli: Satır bırakma en iyi çaba; sonraki komut satırı yeniden seçer.
+    }
   }
 
   Future<List<DrawerConfig>?> _loadDrawerConfigs() async {

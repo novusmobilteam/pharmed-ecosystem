@@ -281,11 +281,15 @@ class ClientCacheReader {
       for (final box in opened) {
         try {
           await box.close();
-        } catch (_) {}
+        } catch (_) {
+          // Bilinçli: Kapatma/temizleme: kaynak zaten kapalı ya da yoksa hata önemsizdir.
+        }
       }
       try {
         await temp.delete(recursive: true);
-      } catch (_) {}
+      } catch (_) {
+        // Bilinçli: Kapatma/temizleme: kaynak zaten kapalı ya da yoksa hata önemsizdir.
+      }
     }
   }
 

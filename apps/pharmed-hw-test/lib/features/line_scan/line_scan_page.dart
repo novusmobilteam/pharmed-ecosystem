@@ -49,7 +49,9 @@ class _LineScanPageState extends ConsumerState<LineScanPage> {
             CommandBuilder.buildManagementCommand(addressIndex: address, row: 0),
             timeout: const Duration(milliseconds: 300),
           );
-        } catch (_) {}
+        } catch (_) {
+          // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+        }
       }
       final r = _AddressResult(address: address, response: response);
       if (r.responded && _readSensors) {
@@ -62,7 +64,9 @@ class _LineScanPageState extends ConsumerState<LineScanPage> {
             CommandBuilder.buildManagementCommand(addressIndex: address, row: 0),
             timeout: const Duration(milliseconds: 300),
           );
-        } catch (_) {}
+        } catch (_) {
+          // Bilinçli: Yoklama: yanıt gelmemesi "cevap yok" demektir; sonuç çağırana dönüş değeriyle bildirilir.
+        }
       }
       results.add(r);
       if (mounted) setState(() => _results = [...results]);
