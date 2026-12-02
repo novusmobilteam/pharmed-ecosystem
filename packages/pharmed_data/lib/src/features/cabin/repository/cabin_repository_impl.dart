@@ -142,13 +142,13 @@ class CabinRepositoryImpl implements ICabinRepository {
         await _local.clearCabins();
         if (entity.id != null) await _local.clearSlots(entity.id!);
 
-        // Silinen kabinin slot cache'i (mem) — units cache'i slotId bazlı
-        // olduğu için burada doğrudan temizlenemiyor, ama zaten
-        // getDrawerUnits çağrısı kabin silindiği için bir daha bu slotId'lerle
-        // yapılmayacak; kalıntı entry'ler zararsız (bellek sızıntısı riski
-        // yoksa — kabin sayısı sınırlı olduğu için önemsiz).
-        _slotsCache.remove(entity.id);
-        _mobileSlotsCache.remove(entity.id);
+        // Bellek önbelleği: göz önbelleği slotId bazlı olduğu için tümü temizlenir.
+        final id = entity.id;
+        if (id != null) {
+          _slotsCache.remove(id);
+          _mobileSlotsCache.remove(id);
+        }
+        _unitsCache.clear();
 
         return const Result.ok(null);
       },
