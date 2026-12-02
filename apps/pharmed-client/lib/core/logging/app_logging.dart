@@ -3,6 +3,8 @@
 //   - MedLogger çıktısı cihazda günlük dosyalara yazılır
 //     (pharmed-client-YYYY-MM-DD.log, 14 gün; klasör için bkz. appLogDirectoryPath).
 //   - Yakalanmamış Flutter/async hataları loglanır.
+//   - Donanım birimlerinin WARN/ERROR kayıtlarına son seri port / RFID
+//     çerçeveleri (`hw`) eklenir (#344, HardwareTrafficLog).
 // Sahadaki bir cihazda yarıda kalan bir işlemin sebebi bu dosyalardan bulunur.
 //
 // Sınıf: Class B
@@ -11,6 +13,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:pharmed_hardware/pharmed_hardware.dart' show HardwareTrafficLog;
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 import '../flavor/app_flavor.dart';
@@ -23,9 +26,25 @@ export '../storage/app_data_paths.dart' show appLogDirectoryPath, revealInFileMa
 const _unit = LogUnit.app;
 const _swreq = 'SWREQ-CORE-LOG-003';
 
+/// Kaydına son donanım çerçeveleri (`hw`) eklenen birimler (#344).
+const hardwareTrafficUnits = {
+  LogUnit.serial,
+  LogUnit.cabin,
+  LogUnit.cabinScan,
+  LogUnit.cabinDesign,
+  LogUnit.sensor,
+  LogUnit.rfid,
+  LogUnit.trayLock,
+};
+
 /// `FlavorConfig.initialize` sonrasında, `runApp`'ten önce çağrılır.
 Future<void> initAppLogging({required bool verbose}) async {
   MedLogger.configure(verboseLogging: verbose);
+  MedLogger.registerAttachment(
+    'hw',
+    units: hardwareTrafficUnits,
+    provide: HardwareTrafficLog.instance.forAttachment,
+  );
 
   final dir = Directory(appLogDirectoryPath());
   try {

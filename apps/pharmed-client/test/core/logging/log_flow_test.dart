@@ -173,4 +173,31 @@ void main() {
       );
     });
   });
+
+  group('Ek bağlam (attachment)', () {
+    tearDown(() => MedLogger.unregisterAttachment('hw-test'));
+
+    test('yalnız kayıtlı birimlerin WARN/ERROR kayıtlarına eklenir', () {
+      MedLogger.registerAttachment('hw-test', units: {LogUnit.serial}, provide: () => ['16:42:01.160 SER RX COM3 +ok-']);
+
+      MedLogger.warn(unit: LogUnit.serial, swreq: 'S', message: 'seri hata');
+      expect(sink.entries.last.context?['hw-test'], ['16:42:01.160 SER RX COM3 +ok-']);
+
+      MedLogger.info(unit: LogUnit.serial, swreq: 'S', message: 'bilgi');
+      expect(sink.entries.last.context?.containsKey('hw-test') ?? false, isFalse);
+
+      MedLogger.error(unit: LogUnit.net, swreq: 'S', message: 'ağ hatası');
+      expect(sink.entries.last.context?.containsKey('hw-test') ?? false, isFalse);
+    });
+
+    test('boş sonuç ya da sağlayıcı hatası kaydı bozmaz', () {
+      MedLogger.registerAttachment('hw-test', units: {LogUnit.serial}, provide: () => const <String>[]);
+      MedLogger.warn(unit: LogUnit.serial, swreq: 'S', message: 'a', context: {'x': 1});
+      expect(sink.entries.last.context, {'x': 1});
+
+      MedLogger.registerAttachment('hw-test', units: {LogUnit.serial}, provide: () => throw StateError('x'));
+      MedLogger.warn(unit: LogUnit.serial, swreq: 'S', message: 'b');
+      expect(sink.entries.last.message, 'b');
+    });
+  });
 }

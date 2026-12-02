@@ -41,6 +41,7 @@ import 'package:flutter_libserialport/flutter_libserialport.dart';
 import 'package:pharmed_core/pharmed_core.dart' hide TimeoutException;
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+import '../diagnostics/hardware_traffic_log.dart';
 import 'serial_command_queue.dart';
 import 'serial_response_matcher.dart';
 
@@ -60,6 +61,15 @@ class SerialCommunicationService implements ISerialCommunicationService {
   /// Şu an hatta olan komut — gelen yanıtın bu komuta ait olup olmadığını
   /// denetlemek için.
   String? _activeCommand;
+
+  /// Son gönderimin anı — yanıt süresini trafik kaydına yazmak için.
+  final Stopwatch _txWatch = Stopwatch();
+
+  /// Son çerçeveler (#344) — hata kaydına `hw` olarak eklenir.
+  HardwareTrafficLog get _traffic => HardwareTrafficLog.instance;
+
+  void _trace(HardwareFrameKind kind, String payload, {Duration? elapsed, String? note}) =>
+      _traffic.add(HardwareChannel.serial, kind, payload, target: _port?.name ?? _portName, elapsed: elapsed, note: note);
 
   Completer<String?>? _completer;
   final StringBuffer _buffer = StringBuffer();
@@ -234,6 +244,7 @@ class SerialCommunicationService implements ISerialCommunicationService {
       onError: (Object e) {
         // libserialport okuyucu isolate'i hatadan sonra durur — bir daha veri gelmez.
         _readerDead = true;
+        _trace(HardwareFrameKind.event, 'okuyucu hata: $e');
         MedLogger.warn(
           unit: LogUnit.serial,
           swreq: 'SWREQ-HW-SER-002',
@@ -247,6 +258,8 @@ class SerialCommunicationService implements ISerialCommunicationService {
         _readerDead = true;
       },
     );
+
+    _trace(HardwareFrameKind.event, 'port açıldı');
 
     // Converter settle — kısalttım (500 → 300), yavaş PC'de toplam bağlanma süresini düşürür
     await Future.delayed(const Duration(milliseconds: 300));
@@ -280,6 +293,7 @@ class SerialCommunicationService implements ISerialCommunicationService {
         event: 'serial.queue_timeout',
         context: {'komut': command, 'beklemeMs': e.waited.inMilliseconds, 'ondekiIs': e.queuedAhead},
       );
+      _trace(HardwareFrameKind.drop, command, note: 'sırada ${e.waited.inSeconds} sn bekledi, gönderilmedi');
       throw SerialPortException(message: contextlessL10n().core_serialPortBusyTimeoutError);
     }
   }
@@ -314,6 +328,10 @@ class SerialCommunicationService implements ISerialCommunicationService {
 
           _setTransmitMode();
           final written = _port?.write(bytes);
+          _txWatch
+            ..reset()
+            ..start();
+          _trace(HardwareFrameKind.tx, command, note: attempt > 0 ? 'deneme ${attempt + 1}/${retryCount + 1}' : null);
 
           if (written == null || written <= 0) {
             throw SerialPortException(message: contextlessL10n().core_serialWriteFailedError);
@@ -332,9 +350,19 @@ class SerialCommunicationService implements ISerialCommunicationService {
           final effectiveTimeout = timeout ?? const Duration(milliseconds: 1000);
           final response = await _completer!.future.timeout(effectiveTimeout);
           _consecutiveSilentCommands = 0;
+          _trace(HardwareFrameKind.rx, response ?? '(boş)', elapsed: _txWatch.elapsed);
 
           return response;
         } on TimeoutException {
+          _trace(
+            HardwareFrameKind.timeout,
+            command,
+            elapsed: _txWatch.elapsed,
+            note: [
+              'deneme ${attempt + 1}/${retryCount + 1}',
+              if (_buffer.isNotEmpty) 'tampon=${_buffer.toString().trim()}',
+            ].join(' '),
+          );
           if (attempt < retryCount) {
             _buffer.clear();
             _completer = Completer<String?>();
@@ -419,6 +447,7 @@ class SerialCommunicationService implements ISerialCommunicationService {
             event: 'serial.response_mismatch',
             context: {'komut': active, 'yanit': current},
           );
+          _trace(HardwareFrameKind.drop, current, note: '(komut $active)');
           _buffer.clear();
           return;
         }
@@ -509,6 +538,7 @@ class SerialCommunicationService implements ISerialCommunicationService {
 
   Future<void> _recover(String portName, {required String reason}) async {
     // Kurtarma kuyruktaki bir komutun içinden çalışır; hatta başka komut yoktur.
+    _trace(HardwareFrameKind.event, 'yeniden bağlanma ($reason)');
     MedLogger.warn(
       unit: LogUnit.serial,
       swreq: 'SWREQ-HW-SER-002',
