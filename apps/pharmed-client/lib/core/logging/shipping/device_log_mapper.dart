@@ -3,7 +3,7 @@
 // Şema `additionalProperties: false` — burada yalnızca şemadaki alanlar
 // yazılır ve uzunluk sınırları istemcide uygulanır (sınırı aşan satırı
 // backend reddeder, kayıt kaybolur). Backend'in indekslediği alanlar (rule,
-// req, errorType, http, relatedOperationId) context'ten ayrı alanlara
+// req, errorType, http, relatedOperationId, correlationId) context'ten ayrı alanlara
 // çıkarılır; context olduğu gibi de gönderilir. Şema değişirse yalnızca
 // burası güncellenir.
 
@@ -20,6 +20,7 @@ abstract final class DeviceLogMapper {
   static const int maxRule = 128;
   static const int maxReq = 128;
   static const int maxErrorType = 256;
+  static const int maxCorrelationId = 64;
   static const int maxUnit = 100;
   static const int maxSwreq = 100;
   static const int maxMethod = 16;
@@ -65,6 +66,8 @@ abstract final class DeviceLogMapper {
       'rule': ?str(ctx['rule'], maxRule),
       'req': ?str(ctx['req'], maxReq),
       'errorType': ?str(ctx['errorType'], maxErrorType),
+      // İşlem akışı kimliği (#343) — panelde `CorrelationId` ile aranır.
+      'correlationId': ?str(e.flowId, maxCorrelationId),
       if (operationId != null && operationId > 0) 'relatedOperationId': operationId,
       if (method != null && path != null)
         'http': {

@@ -1643,6 +1643,15 @@
       }
     }
   },
+  "core_errorReferenceLabel": "Hata referansı: {reference}",
+  "@core_errorReferenceLabel": {
+    "description": "Short reference of the current cabin operation, appended to error messages so support can find its logs",
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
   "core_serialConnectSuccessStatus": "Bağlantı başarılı: {portName}",
   "@core_serialConnectSuccessStatus": {
     "description": "Live status line shown after a successful serial port connection",

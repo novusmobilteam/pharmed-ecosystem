@@ -17,6 +17,8 @@ export interface LogSession {
   stationId?: number;
   serviceId?: number;
   screen?: string;
+  /** Kayıt yazılırken süren kabin işleminin adı (ör. `intake`, `mobileRefill`, #343). */
+  flow?: string;
 }
 
 export interface LogEntry {
@@ -42,6 +44,7 @@ export interface LogEntry {
   fingerprint?: string;
   /** Kiosk adı (gönderimdeki device.hostName). */
   hostName?: string;
+  /** Kabin işlemi akışının kimliği (istemcide flowId, #343). Kısa hali kullanıcıya hata referansı olarak gösterilir. */
   correlationId?: string;
   /** İşlemin backend'deki kimliği — sunucu hatalarıyla eşleştirme için. */
   relatedOperationId?: number;
@@ -67,6 +70,8 @@ export interface LogQuery {
   search?: string;
   /** Backend işlem kimliği (relatedOperationId ya da hata yanıtındaki operationId). */
   operationId?: number;
+  /** İşlem akışı kimliği (#343): tam kimlik ya da kullanıcının gördüğü kısa referans (ilk 8 karakter). */
+  correlationId?: string;
   cursor?: string;
   take?: number;
 }
@@ -244,6 +249,8 @@ export interface LogApi {
   getLog(id: string): Promise<LogEntry>;
   surrounding(id: string, before?: number, after?: number): Promise<LogEntry[]>;
   trace(appRunId: string, req: string): Promise<LogEntry[]>;
+  /** Bir kabin işleminin (correlationId) bütün kayıtları, eskiden yeniye. */
+  flowTrace(correlationId: string): Promise<LogEntry[]>;
   facets(from: string, to: string): Promise<Facets>;
   listGroups(q: GroupQuery): Promise<LogGroup[]>;
   getGroup(fingerprint: string): Promise<LogGroup>;

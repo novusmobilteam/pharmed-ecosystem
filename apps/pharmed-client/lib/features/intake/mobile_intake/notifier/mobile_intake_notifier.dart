@@ -57,7 +57,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   @override
   MobileIntakeState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
-      ..init(onStageChange: _onDrawerStageChange, onEpcRead: _onEpcRead, onEpcLost: _onEpcLost);
+      ..init(onStageChange: _onDrawerStageChange, onEpcRead: _onEpcRead, onEpcLost: _onEpcLost, flowName: 'mobileIntake');
 
     ref.onDispose(() => _drawer.dispose());
 

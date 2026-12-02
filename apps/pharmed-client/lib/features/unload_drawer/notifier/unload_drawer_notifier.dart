@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_ui/pharmed_ui.dart';
 
 import '../../../../core/hardware/cabin/master_drawer/master_drawer_orchestrator.dart';
 import '../../../../core/hardware/hardware.dart';
@@ -37,8 +38,18 @@ class UnloadDrawerNotifier extends Notifier<UnloadDrawerState> {
   UnloadDrawerState build() {
     _orchestrator = MasterDrawerOrchestrator(ref: ref);
     _orchestrator.init(onStageChange: _onDrawerStage);
+    ref.onDispose(() => _endFlow('screenClosed'));
     ref.onDispose(_orchestrator.dispose);
     return const UnloadDrawerUninitialized();
+  }
+
+  /// İade çekmecesi boşaltma işleminin log akışı (#343).
+  String? _flowId;
+
+  void _endFlow(String result) {
+    final id = _flowId;
+    _flowId = null;
+    if (id != null && MedLogger.currentFlowId == id) MedLogger.endFlow(result);
   }
 
   Future<void> init(StationCabinsContext ctx) async {
@@ -152,6 +163,7 @@ class UnloadDrawerNotifier extends Notifier<UnloadDrawerState> {
     // gördüyse execution ekranında işaretleyecek. Bu yüzden s.items'ın
     // TAMAMI execution state'ine taşınır, selectedIds boş başlar.
     state = UnloadDrawerExecuting(cabinId: _cabinId, items: s.items, assignment: assignment);
+    _flowId = MedLogger.beginFlow('returnDrawerUnload', context: {'items': s.items.length});
     await _orchestrator.open(assignment: assignment);
   }
 
@@ -200,6 +212,7 @@ class UnloadDrawerNotifier extends Notifier<UnloadDrawerState> {
   }
 
   Future<void> _onDrawerClosedAfterUnload() async {
+    _endFlow('completed');
     await _orchestrator.stop();
     _mode = UnloadDrawerMode.drawer;
     state = UnloadDrawerLoading(mode: _mode);
@@ -219,6 +232,7 @@ class UnloadDrawerNotifier extends Notifier<UnloadDrawerState> {
   Future<void> continueAfterError() async {
     final s = state;
     if (s is! UnloadDrawerError || s.previousState is! UnloadDrawerExecuting) return;
+    _endFlow('endedAfterError');
     await _orchestrator.stop();
     _mode = UnloadDrawerMode.drawer;
     state = UnloadDrawerLoading(mode: _mode);
@@ -228,6 +242,7 @@ class UnloadDrawerNotifier extends Notifier<UnloadDrawerState> {
   Future<void> abortAfterError() async {
     final s = state;
     if (s is! UnloadDrawerError || s.previousState is! UnloadDrawerExecuting) return;
+    _endFlow('endedAfterError');
     await _orchestrator.stop();
     _mode = UnloadDrawerMode.drawer;
     state = UnloadDrawerLoading(mode: _mode);

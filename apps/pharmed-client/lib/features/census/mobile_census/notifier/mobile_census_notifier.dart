@@ -59,7 +59,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   @override
   MobileCensusState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
-      ..init(onStageChange: _onDrawerStageChange, onEpcRead: _onEpcRead, onEpcLost: _onEpcLost);
+      ..init(onStageChange: _onDrawerStageChange, onEpcRead: _onEpcRead, onEpcLost: _onEpcLost, flowName: 'mobileCensus');
 
     ref.onDispose(() => _drawer.dispose());
 

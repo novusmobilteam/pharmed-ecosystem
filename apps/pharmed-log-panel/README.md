@@ -73,10 +73,19 @@ Backend'de gruplama ve istatistik servisi henüz yok. **Sorunlar, genel bakış 
 | Genel bakış | Seçili aralıkta hata/uyarı grafiği, en sık açık sorunlar, kural redleri, en çok hata veren ve en yavaş istekler |
 | Sorunlar | Aynı `fingerprint`'e sahip hataların grupları; durum (açık / çözüldü / yok sayıldı), "geri döndü" uyarısı, teşhis kartı, sürüm/kiosk/kullanıcı/ekran dağılımı |
 | Loglar | Zaman, seviye, istasyon, kiosk, kullanıcı, kural, sürüm, işlem ve metin filtreleri; histogram; canlı izleme; dışa aktarım (aşağıda). Filtreler URL'de durur — bağlantı paylaşılabilir |
-| Kayıt detayı | Teşhis kartı, bağlam (iç içe JSON açılır), oturum, önceki adımlar, stack trace, ilgili sunucu hatası; isteğin izi, kioskta öncesi/sonrası, sorun grubu bağlantıları |
+| Kayıt detayı | Teşhis kartı, bağlam (iç içe JSON açılır), oturum, önceki adımlar, stack trace, ilgili sunucu hatası; işlemin izi, isteğin izi, kioskta öncesi/sonrası, sorun grubu bağlantıları |
+| İşlem izi | Bir kabin işleminin (`correlationId`) baştan sona bütün kayıtları: ağ istekleri, donanım, kamera; aralarındaki sürelerle |
 | Kiosklar | Sürüm, son kayıt, 24 saatlik hata/uyarı sayıları |
 | Sunucu hataları | Backend'de yakalanmamış hatalar: istek, hata tipi, maskelenmiş parametreler, stack trace; aynı işlemin kiosk kayıtlarına bağlantı |
 
+
+### İşlem referansı (#343)
+
+Kiosktaki bir kabin işlemi (alım, dolum, sayım, mobil dolum…) başlarken bir akış kimliği üretilir ve işlem boyunca yazılan her kayıt bunu `correlationId` olarak taşır. Kullanıcıya gösterilen hata mesajının altında kısa hali yer alır: **Hata referansı: 7C1E2F9A**.
+
+- Loglar ekranının arama kutusuna 8 karakterlik referans yazılırsa metin araması yerine o işlemin kayıtları süzülür (`correlationId` öneki).
+- Kayıt detayındaki **İşlemin izi** bağlantısı işlemin bütün kayıtlarını sırayla gösterir (`#/trace?flow=<kimlik>`).
+- Satırlarda kısa referans gri etiket olarak görünür; oturumdaki `flow` alanı işlemin adıdır.
 
 ### Dışa aktarım
 

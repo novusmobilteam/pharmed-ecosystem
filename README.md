@@ -331,6 +331,8 @@ client, `MedLogger` kayıtlarını cihazda günlük dosyalara yazar: `pharmed-cl
 
 Klasöre uygulamada **Ayarlar → Debug → Uygulama logları → Klasörü aç** ile ulaşılır.
 
+**İşlem referansı ve korelasyon (#343):** Her kabin işlemi (master ekranlarda kuyruk başlarken, mobil kabinde çekmece açılırken, iade çekmecesi boşaltmada) bir akış kimliği (`flowId`) başlatır; işlem bitene ya da ekran kapanana kadar yazılan her kayıt bunu taşır ve backend'e `correlationId` olarak gider. Kullanıcıya gösterilen kabin işlemi hatalarının altında kısa hali (**Hata referansı: 7C1E2F9A**) görünür; log panelinde bu referansla aranır. Her HTTP isteği `X-Request-Id` (16 hex, logdaki `req`) ve işlem sürerken `X-Flow-Id` başlıklarını taşır. Ayrıntı: `MedLogger.beginFlow` (`packages/pharmed_ui/lib/src/logging/med_logger.dart`).
+
 Log politikası: işlem yapan istekler (POST/PUT/DELETE), hatalı istekler, 5 sn'yi aşan yanıtlar, uygulama kuralı redleri ve yakalanmamış hatalar yazılır. Başarılı okuma istekleri yazılmaz; son 100 adım bellekte tutulur ve bir hata yazıldığında kaydın altına "önceki adımlar" olarak eklenir. Ayrıntı: `packages/pharmed_data/lib/src/network/network_log_interceptor.dart`.
 
 INFO/WARN/ERROR kayıtları diskte bir kuyruğa (`<veri kökü>/log-outbox`) da yazılır ve arka planda `POST /api/FrontendLog/batch` ile backend'e gönderilir (`apps/pharmed-client/lib/core/logging/shipping/`). Gönderim oturumdaki Bearer token ile yapılır; backend kullanıcı ve istasyonu token'dan alır, bu yüzden giriş yapılmamışken kayıtlar kuyrukta bekler. Backend'in kabul ettiği/yinelenen saydığı kayıtlar kuyruktan silinir, reddettikleri tekrar gönderilmez. `LOG_UPLOAD_ENABLED=false` ile kapatılabilir.

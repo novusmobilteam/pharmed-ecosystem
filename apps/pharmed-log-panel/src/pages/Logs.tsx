@@ -6,7 +6,7 @@ import { ExportDialog } from '../components/ExportDialog';
 import { LogDetail } from '../components/LogDetail';
 import { LogTable } from '../components/LogTable';
 import { Empty, ErrorBox, Loading, levelLabel } from '../components/ui';
-import { fmtCount, rangeBounds, rangeOf } from '../format';
+import { fmtCount, isShortRef, rangeBounds, rangeOf } from '../format';
 import { useAsync, useInterval } from '../hooks';
 import { list, updateParams, type Route } from '../router';
 
@@ -14,6 +14,10 @@ import { list, updateParams, type Route } from '../router';
 function queryFrom(route: Route, from: string, to: string): LogQuery {
   const p = route.params;
   const num = (k: string) => list(p, k).map(Number).filter((n) => !Number.isNaN(n));
+  // Kullanıcının hata mesajında gördüğü kısa referans (8 hex) aramaya yazılırsa
+  // metin araması yerine işlem kimliğiyle süzülür (#343).
+  const q = p.get('q') ?? undefined;
+  const ref = q && isShortRef(q) ? q.trim() : undefined;
   return {
     from,
     to,
@@ -27,8 +31,9 @@ function queryFrom(route: Route, from: string, to: string): LogQuery {
     httpPath: p.get('path') ?? undefined,
     httpStatus: p.get('status') ? Number(p.get('status')) : undefined,
     appVersion: p.get('version') ?? undefined,
-    search: p.get('q') ?? undefined,
+    search: ref ? undefined : q,
     operationId: p.get('op') ? Number(p.get('op')) : undefined,
+    correlationId: p.get('flow') ?? ref,
     take: 100,
   };
 }

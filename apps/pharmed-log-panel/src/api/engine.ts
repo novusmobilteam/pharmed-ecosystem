@@ -62,6 +62,7 @@ export function matches(e: LogEntry, q: LogQuery): boolean {
   if (q.fingerprint && e.fingerprint !== q.fingerprint) return false;
   if (q.appRunId && e.appRunId !== q.appRunId) return false;
   if (q.req && e.req !== q.req) return false;
+  if (q.correlationId && !e.correlationId?.toLowerCase().startsWith(q.correlationId.toLowerCase())) return false;
   if (q.appVersion && e.appVersion !== q.appVersion) return false;
   if (q.httpStatus && e.http?.status !== q.httpStatus) return false;
   if (q.operationId && operationIdOf(e) !== q.operationId) return false;

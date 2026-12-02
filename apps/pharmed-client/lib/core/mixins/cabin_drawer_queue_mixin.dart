@@ -31,6 +31,10 @@
 //   yerine itilerek. Eşleşmeden itilirse kayıt yapılmaz, uyarı gösterilir ve
 //   aynı avadanlığın kilidi yeniden açılır.
 //
+// İŞLEM AKIŞI (#343): startQueue bir MedLogger akışı başlatır, kuyruk biterken
+// (ya da ekran kapanırken) akış kapanır. Aradaki her log, ağ isteği ve kamera
+// kaydı aynı flowId'yi taşır; hata mesajlarında kısa referansı görünür.
+//
 // Sınıf: Class B
 import 'dart:async';
 
@@ -49,6 +53,14 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
   List<TJob> get jobs => _jobs;
 
   bool _disposed = false;
+
+  /// Bu kuyruğun başlattığı işlem akışı (bkz. [MedLogger.beginFlow]).
+  String? _flowId;
+
+  /// Log'daki işlem akışının adı. Varsayılan notifier sınıfının adı;
+  /// kamera kaydı olan ekranlarda kayıt türü kullanılır.
+  @protected
+  String get queueFlowName => '$runtimeType';
 
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
@@ -187,6 +199,10 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
       return;
     }
     _jobs = jobs;
+    _flowId = MedLogger.beginFlow(
+      queueFlowName,
+      context: {'jobs': jobs.length, 'targets': jobs.fold<int>(0, (n, j) => n + j.targets.length)},
+    );
     _currentIndex = 0;
     _currentTargetIndex = 0;
     _isSaving = false;
@@ -605,6 +621,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
 
   void _finishQueue({required QueueFinishReason reason}) {
     onQueueFinishing(reason);
+    _endFlow(reason.name);
     _isPreparing = false;
     _stopRequested = false;
     _closeRequestedForStop = false;
@@ -694,9 +711,17 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
     setQueueFailure(CabinMasterDrawerFailure(failure: failure, detail: detail), isQueueError: true);
   }
 
+  /// Yalnızca bu kuyruğun başlattığı akış hâlâ sürüyorsa kapatır.
+  void _endFlow(String result) {
+    final id = _flowId;
+    _flowId = null;
+    if (id != null && MedLogger.currentFlowId == id) MedLogger.endFlow(result);
+  }
+
   @override
   void dispose() {
     _disposed = true;
+    _endFlow('screenClosed');
     super.dispose();
   }
 }

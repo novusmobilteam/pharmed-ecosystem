@@ -30,6 +30,10 @@ mixin CabinOperationRecordingMixin<TJob extends DrawerJob<TTarget>, TTarget exte
 
   RecordedOperationType get recordedOperationType;
 
+  /// İşlem akışı log'da kayıt türüyle adlandırılır (ör. `intake`, `refill`).
+  @override
+  String get queueFlowName => recordedOperationType.name;
+
   /// Operasyonun dokunduğu kabinler — job'ların fiziksel çekmecelerinden
   /// türetilir (bir operasyon birden fazla kabine yayılabilir). Kuyruk
   /// kurulduktan sonra okunur. Özel bir kaynağı olan ekran override edebilir.
