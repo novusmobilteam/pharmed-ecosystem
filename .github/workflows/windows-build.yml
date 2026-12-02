@@ -39,9 +39,32 @@ jobs:
   # Client için hardware: mock (pc) / real (kabin); manager'da cihaz yok.
   plan:
     runs-on: ubuntu-latest
+    permissions:
+      issues: read
     outputs:
       include: ${{ steps.pick.outputs.include }}
     steps:
+      # Açık `safety` issue'su varken release build'i alınmaz (#341, README → Geliştirme akışı).
+      # Elle çalıştırmada (test build'leri) yalnızca uyarı verir.
+      - name: Açık safety issue kontrolü
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh api "repos/${{ github.repository }}/issues?state=open&labels=safety&per_page=100" \
+            --jq '[.[] | select(.pull_request == null) | "#\(.number) \(.title)"] | join("\n")')
+          if [ -z "$open" ]; then
+            echo "Açık safety issue'su yok."
+            exit 0
+          fi
+          echo "Açık safety issue'ları:"
+          echo "$open"
+          if [ "${{ github.event_name }}" = "release" ]; then
+            echo "::error::Açık safety issue'su varken release build'i alınmaz."
+            exit 1
+          fi
+          echo "::warning::Açık safety issue'su var; bu build sahaya release olarak gönderilmemeli."
+
       - id: pick
         shell: bash
         run: |
