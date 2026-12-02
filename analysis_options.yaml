@@ -1,0 +1,23 @@
+# Paketler (packages/*) için ortak analiz ayarları (#342).
+# Uygulamaların kendi analysis_options.yaml dosyaları vardır; bu dosya onları etkilemez.
+#
+# CI'da (tests.yml) analiz yalnızca HATALARDA düşer; aşağıdaki kurallar uyarı/bilgi
+# olarak raporlanır. Kurallar mevcut ihlaller temizlendikçe sıkılaştırılabilir.
+
+formatter:
+  page_width: 120
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - build/**
+
+linter:
+  rules:
+    - avoid_print
+    - empty_catches
+    - unawaited_futures
+    - prefer_final_locals
+    - avoid_relative_lib_imports
+    - depend_on_referenced_packages

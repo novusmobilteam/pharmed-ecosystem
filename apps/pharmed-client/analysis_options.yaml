@@ -18,6 +18,10 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+# Satır genişliği tüm repoda 120 (kök analysis_options.yaml ile aynı, #342).
+formatter:
+  page_width: 120
+
 include: package:flutter_lints/flutter.yaml
 
 linter:
