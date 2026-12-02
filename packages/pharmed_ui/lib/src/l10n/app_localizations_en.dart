@@ -4266,6 +4266,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Camera recording could not be performed.';
 
   @override
+  String get appException_cameraSetup => 'The camera setup could not be completed.';
+
+  @override
   String get appException_fingerprint => 'The fingerprint could not be read.';
 
   @override
@@ -9002,6 +9005,208 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cabinDesign_camera_saveFailedError =>
       'The camera could not be saved.';
+
+  @override
+  String cabinDesign_cameraSetup_defaultName(int index) {
+    return 'Camera ${index}';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_cameraSection => 'Camera';
+
+  @override
+  String get cabinDesign_cameraSetup_credentialsSection => 'Camera Password';
+
+  @override
+  String get cabinDesign_cameraSetup_recordingSection => 'Recording Settings';
+
+  @override
+  String get cabinDesign_cameraSetup_discoveredTitle => 'Cameras on the network';
+
+  @override
+  String get cabinDesign_cameraSetup_refreshTooltip => 'Search again';
+
+  @override
+  String get cabinDesign_cameraSetup_searching => 'Searching the network for cameras…';
+
+  @override
+  String get cabinDesign_cameraSetup_emptyTitle => 'No camera found on the network';
+
+  @override
+  String get cabinDesign_cameraSetup_emptyHint => 'Make sure the camera is powered and connected to this computer\'s network, then search again. A camera can take 1–2 minutes to appear after power-up. You can also enter its IP address manually.';
+
+  @override
+  String get cabinDesign_cameraSetup_manualEntryButton => 'Enter IP address manually';
+
+  @override
+  String get cabinDesign_cameraSetup_backToListButton => 'Back to the camera list';
+
+  @override
+  String get cabinDesign_cameraSetup_checkButton => 'Check';
+
+  @override
+  String get cabinDesign_cameraSetup_selectCameraHint => 'Select a camera from the list, or enter its IP address and check it.';
+
+  @override
+  String get cabinDesign_cameraSetup_statusNew => 'New';
+
+  @override
+  String get cabinDesign_cameraSetup_statusReady => 'Activated';
+
+  @override
+  String cabinDesign_cameraSetup_statusDefinedAs(String name) {
+    return 'Defined: ${name}';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_statusOtherNetwork => 'Other network';
+
+  @override
+  String cabinDesign_cameraSetup_differentSubnetError(String ip) {
+    return 'The camera (${ip}) is on a different network than this computer. Connect it to the network card reserved for the camera, or give this computer an address on the same network.';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_duplicateIpWarning => 'More than one device uses this IP address. Give this camera a different address below, or connect the cameras one at a time.';
+
+  @override
+  String get cabinDesign_cameraSetup_newCameraInfo => 'This camera is being set up for the first time. The password you set becomes the camera\'s administrator password; keep it in your institution\'s records. For recording, PharMed creates a separate account on the camera that can only watch the video.';
+
+  @override
+  String get cabinDesign_cameraSetup_existingCameraInfo => 'This camera has already been activated. Enter its administrator account; PharMed will create a separate view-only account for recording.';
+
+  @override
+  String get cabinDesign_cameraSetup_manualCameraInfo => 'This device does not support automatic setup. Enter an account on the camera that can view the video.';
+
+  @override
+  String get cabinDesign_cameraSetup_adminPasswordLabel => 'Administrator password';
+
+  @override
+  String get cabinDesign_cameraSetup_adminPasswordConfirmLabel => 'Password (again)';
+
+  @override
+  String get cabinDesign_cameraSetup_adminUsernameLabel => 'Administrator username';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleLength => '8–16 characters';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleVariety => 'At least two of: digits, lowercase, uppercase, symbols';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleCharacters => 'No spaces or accented letters';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleNoUsername => 'Does not contain "admin"';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleMatch => 'Passwords match';
+
+  @override
+  String get cabinDesign_cameraSetup_changeIpLabel => 'Change IP address';
+
+  @override
+  String get cabinDesign_cameraSetup_changeIpHint => 'The camera gets a fixed address on this network and restarts (about 1 minute).';
+
+  @override
+  String cabinDesign_cameraSetup_defaultIpWarning(String ip) {
+    return 'The camera is at its factory address (${ip}). If you will add another camera, give this one a different address.';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_currentIpLabel => 'Current IP';
+
+  @override
+  String get cabinDesign_cameraSetup_newIpLabel => 'New IP address';
+
+  @override
+  String get cabinDesign_cameraSetup_advancedTitle => 'Advanced';
+
+  @override
+  String cabinDesign_cameraSetup_connectionSummary(String username) {
+    return 'Recording account: ${username}';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_reconfigureButton => 'Set Up Connection Again';
+
+  @override
+  String get cabinDesign_cameraSetup_reconfigureHint => 'If the camera was replaced, its password changed or it was reset to factory settings.';
+
+  @override
+  String get cabinDesign_cameraSetup_cancelReconfigureButton => 'Cancel';
+
+  @override
+  String get cabinDesign_cameraSetup_setupButton => 'Set Up and Save';
+
+  @override
+  String get cabinDesign_cameraSetup_stepCheck => 'Checking the camera';
+
+  @override
+  String get cabinDesign_cameraSetup_stepActivate => 'Activating the camera';
+
+  @override
+  String get cabinDesign_cameraSetup_stepAccount => 'Preparing the recording account';
+
+  @override
+  String get cabinDesign_cameraSetup_stepChangeIp => 'Changing the IP address and restarting';
+
+  @override
+  String get cabinDesign_cameraSetup_stepVerify => 'Verifying the image';
+
+  @override
+  String get cabinDesign_cameraSetup_stepSave => 'Saving';
+
+  @override
+  String get cabinDesign_cameraSetup_discoveryFailedError => 'The network could not be searched. If the SADP tool is open, close it and try again, or enter the IP address manually.';
+
+  @override
+  String get cabinDesign_cameraSetup_unreachableError => 'The camera could not be reached. Make sure it is powered and on the same network as this computer.';
+
+  @override
+  String get cabinDesign_cameraSetup_notSupportedError => 'This device does not support automatic setup.';
+
+  @override
+  String get cabinDesign_cameraSetup_alreadyActivatedError => 'The camera is already activated. Enter its administrator username and password.';
+
+  @override
+  String get cabinDesign_cameraSetup_notActivatedError => 'The camera is not activated (it may have been reset). Set a new administrator password.';
+
+  @override
+  String get cabinDesign_cameraSetup_passwordRejectedError => 'The camera did not accept this password. Choose a stronger one.';
+
+  @override
+  String get cabinDesign_cameraSetup_authFailedError => 'The camera did not accept the administrator username or password.';
+
+  @override
+  String get cabinDesign_cameraSetup_accountLockedError => 'Camera logins are temporarily locked after too many failed attempts. Wait a few minutes and try again.';
+
+  @override
+  String cabinDesign_cameraSetup_ipInUseError(String ip) {
+    return 'Another device on the network uses ${ip}. Choose a different address.';
+  }
+
+  @override
+  String cabinDesign_cameraSetup_ipChangeTimeoutError(String ip) {
+    return 'The camera did not answer at ${ip}. Wait for it to finish restarting, then search again.';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_unexpectedError => 'The camera gave an unexpected response. Try again; if it persists, reset the camera to factory settings.';
+
+  @override
+  String get cabinDesign_cameraSetup_invalidIpError => 'Enter a valid IP address.';
+
+  @override
+  String get cabinDesign_cameraSetup_ipNotInSubnetError => 'The new address must be on the same network as the camera.';
+
+  @override
+  String cabinDesign_cameraSetup_ipTakenByCameraError(String name) {
+    return 'This address is used by camera "${name}".';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_reconfigureRequiredError => 'The camera connection details are missing on this computer. Use "Set Up Connection Again".';
 
   @override
   String get common_closeButton => 'Close';

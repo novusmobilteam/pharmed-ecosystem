@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
-import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_core/pharmed_core.dart' hide TimeoutException;
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 import 'camera.dart';

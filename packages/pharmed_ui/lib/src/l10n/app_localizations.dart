@@ -7529,6 +7529,12 @@ abstract class AppLocalizations {
   /// **'Camera recording could not be performed.'**
   String get appException_cameraRecording;
 
+  /// Camera setup (activation, account, IP) could not be completed
+  ///
+  /// In en, this message translates to:
+  /// **'The camera setup could not be completed.'**
+  String get appException_cameraSetup;
+
   /// No description provided for @appException_fingerprint.
   ///
   /// In en, this message translates to:
@@ -15629,6 +15635,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The camera could not be saved.'**
   String get cabinDesign_camera_saveFailedError;
+
+  /// Camera form: default name suggested for a new camera
+  ///
+  /// In en, this message translates to:
+  /// **'Camera {index}'**
+  String cabinDesign_cameraSetup_defaultName(int index);
+
+  /// Camera form: section 1 title (pick the camera on the network)
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get cabinDesign_cameraSetup_cameraSection;
+
+  /// Camera form: section 2 title (camera password / account)
+  ///
+  /// In en, this message translates to:
+  /// **'Camera Password'**
+  String get cabinDesign_cameraSetup_credentialsSection;
+
+  /// Camera form: section 3 title (name, cabins, recording on/off)
+  ///
+  /// In en, this message translates to:
+  /// **'Recording Settings'**
+  String get cabinDesign_cameraSetup_recordingSection;
+
+  /// Camera form: label above the list of cameras found on the network
+  ///
+  /// In en, this message translates to:
+  /// **'Cameras on the network'**
+  String get cabinDesign_cameraSetup_discoveredTitle;
+
+  /// Camera form: tooltip of the button that searches the network again
+  ///
+  /// In en, this message translates to:
+  /// **'Search again'**
+  String get cabinDesign_cameraSetup_refreshTooltip;
+
+  /// Camera form: shown while searching the network for cameras
+  ///
+  /// In en, this message translates to:
+  /// **'Searching the network for cameras…'**
+  String get cabinDesign_cameraSetup_searching;
+
+  /// Camera form: no camera answered the network search
+  ///
+  /// In en, this message translates to:
+  /// **'No camera found on the network'**
+  String get cabinDesign_cameraSetup_emptyTitle;
+
+  /// Camera form: what to check when no camera is found
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure the camera is powered and connected to this computer's network, then search again. A camera can take 1–2 minutes to appear after power-up. You can also enter its IP address manually.'**
+  String get cabinDesign_cameraSetup_emptyHint;
+
+  /// Camera form: switch to typing the camera IP address manually
+  ///
+  /// In en, this message translates to:
+  /// **'Enter IP address manually'**
+  String get cabinDesign_cameraSetup_manualEntryButton;
+
+  /// Camera form: return from manual IP entry to the discovered camera list
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the camera list'**
+  String get cabinDesign_cameraSetup_backToListButton;
+
+  /// Camera form: check the manually entered address (is it a camera, is it activated)
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get cabinDesign_cameraSetup_checkButton;
+
+  /// Camera form: hint until a camera is selected or checked
+  ///
+  /// In en, this message translates to:
+  /// **'Select a camera from the list, or enter its IP address and check it.'**
+  String get cabinDesign_cameraSetup_selectCameraHint;
+
+  /// Camera form: badge for a factory-new (not activated) camera
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get cabinDesign_cameraSetup_statusNew;
+
+  /// Camera form: badge for an already activated camera
+  ///
+  /// In en, this message translates to:
+  /// **'Activated'**
+  String get cabinDesign_cameraSetup_statusReady;
+
+  /// Camera form: badge for a camera already defined at this station
+  ///
+  /// In en, this message translates to:
+  /// **'Defined: {name}'**
+  String cabinDesign_cameraSetup_statusDefinedAs(String name);
+
+  /// Camera form: badge for a camera on a different subnet than this computer
+  ///
+  /// In en, this message translates to:
+  /// **'Other network'**
+  String get cabinDesign_cameraSetup_statusOtherNetwork;
+
+  /// Camera form: selected camera is on a different subnet and cannot be reached
+  ///
+  /// In en, this message translates to:
+  /// **'The camera ({ip}) is on a different network than this computer. Connect it to the network card reserved for the camera, or give this computer an address on the same network.'**
+  String cabinDesign_cameraSetup_differentSubnetError(String ip);
+
+  /// Camera form: more than one device on the network uses the selected camera IP
+  ///
+  /// In en, this message translates to:
+  /// **'More than one device uses this IP address. Give this camera a different address below, or connect the cameras one at a time.'**
+  String get cabinDesign_cameraSetup_duplicateIpWarning;
+
+  /// Camera form: explanation for a factory-new camera (admin password is being set)
+  ///
+  /// In en, this message translates to:
+  /// **'This camera is being set up for the first time. The password you set becomes the camera's administrator password; keep it in your institution's records. For recording, PharMed creates a separate account on the camera that can only watch the video.'**
+  String get cabinDesign_cameraSetup_newCameraInfo;
+
+  /// Camera form: explanation for an already activated camera (admin account needed)
+  ///
+  /// In en, this message translates to:
+  /// **'This camera has already been activated. Enter its administrator account; PharMed will create a separate view-only account for recording.'**
+  String get cabinDesign_cameraSetup_existingCameraInfo;
+
+  /// Camera form: device does not support automatic setup; enter a viewing account
+  ///
+  /// In en, this message translates to:
+  /// **'This device does not support automatic setup. Enter an account on the camera that can view the video.'**
+  String get cabinDesign_cameraSetup_manualCameraInfo;
+
+  /// Camera form: new administrator password field for a factory-new camera
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator password'**
+  String get cabinDesign_cameraSetup_adminPasswordLabel;
+
+  /// Camera form: repeat of the new administrator password
+  ///
+  /// In en, this message translates to:
+  /// **'Password (again)'**
+  String get cabinDesign_cameraSetup_adminPasswordConfirmLabel;
+
+  /// Camera form: administrator username field for an activated camera
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator username'**
+  String get cabinDesign_cameraSetup_adminUsernameLabel;
+
+  /// Camera password rule: length
+  ///
+  /// In en, this message translates to:
+  /// **'8–16 characters'**
+  String get cabinDesign_cameraSetup_ruleLength;
+
+  /// Camera password rule: character variety
+  ///
+  /// In en, this message translates to:
+  /// **'At least two of: digits, lowercase, uppercase, symbols'**
+  String get cabinDesign_cameraSetup_ruleVariety;
+
+  /// Camera password rule: ASCII only, no spaces
+  ///
+  /// In en, this message translates to:
+  /// **'No spaces or accented letters'**
+  String get cabinDesign_cameraSetup_ruleCharacters;
+
+  /// Camera password rule: must not contain the username admin
+  ///
+  /// In en, this message translates to:
+  /// **'Does not contain "admin"'**
+  String get cabinDesign_cameraSetup_ruleNoUsername;
+
+  /// Camera password rule: both entries match
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords match'**
+  String get cabinDesign_cameraSetup_ruleMatch;
+
+  /// Camera form: toggle to give the camera a new IP address
+  ///
+  /// In en, this message translates to:
+  /// **'Change IP address'**
+  String get cabinDesign_cameraSetup_changeIpLabel;
+
+  /// Camera form: explanation under the change IP toggle
+  ///
+  /// In en, this message translates to:
+  /// **'The camera gets a fixed address on this network and restarts (about 1 minute).'**
+  String get cabinDesign_cameraSetup_changeIpHint;
+
+  /// Camera form: camera still uses the factory default IP address
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is at its factory address ({ip}). If you will add another camera, give this one a different address.'**
+  String cabinDesign_cameraSetup_defaultIpWarning(String ip);
+
+  /// Camera form: current camera IP (read-only) next to the new IP field
+  ///
+  /// In en, this message translates to:
+  /// **'Current IP'**
+  String get cabinDesign_cameraSetup_currentIpLabel;
+
+  /// Camera form: new IP address field
+  ///
+  /// In en, this message translates to:
+  /// **'New IP address'**
+  String get cabinDesign_cameraSetup_newIpLabel;
+
+  /// Camera form: expander for RTSP port and stream selection
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get cabinDesign_cameraSetup_advancedTitle;
+
+  /// Camera form (edit): account the camera records with
+  ///
+  /// In en, this message translates to:
+  /// **'Recording account: {username}'**
+  String cabinDesign_cameraSetup_connectionSummary(String username);
+
+  /// Camera form (edit): start the connection setup again
+  ///
+  /// In en, this message translates to:
+  /// **'Set Up Connection Again'**
+  String get cabinDesign_cameraSetup_reconfigureButton;
+
+  /// Camera form (edit): when to use reconfigure
+  ///
+  /// In en, this message translates to:
+  /// **'If the camera was replaced, its password changed or it was reset to factory settings.'**
+  String get cabinDesign_cameraSetup_reconfigureHint;
+
+  /// Camera form (edit): leave reconfigure without changes
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cabinDesign_cameraSetup_cancelReconfigureButton;
+
+  /// Camera form: main button that sets up the camera and saves it
+  ///
+  /// In en, this message translates to:
+  /// **'Set Up and Save'**
+  String get cabinDesign_cameraSetup_setupButton;
+
+  /// Camera setup progress step
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the camera'**
+  String get cabinDesign_cameraSetup_stepCheck;
+
+  /// Camera setup progress step
+  ///
+  /// In en, this message translates to:
+  /// **'Activating the camera'**
+  String get cabinDesign_cameraSetup_stepActivate;
+
+  /// Camera setup progress step
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the recording account'**
+  String get cabinDesign_cameraSetup_stepAccount;
+
+  /// Camera setup progress step
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the IP address and restarting'**
+  String get cabinDesign_cameraSetup_stepChangeIp;
+
+  /// Camera setup progress step
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying the image'**
+  String get cabinDesign_cameraSetup_stepVerify;
+
+  /// Camera setup progress step
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get cabinDesign_cameraSetup_stepSave;
+
+  /// Camera setup error: network search could not run
+  ///
+  /// In en, this message translates to:
+  /// **'The network could not be searched. If the SADP tool is open, close it and try again, or enter the IP address manually.'**
+  String get cabinDesign_cameraSetup_discoveryFailedError;
+
+  /// Camera setup error: camera does not answer
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be reached. Make sure it is powered and on the same network as this computer.'**
+  String get cabinDesign_cameraSetup_unreachableError;
+
+  /// Camera setup error: device does not support automatic setup
+  ///
+  /// In en, this message translates to:
+  /// **'This device does not support automatic setup.'**
+  String get cabinDesign_cameraSetup_notSupportedError;
+
+  /// Camera setup error: camera was activated meanwhile; admin account must be entered
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is already activated. Enter its administrator username and password.'**
+  String get cabinDesign_cameraSetup_alreadyActivatedError;
+
+  /// Camera setup error: camera was reset meanwhile; a new admin password must be set
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is not activated (it may have been reset). Set a new administrator password.'**
+  String get cabinDesign_cameraSetup_notActivatedError;
+
+  /// Camera setup error: camera rejected the password as weak
+  ///
+  /// In en, this message translates to:
+  /// **'The camera did not accept this password. Choose a stronger one.'**
+  String get cabinDesign_cameraSetup_passwordRejectedError;
+
+  /// Camera setup error: wrong administrator username/password or not an admin account
+  ///
+  /// In en, this message translates to:
+  /// **'The camera did not accept the administrator username or password.'**
+  String get cabinDesign_cameraSetup_authFailedError;
+
+  /// Camera setup error: too many failed logins, camera temporarily locked
+  ///
+  /// In en, this message translates to:
+  /// **'Camera logins are temporarily locked after too many failed attempts. Wait a few minutes and try again.'**
+  String get cabinDesign_cameraSetup_accountLockedError;
+
+  /// Camera setup error: new IP already used by another device
+  ///
+  /// In en, this message translates to:
+  /// **'Another device on the network uses {ip}. Choose a different address.'**
+  String cabinDesign_cameraSetup_ipInUseError(String ip);
+
+  /// Camera setup error: camera did not come back at the new IP
+  ///
+  /// In en, this message translates to:
+  /// **'The camera did not answer at {ip}. Wait for it to finish restarting, then search again.'**
+  String cabinDesign_cameraSetup_ipChangeTimeoutError(String ip);
+
+  /// Camera setup error: unexpected response
+  ///
+  /// In en, this message translates to:
+  /// **'The camera gave an unexpected response. Try again; if it persists, reset the camera to factory settings.'**
+  String get cabinDesign_cameraSetup_unexpectedError;
+
+  /// Camera setup validation: new IP is not a valid IPv4 address
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid IP address.'**
+  String get cabinDesign_cameraSetup_invalidIpError;
+
+  /// Camera setup validation: new IP must stay in the camera network
+  ///
+  /// In en, this message translates to:
+  /// **'The new address must be on the same network as the camera.'**
+  String get cabinDesign_cameraSetup_ipNotInSubnetError;
+
+  /// Camera setup validation: new IP already used by another defined camera
+  ///
+  /// In en, this message translates to:
+  /// **'This address is used by camera "{name}".'**
+  String cabinDesign_cameraSetup_ipTakenByCameraError(String name);
+
+  /// Camera form (edit): no stored password for this camera; reconfigure needed
+  ///
+  /// In en, this message translates to:
+  /// **'The camera connection details are missing on this computer. Use "Set Up Connection Again".'**
+  String get cabinDesign_cameraSetup_reconfigureRequiredError;
 
   /// Generic close button (add only if missing)
   ///

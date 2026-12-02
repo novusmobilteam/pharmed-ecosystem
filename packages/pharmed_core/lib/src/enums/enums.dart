@@ -42,6 +42,7 @@ export 'cabin_operation_mode.dart';
 export 'app_language.dart';
 export 'station_transaction_type.dart';
 export 'camera_recording_failure_reason.dart';
+export 'camera_setup_failure_reason.dart';
 export 'fingerprint_failure_reason.dart';
 export 'printer_failure_reason.dart';
 export 'serum_shelf_lock_type.dart';

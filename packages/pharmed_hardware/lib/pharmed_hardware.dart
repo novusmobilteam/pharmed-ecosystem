@@ -1,6 +1,7 @@
 /// Kabin donanımı servisleri (RS485 seri port, yönetim/çekmece/kübik kartları,
 /// UHFEx10 RFID okuyucu) ve çevre birimi sürücüleri (SecuGen / Suprema BioMini
-/// parmak izi okuyucu, ESC/POS fiş yazıcı). SDK DLL'leri: `third_party/`.
+/// parmak izi okuyucu, ESC/POS fiş yazıcı, Hikvision IP kamera kurulumu).
+/// SDK DLL'leri: `third_party/`.
 ///
 /// Arayüzler ([ISerialCommunicationService], [ICabinOperationService]) `pharmed_core`'dadır;
 /// bu paket gerçek ve sahte (mock) uygulamalarını içerir. Protokol:
@@ -8,6 +9,7 @@
 library pharmed_hardware;
 
 export 'src/cabin_operation/cabin_operation_service.dart';
+export 'src/camera/camera.dart';
 export 'src/cabin_operation/mock_cabin_operation_service.dart';
 export 'src/fingerprint/fingerprint.dart';
 export 'src/printer/printer.dart';

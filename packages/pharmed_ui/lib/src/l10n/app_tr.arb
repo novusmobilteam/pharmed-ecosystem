@@ -5305,6 +5305,10 @@
   "@appException_cameraRecording": {
     "description": "User-facing message for CameraRecordingException (operation camera recording failed to start, stop or produce a file)"
   },
+  "appException_cameraSetup": "Kamera kurulumu tamamlanamadı.",
+  "@appException_cameraSetup": {
+    "description": "Camera setup (activation, account, IP) could not be completed"
+  },
   "appException_fingerprint": "Parmak izi okunamadı.",
   "@appException_fingerprint": {
     "description": "User-facing message for FingerprintException (fingerprint scanner could not be opened, or could not capture or process a fingerprint)"
@@ -11069,6 +11073,294 @@
   "cabinDesign_camera_noCabinSelectedError": "En az bir kabin seçin.",
   "cabinDesign_camera_cabinAlreadyAssignedError": "Seçilen kabinlerden bazıları \"{name}\" kamerasına atanmış.",
   "cabinDesign_camera_saveFailedError": "Kamera kaydedilemedi.",
+  "cabinDesign_cameraSetup_defaultName": "Kamera {index}",
+  "@cabinDesign_cameraSetup_defaultName": {
+    "description": "Camera form: default name suggested for a new camera",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_cameraSection": "Kamera",
+  "@cabinDesign_cameraSetup_cameraSection": {
+    "description": "Camera form: section 1 title (pick the camera on the network)"
+  },
+  "cabinDesign_cameraSetup_credentialsSection": "Kamera Şifresi",
+  "@cabinDesign_cameraSetup_credentialsSection": {
+    "description": "Camera form: section 2 title (camera password / account)"
+  },
+  "cabinDesign_cameraSetup_recordingSection": "Kayıt Ayarları",
+  "@cabinDesign_cameraSetup_recordingSection": {
+    "description": "Camera form: section 3 title (name, cabins, recording on/off)"
+  },
+  "cabinDesign_cameraSetup_discoveredTitle": "Ağdaki kameralar",
+  "@cabinDesign_cameraSetup_discoveredTitle": {
+    "description": "Camera form: label above the list of cameras found on the network"
+  },
+  "cabinDesign_cameraSetup_refreshTooltip": "Yeniden ara",
+  "@cabinDesign_cameraSetup_refreshTooltip": {
+    "description": "Camera form: tooltip of the button that searches the network again"
+  },
+  "cabinDesign_cameraSetup_searching": "Ağda kamera aranıyor…",
+  "@cabinDesign_cameraSetup_searching": {
+    "description": "Camera form: shown while searching the network for cameras"
+  },
+  "cabinDesign_cameraSetup_emptyTitle": "Ağda kamera bulunamadı",
+  "@cabinDesign_cameraSetup_emptyTitle": {
+    "description": "Camera form: no camera answered the network search"
+  },
+  "cabinDesign_cameraSetup_emptyHint": "Kameranın elektriğe ve bu bilgisayarın ağına bağlı olduğundan emin olup yeniden arayın. Kamera açıldıktan sonra ağda görünmesi 1-2 dakika sürebilir. IP adresini elle de girebilirsiniz.",
+  "@cabinDesign_cameraSetup_emptyHint": {
+    "description": "Camera form: what to check when no camera is found"
+  },
+  "cabinDesign_cameraSetup_manualEntryButton": "IP adresini elle gir",
+  "@cabinDesign_cameraSetup_manualEntryButton": {
+    "description": "Camera form: switch to typing the camera IP address manually"
+  },
+  "cabinDesign_cameraSetup_backToListButton": "Kamera listesine dön",
+  "@cabinDesign_cameraSetup_backToListButton": {
+    "description": "Camera form: return from manual IP entry to the discovered camera list"
+  },
+  "cabinDesign_cameraSetup_checkButton": "Kontrol Et",
+  "@cabinDesign_cameraSetup_checkButton": {
+    "description": "Camera form: check the manually entered address (is it a camera, is it activated)"
+  },
+  "cabinDesign_cameraSetup_selectCameraHint": "Listeden bir kamera seçin ya da IP adresini girip kontrol edin.",
+  "@cabinDesign_cameraSetup_selectCameraHint": {
+    "description": "Camera form: hint until a camera is selected or checked"
+  },
+  "cabinDesign_cameraSetup_statusNew": "Yeni",
+  "@cabinDesign_cameraSetup_statusNew": {
+    "description": "Camera form: badge for a factory-new (not activated) camera"
+  },
+  "cabinDesign_cameraSetup_statusReady": "Etkin",
+  "@cabinDesign_cameraSetup_statusReady": {
+    "description": "Camera form: badge for an already activated camera"
+  },
+  "cabinDesign_cameraSetup_statusDefinedAs": "Tanımlı: {name}",
+  "@cabinDesign_cameraSetup_statusDefinedAs": {
+    "description": "Camera form: badge for a camera already defined at this station",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_statusOtherNetwork": "Farklı ağ",
+  "@cabinDesign_cameraSetup_statusOtherNetwork": {
+    "description": "Camera form: badge for a camera on a different subnet than this computer"
+  },
+  "cabinDesign_cameraSetup_differentSubnetError": "Kamera ({ip}) bu bilgisayardan farklı bir ağda. Kamerayı bilgisayarın kamera için ayrılmış ağ kartına bağlayın ya da bilgisayara aynı ağdan bir adres verin.",
+  "@cabinDesign_cameraSetup_differentSubnetError": {
+    "description": "Camera form: selected camera is on a different subnet and cannot be reached",
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_duplicateIpWarning": "Bu IP adresini birden fazla cihaz kullanıyor. Aşağıdan bu kameraya farklı bir adres verin ya da kameraları tek tek bağlayın.",
+  "@cabinDesign_cameraSetup_duplicateIpWarning": {
+    "description": "Camera form: more than one device on the network uses the selected camera IP"
+  },
+  "cabinDesign_cameraSetup_newCameraInfo": "Bu kamera ilk kez kuruluyor. Belirleyeceğiniz şifre kameranın yönetici şifresi olur; kurum kayıtlarında saklayın. Kayıt için PharMed kamerada yalnızca görüntü izleyebilen ayrı bir hesap açar.",
+  "@cabinDesign_cameraSetup_newCameraInfo": {
+    "description": "Camera form: explanation for a factory-new camera (admin password is being set)"
+  },
+  "cabinDesign_cameraSetup_existingCameraInfo": "Bu kamera daha önce etkinleştirilmiş. Kameranın yönetici hesabını girin; PharMed kayıt için yalnızca izleme yetkili ayrı bir hesap açar.",
+  "@cabinDesign_cameraSetup_existingCameraInfo": {
+    "description": "Camera form: explanation for an already activated camera (admin account needed)"
+  },
+  "cabinDesign_cameraSetup_manualCameraInfo": "Bu cihaz otomatik kurulumu desteklemiyor. Kamerada görüntü izleyebilen bir hesap girin.",
+  "@cabinDesign_cameraSetup_manualCameraInfo": {
+    "description": "Camera form: device does not support automatic setup; enter a viewing account"
+  },
+  "cabinDesign_cameraSetup_adminPasswordLabel": "Yönetici şifresi",
+  "@cabinDesign_cameraSetup_adminPasswordLabel": {
+    "description": "Camera form: new administrator password field for a factory-new camera"
+  },
+  "cabinDesign_cameraSetup_adminPasswordConfirmLabel": "Şifre (tekrar)",
+  "@cabinDesign_cameraSetup_adminPasswordConfirmLabel": {
+    "description": "Camera form: repeat of the new administrator password"
+  },
+  "cabinDesign_cameraSetup_adminUsernameLabel": "Yönetici kullanıcı adı",
+  "@cabinDesign_cameraSetup_adminUsernameLabel": {
+    "description": "Camera form: administrator username field for an activated camera"
+  },
+  "cabinDesign_cameraSetup_ruleLength": "8-16 karakter",
+  "@cabinDesign_cameraSetup_ruleLength": {
+    "description": "Camera password rule: length"
+  },
+  "cabinDesign_cameraSetup_ruleVariety": "Rakam, küçük harf, büyük harf, sembolden en az ikisi",
+  "@cabinDesign_cameraSetup_ruleVariety": {
+    "description": "Camera password rule: character variety"
+  },
+  "cabinDesign_cameraSetup_ruleCharacters": "Boşluk ve Türkçe karakter yok",
+  "@cabinDesign_cameraSetup_ruleCharacters": {
+    "description": "Camera password rule: ASCII only, no spaces"
+  },
+  "cabinDesign_cameraSetup_ruleNoUsername": "\"admin\" içermez",
+  "@cabinDesign_cameraSetup_ruleNoUsername": {
+    "description": "Camera password rule: must not contain the username admin"
+  },
+  "cabinDesign_cameraSetup_ruleMatch": "Şifreler aynı",
+  "@cabinDesign_cameraSetup_ruleMatch": {
+    "description": "Camera password rule: both entries match"
+  },
+  "cabinDesign_cameraSetup_changeIpLabel": "IP adresini değiştir",
+  "@cabinDesign_cameraSetup_changeIpLabel": {
+    "description": "Camera form: toggle to give the camera a new IP address"
+  },
+  "cabinDesign_cameraSetup_changeIpHint": "Kameraya bu ağda sabit bir adres verilir; kamera yeniden başlar (yaklaşık 1 dakika).",
+  "@cabinDesign_cameraSetup_changeIpHint": {
+    "description": "Camera form: explanation under the change IP toggle"
+  },
+  "cabinDesign_cameraSetup_defaultIpWarning": "Kamera fabrika adresinde ({ip}). Başka kamera da eklenecekse bu kameraya farklı bir adres verin.",
+  "@cabinDesign_cameraSetup_defaultIpWarning": {
+    "description": "Camera form: camera still uses the factory default IP address",
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_currentIpLabel": "Şu anki IP",
+  "@cabinDesign_cameraSetup_currentIpLabel": {
+    "description": "Camera form: current camera IP (read-only) next to the new IP field"
+  },
+  "cabinDesign_cameraSetup_newIpLabel": "Yeni IP adresi",
+  "@cabinDesign_cameraSetup_newIpLabel": {
+    "description": "Camera form: new IP address field"
+  },
+  "cabinDesign_cameraSetup_advancedTitle": "Gelişmiş",
+  "@cabinDesign_cameraSetup_advancedTitle": {
+    "description": "Camera form: expander for RTSP port and stream selection"
+  },
+  "cabinDesign_cameraSetup_connectionSummary": "Kayıt hesabı: {username}",
+  "@cabinDesign_cameraSetup_connectionSummary": {
+    "description": "Camera form (edit): account the camera records with",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_reconfigureButton": "Bağlantıyı Yeniden Kur",
+  "@cabinDesign_cameraSetup_reconfigureButton": {
+    "description": "Camera form (edit): start the connection setup again"
+  },
+  "cabinDesign_cameraSetup_reconfigureHint": "Kamera değiştiyse, şifresi değiştiyse ya da fabrika ayarlarına döndürüldüyse.",
+  "@cabinDesign_cameraSetup_reconfigureHint": {
+    "description": "Camera form (edit): when to use reconfigure"
+  },
+  "cabinDesign_cameraSetup_cancelReconfigureButton": "Vazgeç",
+  "@cabinDesign_cameraSetup_cancelReconfigureButton": {
+    "description": "Camera form (edit): leave reconfigure without changes"
+  },
+  "cabinDesign_cameraSetup_setupButton": "Kur ve Kaydet",
+  "@cabinDesign_cameraSetup_setupButton": {
+    "description": "Camera form: main button that sets up the camera and saves it"
+  },
+  "cabinDesign_cameraSetup_stepCheck": "Kamera kontrol ediliyor",
+  "@cabinDesign_cameraSetup_stepCheck": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepActivate": "Kamera etkinleştiriliyor",
+  "@cabinDesign_cameraSetup_stepActivate": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepAccount": "Kayıt hesabı hazırlanıyor",
+  "@cabinDesign_cameraSetup_stepAccount": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepChangeIp": "IP adresi değiştiriliyor, kamera yeniden başlıyor",
+  "@cabinDesign_cameraSetup_stepChangeIp": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepVerify": "Görüntü doğrulanıyor",
+  "@cabinDesign_cameraSetup_stepVerify": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepSave": "Kaydediliyor",
+  "@cabinDesign_cameraSetup_stepSave": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_discoveryFailedError": "Ağda arama yapılamadı. SADP aracı açıksa kapatıp tekrar deneyin ya da IP adresini elle girin.",
+  "@cabinDesign_cameraSetup_discoveryFailedError": {
+    "description": "Camera setup error: network search could not run"
+  },
+  "cabinDesign_cameraSetup_unreachableError": "Kameraya ulaşılamadı. Kameranın açık ve bu bilgisayarla aynı ağda olduğundan emin olun.",
+  "@cabinDesign_cameraSetup_unreachableError": {
+    "description": "Camera setup error: camera does not answer"
+  },
+  "cabinDesign_cameraSetup_notSupportedError": "Bu cihaz otomatik kurulumu desteklemiyor.",
+  "@cabinDesign_cameraSetup_notSupportedError": {
+    "description": "Camera setup error: device does not support automatic setup"
+  },
+  "cabinDesign_cameraSetup_alreadyActivatedError": "Kamera zaten etkinleştirilmiş. Yönetici kullanıcı adını ve şifresini girin.",
+  "@cabinDesign_cameraSetup_alreadyActivatedError": {
+    "description": "Camera setup error: camera was activated meanwhile; admin account must be entered"
+  },
+  "cabinDesign_cameraSetup_notActivatedError": "Kamera etkin değil (fabrika ayarlarına döndürülmüş olabilir). Yeni bir yönetici şifresi belirleyin.",
+  "@cabinDesign_cameraSetup_notActivatedError": {
+    "description": "Camera setup error: camera was reset meanwhile; a new admin password must be set"
+  },
+  "cabinDesign_cameraSetup_passwordRejectedError": "Kamera bu şifreyi kabul etmedi. Daha güçlü bir şifre belirleyin.",
+  "@cabinDesign_cameraSetup_passwordRejectedError": {
+    "description": "Camera setup error: camera rejected the password as weak"
+  },
+  "cabinDesign_cameraSetup_authFailedError": "Kamera yönetici kullanıcı adını veya şifresini kabul etmedi.",
+  "@cabinDesign_cameraSetup_authFailedError": {
+    "description": "Camera setup error: wrong administrator username/password or not an admin account"
+  },
+  "cabinDesign_cameraSetup_accountLockedError": "Çok sayıda hatalı deneme nedeniyle kamera girişleri geçici olarak kilitlendi. Birkaç dakika bekleyip tekrar deneyin.",
+  "@cabinDesign_cameraSetup_accountLockedError": {
+    "description": "Camera setup error: too many failed logins, camera temporarily locked"
+  },
+  "cabinDesign_cameraSetup_ipInUseError": "{ip} adresini ağda başka bir cihaz kullanıyor. Farklı bir adres seçin.",
+  "@cabinDesign_cameraSetup_ipInUseError": {
+    "description": "Camera setup error: new IP already used by another device",
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_ipChangeTimeoutError": "Kamera {ip} adresinde cevap vermedi. Yeniden başlamasının bitmesini bekleyip yeniden arayın.",
+  "@cabinDesign_cameraSetup_ipChangeTimeoutError": {
+    "description": "Camera setup error: camera did not come back at the new IP",
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_unexpectedError": "Kamera beklenmeyen bir cevap verdi. Tekrar deneyin; sorun sürerse kamerayı fabrika ayarlarına döndürün.",
+  "@cabinDesign_cameraSetup_unexpectedError": {
+    "description": "Camera setup error: unexpected response"
+  },
+  "cabinDesign_cameraSetup_invalidIpError": "Geçerli bir IP adresi girin.",
+  "@cabinDesign_cameraSetup_invalidIpError": {
+    "description": "Camera setup validation: new IP is not a valid IPv4 address"
+  },
+  "cabinDesign_cameraSetup_ipNotInSubnetError": "Yeni adres kamerayla aynı ağda olmalı.",
+  "@cabinDesign_cameraSetup_ipNotInSubnetError": {
+    "description": "Camera setup validation: new IP must stay in the camera network"
+  },
+  "cabinDesign_cameraSetup_ipTakenByCameraError": "Bu adresi \"{name}\" kamerası kullanıyor.",
+  "@cabinDesign_cameraSetup_ipTakenByCameraError": {
+    "description": "Camera setup validation: new IP already used by another defined camera",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_reconfigureRequiredError": "Kameranın bağlantı bilgileri bu bilgisayarda yok. \"Bağlantıyı Yeniden Kur\" ile kurun.",
+  "@cabinDesign_cameraSetup_reconfigureRequiredError": {
+    "description": "Camera form (edit): no stored password for this camera; reconfigure needed"
+  },
   "common_closeButton": "Kapat",
   "settingsView_fingerprintNav": "Parmak İzi",
   "@settingsView_fingerprintNav": {
