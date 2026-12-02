@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, LEVELS, type Level, type LogEntry, type LogQuery } from '../api';
 import { StackedBars } from '../components/charts';
 import { PageHead } from '../components/Layout';
+import { ExportDialog } from '../components/ExportDialog';
 import { LogDetail } from '../components/LogDetail';
 import { LogTable } from '../components/LogTable';
 import { Empty, ErrorBox, Loading, levelLabel } from '../components/ui';
@@ -87,13 +88,7 @@ export function Logs({ route }: { route: Route }) {
     }
   }
 
-  async function exportAs(format: 'ndjson' | 'csv') {
-    const { url, filename } = await api.exportUrl(query, format);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-  }
+  const [exporting, setExporting] = useState(false);
 
   const set = (patch: Record<string, string | undefined | string[]>) => updateParams(route, { ...patch, sel: undefined });
   const levels = list(p, 'level');
@@ -108,14 +103,11 @@ export function Logs({ route }: { route: Route }) {
             <input type="checkbox" checked={live} onChange={(e) => updateParams(route, { live: e.target.checked ? '1' : undefined })} />
             <span>Canlı izle</span>
           </label>
-          <div className="menu">
-            <button className="btn">Dışa aktar</button>
-            <div className="menu-list">
-              <button onClick={() => exportAs('csv')}>CSV (Excel)</button>
-              <button onClick={() => exportAs('ndjson')}>NDJSON (ham kayıt)</button>
-            </div>
-          </div>
+          <button className="btn" onClick={() => setExporting(true)}>
+            Dışa aktar
+          </button>
         </PageHead>
+        {exporting && <ExportDialog query={query} onClose={() => setExporting(false)} />}
 
         <div className="filters">
           <form

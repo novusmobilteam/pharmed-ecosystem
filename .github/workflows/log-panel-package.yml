@@ -58,8 +58,8 @@ jobs:
         run: |
           base="https://github.com/caddyserver/caddy/releases/download/v${CADDY_VERSION}"
           zip="caddy_${CADDY_VERSION}_windows_amd64.zip"
-          curl -fsSL --retry 3 -o "$zip" "$base/$zip"
-          curl -fsSL --retry 3 -o sums.txt "$base/caddy_${CADDY_VERSION}_checksums.txt"
+          curl -fsSL --retry 5 --retry-all-errors -o "$zip" "$base/$zip"
+          curl -fsSL --retry 5 --retry-all-errors -o sums.txt "$base/caddy_${CADDY_VERSION}_checksums.txt"
           grep " ${zip}$" sums.txt | sha512sum -c -
           unzip -o -q "$zip" caddy.exe LICENSE -d caddy
 

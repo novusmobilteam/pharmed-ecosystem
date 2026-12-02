@@ -1553,3 +1553,110 @@ pre {
 .server-link code {
   overflow-wrap: anywhere;
 }
+
+/* ── Dışa aktarma penceresi ───────────────────────────────── */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(21, 33, 43, 0.32);
+}
+.dialog {
+  display: grid;
+  gap: 14px;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgba(21, 33, 43, 0.18);
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dialog-head h2 {
+  margin: 0;
+  font-family: var(--head);
+  font-size: 16px;
+}
+.dialog p {
+  margin: 0;
+}
+.dialog .toggle {
+  align-items: flex-start;
+  font-weight: 400;
+}
+.dialog .toggle.is-disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dialog-foot .muted {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+}
+.export-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.field .export-count input {
+  width: 110px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+}
+.export-warn {
+  color: var(--err);
+}
+.export-formats {
+  display: grid;
+  gap: 6px;
+}
+.export-format {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  color: var(--ink);
+}
+.export-format.is-on {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+.field .export-format input {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--teal);
+}
+.export-done {
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--ok-soft);
+  color: var(--ok);
+}

@@ -72,10 +72,19 @@ Backend'de gruplama ve istatistik servisi henüz yok. **Sorunlar, genel bakış 
 | --- | --- |
 | Genel bakış | Seçili aralıkta hata/uyarı grafiği, en sık açık sorunlar, kural redleri, en çok hata veren ve en yavaş istekler |
 | Sorunlar | Aynı `fingerprint`'e sahip hataların grupları; durum (açık / çözüldü / yok sayıldı), "geri döndü" uyarısı, teşhis kartı, sürüm/kiosk/kullanıcı/ekran dağılımı |
-| Loglar | Zaman, seviye, istasyon, kiosk, kullanıcı, kural, sürüm, işlem ve metin filtreleri; histogram; canlı izleme; CSV/NDJSON dışa aktarım. Filtreler URL'de durur — bağlantı paylaşılabilir |
+| Loglar | Zaman, seviye, istasyon, kiosk, kullanıcı, kural, sürüm, işlem ve metin filtreleri; histogram; canlı izleme; dışa aktarım (aşağıda). Filtreler URL'de durur — bağlantı paylaşılabilir |
 | Kayıt detayı | Teşhis kartı, bağlam (iç içe JSON açılır), oturum, önceki adımlar, stack trace, ilgili sunucu hatası; isteğin izi, kioskta öncesi/sonrası, sorun grubu bağlantıları |
 | Kiosklar | Sürüm, son kayıt, 24 saatlik hata/uyarı sayıları |
 | Sunucu hataları | Backend'de yakalanmamış hatalar: istek, hata tipi, maskelenmiş parametreler, stack trace; aynı işlemin kiosk kayıtlarına bağlantı |
+
+
+### Dışa aktarım
+
+Loglar → **Dışa aktar**: ekrandaki filtre ve zaman aralığına uyan en yeni **N kayıt** (en yeniden eskiye) indirilir.
+
+- **Biçim:** JSON (varsayılan; üstte `exportedAt`, `server`, `filters`, `count`, altta `logs` dizisi), CSV (Excel) ya da NDJSON.
+- **Ayrıntılar dahil** (JSON/NDJSON, varsayılan açık): backend listede `context`, oturum, hata, stack ve breadcrumbs döndürmediği için her kaydın ayrıntısı ayrıca alınır (`GET /api/FrontendLog/{id}`, 6 eşzamanlı istek). Hata incelemesi için gereklidir; en çok 5.000 kayıt. Ayrıntısız en çok 50.000 kayıt.
+- İlerleme gösterilir, iptal edilebilir; hata olursa pencerede yazar. Dosya adı: `pharmed-logs-<YYYYMMDD-HHMM>-<kayıt sayısı>.<biçim>`.
 
 ## Yapı
 

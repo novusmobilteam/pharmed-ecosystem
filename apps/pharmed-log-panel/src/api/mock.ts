@@ -7,6 +7,8 @@
 import { bucketize, buildGroup, exportFile, facetsOf, listGroupsOf, matches, slowOf, StatusStore, topOf, type Labels } from './engine';
 import { fingerprintOf } from './fingerprint';
 import type {
+  ExportFormat,
+  ExportOptions,
   Bucket,
   Capabilities,
   Device,
@@ -24,6 +26,7 @@ import type {
   TopDimension,
   TopItem,
 } from './types';
+import { EXPORT_DETAILED_MAX, EXPORT_MAX } from './types';
 
 // ── Sabit dünya ──────────────────────────────────────────────────────────
 
@@ -880,8 +883,12 @@ export class MockLogApi implements LogApi {
     );
   }
 
-  async exportUrl(q: LogQuery, format: 'ndjson' | 'csv') {
-    return exportFile(this.entries.filter((e) => matches(e, q)).slice(0, 50_000), format);
+  async exportUrl(q: LogQuery, format: ExportFormat, opts: ExportOptions) {
+    const limit = Math.max(1, Math.min(opts.limit, opts.details ? EXPORT_DETAILED_MAX : EXPORT_MAX));
+    const rows = this.entries.filter((e) => matches(e, q)).slice(0, limit);
+    opts.onProgress?.({ phase: 'list', done: rows.length, total: limit });
+    await delay(null);
+    return exportFile(rows, format, opts.meta);
   }
 
   async listServerErrors(q: ServerErrorQuery): Promise<Page<ServerError>> {
