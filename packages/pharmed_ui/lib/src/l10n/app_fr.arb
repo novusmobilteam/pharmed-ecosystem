@@ -2736,6 +2736,8 @@
   "@appException_custom": {},
   "appException_cameraRecording": "L'enregistrement de la caméra n'a pas pu être effectué.", 
   "@appException_cameraRecording": {},
+  "appException_cameraSetup": "La configuration de la caméra n'a pas pu être terminée.",
+  "@appException_cameraSetup": {},
   "appException_fingerprint": "L'empreinte digitale n'a pas pu être lue.",
   "@appException_fingerprint": {},
   "appException_printer": "Le reçu n'a pas pu être imprimé.",
@@ -5383,6 +5385,178 @@
   "cabinDesign_camera_noCabinSelectedError": "Sélectionnez au moins une cabine.",
   "cabinDesign_camera_cabinAlreadyAssignedError": "Certaines cabines sélectionnées sont déjà attribuées à la caméra « {name} ».",
   "cabinDesign_camera_saveFailedError": "La caméra n'a pas pu être enregistrée.",
+  "cabinDesign_cameraSetup_defaultName": "Caméra {index}",
+  "@cabinDesign_cameraSetup_defaultName": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_cameraSection": "Caméra",
+  "@cabinDesign_cameraSetup_cameraSection": {},
+  "cabinDesign_cameraSetup_credentialsSection": "Mot de passe de la caméra",
+  "@cabinDesign_cameraSetup_credentialsSection": {},
+  "cabinDesign_cameraSetup_recordingSection": "Paramètres d'enregistrement",
+  "@cabinDesign_cameraSetup_recordingSection": {},
+  "cabinDesign_cameraSetup_discoveredTitle": "Caméras sur le réseau",
+  "@cabinDesign_cameraSetup_discoveredTitle": {},
+  "cabinDesign_cameraSetup_refreshTooltip": "Rechercher à nouveau",
+  "@cabinDesign_cameraSetup_refreshTooltip": {},
+  "cabinDesign_cameraSetup_searching": "Recherche de caméras sur le réseau…",
+  "@cabinDesign_cameraSetup_searching": {},
+  "cabinDesign_cameraSetup_emptyTitle": "Aucune caméra trouvée sur le réseau",
+  "@cabinDesign_cameraSetup_emptyTitle": {},
+  "cabinDesign_cameraSetup_emptyHint": "Vérifiez que la caméra est alimentée et reliée au réseau de cet ordinateur, puis relancez la recherche. Une caméra peut mettre 1 à 2 minutes à apparaître après sa mise sous tension. Vous pouvez aussi saisir son adresse IP.",
+  "@cabinDesign_cameraSetup_emptyHint": {},
+  "cabinDesign_cameraSetup_manualEntryButton": "Saisir l'adresse IP",
+  "@cabinDesign_cameraSetup_manualEntryButton": {},
+  "cabinDesign_cameraSetup_backToListButton": "Retour à la liste des caméras",
+  "@cabinDesign_cameraSetup_backToListButton": {},
+  "cabinDesign_cameraSetup_checkButton": "Vérifier",
+  "@cabinDesign_cameraSetup_checkButton": {},
+  "cabinDesign_cameraSetup_selectCameraHint": "Sélectionnez une caméra dans la liste, ou saisissez son adresse IP et vérifiez-la.",
+  "@cabinDesign_cameraSetup_selectCameraHint": {},
+  "cabinDesign_cameraSetup_statusNew": "Nouvelle",
+  "@cabinDesign_cameraSetup_statusNew": {},
+  "cabinDesign_cameraSetup_statusReady": "Activée",
+  "@cabinDesign_cameraSetup_statusReady": {},
+  "cabinDesign_cameraSetup_statusDefinedAs": "Définie : {name}",
+  "@cabinDesign_cameraSetup_statusDefinedAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_statusOtherNetwork": "Autre réseau",
+  "@cabinDesign_cameraSetup_statusOtherNetwork": {},
+  "cabinDesign_cameraSetup_differentSubnetError": "La caméra ({ip}) est sur un autre réseau que cet ordinateur. Branchez-la sur la carte réseau réservée à la caméra, ou donnez à cet ordinateur une adresse du même réseau.",
+  "@cabinDesign_cameraSetup_differentSubnetError": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_duplicateIpWarning": "Plusieurs appareils utilisent cette adresse IP. Attribuez une autre adresse à cette caméra ci-dessous, ou branchez les caméras une par une.",
+  "@cabinDesign_cameraSetup_duplicateIpWarning": {},
+  "cabinDesign_cameraSetup_newCameraInfo": "Cette caméra est configurée pour la première fois. Le mot de passe choisi devient celui de l'administrateur de la caméra ; conservez-le dans les registres de l'établissement. Pour l'enregistrement, PharMed crée sur la caméra un compte distinct limité au visionnage.",
+  "@cabinDesign_cameraSetup_newCameraInfo": {},
+  "cabinDesign_cameraSetup_existingCameraInfo": "Cette caméra a déjà été activée. Saisissez son compte administrateur ; PharMed créera un compte distinct en lecture seule pour l'enregistrement.",
+  "@cabinDesign_cameraSetup_existingCameraInfo": {},
+  "cabinDesign_cameraSetup_manualCameraInfo": "Cet appareil ne prend pas en charge la configuration automatique. Saisissez un compte de la caméra autorisé à voir la vidéo.",
+  "@cabinDesign_cameraSetup_manualCameraInfo": {},
+  "cabinDesign_cameraSetup_adminPasswordLabel": "Mot de passe administrateur",
+  "@cabinDesign_cameraSetup_adminPasswordLabel": {},
+  "cabinDesign_cameraSetup_adminPasswordConfirmLabel": "Mot de passe (confirmation)",
+  "@cabinDesign_cameraSetup_adminPasswordConfirmLabel": {},
+  "cabinDesign_cameraSetup_adminUsernameLabel": "Nom d'utilisateur administrateur",
+  "@cabinDesign_cameraSetup_adminUsernameLabel": {},
+  "cabinDesign_cameraSetup_ruleLength": "8 à 16 caractères",
+  "@cabinDesign_cameraSetup_ruleLength": {},
+  "cabinDesign_cameraSetup_ruleVariety": "Au moins deux parmi : chiffres, minuscules, majuscules, symboles",
+  "@cabinDesign_cameraSetup_ruleVariety": {},
+  "cabinDesign_cameraSetup_ruleCharacters": "Pas d'espaces ni de lettres accentuées",
+  "@cabinDesign_cameraSetup_ruleCharacters": {},
+  "cabinDesign_cameraSetup_ruleNoUsername": "Ne contient pas « admin »",
+  "@cabinDesign_cameraSetup_ruleNoUsername": {},
+  "cabinDesign_cameraSetup_ruleMatch": "Les mots de passe correspondent",
+  "@cabinDesign_cameraSetup_ruleMatch": {},
+  "cabinDesign_cameraSetup_changeIpLabel": "Changer l'adresse IP",
+  "@cabinDesign_cameraSetup_changeIpLabel": {},
+  "cabinDesign_cameraSetup_changeIpHint": "La caméra reçoit une adresse fixe sur ce réseau et redémarre (environ 1 minute).",
+  "@cabinDesign_cameraSetup_changeIpHint": {},
+  "cabinDesign_cameraSetup_defaultIpWarning": "La caméra est à son adresse d'usine ({ip}). Si une autre caméra doit être ajoutée, attribuez-lui une autre adresse.",
+  "@cabinDesign_cameraSetup_defaultIpWarning": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_currentIpLabel": "IP actuelle",
+  "@cabinDesign_cameraSetup_currentIpLabel": {},
+  "cabinDesign_cameraSetup_newIpLabel": "Nouvelle adresse IP",
+  "@cabinDesign_cameraSetup_newIpLabel": {},
+  "cabinDesign_cameraSetup_advancedTitle": "Avancé",
+  "@cabinDesign_cameraSetup_advancedTitle": {},
+  "cabinDesign_cameraSetup_connectionSummary": "Compte d'enregistrement : {username}",
+  "@cabinDesign_cameraSetup_connectionSummary": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_reconfigureButton": "Reconfigurer la connexion",
+  "@cabinDesign_cameraSetup_reconfigureButton": {},
+  "cabinDesign_cameraSetup_reconfigureHint": "Si la caméra a été remplacée, son mot de passe modifié ou si elle a été réinitialisée.",
+  "@cabinDesign_cameraSetup_reconfigureHint": {},
+  "cabinDesign_cameraSetup_cancelReconfigureButton": "Annuler",
+  "@cabinDesign_cameraSetup_cancelReconfigureButton": {},
+  "cabinDesign_cameraSetup_setupButton": "Configurer et enregistrer",
+  "@cabinDesign_cameraSetup_setupButton": {},
+  "cabinDesign_cameraSetup_stepCheck": "Vérification de la caméra",
+  "@cabinDesign_cameraSetup_stepCheck": {},
+  "cabinDesign_cameraSetup_stepActivate": "Activation de la caméra",
+  "@cabinDesign_cameraSetup_stepActivate": {},
+  "cabinDesign_cameraSetup_stepAccount": "Préparation du compte d'enregistrement",
+  "@cabinDesign_cameraSetup_stepAccount": {},
+  "cabinDesign_cameraSetup_stepChangeIp": "Changement d'adresse IP et redémarrage",
+  "@cabinDesign_cameraSetup_stepChangeIp": {},
+  "cabinDesign_cameraSetup_stepVerify": "Vérification de l'image",
+  "@cabinDesign_cameraSetup_stepVerify": {},
+  "cabinDesign_cameraSetup_stepSave": "Enregistrement",
+  "@cabinDesign_cameraSetup_stepSave": {},
+  "cabinDesign_cameraSetup_discoveryFailedError": "La recherche réseau a échoué. Si l'outil SADP est ouvert, fermez-le et réessayez, ou saisissez l'adresse IP.",
+  "@cabinDesign_cameraSetup_discoveryFailedError": {},
+  "cabinDesign_cameraSetup_unreachableError": "La caméra est injoignable. Vérifiez qu'elle est alimentée et sur le même réseau que cet ordinateur.",
+  "@cabinDesign_cameraSetup_unreachableError": {},
+  "cabinDesign_cameraSetup_notSupportedError": "Cet appareil ne prend pas en charge la configuration automatique.",
+  "@cabinDesign_cameraSetup_notSupportedError": {},
+  "cabinDesign_cameraSetup_alreadyActivatedError": "La caméra est déjà activée. Saisissez le nom d'utilisateur et le mot de passe administrateur.",
+  "@cabinDesign_cameraSetup_alreadyActivatedError": {},
+  "cabinDesign_cameraSetup_notActivatedError": "La caméra n'est pas activée (elle a peut-être été réinitialisée). Définissez un nouveau mot de passe administrateur.",
+  "@cabinDesign_cameraSetup_notActivatedError": {},
+  "cabinDesign_cameraSetup_passwordRejectedError": "La caméra a refusé ce mot de passe. Choisissez-en un plus robuste.",
+  "@cabinDesign_cameraSetup_passwordRejectedError": {},
+  "cabinDesign_cameraSetup_authFailedError": "La caméra n'a pas accepté le nom d'utilisateur ou le mot de passe administrateur.",
+  "@cabinDesign_cameraSetup_authFailedError": {},
+  "cabinDesign_cameraSetup_accountLockedError": "Les connexions à la caméra sont temporairement bloquées après trop d'échecs. Patientez quelques minutes puis réessayez.",
+  "@cabinDesign_cameraSetup_accountLockedError": {},
+  "cabinDesign_cameraSetup_ipInUseError": "Un autre appareil du réseau utilise {ip}. Choisissez une autre adresse.",
+  "@cabinDesign_cameraSetup_ipInUseError": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_ipChangeTimeoutError": "La caméra ne répond pas à {ip}. Attendez la fin du redémarrage, puis relancez la recherche.",
+  "@cabinDesign_cameraSetup_ipChangeTimeoutError": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_unexpectedError": "La caméra a renvoyé une réponse inattendue. Réessayez ; si le problème persiste, réinitialisez la caméra.",
+  "@cabinDesign_cameraSetup_unexpectedError": {},
+  "cabinDesign_cameraSetup_invalidIpError": "Saisissez une adresse IP valide.",
+  "@cabinDesign_cameraSetup_invalidIpError": {},
+  "cabinDesign_cameraSetup_ipNotInSubnetError": "La nouvelle adresse doit être sur le même réseau que la caméra.",
+  "@cabinDesign_cameraSetup_ipNotInSubnetError": {},
+  "cabinDesign_cameraSetup_ipTakenByCameraError": "Cette adresse est utilisée par la caméra « {name} ».",
+  "@cabinDesign_cameraSetup_ipTakenByCameraError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_reconfigureRequiredError": "Les informations de connexion de la caméra sont absentes sur cet ordinateur. Utilisez « Reconfigurer la connexion ».",
+  "@cabinDesign_cameraSetup_reconfigureRequiredError": {},
   "common_closeButton": "Fermer",
   "settingsView_fingerprintNav": "Empreinte digitale",
   "@settingsView_fingerprintNav": {},

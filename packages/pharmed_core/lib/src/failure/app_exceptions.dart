@@ -170,6 +170,20 @@ class CameraRecordingException extends AppException {
   final List<String> diagnostics;
 }
 
+/// Kamera kurulum hatası (ağda bulma, etkinleştirme, kayıt hesabı, IP).
+/// UI, kullanıcıya gösterilecek mesajı [reason]'a göre seçer. [SWREQ-CAM-060]
+final class CameraSetupException extends AppException {
+  const CameraSetupException({required super.message, required this.reason, this.statusCode, this.subStatus, super.cause});
+
+  final CameraSetupFailureReason reason;
+
+  /// Kameranın HTTP durum kodu (varsa). Yalnızca log/teşhis için.
+  final int? statusCode;
+
+  /// ISAPI `ResponseStatus.subStatusCode` (ör. `riskPassword`). Yalnızca log/teşhis için.
+  final String? subStatus;
+}
+
 /// Parmak izi okuyucu hatası. [SWREQ-FP-001]
 /// UI, kullanıcıya gösterilecek mesajı [reason]'a göre seçer.
 final class FingerprintException extends AppException {
@@ -220,6 +234,7 @@ extension AppExceptionUiMessage on AppException {
       CustomException() => contextlessL10n().appException_custom,
       CheckException(:final message) => message,
       CameraRecordingException() => contextlessL10n().appException_cameraRecording,
+      CameraSetupException() => contextlessL10n().appException_cameraSetup,
       FingerprintException() => contextlessL10n().appException_fingerprint,
       PrinterException() => contextlessL10n().appException_printer,
     };
@@ -251,6 +266,11 @@ extension AppExceptionLogContext on AppException {
       BusinessRuleException(:final ruleCode) => {'rule': ruleCode},
       ValidationException(:final field, :final value) => {'field': ?field, 'value': ?value?.toString()},
       CacheException(:final boxName, :final key) => {'box': ?boxName, 'key': ?key},
+      CameraSetupException(:final reason, :final statusCode, :final subStatus) => {
+        'reason': reason.name,
+        'statusCode': ?statusCode,
+        'subStatus': ?subStatus,
+      },
       MalformedDataException(:final rawData) => {'rawData': ?_truncate(rawData)},
       _ => const <String, dynamic>{},
     },

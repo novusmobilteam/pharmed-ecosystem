@@ -7,3 +7,4 @@ export 'camera_device.dart';
 export 'camera_device_validator.dart';
 export 'i_camera_device_repository.dart';
 export 'i_camera_secret_store.dart';
+export 'camera_setup.dart';

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
+import 'package:pharmed_hardware/pharmed_hardware.dart' show HikvisionCameraSetupService;
 
 import '../../features/auth/auth.dart';
 import '../flavor/app_flavor.dart';
@@ -91,6 +92,11 @@ final cameraRecorderPoolProvider = Provider<CameraRecorderPool>((ref) {
     create: (config) => FfmpegOperationRecorder(config: config, ffmpegPath: ffmpegPath, outputDir: stagingDir),
   );
 });
+
+/// Kamera kurulumu (ağda bulma, etkinleştirme, kayıt hesabı, IP). [SWREQ-CAM-060]
+/// HARDWARE=mock derlemelerde de gerçektir: bilgisayarda kamerayla test edilebilir;
+/// kamera yoksa arama boş liste döner.
+final cameraSetupServiceProvider = Provider<ICameraSetupService>((ref) => HikvisionCameraSetupService());
 
 /// Kamera kaydedilirken arka planda bağlantı kontrolü (tek kare).
 final cameraTesterProvider = Provider<CameraTester>((ref) => CameraTester(ffmpegPath: resolveFfmpegPath()));

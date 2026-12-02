@@ -16,6 +16,8 @@ class CameraDevice extends Equatable {
     this.rtspPort = 554,
     this.channel = 101,
     this.enabled = true,
+    this.httpPort = 80,
+    this.macAddress,
   });
 
   /// Lokal üretilen kalıcı kimlik (dosya adlarında ve upload'da kullanılır).
@@ -32,6 +34,14 @@ class CameraDevice extends Equatable {
   /// false ise kayıt alınmaz ama tanım ve kabin atamaları korunur.
   final bool enabled;
 
+  /// Kurulum (ISAPI) portu. Kayıt RTSP ile yapılır; bu yalnızca bağlantıyı
+  /// yeniden kurarken kullanılır. [SWREQ-CAM-060]
+  final int httpPort;
+
+  /// Kurulumda ağda bulunduysa kameranın MAC adresi (kalıcı kimlik; IP
+  /// değişse de kamera tanınır). Elle girilen kamerada null.
+  final String? macAddress;
+
   bool servesAny(Set<int> cabins) => enabled && cabinIds.any(cabins.contains);
 
   CameraDevice copyWith({
@@ -42,6 +52,8 @@ class CameraDevice extends Equatable {
     int? rtspPort,
     int? channel,
     bool? enabled,
+    int? httpPort,
+    String? macAddress,
   }) => CameraDevice(
     id: id,
     name: name ?? this.name,
@@ -51,8 +63,10 @@ class CameraDevice extends Equatable {
     rtspPort: rtspPort ?? this.rtspPort,
     channel: channel ?? this.channel,
     enabled: enabled ?? this.enabled,
+    httpPort: httpPort ?? this.httpPort,
+    macAddress: macAddress ?? this.macAddress,
   );
 
   @override
-  List<Object?> get props => [id, name, host, username, cabinIds, rtspPort, channel, enabled];
+  List<Object?> get props => [id, name, host, username, cabinIds, rtspPort, channel, enabled, httpPort, macAddress];
 }

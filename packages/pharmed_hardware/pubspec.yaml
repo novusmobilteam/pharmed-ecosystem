@@ -10,9 +10,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  crypto: ^3.0.7
   ffi: ^2.2.0
   flutter_libserialport: ^0.6.0
   path: ^1.9.1
+  pointycastle: ^3.9.1
   win32: ^5.15.0
   pharmed_core:
     path: ../pharmed_core

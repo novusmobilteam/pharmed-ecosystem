@@ -4219,6 +4219,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appException_cameraRecording => 'Kamera kaydı yapılamadı.';
 
   @override
+  String get appException_cameraSetup => 'Kamera kurulumu tamamlanamadı.';
+
+  @override
   String get appException_fingerprint => 'Parmak izi okunamadı.';
 
   @override
@@ -8911,6 +8914,208 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cabinDesign_camera_saveFailedError => 'Kamera kaydedilemedi.';
+
+  @override
+  String cabinDesign_cameraSetup_defaultName(int index) {
+    return 'Kamera ${index}';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_cameraSection => 'Kamera';
+
+  @override
+  String get cabinDesign_cameraSetup_credentialsSection => 'Kamera Şifresi';
+
+  @override
+  String get cabinDesign_cameraSetup_recordingSection => 'Kayıt Ayarları';
+
+  @override
+  String get cabinDesign_cameraSetup_discoveredTitle => 'Ağdaki kameralar';
+
+  @override
+  String get cabinDesign_cameraSetup_refreshTooltip => 'Yeniden ara';
+
+  @override
+  String get cabinDesign_cameraSetup_searching => 'Ağda kamera aranıyor…';
+
+  @override
+  String get cabinDesign_cameraSetup_emptyTitle => 'Ağda kamera bulunamadı';
+
+  @override
+  String get cabinDesign_cameraSetup_emptyHint => 'Kameranın elektriğe ve bu bilgisayarın ağına bağlı olduğundan emin olup yeniden arayın. Kamera açıldıktan sonra ağda görünmesi 1-2 dakika sürebilir. IP adresini elle de girebilirsiniz.';
+
+  @override
+  String get cabinDesign_cameraSetup_manualEntryButton => 'IP adresini elle gir';
+
+  @override
+  String get cabinDesign_cameraSetup_backToListButton => 'Kamera listesine dön';
+
+  @override
+  String get cabinDesign_cameraSetup_checkButton => 'Kontrol Et';
+
+  @override
+  String get cabinDesign_cameraSetup_selectCameraHint => 'Listeden bir kamera seçin ya da IP adresini girip kontrol edin.';
+
+  @override
+  String get cabinDesign_cameraSetup_statusNew => 'Yeni';
+
+  @override
+  String get cabinDesign_cameraSetup_statusReady => 'Etkin';
+
+  @override
+  String cabinDesign_cameraSetup_statusDefinedAs(String name) {
+    return 'Tanımlı: ${name}';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_statusOtherNetwork => 'Farklı ağ';
+
+  @override
+  String cabinDesign_cameraSetup_differentSubnetError(String ip) {
+    return 'Kamera (${ip}) bu bilgisayardan farklı bir ağda. Kamerayı bilgisayarın kamera için ayrılmış ağ kartına bağlayın ya da bilgisayara aynı ağdan bir adres verin.';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_duplicateIpWarning => 'Bu IP adresini birden fazla cihaz kullanıyor. Aşağıdan bu kameraya farklı bir adres verin ya da kameraları tek tek bağlayın.';
+
+  @override
+  String get cabinDesign_cameraSetup_newCameraInfo => 'Bu kamera ilk kez kuruluyor. Belirleyeceğiniz şifre kameranın yönetici şifresi olur; kurum kayıtlarında saklayın. Kayıt için PharMed kamerada yalnızca görüntü izleyebilen ayrı bir hesap açar.';
+
+  @override
+  String get cabinDesign_cameraSetup_existingCameraInfo => 'Bu kamera daha önce etkinleştirilmiş. Kameranın yönetici hesabını girin; PharMed kayıt için yalnızca izleme yetkili ayrı bir hesap açar.';
+
+  @override
+  String get cabinDesign_cameraSetup_manualCameraInfo => 'Bu cihaz otomatik kurulumu desteklemiyor. Kamerada görüntü izleyebilen bir hesap girin.';
+
+  @override
+  String get cabinDesign_cameraSetup_adminPasswordLabel => 'Yönetici şifresi';
+
+  @override
+  String get cabinDesign_cameraSetup_adminPasswordConfirmLabel => 'Şifre (tekrar)';
+
+  @override
+  String get cabinDesign_cameraSetup_adminUsernameLabel => 'Yönetici kullanıcı adı';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleLength => '8-16 karakter';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleVariety => 'Rakam, küçük harf, büyük harf, sembolden en az ikisi';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleCharacters => 'Boşluk ve Türkçe karakter yok';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleNoUsername => '"admin" içermez';
+
+  @override
+  String get cabinDesign_cameraSetup_ruleMatch => 'Şifreler aynı';
+
+  @override
+  String get cabinDesign_cameraSetup_changeIpLabel => 'IP adresini değiştir';
+
+  @override
+  String get cabinDesign_cameraSetup_changeIpHint => 'Kameraya bu ağda sabit bir adres verilir; kamera yeniden başlar (yaklaşık 1 dakika).';
+
+  @override
+  String cabinDesign_cameraSetup_defaultIpWarning(String ip) {
+    return 'Kamera fabrika adresinde (${ip}). Başka kamera da eklenecekse bu kameraya farklı bir adres verin.';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_currentIpLabel => 'Şu anki IP';
+
+  @override
+  String get cabinDesign_cameraSetup_newIpLabel => 'Yeni IP adresi';
+
+  @override
+  String get cabinDesign_cameraSetup_advancedTitle => 'Gelişmiş';
+
+  @override
+  String cabinDesign_cameraSetup_connectionSummary(String username) {
+    return 'Kayıt hesabı: ${username}';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_reconfigureButton => 'Bağlantıyı Yeniden Kur';
+
+  @override
+  String get cabinDesign_cameraSetup_reconfigureHint => 'Kamera değiştiyse, şifresi değiştiyse ya da fabrika ayarlarına döndürüldüyse.';
+
+  @override
+  String get cabinDesign_cameraSetup_cancelReconfigureButton => 'Vazgeç';
+
+  @override
+  String get cabinDesign_cameraSetup_setupButton => 'Kur ve Kaydet';
+
+  @override
+  String get cabinDesign_cameraSetup_stepCheck => 'Kamera kontrol ediliyor';
+
+  @override
+  String get cabinDesign_cameraSetup_stepActivate => 'Kamera etkinleştiriliyor';
+
+  @override
+  String get cabinDesign_cameraSetup_stepAccount => 'Kayıt hesabı hazırlanıyor';
+
+  @override
+  String get cabinDesign_cameraSetup_stepChangeIp => 'IP adresi değiştiriliyor, kamera yeniden başlıyor';
+
+  @override
+  String get cabinDesign_cameraSetup_stepVerify => 'Görüntü doğrulanıyor';
+
+  @override
+  String get cabinDesign_cameraSetup_stepSave => 'Kaydediliyor';
+
+  @override
+  String get cabinDesign_cameraSetup_discoveryFailedError => 'Ağda arama yapılamadı. SADP aracı açıksa kapatıp tekrar deneyin ya da IP adresini elle girin.';
+
+  @override
+  String get cabinDesign_cameraSetup_unreachableError => 'Kameraya ulaşılamadı. Kameranın açık ve bu bilgisayarla aynı ağda olduğundan emin olun.';
+
+  @override
+  String get cabinDesign_cameraSetup_notSupportedError => 'Bu cihaz otomatik kurulumu desteklemiyor.';
+
+  @override
+  String get cabinDesign_cameraSetup_alreadyActivatedError => 'Kamera zaten etkinleştirilmiş. Yönetici kullanıcı adını ve şifresini girin.';
+
+  @override
+  String get cabinDesign_cameraSetup_notActivatedError => 'Kamera etkin değil (fabrika ayarlarına döndürülmüş olabilir). Yeni bir yönetici şifresi belirleyin.';
+
+  @override
+  String get cabinDesign_cameraSetup_passwordRejectedError => 'Kamera bu şifreyi kabul etmedi. Daha güçlü bir şifre belirleyin.';
+
+  @override
+  String get cabinDesign_cameraSetup_authFailedError => 'Kamera yönetici kullanıcı adını veya şifresini kabul etmedi.';
+
+  @override
+  String get cabinDesign_cameraSetup_accountLockedError => 'Çok sayıda hatalı deneme nedeniyle kamera girişleri geçici olarak kilitlendi. Birkaç dakika bekleyip tekrar deneyin.';
+
+  @override
+  String cabinDesign_cameraSetup_ipInUseError(String ip) {
+    return '${ip} adresini ağda başka bir cihaz kullanıyor. Farklı bir adres seçin.';
+  }
+
+  @override
+  String cabinDesign_cameraSetup_ipChangeTimeoutError(String ip) {
+    return 'Kamera ${ip} adresinde cevap vermedi. Yeniden başlamasının bitmesini bekleyip yeniden arayın.';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_unexpectedError => 'Kamera beklenmeyen bir cevap verdi. Tekrar deneyin; sorun sürerse kamerayı fabrika ayarlarına döndürün.';
+
+  @override
+  String get cabinDesign_cameraSetup_invalidIpError => 'Geçerli bir IP adresi girin.';
+
+  @override
+  String get cabinDesign_cameraSetup_ipNotInSubnetError => 'Yeni adres kamerayla aynı ağda olmalı.';
+
+  @override
+  String cabinDesign_cameraSetup_ipTakenByCameraError(String name) {
+    return 'Bu adresi "${name}" kamerası kullanıyor.';
+  }
+
+  @override
+  String get cabinDesign_cameraSetup_reconfigureRequiredError => 'Kameranın bağlantı bilgileri bu bilgisayarda yok. "Bağlantıyı Yeniden Kur" ile kurun.';
 
   @override
   String get common_closeButton => 'Kapat';

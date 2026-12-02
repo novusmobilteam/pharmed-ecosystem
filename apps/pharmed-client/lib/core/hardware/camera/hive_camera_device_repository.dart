@@ -60,6 +60,8 @@ class HiveCameraDeviceRepository implements ICameraDeviceRepository {
     'rtspPort': d.rtspPort,
     'channel': d.channel,
     'enabled': d.enabled,
+    'httpPort': d.httpPort,
+    'macAddress': d.macAddress,
   };
 
   static CameraDevice _fromJson(Map<String, Object?> j) => CameraDevice(
@@ -71,5 +73,7 @@ class HiveCameraDeviceRepository implements ICameraDeviceRepository {
     rtspPort: (j['rtspPort'] as int?) ?? 554,
     channel: (j['channel'] as int?) ?? 101,
     enabled: (j['enabled'] as bool?) ?? true,
+    httpPort: (j['httpPort'] as int?) ?? 80,
+    macAddress: j['macAddress'] as String?,
   );
 }

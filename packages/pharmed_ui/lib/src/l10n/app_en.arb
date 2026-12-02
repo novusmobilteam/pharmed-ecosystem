@@ -2978,6 +2978,10 @@
   "dataError_emptyResponse": "The server returned an empty response",
   "appException_cameraRecording": "Camera recording could not be performed.",
   "@appException_cameraRecording": {},
+  "appException_cameraSetup": "The camera setup could not be completed.",
+  "@appException_cameraSetup": {
+    "description": "Camera setup (activation, account, IP) could not be completed"
+  },
   "appException_fingerprint": "The fingerprint could not be read.",
   "@appException_fingerprint": {},
   "appException_printer": "The receipt could not be printed.",
@@ -6454,6 +6458,294 @@
   "cabinDesign_camera_saveFailedError": "The camera could not be saved.",
   "@cabinDesign_camera_saveFailedError": {
     "description": "Camera form: generic save failure"
+  },
+  "cabinDesign_cameraSetup_defaultName": "Camera {index}",
+  "@cabinDesign_cameraSetup_defaultName": {
+    "description": "Camera form: default name suggested for a new camera",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_cameraSection": "Camera",
+  "@cabinDesign_cameraSetup_cameraSection": {
+    "description": "Camera form: section 1 title (pick the camera on the network)"
+  },
+  "cabinDesign_cameraSetup_credentialsSection": "Camera Password",
+  "@cabinDesign_cameraSetup_credentialsSection": {
+    "description": "Camera form: section 2 title (camera password / account)"
+  },
+  "cabinDesign_cameraSetup_recordingSection": "Recording Settings",
+  "@cabinDesign_cameraSetup_recordingSection": {
+    "description": "Camera form: section 3 title (name, cabins, recording on/off)"
+  },
+  "cabinDesign_cameraSetup_discoveredTitle": "Cameras on the network",
+  "@cabinDesign_cameraSetup_discoveredTitle": {
+    "description": "Camera form: label above the list of cameras found on the network"
+  },
+  "cabinDesign_cameraSetup_refreshTooltip": "Search again",
+  "@cabinDesign_cameraSetup_refreshTooltip": {
+    "description": "Camera form: tooltip of the button that searches the network again"
+  },
+  "cabinDesign_cameraSetup_searching": "Searching the network for cameras…",
+  "@cabinDesign_cameraSetup_searching": {
+    "description": "Camera form: shown while searching the network for cameras"
+  },
+  "cabinDesign_cameraSetup_emptyTitle": "No camera found on the network",
+  "@cabinDesign_cameraSetup_emptyTitle": {
+    "description": "Camera form: no camera answered the network search"
+  },
+  "cabinDesign_cameraSetup_emptyHint": "Make sure the camera is powered and connected to this computer's network, then search again. A camera can take 1–2 minutes to appear after power-up. You can also enter its IP address manually.",
+  "@cabinDesign_cameraSetup_emptyHint": {
+    "description": "Camera form: what to check when no camera is found"
+  },
+  "cabinDesign_cameraSetup_manualEntryButton": "Enter IP address manually",
+  "@cabinDesign_cameraSetup_manualEntryButton": {
+    "description": "Camera form: switch to typing the camera IP address manually"
+  },
+  "cabinDesign_cameraSetup_backToListButton": "Back to the camera list",
+  "@cabinDesign_cameraSetup_backToListButton": {
+    "description": "Camera form: return from manual IP entry to the discovered camera list"
+  },
+  "cabinDesign_cameraSetup_checkButton": "Check",
+  "@cabinDesign_cameraSetup_checkButton": {
+    "description": "Camera form: check the manually entered address (is it a camera, is it activated)"
+  },
+  "cabinDesign_cameraSetup_selectCameraHint": "Select a camera from the list, or enter its IP address and check it.",
+  "@cabinDesign_cameraSetup_selectCameraHint": {
+    "description": "Camera form: hint until a camera is selected or checked"
+  },
+  "cabinDesign_cameraSetup_statusNew": "New",
+  "@cabinDesign_cameraSetup_statusNew": {
+    "description": "Camera form: badge for a factory-new (not activated) camera"
+  },
+  "cabinDesign_cameraSetup_statusReady": "Activated",
+  "@cabinDesign_cameraSetup_statusReady": {
+    "description": "Camera form: badge for an already activated camera"
+  },
+  "cabinDesign_cameraSetup_statusDefinedAs": "Defined: {name}",
+  "@cabinDesign_cameraSetup_statusDefinedAs": {
+    "description": "Camera form: badge for a camera already defined at this station",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_statusOtherNetwork": "Other network",
+  "@cabinDesign_cameraSetup_statusOtherNetwork": {
+    "description": "Camera form: badge for a camera on a different subnet than this computer"
+  },
+  "cabinDesign_cameraSetup_differentSubnetError": "The camera ({ip}) is on a different network than this computer. Connect it to the network card reserved for the camera, or give this computer an address on the same network.",
+  "@cabinDesign_cameraSetup_differentSubnetError": {
+    "description": "Camera form: selected camera is on a different subnet and cannot be reached",
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_duplicateIpWarning": "More than one device uses this IP address. Give this camera a different address below, or connect the cameras one at a time.",
+  "@cabinDesign_cameraSetup_duplicateIpWarning": {
+    "description": "Camera form: more than one device on the network uses the selected camera IP"
+  },
+  "cabinDesign_cameraSetup_newCameraInfo": "This camera is being set up for the first time. The password you set becomes the camera's administrator password; keep it in your institution's records. For recording, PharMed creates a separate account on the camera that can only watch the video.",
+  "@cabinDesign_cameraSetup_newCameraInfo": {
+    "description": "Camera form: explanation for a factory-new camera (admin password is being set)"
+  },
+  "cabinDesign_cameraSetup_existingCameraInfo": "This camera has already been activated. Enter its administrator account; PharMed will create a separate view-only account for recording.",
+  "@cabinDesign_cameraSetup_existingCameraInfo": {
+    "description": "Camera form: explanation for an already activated camera (admin account needed)"
+  },
+  "cabinDesign_cameraSetup_manualCameraInfo": "This device does not support automatic setup. Enter an account on the camera that can view the video.",
+  "@cabinDesign_cameraSetup_manualCameraInfo": {
+    "description": "Camera form: device does not support automatic setup; enter a viewing account"
+  },
+  "cabinDesign_cameraSetup_adminPasswordLabel": "Administrator password",
+  "@cabinDesign_cameraSetup_adminPasswordLabel": {
+    "description": "Camera form: new administrator password field for a factory-new camera"
+  },
+  "cabinDesign_cameraSetup_adminPasswordConfirmLabel": "Password (again)",
+  "@cabinDesign_cameraSetup_adminPasswordConfirmLabel": {
+    "description": "Camera form: repeat of the new administrator password"
+  },
+  "cabinDesign_cameraSetup_adminUsernameLabel": "Administrator username",
+  "@cabinDesign_cameraSetup_adminUsernameLabel": {
+    "description": "Camera form: administrator username field for an activated camera"
+  },
+  "cabinDesign_cameraSetup_ruleLength": "8–16 characters",
+  "@cabinDesign_cameraSetup_ruleLength": {
+    "description": "Camera password rule: length"
+  },
+  "cabinDesign_cameraSetup_ruleVariety": "At least two of: digits, lowercase, uppercase, symbols",
+  "@cabinDesign_cameraSetup_ruleVariety": {
+    "description": "Camera password rule: character variety"
+  },
+  "cabinDesign_cameraSetup_ruleCharacters": "No spaces or accented letters",
+  "@cabinDesign_cameraSetup_ruleCharacters": {
+    "description": "Camera password rule: ASCII only, no spaces"
+  },
+  "cabinDesign_cameraSetup_ruleNoUsername": "Does not contain \"admin\"",
+  "@cabinDesign_cameraSetup_ruleNoUsername": {
+    "description": "Camera password rule: must not contain the username admin"
+  },
+  "cabinDesign_cameraSetup_ruleMatch": "Passwords match",
+  "@cabinDesign_cameraSetup_ruleMatch": {
+    "description": "Camera password rule: both entries match"
+  },
+  "cabinDesign_cameraSetup_changeIpLabel": "Change IP address",
+  "@cabinDesign_cameraSetup_changeIpLabel": {
+    "description": "Camera form: toggle to give the camera a new IP address"
+  },
+  "cabinDesign_cameraSetup_changeIpHint": "The camera gets a fixed address on this network and restarts (about 1 minute).",
+  "@cabinDesign_cameraSetup_changeIpHint": {
+    "description": "Camera form: explanation under the change IP toggle"
+  },
+  "cabinDesign_cameraSetup_defaultIpWarning": "The camera is at its factory address ({ip}). If you will add another camera, give this one a different address.",
+  "@cabinDesign_cameraSetup_defaultIpWarning": {
+    "description": "Camera form: camera still uses the factory default IP address",
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_currentIpLabel": "Current IP",
+  "@cabinDesign_cameraSetup_currentIpLabel": {
+    "description": "Camera form: current camera IP (read-only) next to the new IP field"
+  },
+  "cabinDesign_cameraSetup_newIpLabel": "New IP address",
+  "@cabinDesign_cameraSetup_newIpLabel": {
+    "description": "Camera form: new IP address field"
+  },
+  "cabinDesign_cameraSetup_advancedTitle": "Advanced",
+  "@cabinDesign_cameraSetup_advancedTitle": {
+    "description": "Camera form: expander for RTSP port and stream selection"
+  },
+  "cabinDesign_cameraSetup_connectionSummary": "Recording account: {username}",
+  "@cabinDesign_cameraSetup_connectionSummary": {
+    "description": "Camera form (edit): account the camera records with",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_reconfigureButton": "Set Up Connection Again",
+  "@cabinDesign_cameraSetup_reconfigureButton": {
+    "description": "Camera form (edit): start the connection setup again"
+  },
+  "cabinDesign_cameraSetup_reconfigureHint": "If the camera was replaced, its password changed or it was reset to factory settings.",
+  "@cabinDesign_cameraSetup_reconfigureHint": {
+    "description": "Camera form (edit): when to use reconfigure"
+  },
+  "cabinDesign_cameraSetup_cancelReconfigureButton": "Cancel",
+  "@cabinDesign_cameraSetup_cancelReconfigureButton": {
+    "description": "Camera form (edit): leave reconfigure without changes"
+  },
+  "cabinDesign_cameraSetup_setupButton": "Set Up and Save",
+  "@cabinDesign_cameraSetup_setupButton": {
+    "description": "Camera form: main button that sets up the camera and saves it"
+  },
+  "cabinDesign_cameraSetup_stepCheck": "Checking the camera",
+  "@cabinDesign_cameraSetup_stepCheck": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepActivate": "Activating the camera",
+  "@cabinDesign_cameraSetup_stepActivate": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepAccount": "Preparing the recording account",
+  "@cabinDesign_cameraSetup_stepAccount": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepChangeIp": "Changing the IP address and restarting",
+  "@cabinDesign_cameraSetup_stepChangeIp": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepVerify": "Verifying the image",
+  "@cabinDesign_cameraSetup_stepVerify": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_stepSave": "Saving",
+  "@cabinDesign_cameraSetup_stepSave": {
+    "description": "Camera setup progress step"
+  },
+  "cabinDesign_cameraSetup_discoveryFailedError": "The network could not be searched. If the SADP tool is open, close it and try again, or enter the IP address manually.",
+  "@cabinDesign_cameraSetup_discoveryFailedError": {
+    "description": "Camera setup error: network search could not run"
+  },
+  "cabinDesign_cameraSetup_unreachableError": "The camera could not be reached. Make sure it is powered and on the same network as this computer.",
+  "@cabinDesign_cameraSetup_unreachableError": {
+    "description": "Camera setup error: camera does not answer"
+  },
+  "cabinDesign_cameraSetup_notSupportedError": "This device does not support automatic setup.",
+  "@cabinDesign_cameraSetup_notSupportedError": {
+    "description": "Camera setup error: device does not support automatic setup"
+  },
+  "cabinDesign_cameraSetup_alreadyActivatedError": "The camera is already activated. Enter its administrator username and password.",
+  "@cabinDesign_cameraSetup_alreadyActivatedError": {
+    "description": "Camera setup error: camera was activated meanwhile; admin account must be entered"
+  },
+  "cabinDesign_cameraSetup_notActivatedError": "The camera is not activated (it may have been reset). Set a new administrator password.",
+  "@cabinDesign_cameraSetup_notActivatedError": {
+    "description": "Camera setup error: camera was reset meanwhile; a new admin password must be set"
+  },
+  "cabinDesign_cameraSetup_passwordRejectedError": "The camera did not accept this password. Choose a stronger one.",
+  "@cabinDesign_cameraSetup_passwordRejectedError": {
+    "description": "Camera setup error: camera rejected the password as weak"
+  },
+  "cabinDesign_cameraSetup_authFailedError": "The camera did not accept the administrator username or password.",
+  "@cabinDesign_cameraSetup_authFailedError": {
+    "description": "Camera setup error: wrong administrator username/password or not an admin account"
+  },
+  "cabinDesign_cameraSetup_accountLockedError": "Camera logins are temporarily locked after too many failed attempts. Wait a few minutes and try again.",
+  "@cabinDesign_cameraSetup_accountLockedError": {
+    "description": "Camera setup error: too many failed logins, camera temporarily locked"
+  },
+  "cabinDesign_cameraSetup_ipInUseError": "Another device on the network uses {ip}. Choose a different address.",
+  "@cabinDesign_cameraSetup_ipInUseError": {
+    "description": "Camera setup error: new IP already used by another device",
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_ipChangeTimeoutError": "The camera did not answer at {ip}. Wait for it to finish restarting, then search again.",
+  "@cabinDesign_cameraSetup_ipChangeTimeoutError": {
+    "description": "Camera setup error: camera did not come back at the new IP",
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_unexpectedError": "The camera gave an unexpected response. Try again; if it persists, reset the camera to factory settings.",
+  "@cabinDesign_cameraSetup_unexpectedError": {
+    "description": "Camera setup error: unexpected response"
+  },
+  "cabinDesign_cameraSetup_invalidIpError": "Enter a valid IP address.",
+  "@cabinDesign_cameraSetup_invalidIpError": {
+    "description": "Camera setup validation: new IP is not a valid IPv4 address"
+  },
+  "cabinDesign_cameraSetup_ipNotInSubnetError": "The new address must be on the same network as the camera.",
+  "@cabinDesign_cameraSetup_ipNotInSubnetError": {
+    "description": "Camera setup validation: new IP must stay in the camera network"
+  },
+  "cabinDesign_cameraSetup_ipTakenByCameraError": "This address is used by camera \"{name}\".",
+  "@cabinDesign_cameraSetup_ipTakenByCameraError": {
+    "description": "Camera setup validation: new IP already used by another defined camera",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cabinDesign_cameraSetup_reconfigureRequiredError": "The camera connection details are missing on this computer. Use \"Set Up Connection Again\".",
+  "@cabinDesign_cameraSetup_reconfigureRequiredError": {
+    "description": "Camera form (edit): no stored password for this camera; reconfigure needed"
   },
   "common_closeButton": "Close",
   "@common_closeButton": {

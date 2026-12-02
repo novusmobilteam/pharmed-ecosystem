@@ -1,0 +1,60 @@
+# Analiz + birim testleri — PR'larda otomatik, elle de tetiklenebilir.
+#
+# PR: Dart kodu (packages/**, apps/pharmed-client/**, apps/pharmed-hw-test/**) değişince çalışır.
+# Elle: Actions → "Tests" → Run workflow → branch seç.
+#
+# analyze: yalnızca HATALAR işi düşürür (uyarı/bilgi notları raporlanır ama düşürmez);
+#          derleme hatası Windows build'den çok daha hızlı burada görünür.
+# test:    pharmed-client birim testleri (cihaz gerektirmeyen; sahte kamera/okuyucu/yazıcı).
+
+name: Tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - packages/**
+      - apps/pharmed-client/**
+      - apps/pharmed-hw-test/**
+      - pubspec.yaml
+      - .github/workflows/tests.yml
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Flutter kur
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.38.6
+          cache: true
+
+      - name: Bağımlılıklar (workspace)
+        run: flutter pub get
+
+      # *.g.dart dosyaları repoda yok (bkz. windows-build.yml).
+      - name: Kod üretimi (build_runner)
+        working-directory: packages/pharmed_data
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Analiz (yalnızca hatalar düşürür)
+        run: |
+          for dir in packages/pharmed_core packages/pharmed_ui packages/pharmed_hardware apps/pharmed-client apps/pharmed-hw-test; do
+            echo "::group::flutter analyze $dir"
+            (cd "$dir" && flutter analyze --no-fatal-infos --no-fatal-warnings) || failed="$failed $dir"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Analiz hatası:$failed"; exit 1; fi
+
+      - name: Birim testleri (pharmed-client)
+        working-directory: apps/pharmed-client
+        run: flutter test --reporter expanded
