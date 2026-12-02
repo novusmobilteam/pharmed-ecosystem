@@ -255,17 +255,21 @@ Aynı dal ve uygulama için yeni bir çalıştırma başlarsa eskisi iptal edili
 
 **Adımlar**
 
-1. `plan` (Ubuntu): önce açık `safety` etiketli issue'lara bakar; release'te varsa iş akışı burada düşer, elle çalıştırmada yalnızca uyarı verir (bkz. [Geliştirme akışı](#geliştirme-akışı)). Sonra seçime göre derlenecek paket listesini üretir (client `pc` / `kabin`, manager, hw-test).
+1. `plan` (Ubuntu): release'te önce etiket biçimini ve pubspec sürümüyle uyumunu denetler (`tool/release/check_version.py`), sonra açık `safety` etiketli issue'lara bakar; release'te varsa iş akışı burada düşer, elle çalıştırmada yalnızca uyarı verir (bkz. [Geliştirme akışı](#geliştirme-akışı)). Sonra seçime göre derlenecek paket listesini üretir (client `pc` / `kabin`, manager, hw-test).
 2. `build` (Windows, paket başına paralel):
     1. Flutter 3.38.6 kurulur (cache'li).
     2. Kökte `flutter pub get`, ardından `packages/pharmed_data`'da `build_runner`.
     3. (hw-test hariç) media_kit'in ANGLE ve libmpv arşivleri, eklentinin kendi `CMakeLists.txt`'inden okunan adres ve MD5 ile önceden indirilip cache'lenir (geçici ağ hatalarında tekrar dener).
     4. (manager hariç) ffmpeg arşivi cache'ten geri yüklenir; yoksa CMake indirir ve SHA-256 doğrular.
-    5. `flutter build windows --release -t lib/main_<flavor>.dart --dart-define=APP_VERSION=<sürüm>`; client'ta ayrıca `--dart-define=HARDWARE=mock|real`. Sürüm: release'te etiket (ör. `v0.4.1`), elle çalıştırmada `<dal>-<kısa commit>`.
+    5. `flutter build windows --release -t lib/main_<flavor>.dart --build-name=<pubspec sürümü> --build-number=<çalıştırma no> --dart-define=APP_VERSION=<sürüm>`; client'ta ayrıca `--dart-define=HARDWARE=mock|real`. Sürüm: release'te etiket (ör. `v0.4.1`), elle çalıştırmada `<dal>-<kısa commit>`.
     6. Paket klasöründe VC++ runtime DLL'leri (`vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`) var mı kontrol edilir; eksikse build kırılır.
     7. (manager hariç) Pakette `ffmpeg/ffmpeg.exe` var mı ve çalışıyor mu kontrol edilir; yoksa build kırılır.
     8. `build/windows/x64/runner/Release/` zip'lenir. Ad: `<uygulama>-<YYYYMMDD-HHMM>-<etiket ya da dal-commit>-<flavor>[-pc|-kabin]-windows.zip` (saat Türkiye saati).
     9. Zip artifact olarak, release'te ayrıca release'e yüklenir.
+
+### Release Notes (`.github/workflows/release-notes.yml`)
+
+Release yayınlanınca (ya da elle, etiket vererek) önceki etiketten bu yana `dev`'e birleşen PR'ları ve kapattıkları issue'ları release gövdesine ekler (`tool/release/release_notes.py`). Tekrar çalıştırılırsa kendi bölümünü yeniler, elle yazılan notlara dokunmaz. Yerelde önizleme: `python3 tool/release/release_notes.py v0.4.1` (gh CLI gerekir).
 
 ### Log Panel Package (`.github/workflows/log-panel-package.yml`)
 
@@ -388,11 +392,18 @@ INFO/WARN/ERROR kayıtları diskte bir kuyruğa (`<veri kökü>/log-outbox`) da 
 
 ## Geliştirme akışı
 
-**Dallar:** `dev` → `test` → `main`, hepsi korumalı ve PR ile güncellenir.
+**Dallar:** tek uzun ömürlü dal `dev` (korumalı, PR ile güncellenir, squash merge). İş dalları birleşince silinir. `main` Eylül 2026'dan beri kullanılmıyor; yeni iş gitmez.
 
-- `dev`: varsayılan dal; tüm iş dalları buraya birleşir.
-- `test`: yalnızca `dev`'den PR alır; QA adayı, `vX.Y.Z-rc.N` etiketlenir.
-- `main`: yalnızca `test`'ten PR alır; QA'dan geçen sürüm, `vX.Y.Z` etiketlenir.
+**Sürüm ve saha build'i (#349)**
+
+Sahaya giden her build bir etiketten çıkar; etiketsiz build sahaya gönderilmez. Böylece sahadaki sürümün hangi commit olduğu her zaman bellidir (IEC 62304 §8).
+
+1. Sürüm numarasının tek kaynağı uygulamaların pubspec'idir: `apps/pharmed-client`, `apps/pharmed-manager`, `apps/pharmed-hw-test` hepsi aynı `version: X.Y.Z+N`. Yeni sürümde üçü birlikte, bir PR ile artırılır. Kontrol: `python3 tool/release/check_version.py`.
+2. `dev`'deki commit etiketlenir: QA adayı `vX.Y.Z-rc.N`, sahaya giden `vX.Y.Z`. Etiketin X.Y.Z'si pubspec ile aynı olmalı.
+3. GitHub'da bu etiketle release yayınlanır (*Publish release*; QA adayı için *pre-release* işaretlenir).
+4. Otomatik olarak:
+    - **Windows Build** etiketi ve pubspec'i karşılaştırır, açık `safety` issue'su varsa düşer, paketleri üretip release'e ekler. Exe dosya sürümü pubspec sürümü + çalıştırma numarası, uygulamadaki `APP_VERSION` etiketin kendisidir.
+    - **Release Notes** önceki etiketten bu yana birleşen PR'ları ve kapattıkları issue'ları (önce `safety` olanlar) release gövdesine ekler. Yalnızca PR açıklamasında `Closes #N` / `Refs #N` ile anılan ve kapanmış issue'lar listelenir. Elle: Actions → "Release Notes" → etiket.
 
 **Bir iş için:**
 
