@@ -99,6 +99,10 @@ foreach(FP_DLL biomini/UFScanner.dll secugen/sgfplib.dll secugen/sgfpamx.dll sec
   endif()
 endforeach()
 
+# ffmpeg (kamera kaydi / kamera testi): sabit surum LGPL derleme, ilk derlemede
+# indirilip SHA-256 dogrulanir, exe'nin yanindaki ffmpeg/ klasorune kopyalanir.
+include("${CMAKE_CURRENT_SOURCE_DIR}/../../../packages/pharmed_hardware/third_party/ffmpeg/ffmpeg.cmake")
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"
