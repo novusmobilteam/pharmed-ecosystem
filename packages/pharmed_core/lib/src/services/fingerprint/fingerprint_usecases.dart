@@ -33,7 +33,7 @@ abstract final class FingerprintEnrollmentRules {
   static const maxTemplateBytes = 4096;
 }
 
-const _unit = 'SW-UNIT-FP';
+const _unit = LogUnit.fingerprint;
 
 // ─────────────────────────────────────────────────────────────────
 // Kayıt

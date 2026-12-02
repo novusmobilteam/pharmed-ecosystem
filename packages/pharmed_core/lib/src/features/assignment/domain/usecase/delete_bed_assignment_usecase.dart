@@ -12,7 +12,7 @@ class DeleteBedAssignmentUseCase {
 
   Future<Result<void>> call(BedAssignment entity) async {
     MedLogger.info(
-      unit: 'SW-UNIT-CABIN',
+      unit: LogUnit.cabin,
       swreq: 'SWREQ-CABIN-UC-XXX',
       message: 'Mobil kabin göz ataması güncellendi',
       context: {'cellId': entity.cellId, 'bedId': entity.bedId},

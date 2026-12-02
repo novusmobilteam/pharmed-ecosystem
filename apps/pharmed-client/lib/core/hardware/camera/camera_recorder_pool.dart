@@ -27,7 +27,7 @@ class CameraRecorderPool {
        _secrets = secrets,
        _create = create;
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
 
   final ICameraDeviceRepository _devices;
   final ICameraSecretStore _secrets;

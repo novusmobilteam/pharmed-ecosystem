@@ -144,7 +144,7 @@ class MasterRefillSelectionNotifier extends ChangeNotifier with ApiRequestMixin 
 
     if (result.skipped.isNotEmpty) {
       MedLogger.warn(
-        unit: 'MasterRefill',
+        unit: LogUnit.refill,
         swreq: 'SWREQ-CLI-MREFILL-002',
         message: 'Bazı seçimler fiziksel çekmece kimliği çözülemediği için kuyruğa alınamadı',
         context: {

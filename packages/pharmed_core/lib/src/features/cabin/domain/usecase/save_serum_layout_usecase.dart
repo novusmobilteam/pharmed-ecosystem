@@ -11,7 +11,7 @@ class SaveSerumLayoutUseCase {
 
   final ICabinRepository _cabinRepository;
 
-  static const _unit = 'SW-UNIT-CABIN';
+  static const _unit = LogUnit.cabin;
   static const _swreq = 'SWREQ-CORE-CABIN-SERUM-001';
 
   /// [serumSlotId]: serum kabininin DrawerSlot.id'si.

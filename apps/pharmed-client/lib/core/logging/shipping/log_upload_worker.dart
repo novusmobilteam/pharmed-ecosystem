@@ -39,7 +39,7 @@ class LogUploadWorker {
        _clock = clock,
        _random = random ?? Random();
 
-  static const _unit = 'SW-UNIT-LOG';
+  static const _unit = LogUnit.log;
   static const _swreq = 'SWREQ-NET-007';
 
   final LogShipping _shipping;

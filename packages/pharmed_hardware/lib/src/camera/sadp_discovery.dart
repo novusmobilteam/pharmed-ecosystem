@@ -24,7 +24,7 @@ import 'isapi_http_client.dart';
 class SadpDiscovery {
   SadpDiscovery({this.interfaces = _localIpv4});
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
   static const _swreq = 'SWREQ-CAM-064';
 
   static final group = InternetAddress('239.255.255.250');

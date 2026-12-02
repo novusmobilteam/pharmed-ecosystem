@@ -42,7 +42,7 @@ class GetCabinThresholdsUseCase {
   CabinSensorThresholds _toThresholds(CabinTemperature? source) {
     if (source == null) {
       MedLogger.warn(
-        unit: 'SW-UNIT-DOMAIN',
+        unit: LogUnit.domain,
         swreq: 'SWREQ-HW-SENSOR-002',
         message: 'Kabin için eşik tanımlı değil — varsayılan kullanılacak',
       );

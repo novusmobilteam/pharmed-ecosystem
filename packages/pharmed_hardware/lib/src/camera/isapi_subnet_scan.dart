@@ -33,7 +33,7 @@ class IsapiSubnetScan {
        _arpTable = arpTable ?? readArpTable,
        _http = http ?? IsapiHttpClient(timeout: probeTimeout);
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
   static const _swreq = 'SWREQ-CAM-065';
 
   final Duration probeTimeout;

@@ -37,7 +37,7 @@ class FfmpegOperationRecorder implements IOperationRecorder {
        _processStarter = processStarter,
        _clock = clock;
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
   static const _stderrTailSize = 20;
   static const _pollInterval = Duration(milliseconds: 200);
   static const _killWait = Duration(seconds: 3);

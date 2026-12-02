@@ -80,7 +80,7 @@ class CabinSensorNotifier extends Notifier<CabinSensorState> {
       _sub = _streamSensors().listen(
         _onReading,
         onError: (Object e) => MedLogger.warn(
-          unit: 'CabinSensor',
+          unit: LogUnit.sensor,
           swreq: 'SWREQ-HW-SENSOR-001',
           message: 'Sensör stream hatası',
           context: {'error': e.toString()},
@@ -88,7 +88,7 @@ class CabinSensorNotifier extends Notifier<CabinSensorState> {
       );
     } on CabinConnectionException {
       MedLogger.warn(
-        unit: 'CabinSensor',
+        unit: LogUnit.sensor,
         swreq: 'SWREQ-HW-SENSOR-001',
         message: 'Yönetim kartı yok — sensör stream başlatılamadı',
       );
@@ -124,7 +124,7 @@ class CabinSensorNotifier extends Notifier<CabinSensorState> {
       _sub = null;
       state = state.copyWith(isPaused: true);
 
-      MedLogger.info(unit: 'CabinSensor', swreq: 'SWREQ-HW-SENSOR-001', message: 'Sensör polling duraklatıldı');
+      MedLogger.info(unit: LogUnit.sensor, swreq: 'SWREQ-HW-SENSOR-001', message: 'Sensör polling duraklatıldı');
     }
   }
 
@@ -137,7 +137,7 @@ class CabinSensorNotifier extends Notifier<CabinSensorState> {
       state = state.copyWith(isPaused: false);
       unawaited(_start());
 
-      MedLogger.info(unit: 'CabinSensor', swreq: 'SWREQ-HW-SENSOR-001', message: 'Sensör polling devam ediyor');
+      MedLogger.info(unit: LogUnit.sensor, swreq: 'SWREQ-HW-SENSOR-001', message: 'Sensör polling devam ediyor');
     }
   }
 }

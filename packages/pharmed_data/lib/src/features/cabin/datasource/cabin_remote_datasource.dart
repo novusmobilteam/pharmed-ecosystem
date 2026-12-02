@@ -20,7 +20,7 @@ class CabinRemoteDataSource extends BaseRemoteDataSource {
     );
 
     MedLogger.info(
-      unit: 'CabinDataSource',
+      unit: LogUnit.data,
       message: 'getCabins raw response',
       context: {'json': res.data.toString()},
       swreq: '',

@@ -106,7 +106,7 @@ class ActiveServiceNotifier extends ChangeNotifier with ApiRequestMixin {
           _accessStatus = StationAccessStatus.denied;
           // [HAZ-004] Yetkisiz erişim denemesi sessiz geçmez — denetim izi.
           MedLogger.warn(
-            unit: 'SW-UNIT-UI',
+            unit: LogUnit.ui,
             swreq: 'SWREQ-CORE-AUTH-002',
             message: 'Station access denied',
             context: {'userId': user.id, 'stationId': station?.id, 'userStationIds': user.stationIds},
@@ -126,7 +126,7 @@ class ActiveServiceNotifier extends ChangeNotifier with ApiRequestMixin {
         if (error is! ServiceException || error.statusCode != 404) return;
         _accessStatus = StationAccessStatus.notRegistered;
         MedLogger.warn(
-          unit: 'SW-UNIT-UI',
+          unit: LogUnit.ui,
           swreq: 'SWREQ-CORE-AUTH-002',
           message: 'Cihazın MAC adresine bağlı istasyon bulunamadı — kuruluma yönlendirilecek',
           context: {'userId': user.id, 'error': error.message},
@@ -143,7 +143,7 @@ class ActiveServiceNotifier extends ChangeNotifier with ApiRequestMixin {
     _activeService = service;
     MedLogger.setSessionValue('serviceId', service.id);
     MedLogger.info(
-      unit: 'SW-UNIT-UI',
+      unit: LogUnit.ui,
       swreq: 'SWREQ-CORE-LOG-003',
       message: 'Servis seçildi',
       context: {'serviceId': service.id, 'stationId': _station?.id},

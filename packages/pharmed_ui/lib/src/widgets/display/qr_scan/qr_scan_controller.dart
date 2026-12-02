@@ -72,7 +72,7 @@ class QrScanController extends ChangeNotifier {
       // Tüm kutular okutulduktan sonra gelen okuma — sessizce yok sayılır;
       // kullanıcı bir kodu kaldırıp yeniden okutabilir.
       MedLogger.info(
-        unit: 'QrScan',
+        unit: LogUnit.qrScan,
         swreq: 'SWREQ-UI-QRSCAN-001',
         message: 'Tüm kutular okutulmuşken gelen okuma yok sayıldı',
       );
@@ -97,7 +97,7 @@ class QrScanController extends ChangeNotifier {
 
     if (code.isHeuristic) {
       MedLogger.info(
-        unit: 'QrScan',
+        unit: LogUnit.qrScan,
         swreq: 'SWREQ-UI-QRSCAN-001',
         message: 'Karekod GS ayırıcısı olmadan çözümlendi (tahmini alan sınırı)',
         context: {'gtin': code.gtin, 'serial': code.serial},
@@ -131,7 +131,7 @@ class QrScanController extends ChangeNotifier {
 
   void _reject(QrScanRejection rejection, Gs1Code code, {int? duplicateOfIndex}) {
     MedLogger.warn(
-      unit: 'QrScan',
+      unit: LogUnit.qrScan,
       swreq: 'SWREQ-UI-QRSCAN-001',
       message: 'Karekod reddedildi',
       context: {

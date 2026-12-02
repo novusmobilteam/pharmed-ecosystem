@@ -34,7 +34,7 @@ class SaveMobileCabinDesignUseCase {
         await _localDataSource.clearMobileDrawers(cabinId);
 
         MedLogger.info(
-          unit: 'SW-UNIT-DATA',
+          unit: LogUnit.data,
           swreq: 'SWREQ-CABIN-UC-007',
           message: 'Mobil kabin tasarımı cache\'e yazıldı',
           context: {'cabinId': cabinId, 'drawerCount': dtos.length},

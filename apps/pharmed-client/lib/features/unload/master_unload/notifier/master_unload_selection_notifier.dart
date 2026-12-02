@@ -173,7 +173,7 @@ class MasterUnloadSelectionNotifier extends ChangeNotifier with ApiRequestMixin 
 
     if (result.skipped.isNotEmpty) {
       MedLogger.warn(
-        unit: 'MasterUnload',
+        unit: LogUnit.unload,
         swreq: 'SWREQ-CLI-MUNLOAD-002',
         message: 'Bazı seçimler fiziksel çekmece kimliği çözülemediği için kuyruğa alınamadı',
         context: {
@@ -222,7 +222,7 @@ class MasterUnloadSelectionNotifier extends ChangeNotifier with ApiRequestMixin 
         final missing = othersOnShelf.where((a) => !remaining.contains(a.id)).length;
         if (missing > 0) {
           MedLogger.ruleRejected(
-            unit: 'MasterUnload',
+            unit: LogUnit.unload,
             swreq: 'SWREQ-CLI-MUNLOAD-002',
             rule: 'OPEN_SHELF_DELETE_REMOVED_OTHERS',
             message: 'Açık raf silme diğer ilaçların atamalarını da sildi',

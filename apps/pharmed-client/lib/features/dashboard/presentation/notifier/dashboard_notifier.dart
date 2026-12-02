@@ -278,7 +278,7 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
     await _loadAllCabinData(forceRefresh: true);
 
     MedLogger.info(
-      unit: 'SW-UNIT-DASHBOARD',
+      unit: LogUnit.dashboard,
       swreq: 'SWREQ-CLI-CABIN-DESIGN-001',
       message: 'Kabin dizaynı sonrası istasyon kabinleri yenilendi',
       context: {'cabinCount': cabins.length},
@@ -480,7 +480,7 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
     if (force || !_navigationLock.isLocked) return false;
 
     MedLogger.warn(
-      unit: 'SW-UNIT-UI',
+      unit: LogUnit.ui,
       swreq: 'SWREQ-UI-NAV-001',
       message: 'Kabin işlemi sürerken navigasyon reddedildi',
       context: {'action': action, 'activeRoute': _activeRoute},
@@ -499,7 +499,7 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
 
     // [SWREQ-CORE-LOG-003] Ekran izi — bir işlemin hangi ekranda başladığı.
     MedLogger.setSessionValue('screen', route);
-    MedLogger.info(unit: 'SW-UNIT-UI', swreq: 'SWREQ-UI-NAV-001', message: 'Ekran: $route');
+    MedLogger.info(unit: LogUnit.ui, swreq: 'SWREQ-UI-NAV-001', message: 'Ekran: $route');
 
     if (route == 'dashboard') {
       _activeRoute = 'dashboard';

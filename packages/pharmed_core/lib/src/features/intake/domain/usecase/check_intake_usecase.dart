@@ -80,7 +80,7 @@ class CheckIntakeUseCase {
 
   final IIntakeRepository _repository;
 
-  static const _unit = 'SW-UNIT-INTAKE';
+  static const _unit = LogUnit.intake;
   static const _swreq = 'SWREQ-DATA-INTAKE-002';
 
   /// Kalemin log bağlamı — hangi kalem, hangi stok/atama, ne kadar.

@@ -145,7 +145,7 @@ mixin ApiRequestMixin on ChangeNotifier {
         // Başarı kalıcı loga yazılmaz (#115); işlem yapan isteklerin sonucu
         // NetworkLogInterceptor'da zaten INFO.
         MedLogger.debug(
-          unit: 'SW-UNIT-UI',
+          unit: LogUnit.ui,
           swreq: 'SWREQ-UI-MIXIN-001',
           message: '$notifierName.$key → success',
           context: message != null ? {'message': message} : null,
@@ -161,7 +161,7 @@ mixin ApiRequestMixin on ChangeNotifier {
         final dedupeKey = _isFetch(key) ? 'op:$notifierName.$key' : null;
         if (fromException) {
           MedLogger.error(
-            unit: 'SW-UNIT-UI',
+            unit: LogUnit.ui,
             swreq: 'SWREQ-UI-MIXIN-001',
             message: failMessage,
             context: failContext,
@@ -169,7 +169,7 @@ mixin ApiRequestMixin on ChangeNotifier {
           );
         } else {
           MedLogger.warn(
-            unit: 'SW-UNIT-UI',
+            unit: LogUnit.ui,
             swreq: 'SWREQ-UI-MIXIN-001',
             message: failMessage,
             context: failContext,
@@ -206,7 +206,7 @@ mixin ApiRequestMixin on ChangeNotifier {
   }) async {
     setLoading(key, message: loadingMessage);
 
-    MedLogger.debug(unit: 'SW-UNIT-UI', swreq: swreq, message: '$notifierName.$key başlatıldı');
+    MedLogger.debug(unit: LogUnit.ui, swreq: swreq, message: '$notifierName.$key başlatıldı');
 
     final response = await operation();
 
@@ -238,7 +238,7 @@ mixin ApiRequestMixin on ChangeNotifier {
   }) async {
     setLoading(key, message: loadingMessage);
 
-    MedLogger.debug(unit: 'SW-UNIT-UI', swreq: swreq, message: '$notifierName.$key başlatıldı');
+    MedLogger.debug(unit: LogUnit.ui, swreq: swreq, message: '$notifierName.$key başlatıldı');
 
     final response = await operation();
 

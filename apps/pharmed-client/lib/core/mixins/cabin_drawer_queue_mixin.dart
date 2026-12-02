@@ -98,6 +98,31 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
   bool get isQueueError => _isQueueError;
   @protected
   void setQueueFailure(CabinOperationFailure failure, {bool isQueueError = false}) {
+    // Kullanıcının gördüğü her kabin işlemi hatası, dil bağımsız olay koduyla
+    // loglanır (#343). Doğrulama uyarıları kullanıcı kaynaklı olduğu için INFO.
+    final logContext = {
+      ...failure.logContext,
+      'isQueueError': isQueueError,
+      'jobIndex': _currentIndex,
+      'jobs': _jobs.length,
+    };
+    if (failure is CabinValidationFailure) {
+      MedLogger.info(
+        unit: LogUnit.cabin,
+        swreq: 'SWREQ-CLI-DRAWER-QUEUE-MIXIN-001',
+        message: 'Kabin işlemi doğrulama uyarısı',
+        event: failure.logEvent,
+        context: logContext,
+      );
+    } else {
+      MedLogger.warn(
+        unit: LogUnit.cabin,
+        swreq: 'SWREQ-CLI-DRAWER-QUEUE-MIXIN-001',
+        message: 'Kabin işlemi hatası kullanıcıya gösterildi',
+        event: failure.logEvent,
+        context: logContext,
+      );
+    }
     _failure = failure;
     _isQueueError = isQueueError;
     _isSaving = false;
@@ -474,7 +499,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
     if (!_currentTargetSaved && !isTakeGiveSatisfied) {
       final job = currentJob;
       MedLogger.warn(
-        unit: 'CabinDrawerQueue',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CLI-DRAWER-QUEUE-MIXIN-001',
         message: 'Al-Ver değeri eşleşmeden avadanlık itildi — kayıt yapılmadı, kilit yeniden açılıyor',
         context: {
@@ -523,7 +548,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
 
     _skippedTargets = {..._skippedTargets, (_currentIndex, _currentTargetIndex)};
     MedLogger.warn(
-      unit: 'CabinDrawerQueue',
+      unit: LogUnit.cabin,
       swreq: 'SWREQ-CLI-DRAWER-QUEUE-MIXIN-001',
       message: 'Kübik göz kullanıcı tarafından atlandı (kapak açılamadı)',
       context: {
@@ -570,7 +595,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
       await stopDrawer();
     } catch (e) {
       MedLogger.warn(
-        unit: 'CabinDrawerQueue',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CLI-DRAWER-QUEUE-MIXIN-001',
         message: 'Çekmece durdurulamadı, kuyruk yine de sonlandırıldı',
         context: {'reason': reason, 'error': e.toString(), 'stage': drawerStage.toString()},

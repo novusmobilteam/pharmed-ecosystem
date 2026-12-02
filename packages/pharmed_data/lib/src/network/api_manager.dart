@@ -135,7 +135,7 @@ class APIManager {
       // boş body
       if (body == null || (body is String && body.trim().isEmpty)) {
         MedLogger.warn(
-          unit: 'SW-UNIT-NET',
+          unit: LogUnit.net,
           swreq: 'SWREQ-NET-001',
           message: 'Boş yanıt gövdesi',
           context: {'path': path, 'status': statusCode},
@@ -147,7 +147,7 @@ class APIManager {
         return Result.ok(parser(body));
       } catch (e, stack) {
         MedLogger.error(
-          unit: 'SW-UNIT-NET',
+          unit: LogUnit.net,
           swreq: 'SWREQ-NET-001',
           message: 'Parse hatası',
           context: {'path': path},
@@ -161,7 +161,7 @@ class APIManager {
       return Result.error(exception);
     } catch (e, stack) {
       MedLogger.error(
-        unit: 'SW-UNIT-NET',
+        unit: LogUnit.net,
         swreq: 'SWREQ-NET-001',
         message: 'Beklenmedik hata',
         context: {'path': path},
@@ -202,7 +202,7 @@ class APIManager {
     // Ayrıntı (yanıt gövdesi dahil) NetworkLogInterceptor'da kalıcı loglanır;
     // burası yalnızca eşlemenin izi.
     MedLogger.debug(
-      unit: 'SW-UNIT-NET',
+      unit: LogUnit.net,
       swreq: 'SWREQ-NET-001',
       message: 'DioException: ${e.type.name} → ${exception.runtimeType}',
       context: {'path': path, 'req': NetworkLogInterceptor.requestIdOf(e.requestOptions), ...exception.logContext},

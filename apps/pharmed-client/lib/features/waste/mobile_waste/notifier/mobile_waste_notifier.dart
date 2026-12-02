@@ -134,7 +134,7 @@ class MobileWasteNotifier extends Notifier<MobileWasteState> {
     final user = await _auth.readUser();
 
     MedLogger.info(
-      unit: 'MobileWasteNotifier',
+      unit: LogUnit.waste,
       swreq: 'SWREQ-WASTE-03',
       message: 'wastage — prescriptionItemId=${current.selectedItem.id}, qty=${current.quantity}',
     );
@@ -162,7 +162,7 @@ class MobileWasteNotifier extends Notifier<MobileWasteState> {
       ),
       error: (e) async {
         MedLogger.error(
-          unit: 'MobileWasteNotifier',
+          unit: LogUnit.waste,
           swreq: 'SWREQ-WASTE-03',
           message: 'wastage başarısız: ${e.message}',
         );
@@ -179,7 +179,7 @@ class MobileWasteNotifier extends Notifier<MobileWasteState> {
     final user = await _auth.readUser();
 
     MedLogger.info(
-      unit: 'MobileWasteNotifier',
+      unit: LogUnit.waste,
       swreq: 'SWREQ-WASTE-03',
       message: 'destruction — prescriptionItemId=${current.selectedItem.id}, qty=${current.quantity}',
     );
@@ -207,7 +207,7 @@ class MobileWasteNotifier extends Notifier<MobileWasteState> {
       ),
       error: (e) async {
         MedLogger.error(
-          unit: 'MobileWasteNotifier',
+          unit: LogUnit.waste,
           swreq: 'SWREQ-WASTE-03',
           message: 'destruction başarısız: ${e.message}',
         );

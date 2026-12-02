@@ -23,7 +23,7 @@ class NavigationLockNotifier extends ChangeNotifier {
     if (!_owners.add(owner)) return;
 
     MedLogger.info(
-      unit: 'SW-UNIT-UI',
+      unit: LogUnit.ui,
       swreq: 'SWREQ-UI-NAV-001',
       message: 'Navigasyon kilitlendi',
       context: {'owner': owner.runtimeType.toString(), 'count': _owners.length},
@@ -35,7 +35,7 @@ class NavigationLockNotifier extends ChangeNotifier {
     if (!_owners.remove(owner)) return;
 
     MedLogger.info(
-      unit: 'SW-UNIT-UI',
+      unit: LogUnit.ui,
       swreq: 'SWREQ-UI-NAV-001',
       message: 'Navigasyon kilidi kaldırıldı',
       context: {'owner': owner.runtimeType.toString(), 'count': _owners.length},

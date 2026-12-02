@@ -145,7 +145,7 @@ class SerialCommunicationService implements ISerialCommunicationService {
   @override
   Future<void> connectToPort(String portName, {Function(String message)? onStatusChanged}) async {
     // MedLogger.info(
-    //   unit: 'SW-UNIT-SER',
+    //   unit: LogUnit.serial,
     //   swreq: 'SWREQ-HW-SER-002',
     //   message: 'Bağlanma denemesi',
     //   context: {'istenen': portName},
@@ -161,14 +161,14 @@ class SerialCommunicationService implements ISerialCommunicationService {
       await _attemptConnection(portName);
       onStatusChanged?.call(contextlessL10n().core_serialConnectSuccessStatus(portName));
       // MedLogger.info(
-      //   unit: 'SW-UNIT-SER',
+      //   unit: LogUnit.serial,
       //   swreq: 'SWREQ-HW-SER-002',
       //   message: 'Bağlantı başarılı',
       //   context: {'port': portName},
       // );
     } catch (e) {
       // MedLogger.error(
-      //   unit: 'SW-UNIT-SER',
+      //   unit: LogUnit.serial,
       //   swreq: 'SWREQ-HW-SER-002',
       //   message: 'Bağlantı başarısız',
       //   context: {'port': portName, 'error': e.toString()},
@@ -181,7 +181,7 @@ class SerialCommunicationService implements ISerialCommunicationService {
     await _forceCleanup();
 
     // MedLogger.info(
-    //   unit: 'SW-UNIT-SER',
+    //   unit: LogUnit.serial,
     //   swreq: 'SWREQ-HW-SER-002',
     //   message: 'Port nesnesi oluşturuluyor',
     //   context: {'port': portName},
@@ -235,9 +235,10 @@ class SerialCommunicationService implements ISerialCommunicationService {
         // libserialport okuyucu isolate'i hatadan sonra durur — bir daha veri gelmez.
         _readerDead = true;
         MedLogger.warn(
-          unit: 'SW-UNIT-SER',
+          unit: LogUnit.serial,
           swreq: 'SWREQ-HW-SER-002',
           message: 'Port okuyucu hata verdi — sonraki komutta yeniden bağlanılacak',
+          event: 'serial.reader_error',
           context: {'port': portName, 'error': e.toString()},
         );
         _cancelPendingCompleter(contextlessL10n().hw_serial_readErrorWithDetail(e.toString()));
@@ -273,9 +274,10 @@ class SerialCommunicationService implements ISerialCommunicationService {
     } on SerialQueueTimeoutException catch (e) {
       // Hattaki komuta dokunulmaz; yalnızca bu komut gönderilmeden geri döner.
       MedLogger.warn(
-        unit: 'SW-UNIT-SER',
+        unit: LogUnit.serial,
         swreq: 'SWREQ-HW-SER-003',
         message: 'Komut sırada beklerken süre doldu — gönderilmedi',
+        event: 'serial.queue_timeout',
         context: {'komut': command, 'beklemeMs': e.waited.inMilliseconds, 'ondekiIs': e.queuedAhead},
       );
       throw SerialPortException(message: contextlessL10n().core_serialPortBusyTimeoutError);
@@ -411,16 +413,17 @@ class SerialCommunicationService implements ISerialCommunicationService {
           // Başka bir komut ailesinin çerçevesi: büyük olasılıkla zaman aşımına
           // düşmüş önceki komutun geç gelen yanıtı. Bu komutun yanıtı sayılmaz.
           MedLogger.warn(
-            unit: 'SW-UNIT-SER',
+            unit: LogUnit.serial,
             swreq: 'SWREQ-HW-SER-004',
             message: 'Komutla eşleşmeyen yanıt atıldı (geç gelen yanıt olabilir)',
+            event: 'serial.response_mismatch',
             context: {'komut': active, 'yanit': current},
           );
           _buffer.clear();
           return;
         }
         // MedLogger.info(
-        //   unit: 'SW-UNIT-SER',
+        //   unit: LogUnit.serial,
         //   swreq: 'SWREQ-HW-SER-001',
         //   message: 'Yanıt tamamlandı',
         //   context: {'raw': current},
@@ -429,7 +432,7 @@ class SerialCommunicationService implements ISerialCommunicationService {
         _buffer.clear();
       } else {
         // MedLogger.info(
-        //   unit: 'SW-UNIT-SER',
+        //   unit: LogUnit.serial,
         //   swreq: 'SWREQ-HW-SER-001',
         //   message: 'Parçalı veri birikiyor',
         //   context: {'chunk': chunk, 'buffer': current},
@@ -507,9 +510,10 @@ class SerialCommunicationService implements ISerialCommunicationService {
   Future<void> _recover(String portName, {required String reason}) async {
     // Kurtarma kuyruktaki bir komutun içinden çalışır; hatta başka komut yoktur.
     MedLogger.warn(
-      unit: 'SW-UNIT-SER',
+      unit: LogUnit.serial,
       swreq: 'SWREQ-HW-SER-002',
       message: 'Seri port otomatik yeniden bağlanıyor',
+      event: 'serial.recovery.start',
       context: {
         'port': portName,
         'neden': reason,
@@ -526,18 +530,20 @@ class SerialCommunicationService implements ISerialCommunicationService {
       await _attemptConnection(portName);
       _lastFailedRecoveryAt = null;
       MedLogger.info(
-        unit: 'SW-UNIT-SER',
+        unit: LogUnit.serial,
         swreq: 'SWREQ-HW-SER-002',
         message: 'Seri port otomatik yeniden bağlandı',
+        event: 'serial.recovery.ok',
         context: {'port': portName},
       );
     } catch (e) {
       // _portName korunur: kablo/cihaz geri gelince sonraki komut yine dener.
       _lastFailedRecoveryAt = DateTime.now();
       MedLogger.error(
-        unit: 'SW-UNIT-SER',
+        unit: LogUnit.serial,
         swreq: 'SWREQ-HW-SER-002',
         message: 'Seri port otomatik yeniden bağlanamadı',
+        event: 'serial.recovery.failed',
         context: {'port': portName, 'error': e.toString()},
       );
     }

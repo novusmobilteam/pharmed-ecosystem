@@ -14,7 +14,7 @@ class Step1Notifier extends Notifier<CabinType?> {
 
   void select(CabinType type) {
     MedLogger.info(
-      unit: 'SW-UNIT-SETUP',
+      unit: LogUnit.setup,
       swreq: 'SWREQ-SETUP-UI-003',
       message: 'Kabin tipi seçildi',
       context: {'type': type.name},

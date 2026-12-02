@@ -18,7 +18,7 @@ class CameraTester {
     : _ffmpegPath = ffmpegPath,
       _workDir = workDir ?? Directory(p.join(Directory.systemTemp.path, 'pharmed_camtest'));
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
   static const _swreq = 'SWREQ-CAM-055';
 
   final String _ffmpegPath;

@@ -61,7 +61,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
   void start() {
     if (_inventorySub != null) {
       MedLogger.warn(
-        unit: 'RfidScanSessionNotifier',
+        unit: LogUnit.rfid,
         swreq: 'SWREQ-CLI-RFID-SCAN-002',
         message: 'start() çağrıldı ama inventory zaten aktif',
       );
@@ -70,7 +70,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
 
     if (!_rfid.isConnected) {
       MedLogger.warn(
-        unit: 'RfidScanSessionNotifier',
+        unit: LogUnit.rfid,
         swreq: 'SWREQ-CLI-RFID-SCAN-002',
         message: 'start() iptal — RFID bağlı değil',
       );
@@ -83,7 +83,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
     state = state.copyWith(isScanning: true, clearError: true);
 
     MedLogger.info(
-      unit: 'RfidScanSessionNotifier',
+      unit: LogUnit.rfid,
       swreq: 'SWREQ-CLI-RFID-SCAN-002',
       message: 'RFID inventory başlıyor',
     );
@@ -92,7 +92,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
       _inventorySub = _rfid.startInventory().listen(_onTagRead, onError: _onInventoryError, onDone: _onInventoryDone);
     } on StateError catch (e) {
       MedLogger.error(
-        unit: 'RfidScanSessionNotifier',
+        unit: LogUnit.rfid,
         swreq: 'SWREQ-CLI-RFID-SCAN-002',
         message: 'startInventory başarısız',
         context: {'error': e.message},
@@ -123,7 +123,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
     }
 
     MedLogger.info(
-      unit: 'RfidScanSessionNotifier',
+      unit: LogUnit.rfid,
       swreq: 'SWREQ-CLI-RFID-SCAN-002',
       message: 'RFID inventory durdu',
       context: {'totalEpcsRead': _presentEpcs.length},
@@ -143,7 +143,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
   }) async {
     if (_inventorySub == null) {
       MedLogger.warn(
-        unit: 'RfidScanSessionNotifier',
+        unit: LogUnit.rfid,
         swreq: 'SWREQ-CLI-RFID-SCAN-003',
         message: 'snapshot() çağrıldı ama inventory aktif değil',
       );
@@ -151,7 +151,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
     }
 
     MedLogger.info(
-      unit: 'RfidScanSessionNotifier',
+      unit: LogUnit.rfid,
       swreq: 'SWREQ-CLI-RFID-SCAN-003',
       message: 'Baseline snapshot başladı (stabilizasyon)',
       context: {'settleMs': settleTime.inMilliseconds, 'maxMs': maxWindow.inMilliseconds},
@@ -176,7 +176,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
 
     final result = Set<String>.from(_presentEpcs);
     MedLogger.info(
-      unit: 'RfidScanSessionNotifier',
+      unit: LogUnit.rfid,
       swreq: 'SWREQ-CLI-RFID-SCAN-003',
       message: 'Baseline snapshot tamamlandı',
       context: {'epcCount': result.length, 'epcs': result.toList()},
@@ -194,7 +194,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
     if (_presentEpcs.add(tag.epc)) {
       _epcController.add(tag.epc);
       MedLogger.info(
-        unit: 'RfidScanSessionNotifier',
+        unit: LogUnit.rfid,
         swreq: 'SWREQ-CLI-RFID-SCAN-002',
         message: 'Yeni EPC kapsama alanına girdi',
         context: {'epc': tag.epc, 'rssi': tag.rssi, 'antenna': tag.antenna},
@@ -205,7 +205,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
 
   void _onInventoryError(Object e, StackTrace _) {
     MedLogger.error(
-      unit: 'RfidScanSessionNotifier',
+      unit: LogUnit.rfid,
       swreq: 'SWREQ-CLI-RFID-SCAN-002',
       message: 'Inventory stream hatası',
       context: {'error': e.toString()},
@@ -233,7 +233,7 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
         _lastSeen.remove(epc);
         _lostController.add(epc);
         MedLogger.info(
-          unit: 'RfidScanSessionNotifier',
+          unit: LogUnit.rfid,
           swreq: 'SWREQ-CLI-RFID-SCAN-002',
           message: 'EPC kapsama alanından çıktı (timeout)',
           context: {'epc': epc},

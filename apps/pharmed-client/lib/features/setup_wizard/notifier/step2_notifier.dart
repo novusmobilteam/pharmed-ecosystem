@@ -37,7 +37,7 @@ class Step2Notifier extends Notifier<Step2State> {
     result.when(
       ok: (info) {
         MedLogger.info(
-          unit: 'SW-UNIT-SETUP',
+          unit: LogUnit.setup,
           swreq: 'SWREQ-RFID-004',
           message: 'RFID test başarılı',
           context: {'fw': info.firmwareVersion, 'power': info.currentPower},
@@ -45,7 +45,7 @@ class Step2Notifier extends Notifier<Step2State> {
         state = state.copyWith(rfidTestState: RfidTestState.success, rfidReaderInfo: info);
       },
       error: (e) {
-        MedLogger.error(unit: 'SW-UNIT-SETUP', swreq: 'SWREQ-RFID-004', message: 'RFID test başarısız', error: e);
+        MedLogger.error(unit: LogUnit.setup, swreq: 'SWREQ-RFID-004', message: 'RFID test başarısız', error: e);
         state = state.copyWith(rfidTestState: RfidTestState.failure, rfidTestError: e.message);
       },
     );

@@ -390,7 +390,7 @@ class MasterRefundSelectionNotifier extends ChangeNotifier with ApiRequestMixin 
     final unmatched = requirement.matcher.firstUnmatched(codes);
     if (unmatched != null) {
       MedLogger.warn(
-        unit: 'MasterRefundSelection',
+        unit: LogUnit.refund,
         swreq: 'SWREQ-CLI-MREFUND-QR-001',
         message: 'İade karekodu alımda okutulanlar arasında değil',
         context: {'itemId': requirement.itemId, 'gtin': unmatched.gtin, 'serial': unmatched.serial},
@@ -400,7 +400,7 @@ class MasterRefundSelectionNotifier extends ChangeNotifier with ApiRequestMixin 
 
     _scannedQrCodes[requirement.itemId] = [for (final c in codes) c.raw];
     MedLogger.info(
-      unit: 'MasterRefundSelection',
+      unit: LogUnit.refund,
       swreq: 'SWREQ-CLI-MREFUND-QR-001',
       message: 'İade karekodları doğrulandı',
       context: {

@@ -108,7 +108,7 @@ class DashboardNotifier extends ChangeNotifier {
         _cabinsError = error.message;
         _safeNotify();
         MedLogger.error(
-          unit: 'DashboardNotifier',
+          unit: LogUnit.dashboard,
           swreq: 'SWREQ-MGR-DASH-004',
           message: 'Kabin listesi çekilemedi',
           context: {'error': error.message},
@@ -167,7 +167,7 @@ class DashboardNotifier extends ChangeNotifier {
       _drugActivities = const DashboardSection(data: []);
       _safeNotify();
       MedLogger.error(
-        unit: 'DashboardNotifier',
+        unit: LogUnit.dashboard,
         swreq: 'SWREQ-MGR-DASH-004',
         message: 'Seçili kabinin mac adresi yok, mac bağlı veriler çekilemedi',
         context: {'cabinId': cabin.id},
@@ -206,7 +206,7 @@ class DashboardNotifier extends ChangeNotifier {
           // Otomatik tur: eski veriyi koru, panel-içi hata gösterme
           _shortage = _shortage.copyWith(isLoading: false);
           MedLogger.error(
-            unit: 'DashboardNotifier',
+            unit: LogUnit.dashboard,
             swreq: 'SWREQ-MGR-DASH-004',
             message: 'Otomatik turda eksik stok yenilenemedi (sessiz)',
             context: {'error': e.message},
@@ -236,7 +236,7 @@ class DashboardNotifier extends ChangeNotifier {
       _expiredStocks = const DashboardSection(data: []);
       _safeNotify();
       MedLogger.error(
-        unit: 'DashboardNotifier',
+        unit: LogUnit.dashboard,
         swreq: 'SWREQ-MGR-DASH-004',
         message: 'Seçili kabinin istasyon id\'si yok, SKT geçmiş malzemeler çekilemedi',
         context: {'cabinId': selectedCabin?.id},
@@ -258,7 +258,7 @@ class DashboardNotifier extends ChangeNotifier {
         if (silent) {
           _expiredStocks = _expiredStocks.copyWith(isLoading: false);
           MedLogger.error(
-            unit: 'DashboardNotifier',
+            unit: LogUnit.dashboard,
             swreq: 'SWREQ-MGR-DASH-004',
             message: 'Otomatik turda SKT geçmiş malzemeler yenilenemedi (sessiz)',
             context: {'error': e.message},
@@ -286,7 +286,7 @@ class DashboardNotifier extends ChangeNotifier {
         if (silent) {
           _unappliedPrescriptions = _unappliedPrescriptions.copyWith(isLoading: false);
           MedLogger.error(
-            unit: 'DashboardNotifier',
+            unit: LogUnit.dashboard,
             swreq: 'SWREQ-MGR-DASH-004',
             message: 'Otomatik turda uygulanmamış reçete yenilenemedi (sessiz)',
             context: {'error': e.message},
@@ -314,7 +314,7 @@ class DashboardNotifier extends ChangeNotifier {
         if (silent) {
           _upcomingTreatments = _upcomingTreatments.copyWith(isLoading: false);
           MedLogger.error(
-            unit: 'DashboardNotifier',
+            unit: LogUnit.dashboard,
             swreq: 'SWREQ-MGR-DASH-004',
             message: 'Otomatik turda yaklaşan tedavi yenilenemedi (sessiz)',
             context: {'error': e.message},
@@ -342,7 +342,7 @@ class DashboardNotifier extends ChangeNotifier {
         if (silent) {
           _drugActivities = _drugActivities.copyWith(isLoading: false);
           MedLogger.error(
-            unit: 'DashboardNotifier',
+            unit: LogUnit.dashboard,
             swreq: 'SWREQ-MGR-DASH-004',
             message: 'Otomatik turda ilaç hareketleri yenilenemedi (sessiz)',
             context: {'error': e.message},
@@ -394,7 +394,7 @@ class DashboardNotifier extends ChangeNotifier {
     await result.when(
       ok: (_) async {
         MedLogger.info(
-          unit: 'DashboardNotifier',
+          unit: LogUnit.dashboard,
           swreq: 'SWREQ-MGR-DASH-005',
           message: 'Eksik stok bildirimi $actionLabel',
           context: {'prescriptionDetailId': itemId},
@@ -412,7 +412,7 @@ class DashboardNotifier extends ChangeNotifier {
         _shortage = _shortage.copyWith(error: e.message);
         _safeNotify();
         MedLogger.error(
-          unit: 'DashboardNotifier',
+          unit: LogUnit.dashboard,
           swreq: 'SWREQ-MGR-DASH-005',
           message: 'Eksik stok bildirimi işlemi başarısız',
           context: {'prescriptionDetailId': itemId, 'error': e.message},

@@ -81,7 +81,7 @@ class RfidService implements IRfidService {
       _socketSub = _socket!.listen(_handleIncomingData, onError: _handleSocketError, onDone: _handleSocketDone);
 
       MedLogger.info(
-        unit: 'RfidService',
+        unit: LogUnit.rfid,
         swreq: 'SWREQ-CLI-RFID-001',
         message: 'RFID okuyucuya bağlanıldı',
         context: {'host': host, 'port': port},
@@ -93,7 +93,7 @@ class RfidService implements IRfidService {
         ok: (_) {},
         error: (e) {
           MedLogger.warn(
-            unit: 'RfidService',
+            unit: LogUnit.rfid,
             swreq: 'SWREQ-CLI-RFID-001',
             message: 'Defensive Answer Mode set başarısız (devam ediliyor)',
             context: {'error': e.toString()},
@@ -107,7 +107,7 @@ class RfidService implements IRfidService {
         ok: (mask) {},
         error: (e) {
           MedLogger.warn(
-            unit: 'RfidService',
+            unit: LogUnit.rfid,
             swreq: 'SWREQ-CLI-RFID-001',
             message: 'Anten ayarı başarısız (devam ediliyor)',
             context: {'error': e.toString()},
@@ -118,7 +118,7 @@ class RfidService implements IRfidService {
       return const Result.ok(null);
     } on SocketException catch (e) {
       MedLogger.error(
-        unit: 'RfidService',
+        unit: LogUnit.rfid,
         swreq: 'SWREQ-CLI-RFID-001',
         message: 'TCP bağlantı hatası',
         context: {'error': e.message},
@@ -147,7 +147,7 @@ class RfidService implements IRfidService {
     // Okuyucunun TCP stack'ini temizlemesi için kısa bekleme.
     await Future.delayed(const Duration(milliseconds: 300));
 
-    MedLogger.info(unit: 'RfidService', swreq: 'SWREQ-CLI-RFID-001', message: 'RFID bağlantısı kapatıldı');
+    MedLogger.info(unit: LogUnit.rfid, swreq: 'SWREQ-CLI-RFID-001', message: 'RFID bağlantısı kapatıldı');
   }
 
   @override
@@ -166,7 +166,7 @@ class RfidService implements IRfidService {
         result.when(
           ok: (_) {
             MedLogger.info(
-              unit: 'RfidService',
+              unit: LogUnit.rfid,
               swreq: 'SWREQ-CLI-RFID-002',
               message: 'Inventory başladı (Real-time mode)',
             );
@@ -183,7 +183,7 @@ class RfidService implements IRfidService {
         // Listener iptal etti — Answer Mode'a geri al
         await _setWorkingMode(_modeAnswer);
         _inventoryController = null;
-        MedLogger.info(unit: 'RfidService', swreq: 'SWREQ-CLI-RFID-002', message: 'Inventory durdu (Answer mode)');
+        MedLogger.info(unit: LogUnit.rfid, swreq: 'SWREQ-CLI-RFID-002', message: 'Inventory durdu (Answer mode)');
       },
     );
 
@@ -248,7 +248,7 @@ class RfidService implements IRfidService {
       );
 
       MedLogger.info(
-        unit: 'RfidService',
+        unit: LogUnit.rfid,
         swreq: 'SWREQ-CLI-RFID-003',
         message: 'RFID bağlantı testi başarılı',
         context: {'ip': ip, 'port': port, 'fw': info.firmwareVersion},
@@ -278,7 +278,7 @@ class RfidService implements IRfidService {
     return result.when(
       ok: (_) {
         MedLogger.info(
-          unit: 'RfidService',
+          unit: LogUnit.rfid,
           swreq: 'SWREQ-CLI-RFID-004',
           message: 'RF güç ayarlandı',
           context: {'dbm': dbm},
@@ -325,7 +325,7 @@ class RfidService implements IRfidService {
           );
         }
         MedLogger.info(
-          unit: 'RfidService',
+          unit: LogUnit.rfid,
           swreq: 'SWREQ-CLI-RFID-001',
           message: 'Çalışma antenleri ayarlandı',
           context: {'mask': '0x${mask.toRadixString(16)}'},
@@ -366,7 +366,7 @@ class RfidService implements IRfidService {
     return finalResult.when(
       ok: (_) {
         MedLogger.info(
-          unit: 'RfidService',
+          unit: LogUnit.rfid,
           swreq: 'SWREQ-CLI-RFID-001',
           message: 'Bağlı antenler otomatik tespit edildi',
           context: {'mask': '0x${connectedMask.toRadixString(16)}'},
@@ -419,7 +419,7 @@ class RfidService implements IRfidService {
 
   void _handleSocketError(Object e, StackTrace st) {
     MedLogger.error(
-      unit: 'RfidService',
+      unit: LogUnit.rfid,
       swreq: 'SWREQ-CLI-RFID-001',
       message: 'Socket hatası',
       context: {'error': e.toString()},
@@ -430,7 +430,7 @@ class RfidService implements IRfidService {
 
   void _handleSocketDone() {
     MedLogger.warn(
-      unit: 'RfidService',
+      unit: LogUnit.rfid,
       swreq: 'SWREQ-CLI-RFID-001',
       message: 'Socket karşı taraf tarafından kapatıldı',
     );
@@ -504,12 +504,12 @@ class RfidService implements IRfidService {
 
       case _statusRealtimeHeartbeat:
         // Heartbeat — şimdilik sadece log'la
-        MedLogger.info(unit: 'RfidService', swreq: 'SWREQ-CLI-RFID-002', message: 'RFID heartbeat alındı (tag yok)');
+        MedLogger.info(unit: LogUnit.rfid, swreq: 'SWREQ-CLI-RFID-002', message: 'RFID heartbeat alındı (tag yok)');
         break;
 
       default:
         MedLogger.warn(
-          unit: 'RfidService',
+          unit: LogUnit.rfid,
           swreq: 'SWREQ-CLI-RFID-002',
           message: 'Real-time frame tanımsız status',
           context: {'status': '0x${status.toRadixString(16)}'},

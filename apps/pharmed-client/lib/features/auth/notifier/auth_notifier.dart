@@ -174,7 +174,7 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   void _endLogSession(String reason) {
-    MedLogger.info(unit: 'SW-UNIT-UI', swreq: 'SWREQ-CORE-LOG-003', message: 'Oturum kapandı', context: {'reason': reason});
+    MedLogger.info(unit: LogUnit.ui, swreq: 'SWREQ-CORE-LOG-003', message: 'Oturum kapandı', context: {'reason': reason});
     MedLogger.clearSession();
   }
 
@@ -244,7 +244,7 @@ class AuthNotifier extends Notifier<AuthState> {
     MedLogger.setSessionValue('userId', user.id);
     MedLogger.setSessionValue('user', user.fullName);
     MedLogger.info(
-      unit: 'SW-UNIT-UI',
+      unit: LogUnit.ui,
       swreq: 'SWREQ-CORE-LOG-003',
       message: 'Oturum açıldı',
       context: {'userId': user.id, 'roleId': user.roleId},

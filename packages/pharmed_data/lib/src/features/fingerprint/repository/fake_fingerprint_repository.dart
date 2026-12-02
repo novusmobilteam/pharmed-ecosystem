@@ -25,7 +25,7 @@ class FakeFingerprintRepository implements IFingerprintRepository {
        _currentUserId = currentUserId,
        _mapper = mapper;
 
-  static const _unit = 'SW-UNIT-FP';
+  static const _unit = LogUnit.fingerprint;
   static const _swreq = 'SWREQ-DATA-FP-003';
 
   final File _file;

@@ -130,7 +130,7 @@ class RefundNotifier extends Notifier<MobileRefundState> {
     if (current.quantity <= 0) return;
 
     MedLogger.info(
-      unit: 'RefundNotifier',
+      unit: LogUnit.refund,
       swreq: 'SWREQ-REFUND-03',
       message: 'refund — prescriptionItemId=${current.selectedItem.id}, qty=${current.quantity}',
     );
@@ -152,7 +152,7 @@ class RefundNotifier extends Notifier<MobileRefundState> {
     final checkError = checkResult.when(ok: (_) => null, error: (e) => e.message);
 
     if (checkError != null) {
-      MedLogger.error(unit: 'RefundNotifier', swreq: 'SWREQ-REFUND-03', message: 'checkStatus başarısız: $checkError');
+      MedLogger.error(unit: LogUnit.refund, swreq: 'SWREQ-REFUND-03', message: 'checkStatus başarısız: $checkError');
       state = MobileRefundError(message: checkError, previousState: current);
       return;
     }

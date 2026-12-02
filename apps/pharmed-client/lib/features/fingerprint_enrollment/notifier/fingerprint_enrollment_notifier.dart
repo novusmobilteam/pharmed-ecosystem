@@ -65,7 +65,7 @@ class FingerprintEnrollmentNotifier extends ChangeNotifier {
        _getConsent = getConsent,
        _saveConsent = saveConsent;
 
-  static const _unit = 'SW-UNIT-FP';
+  static const _unit = LogUnit.fingerprint;
 
   /// Tek bir okumanın parmak bekleme süresi.
   static const captureTimeout = Duration(seconds: 20);

@@ -26,7 +26,7 @@ class TrayLockService implements ITrayLockService {
   final ISerialCommunicationService _serial;
   final ICabinOperationService _cabinOps;
 
-  static const _unit = 'SW-UNIT-TRAY';
+  static const _unit = LogUnit.trayLock;
   static const _swreq = 'SWREQ-HW-TRAY-001';
 
   static const _commandTimeout = Duration(milliseconds: 1000);

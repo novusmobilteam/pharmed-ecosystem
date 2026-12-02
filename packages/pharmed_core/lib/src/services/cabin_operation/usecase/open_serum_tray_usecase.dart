@@ -22,7 +22,7 @@ class OpenSerumTrayUseCase {
 
   final ITrayLockService _trayLock;
 
-  static const _unit = 'OpenSerumTray';
+  static const _unit = LogUnit.cabin;
   static const _swreq = 'SWREQ-HW-TRAY-002';
 
   /// Throws [MasterDrawerException]: `trayBusy` (rafta başka avadanlık

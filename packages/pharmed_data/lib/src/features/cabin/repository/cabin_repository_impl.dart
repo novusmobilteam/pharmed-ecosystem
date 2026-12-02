@@ -321,7 +321,7 @@ class CabinRepositoryImpl implements ICabinRepository {
         final invalid = mapper.validate(dto);
         if (invalid != null) {
           MedLogger.warn(
-            unit: 'SW-UNIT-CABIN',
+            unit: LogUnit.cabin,
             swreq: 'SWREQ-DATA-CABIN-SERUM-001',
             message: 'Serum yerleşimi beklenmeyen veri içeriyor',
             context: {

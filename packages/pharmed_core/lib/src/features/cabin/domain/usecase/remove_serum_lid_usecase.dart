@@ -19,7 +19,7 @@ class RemoveSerumLidUseCase {
 
   final ICabinRepository _cabinRepository;
 
-  static const _unit = 'SW-UNIT-CABIN';
+  static const _unit = LogUnit.cabin;
   static const _swreq = 'SWREQ-CORE-CABIN-SERUM-003';
 
   /// [lidCount]: kabindeki mevcut kapak sayısı (silinecek dahil).

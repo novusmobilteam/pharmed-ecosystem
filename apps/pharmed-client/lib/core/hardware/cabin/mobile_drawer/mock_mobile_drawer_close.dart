@@ -22,7 +22,7 @@ import '../../hardware_mode.dart';
 void closeMockMobileDrawerAfterSave(Ref ref) {
   if (!HardwareConfig.isMock) return;
   MedLogger.info(
-    unit: 'SW-UNIT-MOCK-DRAWER',
+    unit: LogUnit.cabin,
     swreq: 'SWREQ-CORE-006',
     message: 'Sahte donanım: kayıt sonrası mobil çekmece kapatıldı',
   );

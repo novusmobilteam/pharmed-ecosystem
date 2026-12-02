@@ -215,7 +215,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     final item = current.prescriptionItems.firstWhereOrNull((i) => i.id == itemId);
     if (item?.rfidTag != null) {
       MedLogger.warn(
-        unit: 'MobileCensusNotifier',
+        unit: LogUnit.census,
         swreq: 'SWREQ-CLI-CENSUS-006',
         message: 'RFID etiketli ilaç için manuel seçim engellendi',
         context: {'itemId': itemId},
@@ -526,7 +526,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
       final r = await _reportMissingStock(prescriptionItemId: itemId, type: CabinInventoryType.census);
       if (r is Error) {
         MedLogger.error(
-          unit: 'MobileCensusNotifier',
+          unit: LogUnit.census,
           swreq: 'SWREQ-CLI-CENSUS-008',
           message: 'otomatik eksik bildirimi başarısız (retry yok)',
           context: {'itemId': itemId, 'epc': epc, 'error': r.error.message},
@@ -539,7 +539,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
       final r = await _reportMissingStock(prescriptionItemId: itemId, type: CabinInventoryType.census);
       if (r is Error) {
         MedLogger.error(
-          unit: 'MobileCensusNotifier',
+          unit: LogUnit.census,
           swreq: 'SWREQ-CLI-CENSUS-008',
           message: 'manuel eksik bildirimi başarısız (retry yok)',
           context: {'itemId': itemId, 'error': r.error.message},
@@ -562,7 +562,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
       );
       if (r is Error) {
         MedLogger.error(
-          unit: 'MobileCensusNotifier',
+          unit: LogUnit.census,
           swreq: 'SWREQ-CLI-CENSUS-008',
           message: 'manuel fazla bildirimi başarısız (retry yok)',
           context: {'medicineId': extra.medicine.id, 'qty': extra.quantity, 'error': r.error.message},

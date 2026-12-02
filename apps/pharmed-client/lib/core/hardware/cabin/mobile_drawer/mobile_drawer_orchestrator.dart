@@ -77,7 +77,7 @@ class MobileDrawerOrchestrator {
   }) {
     if (_initialized) {
       MedLogger.warn(
-        unit: 'MobileDrawerOrchestrator',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CLI-CABIN-OP-005',
         message: 'init() zaten çağrılmış, yeniden başlatma atlandı',
       );
@@ -141,7 +141,7 @@ class MobileDrawerOrchestrator {
     } on StateError catch (e) {
       // Önceden yakalanmıyordu: ekran "açılıyor"da kalıyor, iz kalmıyordu (#176).
       MedLogger.error(
-        unit: 'Mobile Drawer Orch',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CLI-CABIN-OP-005',
         message: 'Çekmece için kart portu çözülemedi',
         context: {'slotId': slot.slotId, 'cekmeceSirasi': index + 1, 'toplamCekmece': slots.length, 'error': e.message},
@@ -152,7 +152,7 @@ class MobileDrawerOrchestrator {
       return;
     }
     MedLogger.info(
-      unit: 'Mobile Drawer Orch',
+      unit: LogUnit.cabin,
       swreq: 'SWREQ-CLI-CABIN-OP-005',
       message: 'Mobil çekmece açma isteği',
       context: {'slotId': slot.slotId, 'cekmeceSirasi': index + 1, 'toplamCekmece': slots.length, 'port': port},
@@ -228,7 +228,7 @@ class MobileDrawerOrchestrator {
     // Zaten bağlıysa hiçbir şey yapma — reconnect döngüsünü kır.
     if (_rfid.isConnected) {
       MedLogger.info(
-        unit: 'MobileDrawerOrchestrator',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CLI-CABIN-OP-005',
         message: 'RFID zaten bağlı, reconnect atlandı',
       );
@@ -250,7 +250,7 @@ class MobileDrawerOrchestrator {
       // disconnect'e gerek yok — zaten bağlı değiliz (yukarıda kontrol edildi).
 
       MedLogger.info(
-        unit: 'MobileDrawerOrchestrator',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CLI-CABIN-OP-005',
         message: 'RFID connect başlatılıyor',
       );
@@ -259,7 +259,7 @@ class MobileDrawerOrchestrator {
       final connected = result.when(
         ok: (_) {
           MedLogger.info(
-            unit: 'MobileDrawerOrchestrator',
+            unit: LogUnit.cabin,
             swreq: 'SWREQ-CLI-CABIN-OP-005',
             message: 'RFID connect başarılı',
           );
@@ -267,7 +267,7 @@ class MobileDrawerOrchestrator {
         },
         error: (e) {
           MedLogger.error(
-            unit: 'MobileDrawerOrchestrator',
+            unit: LogUnit.cabin,
             swreq: 'SWREQ-CLI-CABIN-OP-005',
             message: 'RFID connect başarısız',
             context: {'error': e.message},
@@ -282,13 +282,13 @@ class MobileDrawerOrchestrator {
         final powerResult = await _rfid.setPower(DeviceConstants.rfidPowerDbm);
         powerResult.when(
           ok: (_) => MedLogger.info(
-            unit: 'MobileDrawerOrchestrator',
+            unit: LogUnit.cabin,
             swreq: 'SWREQ-CLI-CABIN-OP-005',
             message: 'RFID gücü ayarlandı',
             context: {'dbm': DeviceConstants.rfidPowerDbm},
           ),
           error: (e) => MedLogger.warn(
-            unit: 'MobileDrawerOrchestrator',
+            unit: LogUnit.cabin,
             swreq: 'SWREQ-CLI-CABIN-OP-005',
             message: 'RFID gücü ayarlanamadı, okuyucunun mevcut gücüyle devam ediliyor',
             context: {'dbm': DeviceConstants.rfidPowerDbm, 'error': e.message},

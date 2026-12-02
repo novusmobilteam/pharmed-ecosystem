@@ -231,7 +231,7 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
             // Beklenmeyen istisna — kullanıcıya bağlantı hatası olarak yansır,
             // gerçek sebep yalnızca bu logda görünür.
             MedLogger.error(
-              unit: 'MasterDrawerSession',
+              unit: LogUnit.cabin,
               swreq: 'SWREQ-CLI-CABIN-OP-011',
               message: 'Çekmece açma akışı beklenmeyen bir hatayla sonlandı',
               context: {'assignmentId': assignment.id, 'cabinDrawerDetailId': assignment.cabinDrawerDetailId},
@@ -344,7 +344,7 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
     final stage = _stage;
     if (stage is MasterDrawerLidFailed && stage.failure == MasterDrawerFailure.traySensorLost) {
       MedLogger.warn(
-        unit: 'MasterDrawerSession',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-HW-TRAY-002',
         message: 'Serum avadanlığının yerine itildiği sensör olmadan kullanıcı onayıyla kabul edildi',
         context: {'address': _lastTrayAddress.toString(), 'lastStatus': _lastTrayStatus?.name},
@@ -355,7 +355,7 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
     if (stage is! MasterDrawerLidFailed || stage.failure != MasterDrawerFailure.lidSensorLost) return;
 
     MedLogger.warn(
-      unit: 'MasterDrawerSession',
+      unit: LogUnit.cabin,
       swreq: 'SWREQ-CLI-CABIN-OP-011',
       message: 'Kübik kapak kapanışı sensör olmadan kullanıcı onayıyla kabul edildi',
       context: {
@@ -487,7 +487,7 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
     } catch (e) {
       // Tekil okuma hatası — sonraki periyotta tekrar denenir, son değer korunur.
       MedLogger.info(
-        unit: 'MasterDrawerSession',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-HW-TRAY-003',
         message: 'Al-Ver tuş değeri okunamadı',
         context: {'address': address.toString(), 'error': e.toString()},
@@ -569,7 +569,7 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
         try {
           await _trayLock.closePort(deviceId: address.deviceId, port: address.port);
           MedLogger.info(
-            unit: 'MasterDrawerSession',
+            unit: LogUnit.cabin,
             swreq: 'SWREQ-HW-TRAY-002',
             message: 'Avadanlık yerine itildi, port kapatıldı (c)',
             context: {'address': address.toString(), 'attempt': attempt},
@@ -578,7 +578,7 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
         } on TrayLockException catch (e) {
           if (attempt == 2) {
             MedLogger.warn(
-              unit: 'MasterDrawerSession',
+              unit: LogUnit.cabin,
               swreq: 'SWREQ-HW-TRAY-002',
               message: 'Yerine itilen avadanlığın portu kapatılamadı',
               context: {'address': address.toString(), 'failure': e.failure.name, 'detail': e.detail},
@@ -619,7 +619,7 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
     } on TrayLockException catch (e) {
       // alreadyPulled: kullanıcı tam bu arada çekti — yerine itilmesi beklenir.
       MedLogger.info(
-        unit: 'MasterDrawerSession',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-HW-TRAY-002',
         message: 'Çekilmemiş avadanlık iptal edilemedi — izleme sürüyor',
         context: {'address': address.toString(), 'failure': e.failure.name},
@@ -659,7 +659,7 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
           final wasExpected = _stage is MasterDrawerWaitingForClose;
           if (!wasExpected && _lastCloseCompletes) {
             MedLogger.info(
-              unit: 'MasterDrawerSession',
+              unit: LogUnit.cabin,
               swreq: 'SWREQ-CLI-CABIN-OP-011',
               message: 'Çekmece onay beklenmeden kapandı — tamamlama olarak kabul edildi',
               context: {'stage': _stage.toString()},
@@ -707,14 +707,14 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
       try {
         await _trayLock.unlockAll(deviceId: deviceId);
         MedLogger.info(
-          unit: 'MasterDrawerSession',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-HW-TRAY-002',
           message: 'Avadanlık kilitleri serbest bırakıldı',
           context: {'deviceId': deviceId, 'reason': reason},
         );
       } catch (e) {
         MedLogger.warn(
-          unit: 'MasterDrawerSession',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-HW-TRAY-002',
           message: 'Avadanlık kilitleri serbest bırakılamadı',
           context: {'deviceId': deviceId, 'reason': reason, 'error': e.toString()},

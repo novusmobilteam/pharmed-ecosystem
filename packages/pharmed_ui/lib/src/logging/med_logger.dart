@@ -41,6 +41,48 @@ enum LogLevel {
 }
 
 // ─────────────────────────────────────────────────────────────────
+// LogUnit — yazılım birimi adları (#343)
+// ─────────────────────────────────────────────────────────────────
+
+/// Log kayıtlarının `unit` alanı için tek kaynak. Panelde filtre ve sorun
+/// gruplaması bu değere göre yapılır; serbest metin (sınıf adı vb.) yazılmaz.
+/// Yeni bir birim gerekiyorsa buraya eklenir.
+abstract final class LogUnit {
+  // Altyapı
+  static const app = 'SW-UNIT-APP';
+  static const ui = 'SW-UNIT-UI';
+  static const log = 'SW-UNIT-LOG';
+  static const net = 'SW-UNIT-NET';
+  static const data = 'SW-UNIT-DATA';
+  static const domain = 'SW-UNIT-DOMAIN';
+  static const auth = 'SW-UNIT-AUTH';
+  static const setup = 'SW-UNIT-SETUP';
+
+  // Donanım
+  static const serial = 'SW-UNIT-SER';
+  static const cabin = 'SW-UNIT-CABIN';
+  static const cabinDesign = 'SW-UNIT-CABIN-DESIGN';
+  static const cabinScan = 'SW-UNIT-SCAN';
+  static const sensor = 'SW-UNIT-SENSOR';
+  static const rfid = 'SW-UNIT-RFID';
+  static const trayLock = 'SW-UNIT-TRAY';
+  static const camera = 'SW-UNIT-CAM';
+  static const fingerprint = 'SW-UNIT-FP';
+  static const printer = 'SW-UNIT-PRN';
+  static const qrScan = 'SW-UNIT-QR';
+
+  // Kabin işlemleri ve ekranlar
+  static const dashboard = 'SW-UNIT-DASHBOARD';
+  static const assignment = 'SW-UNIT-ASSIGNMENT';
+  static const refill = 'SW-UNIT-REFILL';
+  static const census = 'SW-UNIT-CENSUS';
+  static const unload = 'SW-UNIT-UNLOAD';
+  static const intake = 'SW-UNIT-INTAKE';
+  static const refund = 'SW-UNIT-REFUND';
+  static const waste = 'SW-UNIT-WASTE';
+}
+
+// ─────────────────────────────────────────────────────────────────
 // LogEntry — tek bir log kaydı
 // ─────────────────────────────────────────────────────────────────
 
@@ -170,9 +212,15 @@ abstract final class MedLogger {
   // Her kayda eklenen oturum bağlamı.
   static final Map<String, Object?> _session = {};
 
-  /// Bellekte tutulan, henüz kalıcı loga yazılmamış debug adımı sayısı.
-  /// İlk WARN/ERROR kaydına "önceki adımlar" olarak eklenip boşaltılır.
+  /// Bellekte tutulan son debug adımı sayısı. WARN/ERROR kayıtlarına
+  /// "önceki adımlar" olarak eklenir (bkz. [breadcrumbWindow]).
   static const int breadcrumbCapacity = 100;
+
+  /// WARN/ERROR kaydına eklenen "önceki adımlar"ın zaman penceresi. Süren bir
+  /// işlem akışı varsa pencere akışın başına kadar uzar — işlemin bütün adımları
+  /// eklenir. Tampon eklendikten sonra BOŞALTILMAZ: art arda gelen ikinci hata
+  /// da bağlamıyla yazılır (#343; eskiden ilk WARN tamponu boşaltıyordu).
+  static const Duration breadcrumbWindow = Duration(seconds: 60);
   static final List<LogEntry> _breadcrumbs = [];
 
   /// Aynı [dedupeKey] ile gelen kayıtlar bu süre içinde tekrar yazılmaz.
@@ -283,7 +331,8 @@ abstract final class MedLogger {
     _flowName = name;
     _flowStartedAt = DateTime.now();
     setSessionValue('flow', name);
-    _log(LogLevel.info, 'SW-UNIT-LOG', 'SWREQ-CORE-LOG-005', 'İşlem başladı: $name', {
+    _log(LogLevel.info, LogUnit.log, 'SWREQ-CORE-LOG-005', 'İşlem başladı: $name', {
+      'event': 'flow.begin',
       'flow': name,
       'ref': shortRef(id),
       ...?context,
@@ -297,7 +346,8 @@ abstract final class MedLogger {
     final id = _flowId;
     if (id == null) return;
     final startedAt = _flowStartedAt;
-    _log(LogLevel.info, 'SW-UNIT-LOG', 'SWREQ-CORE-LOG-005', 'İşlem bitti: $_flowName', {
+    _log(LogLevel.info, LogUnit.log, 'SWREQ-CORE-LOG-005', 'İşlem bitti: $_flowName', {
+      'event': 'flow.end',
       'flow': _flowName,
       'result': result,
       if (startedAt != null) 'sureMs': DateTime.now().difference(startedAt).inMilliseconds,
@@ -313,14 +363,21 @@ abstract final class MedLogger {
 
   // ── Public API ──────────────────────────────────────────────
 
+  // [event]: sabit, dil bağımsız olay kodu (ör. `serial.queue_timeout`,
+  // `cabin.drawer.close_timeout`). Context'e `event` olarak yazılır; WARN/ERROR
+  // kayıtlarında log gönderiminde `errorType` yoksa onun yerine kullanılır, böylece
+  // panelde mesaj metni değişse de aynı sorun aynı grupta kalır (#343).
+  // Biçim: küçük harf, noktayla ayrılmış alan → olay. Kademeli olarak eklenir.
+
   /// Kalıcı loga yazılmaz — bkz. [LogLevel.debug].
   static void debug({
     required String unit,
     required String swreq,
     required String message,
     Map<String, dynamic>? context,
+    String? event,
   }) {
-    _log(LogLevel.debug, unit, swreq, message, context);
+    _log(LogLevel.debug, unit, swreq, message, _withEvent(context, event));
   }
 
   static void info({
@@ -328,8 +385,9 @@ abstract final class MedLogger {
     required String swreq,
     required String message,
     Map<String, dynamic>? context,
+    String? event,
   }) {
-    _log(LogLevel.info, unit, swreq, message, context);
+    _log(LogLevel.info, unit, swreq, message, _withEvent(context, event));
   }
 
   /// [dedupeKey]: rutin, tekrarlayabilen hatalar (ör. ağ kopukken periyodik
@@ -341,8 +399,9 @@ abstract final class MedLogger {
     required String message,
     Map<String, dynamic>? context,
     String? dedupeKey,
+    String? event,
   }) {
-    _log(LogLevel.warn, unit, swreq, message, context, dedupeKey: dedupeKey);
+    _log(LogLevel.warn, unit, swreq, message, _withEvent(context, event), dedupeKey: dedupeKey);
   }
 
   static void error({
@@ -353,9 +412,22 @@ abstract final class MedLogger {
     Object? error,
     StackTrace? stackTrace,
     String? dedupeKey,
+    String? event,
   }) {
-    _log(LogLevel.error, unit, swreq, message, context, error: error, stackTrace: stackTrace, dedupeKey: dedupeKey);
+    _log(
+      LogLevel.error,
+      unit,
+      swreq,
+      message,
+      _withEvent(context, event),
+      error: error,
+      stackTrace: stackTrace,
+      dedupeKey: dedupeKey,
+    );
   }
+
+  static Map<String, dynamic>? _withEvent(Map<String, dynamic>? context, String? event) =>
+      event == null ? context : {'event': event, ...?context};
 
   /// [SWREQ-CORE-LOG-004] Bir işlem servise GİTMEDEN client kuralına
   /// takıldığında çağrılır. [rule] sabit, aranabilir bir koddur
@@ -431,11 +503,17 @@ abstract final class MedLogger {
       }
     }
 
-    // WARN/ERROR: bekleyen debug adımları "önceki adımlar" olarak eklenir.
+    // WARN/ERROR: penceredeki debug adımları "önceki adımlar" olarak eklenir.
     List<String>? breadcrumbs;
     if (level.index >= LogLevel.warn.index && _breadcrumbs.isNotEmpty) {
-      breadcrumbs = [for (final b in _breadcrumbs) b.toBreadcrumbLine()];
-      _breadcrumbs.clear();
+      final windowStart = now.subtract(breadcrumbWindow);
+      final flowStart = _flowStartedAt;
+      final since = flowStart != null && flowStart.isBefore(windowStart) ? flowStart : windowStart;
+      final lines = [
+        for (final b in _breadcrumbs)
+          if (!b.timestamp.isBefore(since)) b.toBreadcrumbLine(),
+      ];
+      if (lines.isNotEmpty) breadcrumbs = lines;
     }
 
     final entry = LogEntry(

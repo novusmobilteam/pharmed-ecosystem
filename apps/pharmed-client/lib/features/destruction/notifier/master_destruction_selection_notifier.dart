@@ -158,7 +158,7 @@ class MasterDestructionSelectionNotifier extends ChangeNotifier with ApiRequestM
 
     if (result.skipped.isNotEmpty) {
       MedLogger.warn(
-        unit: 'MasterDestruction',
+        unit: LogUnit.waste,
         swreq: 'SWREQ-CLI-MDESTRUCTION-002',
         message: 'Bazı seçimler fiziksel çekmece kimliği çözülemediği için kuyruğa alınamadı',
         context: {

@@ -68,7 +68,7 @@ class FingerprintLoginNotifier extends ChangeNotifier {
     : _scanner = scanner,
       _login = login;
 
-  static const _unit = 'SW-UNIT-FP';
+  static const _unit = LogUnit.fingerprint;
 
   static const captureTimeout = Duration(seconds: 10);
   static const maxFailedAttempts = 3;

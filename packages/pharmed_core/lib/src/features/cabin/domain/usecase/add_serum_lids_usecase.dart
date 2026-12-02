@@ -13,7 +13,7 @@ class AddSerumLidsUseCase {
 
   final ICabinRepository _cabinRepository;
 
-  static const _unit = 'SW-UNIT-CABIN';
+  static const _unit = LogUnit.cabin;
   static const _swreq = 'SWREQ-CORE-CABIN-SERUM-002';
 
   /// [lids]: kabinin mevcut kapak slot'ları (en az bir tane; tanım ve adres

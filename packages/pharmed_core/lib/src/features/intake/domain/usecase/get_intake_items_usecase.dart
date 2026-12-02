@@ -89,7 +89,7 @@ class GetIntakeItemsUseCase {
   Future<Result<List<IntakeItem>>> _getFree(int? serviceId) async {
     if (serviceId == null || serviceId <= 0) {
       MedLogger.warn(
-        unit: 'SW-UNIT-DOMAIN',
+        unit: LogUnit.domain,
         swreq: 'SWREQ-CORE-INTAKE-UC-001',
         message: 'Serbest ilaç listesi istendi ancak aktif servis yok',
         context: {'serviceId': serviceId},

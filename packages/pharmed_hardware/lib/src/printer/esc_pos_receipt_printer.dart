@@ -42,7 +42,7 @@ class EscPosReceiptPrinter implements IReceiptPrinter {
        _rasterizer = rasterizer,
        _transportFactory = transportFactory ?? defaultTransport;
 
-  static const _unit = 'SW-UNIT-PRN';
+  static const _unit = LogUnit.printer;
 
   final PrinterConfigLoader _loadConfig;
   final ReceiptRasterizer _rasterizer;

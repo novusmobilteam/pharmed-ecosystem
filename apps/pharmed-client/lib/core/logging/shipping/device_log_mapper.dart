@@ -65,7 +65,9 @@ abstract final class DeviceLogMapper {
       if (e.breadcrumbs != null && e.breadcrumbs!.isNotEmpty) 'breadcrumbs': e.breadcrumbs!.take(maxBreadcrumbs).toList(),
       'rule': ?str(ctx['rule'], maxRule),
       'req': ?str(ctx['req'], maxReq),
-      'errorType': ?str(ctx['errorType'], maxErrorType),
+      // errorType yoksa olay kodu kullanılır (#343): panel sorunları errorType ile
+      // grupladığı için mesaj metni değişse de aynı olay aynı grupta kalır.
+      'errorType': ?str(ctx['errorType'] ?? (e.level.index >= LogLevel.warn.index ? ctx['event'] : null), maxErrorType),
       // İşlem akışı kimliği (#343) — panelde `CorrelationId` ile aranır.
       'correlationId': ?str(e.flowId, maxCorrelationId),
       if (operationId != null && operationId > 0) 'relatedOperationId': operationId,

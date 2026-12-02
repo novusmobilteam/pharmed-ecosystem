@@ -36,7 +36,7 @@ import '../flavor/app_flavor.dart';
 import '../hardware/hardware_mode.dart';
 import '../storage/app_data_paths.dart';
 
-const _unit = 'SW-UNIT-DEV-IDENTITY';
+const _unit = LogUnit.setup;
 const _swreq = 'SWREQ-CORE-005';
 
 /// Bir test cihazı: adı, backend'e gönderilen sahte kimliği ve depo klasörü.

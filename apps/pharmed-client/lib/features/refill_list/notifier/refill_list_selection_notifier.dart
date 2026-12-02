@@ -234,7 +234,7 @@ class RefillListSelectionNotifier extends ChangeNotifier with ApiRequestMixin {
 
     if (result.skipped.isNotEmpty) {
       MedLogger.warn(
-        unit: 'RefillList',
+        unit: LogUnit.refill,
         swreq: 'SWREQ-CLI-RFLIST-001',
         message: 'Bazı işaretli satırlar fiziksel çekmece kimliği çözülemediği için kuyruğa alınamadı',
         context: {'skippedCount': result.skipped.length, 'fillingListId': listId},

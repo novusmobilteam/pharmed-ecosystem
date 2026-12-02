@@ -97,7 +97,7 @@ class OperationRecordingNotifier extends ChangeNotifier with ApiRequestMixin {
     }
     final source = _getVideoSource(operationId: operationId, cameraId: cameraId);
     MedLogger.info(
-      unit: 'SW-UNIT-CAM',
+      unit: LogUnit.camera,
       swreq: 'SWREQ-MGR-CAM-001',
       message: 'Operasyon kaydı videosu açılıyor',
       context: {'operationId': operationId, 'cameraId': cameraId},
@@ -128,7 +128,7 @@ class OperationRecordingNotifier extends ChangeNotifier with ApiRequestMixin {
 
   void _onPlaybackError(String error) {
     MedLogger.warn(
-      unit: 'SW-UNIT-CAM',
+      unit: LogUnit.camera,
       swreq: 'SWREQ-MGR-CAM-001',
       message: 'Operasyon kaydı videosu oynatılamadı',
       context: {'operationId': operationId, 'cameraId': _selectedCameraId, 'error': error},

@@ -33,7 +33,7 @@ class HikvisionCameraSetupService implements ICameraSetupService {
        _addressInUse = addressInUse ?? _isInUse,
        _cryptoFactory = cryptoFactory ?? (() => Isolate.run(HikvisionActivationCrypto.generate));
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
   static const _swreq = 'SWREQ-CAM-060';
 
   final IsapiHttpClient _http;

@@ -158,7 +158,7 @@ class DrugFormNotifier extends ChangeNotifier with ApiRequestMixin {
     final wasCreate = isCreate;
     setLoading(submitOp);
     MedLogger.info(
-      unit: 'SW-UNIT-UI',
+      unit: LogUnit.ui,
       swreq: _swreq,
       message: 'DrugFormNotifier.submit başlatıldı (create: $wasCreate)',
     );
@@ -191,7 +191,7 @@ class DrugFormNotifier extends ChangeNotifier with ApiRequestMixin {
       if (materialId == null) {
         // Backend oluşturulan ilacı dönmedi — servisler bağlanamaz. [HAZ-004]
         MedLogger.error(
-          unit: 'SW-UNIT-UI',
+          unit: LogUnit.ui,
           swreq: _swreq,
           message: 'Oluşturulan ilacın id\'si dönmedi, serbest ilaç servisleri kaydedilemedi',
         );
@@ -217,7 +217,7 @@ class DrugFormNotifier extends ChangeNotifier with ApiRequestMixin {
       }
 
       MedLogger.info(
-        unit: 'SW-UNIT-UI',
+        unit: LogUnit.ui,
         swreq: _swreq,
         message: 'Serbest ilaç servisleri kaydedildi',
         context: {'materialId': materialId, 'serviceIds': payload.map((s) => s.serviceId).toList()},
@@ -233,7 +233,7 @@ class DrugFormNotifier extends ChangeNotifier with ApiRequestMixin {
   void _logSubmitError(String message, AppException error, {int? materialId}) {
     // [HAZ-004] Hata her zaman loglanır, sessiz geçmez
     MedLogger.error(
-      unit: 'SW-UNIT-UI',
+      unit: LogUnit.ui,
       swreq: _swreq,
       message: 'DrugFormNotifier.submit: $message',
       context: {'materialId': ?materialId, 'errorType': error.runtimeType.toString(), 'message': error.message},

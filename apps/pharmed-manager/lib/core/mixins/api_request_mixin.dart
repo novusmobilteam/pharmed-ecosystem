@@ -116,7 +116,7 @@ mixin ApiRequestMixin on ChangeNotifier {
         final msg = message ?? contextlessL10n().common_defaultSuccessMessage;
         _onSuccessCallbacks[key]?.call(msg);
         MedLogger.info(
-          unit: 'SW-UNIT-UI',
+          unit: LogUnit.ui,
           swreq: 'SWREQ-UI-MIXIN-001',
           message: '$notifierName.$key → success',
           context: message != null ? {'message': message} : null,
@@ -126,7 +126,7 @@ mixin ApiRequestMixin on ChangeNotifier {
         _onErrorCallbacks[key]?.call(message);
         // [HAZ-004] Hata sessiz geçmez
         MedLogger.warn(
-          unit: 'SW-UNIT-UI',
+          unit: LogUnit.ui,
           swreq: 'SWREQ-UI-MIXIN-001',
           message: '$notifierName.$key → failed',
           context: message != null ? {'message': message} : null,
@@ -151,7 +151,7 @@ mixin ApiRequestMixin on ChangeNotifier {
   }) async {
     setLoading(key, message: loadingMessage);
 
-    MedLogger.info(unit: 'SW-UNIT-UI', swreq: swreq, message: '$notifierName.$key başlatıldı');
+    MedLogger.info(unit: LogUnit.ui, swreq: swreq, message: '$notifierName.$key başlatıldı');
 
     final response = await operation();
 
@@ -163,7 +163,7 @@ mixin ApiRequestMixin on ChangeNotifier {
       error: (error) {
         // [HAZ-004] Hata her zaman loglanır, sessiz geçmez
         MedLogger.error(
-          unit: 'SW-UNIT-UI',
+          unit: LogUnit.ui,
           swreq: swreq,
           message: '$notifierName.$key hata',
           context: {
@@ -194,7 +194,7 @@ mixin ApiRequestMixin on ChangeNotifier {
   }) async {
     setLoading(key, message: loadingMessage);
 
-    MedLogger.info(unit: 'SW-UNIT-UI', swreq: swreq, message: '$notifierName.$key başlatıldı');
+    MedLogger.info(unit: LogUnit.ui, swreq: swreq, message: '$notifierName.$key başlatıldı');
 
     final response = await operation();
 
@@ -206,7 +206,7 @@ mixin ApiRequestMixin on ChangeNotifier {
       error: (error) {
         // [HAZ-004] Hata her zaman loglanır, sessiz geçmez
         MedLogger.error(
-          unit: 'SW-UNIT-UI',
+          unit: LogUnit.ui,
           swreq: swreq,
           message: '$notifierName.$key hata',
           context: {'errorType': error.runtimeType.toString(), 'message': error.message},

@@ -22,7 +22,7 @@ class Step4MasterNotifier extends Notifier<Step4MasterState> {
     if (port == null || port.isEmpty) return;
 
     MedLogger.info(
-      unit: 'SW-UNIT-SETUP',
+      unit: LogUnit.setup,
       swreq: 'SWREQ-SETUP-UI-007',
       message: 'Cihaz taraması başlatıldı',
       context: {'port': port},
@@ -78,7 +78,7 @@ class Step4MasterNotifier extends Notifier<Step4MasterState> {
     result.when(
       ok: (layout) {
         MedLogger.info(
-          unit: 'SW-UNIT-SETUP',
+          unit: LogUnit.setup,
           swreq: 'SWREQ-SETUP-UI-007',
           message: 'Tarama tamamlandı',
           context: {'drawerCount': layout.length},
@@ -86,7 +86,7 @@ class Step4MasterNotifier extends Notifier<Step4MasterState> {
         state = state.copyWith(scanState: DrawerScanState.found, scannedLayout: layout);
       },
       error: (e) {
-        MedLogger.error(unit: 'SW-UNIT-SETUP', swreq: 'SWREQ-SETUP-UI-007', message: 'Tarama hatası', error: e);
+        MedLogger.error(unit: LogUnit.setup, swreq: 'SWREQ-SETUP-UI-007', message: 'Tarama hatası', error: e);
         state = state.copyWith(scanState: DrawerScanState.error);
       },
     );

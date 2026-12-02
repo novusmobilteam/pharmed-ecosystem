@@ -34,7 +34,7 @@ import 'package:dio/dio.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 class NetworkLogInterceptor extends Interceptor {
-  static const _unit = 'SW-UNIT-NET';
+  static const _unit = LogUnit.net;
   static const _swreq = 'SWREQ-NET-006';
   static const _idKey = 'logRequestId';
   static const _watchKey = 'logStopwatch';
@@ -82,9 +82,9 @@ class NetworkLogInterceptor extends Interceptor {
     };
     final message = '→ ${options.method} ${options.path}';
     if (_isRoutine(options)) {
-      MedLogger.debug(unit: _unit, swreq: _swreq, message: message, context: context);
+      MedLogger.debug(unit: _unit, swreq: _swreq, message: message, context: context, event: 'net.request');
     } else {
-      MedLogger.info(unit: _unit, swreq: _swreq, message: message, context: context);
+      MedLogger.info(unit: _unit, swreq: _swreq, message: message, context: context, event: 'net.request');
     }
     handler.next(options);
   }
@@ -103,6 +103,7 @@ class NetworkLogInterceptor extends Interceptor {
         unit: _unit,
         swreq: _swreq,
         message: '← $target isSuccess=false',
+        event: 'net.envelope_failure',
         context: {...base, 'response': LogRedactor.compact(data)},
         dedupeKey: routine ? 'net:$target:isSuccess=false' : null,
       );
@@ -111,16 +112,18 @@ class NetworkLogInterceptor extends Interceptor {
         unit: _unit,
         swreq: _swreq,
         message: '← $target yavaş yanıt',
+        event: 'net.slow',
         context: base,
         dedupeKey: routine ? 'net:$target:slow' : null,
       );
     } else if (routine) {
-      MedLogger.debug(unit: _unit, swreq: _swreq, message: '← $target', context: base);
+      MedLogger.debug(unit: _unit, swreq: _swreq, message: '← $target', context: base, event: 'net.response');
     } else {
       MedLogger.info(
         unit: _unit,
         swreq: _swreq,
         message: '← $target',
+        event: 'net.response',
         context: {...base, if (data is Map && data['operationId'] != null) 'operationId': data['operationId']},
       );
     }
@@ -135,6 +138,7 @@ class NetworkLogInterceptor extends Interceptor {
       unit: _unit,
       swreq: _swreq,
       message: '✕ $target (${err.type.name})',
+      event: 'net.error.${err.type.name}',
       dedupeKey: _isRoutine(options) ? 'net:$target:${err.type.name}:${err.response?.statusCode}' : null,
       context: {
         ..._base(options, err.response?.statusCode),
