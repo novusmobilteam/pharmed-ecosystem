@@ -94,7 +94,7 @@ class UserAuthorizationNotifier extends ChangeNotifier with ApiRequestMixin {
 
     await execute(
       submitKey,
-      operation: () => _saveAuthUseCase.call(_userAuth!),
+      operation: () => _saveAuthUseCase.call(withParents),
       onData: (_) {
         _userAuth = withParents.commit();
         notifyListeners();
