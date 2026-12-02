@@ -17,6 +17,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_ui/pharmed_ui.dart' show MedLogger;
 
 import 'isapi_http_client.dart';
 

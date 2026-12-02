@@ -12,6 +12,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_ui/pharmed_ui.dart' show MedLogger;
 
 import 'hikvision_activation_crypto.dart';
 import 'isapi_http_client.dart';
