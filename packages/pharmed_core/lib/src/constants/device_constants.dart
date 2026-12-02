@@ -13,6 +13,11 @@ class DeviceConstants {
   /// Kapak N → port N, göz 00 (#183 saha testi).
   static const int maxSerumLids = 4;
 
+  /// Mobil kabin RFID okuyucusunun RF gücü (dBm). Client her bağlantıda
+  /// okuyucuya yazar; okuyucunun hafızasındaki değere güvenilmez (#332).
+  /// Kabine özel ince ayar: #333.
+  static const int rfidPowerDbm = 30;
+
   // --- Cevap Kodları ---
   static const String responseOk = "ok";
   static const String responseError = "no";

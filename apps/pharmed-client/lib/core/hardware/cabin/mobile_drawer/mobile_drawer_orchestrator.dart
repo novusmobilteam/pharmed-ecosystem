@@ -234,19 +234,45 @@ class MobileDrawerOrchestrator {
       );
 
       final result = await _rfid.connect('192.168.1.190', 6000);
-      result.when(
-        ok: (_) => MedLogger.info(
-          unit: 'MobileDrawerOrchestrator',
-          swreq: 'SWREQ-CLI-CABIN-OP-005',
-          message: 'RFID connect başarılı',
-        ),
-        error: (e) => MedLogger.error(
-          unit: 'MobileDrawerOrchestrator',
-          swreq: 'SWREQ-CLI-CABIN-OP-005',
-          message: 'RFID connect başarısız',
-          context: {'error': e.message},
-        ),
+      final connected = result.when(
+        ok: (_) {
+          MedLogger.info(
+            unit: 'MobileDrawerOrchestrator',
+            swreq: 'SWREQ-CLI-CABIN-OP-005',
+            message: 'RFID connect başarılı',
+          );
+          return true;
+        },
+        error: (e) {
+          MedLogger.error(
+            unit: 'MobileDrawerOrchestrator',
+            swreq: 'SWREQ-CLI-CABIN-OP-005',
+            message: 'RFID connect başarısız',
+            context: {'error': e.message},
+          );
+          return false;
+        },
       );
+
+      // RF gücü okuyucunun hafızasına bırakılmaz: her bağlantıda sabit değer
+      // yazılır (#332). Başarısız olursa okuma okuyucunun mevcut gücüyle sürer.
+      if (connected) {
+        final powerResult = await _rfid.setPower(DeviceConstants.rfidPowerDbm);
+        powerResult.when(
+          ok: (_) => MedLogger.info(
+            unit: 'MobileDrawerOrchestrator',
+            swreq: 'SWREQ-CLI-CABIN-OP-005',
+            message: 'RFID gücü ayarlandı',
+            context: {'dbm': DeviceConstants.rfidPowerDbm},
+          ),
+          error: (e) => MedLogger.warn(
+            unit: 'MobileDrawerOrchestrator',
+            swreq: 'SWREQ-CLI-CABIN-OP-005',
+            message: 'RFID gücü ayarlanamadı, okuyucunun mevcut gücüyle devam ediliyor',
+            context: {'dbm': DeviceConstants.rfidPowerDbm, 'error': e.message},
+          ),
+        );
+      }
     } finally {
       _globalConnecting = false;
     }
