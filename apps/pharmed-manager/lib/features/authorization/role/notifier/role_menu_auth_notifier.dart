@@ -5,13 +5,13 @@ import '../../../../core/core.dart';
 class RoleMenuAuthNotifier extends ChangeNotifier with ApiRequestMixin {
   final GetRoleMenuAuthorizationUseCase _getAuthUseCase;
   final SaveRoleMenuAuthorizationUseCase _saveAuthUseCase;
-  final GetFilteredMenusUseCase _getMenusUseCase;
+  final GetAllMenusUseCase _getMenusUseCase;
   final Role _role;
 
   RoleMenuAuthNotifier({
     required GetRoleMenuAuthorizationUseCase getAuthUseCase,
     required SaveRoleMenuAuthorizationUseCase saveAuthUseCase,
-    required GetFilteredMenusUseCase getMenusUseCase,
+    required GetAllMenusUseCase getMenusUseCase,
     required Role role,
   }) : _getAuthUseCase = getAuthUseCase,
        _saveAuthUseCase = saveAuthUseCase,
@@ -39,6 +39,10 @@ class RoleMenuAuthNotifier extends ChangeNotifier with ApiRequestMixin {
   }
 
   /// Verileri Yükle (Initialize)
+  ///
+  /// Rol yetkilendirmesi, kullanıcı yetkilendirmesiyle aynı menü ağacını
+  /// (manager + client menüleri) kullanır; bu yüzden filtrelenmiş değil
+  /// tüm menüler çekilir.
   Future<void> initialize() async {
     await executeVoid(
       fetchOp,
