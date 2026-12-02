@@ -167,6 +167,16 @@ jobs:
           Get-Archive $mpvUrl   $mpvMd5   (Join-Path $dir $mpvName)
           Get-Archive $angleUrl $angleMd5 (Join-Path $dir 'ANGLE.7z')
 
+      # ffmpeg arşivi (~170 MB) CMake'te indirilip SHA-256 doğrulanır
+      # (packages/pharmed_hardware/third_party/ffmpeg/ffmpeg.cmake). Cache'lenir;
+      # key, sürümü tutan ffmpeg.cmake'e bağlı.
+      - name: Cache ffmpeg arşivi
+        if: matrix.app != 'pharmed-manager'
+        uses: actions/cache@v4
+        with:
+          path: apps/${{ matrix.app }}/build/windows/x64/ffmpeg-*.zip
+          key: ffmpeg-win-${{ hashFiles('packages/pharmed_hardware/third_party/ffmpeg/ffmpeg.cmake') }}
+
       - name: Build ${{ matrix.app }} (${{ env.FLAVOR }}${{ matrix.variant && format(' / {0}', matrix.variant) || '' }})
         working-directory: apps/${{ matrix.app }}
         shell: bash
@@ -194,6 +204,15 @@ jobs:
             Where-Object { -not (Test-Path (Join-Path $dir $_)) }
           if ($missing) { throw "Pakette eksik VC++ runtime DLL: $($missing -join ', ')" }
           Write-Host "VC++ runtime DLL'leri pakette."
+
+      # Kamera kaydı / kamera testi ffmpeg olmadan çalışmaz (client, hw-test).
+      - name: ffmpeg kontrolü
+        if: matrix.app != 'pharmed-manager'
+        shell: pwsh
+        run: |
+          $exe = "apps/${{ matrix.app }}/build/windows/x64/runner/Release/ffmpeg/ffmpeg.exe"
+          if (-not (Test-Path $exe)) { throw "Pakette ffmpeg yok: $exe (CMake uyarılarına bakın)" }
+          & $exe -hide_banner -version | Select-Object -First 1
 
       - name: Paket adı
         id: name

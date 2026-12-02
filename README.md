@@ -151,7 +151,7 @@ Visual C++ çalışma zamanı DLL'leri (`vcruntime140.dll`, `vcruntime140_1.dll`
 Dikkat edilecekler:
 
 - **Video bileşeni (media_kit):** CMake aşamasında ANGLE ve libmpv arşivleri GitHub'dan indirilir. İlk build internet ister; arşivler `build/windows/x64/*.7z` altında kalır ve sonraki build'lerde tekrar indirilmez.
-- **Kamera kaydı (client):** `ffmpeg.exe`, exe'nin yanındaki `ffmpeg\` klasöründe aranır; yoksa `PATH`'teki `ffmpeg` kullanılır. CI build'i ffmpeg'i paketlemez, kurulumda ayrıca konur. Geliştirmede `--dart-define=FFMPEG_PATH=C:\...\ffmpeg.exe` verilebilir.
+- **ffmpeg (client, hw-test):** Kamera kaydı ve kamera testi için pakete girer; ayrıca kurulum gerekmez. İlk derlemede (yerel `flutter run` dahil) sabit sürümlü LGPL derleme indirilir (~170 MB), SHA-256 doğrulanır, exe'nin yanındaki `ffmpeg\` klasörüne kopyalanır; zip `build/windows/x64/` altında kalır. Sürüm ve yükseltme: [`packages/pharmed_hardware/third_party/ffmpeg/README.md`](packages/pharmed_hardware/third_party/ffmpeg/README.md). İndirmeden derlemek için `PHARMED_SKIP_FFMPEG=1` (kayıt çalışmaz). Başka bir ffmpeg kullanmak için `--dart-define=FFMPEG_PATH=C:\...\ffmpeg.exe`.
 - **Kamera kurulumu (client):** Kabin Dizayn → Kamera formu ağdaki Hikvision kameraları SADP çoklu yayınıyla bulur (UDP 37020; Windows Güvenlik Duvarı ilk aramada izin isteyebilir, SADP aracı açıksa port çakışır). Fabrika ayarındaki kamerayı etkinleştirir, yalnızca izleme yetkili `pharmed` kayıt hesabını açar (şifresini uygulama üretir, DPAPI'de saklar), istenirse IP'yi değiştirir. Kameranın PC ile aynı alt ağda olması gerekir; kamera için ayrı ağ kartı önerilir.
 - **Cihazlar (client):** `dev` build varsayılan olarak sahte cihazlarla çalışır; kabinde `--dart-define=HARDWARE=real` verin (bkz. [Test sürümleri](#test-sürümleri-bilgisayar-ve-kabin)).
 - **Parmak izi (client, hw-test):** SecuGen / Suprema BioMini SDK DLL'leri gerekir. DLL'ler `packages/pharmed_hardware/third_party/` altındadır; client ve hw-test'in Windows CMake'i build sırasında exe'nin yanına kopyalar. Sürücü kodu (parmak izi okuyucu, ESC/POS fiş yazıcı) `pharmed_hardware` paketindedir. Okuyucusuz makinede `--dart-define=FINGERPRINT_MOCK=true`.
@@ -233,7 +233,7 @@ Hepsi derleme zamanında verilir: `flutter run|build … --dart-define=AD=değer
 | `SECUGEN_DLL_PATH`, `SECUGEN_LIVENESS`, `SECUGEN_SMART_CAPTURE`, `SECUGEN_AREA_QUALITY`, `SECUGEN_FAKE_LEVEL` | — / `true` / `true` / `50` / `0` | SecuGen ayarları |
 | `BIOMINI_DLL_PATH`, `BIOMINI_CAPTURE_MODE`, `BIOMINI_LFD_LEVEL`, `BIOMINI_SECURITY_LEVEL` | — / `device` / `3` / `0` | Suprema BioMini ayarları |
 | `PRINTER_MOCK` | `false` | Fişleri yazıcı yerine PNG olarak kaydeder |
-| `FFMPEG_PATH` | — | ffmpeg yolu (verilmezse exe yanı, sonra `PATH`) |
+| `FFMPEG_PATH` | — | ffmpeg yolu (verilmezse paketteki `ffmpeg\ffmpeg.exe`, sonra `PATH`) |
 | `CAMERA_HOST`, `CAMERA_USER`, `CAMERA_PASSWORD`, `CAMERA_CHANNEL` | — / `admin` / — / `101` | Varsayılan kamera bağlantısı (kameralar kabin dizayn ekranından da tanımlanır) |
 
 Yeni bir ayar eklendiğinde bu tabloya da eklenir.
@@ -260,10 +260,12 @@ Aynı dal ve uygulama için yeni bir çalıştırma başlarsa eskisi iptal edili
     1. Flutter 3.38.6 kurulur (cache'li).
     2. Kökte `flutter pub get`, ardından `packages/pharmed_data`'da `build_runner`.
     3. (hw-test hariç) media_kit'in ANGLE ve libmpv arşivleri, eklentinin kendi `CMakeLists.txt`'inden okunan adres ve MD5 ile önceden indirilip cache'lenir (geçici ağ hatalarında tekrar dener).
-    4. `flutter build windows --release -t lib/main_<flavor>.dart --dart-define=APP_VERSION=<sürüm>`; client'ta ayrıca `--dart-define=HARDWARE=mock|real`. Sürüm: release'te etiket (ör. `v0.4.1`), elle çalıştırmada `<dal>-<kısa commit>`.
-    5. Paket klasöründe VC++ runtime DLL'leri (`vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`) var mı kontrol edilir; eksikse build kırılır.
-    6. `build/windows/x64/runner/Release/` zip'lenir. Ad: `<uygulama>-<YYYYMMDD-HHMM>-<etiket ya da dal-commit>-<flavor>[-pc|-kabin]-windows.zip` (saat Türkiye saati).
-    7. Zip artifact olarak, release'te ayrıca release'e yüklenir.
+    4. (manager hariç) ffmpeg arşivi cache'ten geri yüklenir; yoksa CMake indirir ve SHA-256 doğrular.
+    5. `flutter build windows --release -t lib/main_<flavor>.dart --dart-define=APP_VERSION=<sürüm>`; client'ta ayrıca `--dart-define=HARDWARE=mock|real`. Sürüm: release'te etiket (ör. `v0.4.1`), elle çalıştırmada `<dal>-<kısa commit>`.
+    6. Paket klasöründe VC++ runtime DLL'leri (`vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`) var mı kontrol edilir; eksikse build kırılır.
+    7. (manager hariç) Pakette `ffmpeg/ffmpeg.exe` var mı ve çalışıyor mu kontrol edilir; yoksa build kırılır.
+    8. `build/windows/x64/runner/Release/` zip'lenir. Ad: `<uygulama>-<YYYYMMDD-HHMM>-<etiket ya da dal-commit>-<flavor>[-pc|-kabin]-windows.zip` (saat Türkiye saati).
+    9. Zip artifact olarak, release'te ayrıca release'e yüklenir.
 
 ### Log Panel Package (`.github/workflows/log-panel-package.yml`)
 
