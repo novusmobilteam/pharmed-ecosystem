@@ -61,37 +61,59 @@ class SadpDiscovery {
     }
 
     final found = <String, DiscoveredCamera>{};
+    var received = 0;
     final sub = socket.listen((event) {
       if (event != RawSocketEvent.read) return;
       final dg = socket.receive();
       if (dg == null) return;
+      received++;
       final cam = parseProbeMatch(utf8.decode(dg.data, allowMalformed: true), locals);
       if (cam != null) found[cam.macAddress] = cam;
     });
 
+    final joinErrors = <String>[];
     for (final local in locals) {
       try {
         socket.joinMulticast(group, await _interfaceOf(local));
-      } catch (_) {
+      } catch (e) {
         // Bazı sanal kartlar çoklu yayını desteklemez; diğerleriyle devam.
+        joinErrors.add('${local.address}: $e');
+      }
+    }
+    try {
+      socket.broadcastEnabled = true;
+    } catch (_) {}
+
+    var sent = 0;
+    final sendErrors = <String>{};
+    void sendTo(InternetAddress target) {
+      try {
+        if (socket.send(utf8.encode(probeMessage()), target, port) > 0) sent++;
+      } catch (e) {
+        sendErrors.add('${target.address}: $e');
       }
     }
 
     void probeAll() {
       for (final local in locals) {
+        // Gönderimin hangi karttan çıkacağı (IP_MULTICAST_IF). Seçilemezse
+        // sorgu yine gönderilir (varsayılan kart).
         try {
-          // Gönderimin hangi karttan çıkacağı (IP_MULTICAST_IF).
           socket.setRawOption(
-            RawSocketOption(RawSocketOption.levelIPv4, RawSocketOption.IPv4MulticastInterface, Uint8List.fromList(local.rawAddress)),
+            RawSocketOption(
+              RawSocketOption.levelIPv4,
+              RawSocketOption.IPv4MulticastInterface,
+              Uint8List.fromList(local.rawAddress),
+            ),
           );
-          socket.send(utf8.encode(probeMessage()), group, port);
-        } catch (_) {}
+        } catch (e) {
+          sendErrors.add('IP_MULTICAST_IF ${local.address}: $e');
+        }
+        sendTo(group);
       }
-      if (locals.isEmpty) {
-        try {
-          socket.send(utf8.encode(probeMessage()), group, port);
-        } catch (_) {}
-      }
+      if (locals.isEmpty) sendTo(group);
+      // Çoklu yayını iletmeyen ağ için yayın adresi (kameralar ikisine de cevap verir).
+      sendTo(InternetAddress('255.255.255.255'));
     }
 
     probeAll();
@@ -107,6 +129,11 @@ class SadpDiscovery {
       swreq: _swreq,
       message: 'SADP arama bitti',
       context: {
+        'interfaces': [for (final l in locals) l.address],
+        'sent': sent,
+        'received': received,
+        if (joinErrors.isNotEmpty) 'joinErrors': joinErrors,
+        if (sendErrors.isNotEmpty) 'sendErrors': sendErrors.toList(),
         'count': cameras.length,
         'cameras': [for (final c in cameras) '${c.ipAddress} ${c.model ?? ''} ${c.activated ? 'active' : 'inactive'}'],
       },

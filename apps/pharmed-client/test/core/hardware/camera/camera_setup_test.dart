@@ -116,6 +116,53 @@ void main() {
     });
   });
 
+  group('Yedek arama (alt ağ taraması)', () {
+    test('ARP tablosu: Windows ve macOS biçimleri', () {
+      const windows = '''
+Interface: 192.168.1.8 --- 0x7
+  Internet Address      Physical Address      Type
+  192.168.1.1           a4-2b-b0-11-22-33     dynamic
+  192.168.1.64          bc-ba-c2-44-55-66     dynamic
+  192.168.1.255         ff-ff-ff-ff-ff-ff     static
+  224.0.0.22            01-00-5e-00-00-16     static
+''';
+      expect(IsapiSubnetScan.parseArp(windows), {
+        '192.168.1.1': 'A4-2B-B0-11-22-33',
+        '192.168.1.64': 'BC-BA-C2-44-55-66',
+      });
+      expect(
+        IsapiSubnetScan.parseArp('? (192.168.1.64) at bc:ba:c2:4:55:66 on en0 ifscope [ethernet]'),
+        {'192.168.1.64': 'BC-BA-C2-04-55-66'},
+      );
+    });
+
+    test('yalnızca özel ağlar taranır', () {
+      expect(IsapiSubnetScan.isPrivate('192.168.1.8'), isTrue);
+      expect(IsapiSubnetScan.isPrivate('10.20.30.40'), isTrue);
+      expect(IsapiSubnetScan.isPrivate('172.20.0.5'), isTrue);
+      expect(IsapiSubnetScan.isPrivate('172.32.0.5'), isFalse);
+      expect(IsapiSubnetScan.isPrivate('8.8.8.8'), isFalse);
+    });
+
+    test('SADP boş dönerse HTTP taramasıyla bulunur', () async {
+      final camera = await _FakeHikvisionCamera.start();
+      addTearDown(camera.stop);
+      final scan = IsapiSubnetScan(
+        port: camera.port,
+        probeTimeout: const Duration(milliseconds: 300),
+        interfaces: () async => [InternetAddress('127.0.0.1')],
+        arpTable: () async => {'127.0.0.2': 'BC-BA-C2-44-55-66'},
+      );
+      final service = HikvisionCameraSetupService(discovery: _EmptySadp(), subnetScan: scan);
+      final list = (await service.discover(timeout: Duration.zero)).data!;
+      final cam = list.firstWhere((c) => c.ipAddress == '127.0.0.2');
+      expect(cam.activated, isFalse);
+      expect(cam.macAddress, 'BC-BA-C2-44-55-66');
+      expect(cam.httpPort, camera.port);
+      expect(list.any((c) => c.ipAddress == '127.0.0.1'), isFalse); // kendi adresi taranmaz
+    });
+  });
+
   group('IP XML', () {
     test('yalnızca üst düzey ipAddress değişir, adresleme statik olur', () {
       const xml = '<IPAddress version="2.0" xmlns="http://www.hikvision.com/ver20/XMLSchema">'
@@ -230,6 +277,13 @@ void main() {
       expect(_reasonOf(await service.activationState(endpoint)), CameraSetupFailureReason.unreachable);
     });
   });
+}
+
+/// Hiç cevap almayan SADP (güvenlik duvarı / çoklu yayın engeli).
+class _EmptySadp extends SadpDiscovery {
+  @override
+  Future<Result<List<DiscoveredCamera>>> discover({Duration timeout = const Duration(seconds: 3)}) async =>
+      const Result.ok([]);
 }
 
 /// Hikvision ISAPI'nin kurulumda kullanılan kısmını taklit eden yerel sunucu.
