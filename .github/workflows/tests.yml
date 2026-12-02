@@ -14,6 +14,8 @@
 #          derleme hatası Windows build'den çok daha hızlı burada görünür.
 # test:    pharmed-client ve pharmed_hardware birim testleri (cihaz gerektirmeyen;
 #          sahte kamera/okuyucu/yazıcı, seri port kuyruğu).
+# uyum:    docs/soup.md güncel mi (pubspec.lock ile); SWREQ/HAZ izlenebilirlik raporu
+#          (artefakt "swreq-trace", özet iş sayfasında) — tool/compliance/ (#355).
 
 name: Tests
 
@@ -28,6 +30,9 @@ on:
       - pubspec.yaml
       - analysis_options.yaml
       - tool/ci/**
+      - tool/compliance/**
+      - pubspec.lock
+      - docs/soup.md
       - .github/workflows/tests.yml
 
 concurrency:
@@ -47,6 +52,10 @@ jobs:
 
       - name: Katman kuralı (paket bağımlılık yönü)
         run: python3 tool/ci/check_layer_deps.py
+
+      # IEC 62304 §8.1.2: pubspec.lock değiştiyse docs/soup.md de güncellenmeli (#355).
+      - name: SOUP listesi güncel mi
+        run: python3 tool/compliance/soup_report.py --check
 
       - name: Yasak kalıplar (yalnızca PR'ın eklediği satırlar)
         if: github.event_name == 'pull_request'
@@ -101,3 +110,18 @@ jobs:
       - name: Birim testleri (pharmed_hardware)
         working-directory: packages/pharmed_hardware
         run: flutter test --reporter expanded
+
+      # IEC 62304 §5.1.1/§7: SWREQ/HAZ → kod → test eşlemesi; artefakt olarak saklanır (#355).
+      - name: İzlenebilirlik raporu
+        if: always()
+        run: |
+          python3 tool/compliance/trace_report.py build/trace
+          head -8 build/trace/trace.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: İzlenebilirlik raporunu yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: swreq-trace
+          path: build/trace/
+          retention-days: 90
