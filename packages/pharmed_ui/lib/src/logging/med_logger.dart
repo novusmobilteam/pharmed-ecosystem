@@ -18,6 +18,8 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'log_privacy.dart';
+
 import 'package:flutter/foundation.dart';
 
 // ─────────────────────────────────────────────────────────────────
@@ -123,6 +125,10 @@ class LogEntry {
   /// komutları, kamera — aynıdır. Log gönderiminde `correlationId` olur.
   final String? flowId;
 
+  /// Hata metni, kişisel veri maskelenmiş (#345). Exception mesajları backend'den
+  /// gelen metni (ör. hasta bilgisi) taşıyabilir.
+  String? get errorText => error == null ? null : LogPrivacy.scrubText(error.toString());
+
   Map<String, dynamic> toJson() => {
     'timestamp': timestamp.toIso8601String(),
     'level': level.tag.trim(),
@@ -130,7 +136,7 @@ class LogEntry {
     'swreq': swreq,
     'message': message,
     if (context != null) 'context': context,
-    if (error != null) 'error': error.toString(),
+    if (error != null) 'error': errorText,
     if (session != null && session!.isNotEmpty) 'session': session,
     if (stackTrace != null) 'stackTrace': stackTrace.toString(),
     if (breadcrumbs != null && breadcrumbs!.isNotEmpty) 'breadcrumbs': breadcrumbs,
@@ -157,7 +163,7 @@ class LogEntry {
     if (flowId != null) b.write(' | flow=$flowId');
     if (context != null && context!.isNotEmpty) b.write(' | ctx=${_json(context)}');
     if (session != null && session!.isNotEmpty) b.write(' | session=${_json(session)}');
-    if (error != null) b.write(' | error=$error');
+    if (error != null) b.write(' | error=$errorText');
     if (stackTrace != null) {
       for (final line in stackTrace.toString().trimRight().split('\n').take(40)) {
         b.write('\n    $line');
@@ -504,6 +510,12 @@ abstract final class MedLogger {
     String? dedupeKey,
   }) {
     final now = DateTime.now();
+
+    // [SWREQ-CORE-LOG-007] Kişisel veri hiçbir kayda — debug adımları dahil —
+    // açık metin girmez (#345): context'teki kişisel alanlar ve metinlerdeki
+    // TC kimlik no / e-posta maskelenir.
+    if (context != null) context = LogPrivacy.scrubMap(context);
+    message = LogPrivacy.scrubText(message);
 
     // Debug: konsol (verbose) + bellek. Kalıcı hedeflere gitmez.
     if (level == LogLevel.debug) {

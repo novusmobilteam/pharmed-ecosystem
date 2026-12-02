@@ -60,7 +60,7 @@ abstract final class DeviceLogMapper {
       'message': e.message.isEmpty ? '-' : _cap(e.message, maxMessage),
       if (ctx.isNotEmpty) 'context': ctx,
       if (e.session != null && e.session!.isNotEmpty) 'session': e.session,
-      if (e.error != null) 'error': _cap(e.error.toString(), maxError),
+      if (e.error != null) 'error': _cap(e.errorText!, maxError),
       if (stack != null && stack.isNotEmpty) 'stackTrace': _cap(stack, maxStackTrace),
       if (e.breadcrumbs != null && e.breadcrumbs!.isNotEmpty) 'breadcrumbs': e.breadcrumbs!.take(maxBreadcrumbs).toList(),
       'rule': ?str(ctx['rule'], maxRule),
