@@ -12,26 +12,13 @@
 
 import 'dart:io';
 
-import 'package:path/path.dart' as p;
-import 'package:pharmed_data/pharmed_data.dart' show pharmedDataRoot;
+import 'package:pharmed_data/pharmed_data.dart' show pharmedLogDirectory;
 
 // Kök klasör artık pharmed_data'da (manager ve hw-test de kullanır, #346).
-export 'package:pharmed_data/pharmed_data.dart' show pharmedDataRoot, pharmedHiveDirectory;
+export 'package:pharmed_data/pharmed_data.dart' show pharmedDataRoot, pharmedHiveDirectory, pharmedLogDirectory;
 
-String? _env(String key) {
-  final v = Platform.environment[key];
-  return v == null || v.isEmpty ? null : v;
-}
-
-/// Log dosyalarının klasörü. macOS'ta Console.app'in de gösterdiği standart
-/// `~/Library/Logs` altı; diğerlerinde veri kökünün `logs` alt klasörü.
-String appLogDirectoryPath() {
-  if (Platform.isMacOS) {
-    final home = _env('HOME');
-    if (home != null) return p.join(home, 'Library', 'Logs', 'PharMed');
-  }
-  return p.join(pharmedDataRoot(), 'logs');
-}
+/// Log dosyalarının klasörü (bkz. pharmed_data `pharmedLogDirectory`).
+String appLogDirectoryPath() => pharmedLogDirectory();
 
 /// Klasörü işletim sisteminin dosya yöneticisinde açar (yoksa oluşturur).
 /// Hata fırlatmaz; açılamazsa false döner.

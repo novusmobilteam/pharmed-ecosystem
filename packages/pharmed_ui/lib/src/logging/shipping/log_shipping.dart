@@ -33,7 +33,7 @@ class LogShipping {
   /// Gönderim kapalıysa hiçbir şey yapmaz (kuyruğa da yazmaz).
   static LogShipping? init({required LogShippingConfig config, required String dataRoot, required String flavor}) {
     if (!config.enabled) return null;
-    final outbox = LogOutbox(directory: Directory(p.join(dataRoot, 'log-outbox')), maxBytes: config.maxOutboxBytes)
+    final outbox = LogOutbox(directory: Directory(p.join(dataRoot, config.outboxFolder)), maxBytes: config.maxOutboxBytes)
       ..ensureCreated();
     final shipping = LogShipping._(
       config: config,

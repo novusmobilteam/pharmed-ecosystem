@@ -78,3 +78,24 @@ class TokenHolder implements AuthTokenProvider {
     }
   }
 }
+
+/// Arka plan istemcileri (log gönderimi, kayıt yükleme) için: token'ı ana
+/// oturumdan okur ama 401'de kullanıcının oturumunu KAPATMAZ. Refresh ana
+/// oturumla paylaşılır (single-flight).
+class BackgroundTokenProvider implements AuthTokenProvider {
+  const BackgroundTokenProvider(this._inner);
+
+  final AuthTokenProvider _inner;
+
+  @override
+  String? get accessToken => _inner.accessToken;
+
+  @override
+  String get currentLocale => _inner.currentLocale;
+
+  @override
+  void onUnauthorized() {}
+
+  @override
+  Future<bool> refreshAccessToken() => _inner.refreshAccessToken();
+}

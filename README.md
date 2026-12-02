@@ -33,7 +33,7 @@ Hastane ilaç kabini yönetim sistemi. Kabinlerin yanındaki dokunmatik kiosk uy
 | `apps/pharmed-widgetbook` | `pharmed_ui` bileşen kataloğu | Flutter, Widgetbook | Tarayıcı / Windows |
 | `packages/pharmed_core` | Domain: entity'ler, use case'ler, `Result<T>`, `AppException` | Dart | client + manager |
 | `packages/pharmed_data` | Veri katmanı: `APIManager`, remote/local datasource'lar, repository'ler, ağ loglama | Dart, Dio, Hive | client + manager |
-| `packages/pharmed_hardware` | Kabin donanımı servisleri: RS485 seri port, yönetim/çekmece/kübik kart komutları, UHFEx10 RFID okuyucu — TCP ya da RS232 (gerçek + mock); Hikvision IP kamera kurulumu (SADP ile ağda bulma, ISAPI ile etkinleştirme / kayıt hesabı / IP). Protokol: [`docs/hardware/rs485-protokol.md`](docs/hardware/rs485-protokol.md) | Flutter, flutter_libserialport | client + hw-test |
+| `packages/pharmed_hardware` | Kabin donanımı servisleri: RS485 seri port, yönetim/çekmece/kübik kart komutları, UHFEx10 RFID okuyucu — TCP ya da RS232 (gerçek + mock); Hikvision IP kamera kurulumu (SADP ile ağda bulma, ISAPI ile etkinleştirme / kayıt hesabı / IP). Protokol: [`docs/hardware/rs485-protokol.md`](docs/hardware/rs485-protokol.md) | Flutter, flutter_libserialport | client + manager (RFID) + hw-test |
 | `packages/pharmed_ui` | Tasarım sistemi (`MedColors`, `MedTextStyles`…), ortak widget'lar, l10n (TR/EN/FR), `MedLogger` | Flutter | client + manager |
 | `packages/pharmed_utils` | Ortak yardımcılar | Dart | client + manager |
 
@@ -355,14 +355,14 @@ Ortak kurallar `packages/pharmed_data/lib/src/cache/cache_policy.dart` içinde (
 
 ## Cihazdaki loglar
 
-client, `MedLogger` kayıtlarını cihazda günlük dosyalara yazar: `pharmed-client-YYYY-MM-DD.log`, 14 gün saklanır.
+Uygulamalar `MedLogger` kayıtlarını cihazda günlük dosyalara yazar, 14 gün saklanır: client `pharmed-client-YYYY-MM-DD.log`, manager `pharmed-manager-…`, hw-test `pharmed-hw-test-…` (#352). Klasör üçü için ortak (`pharmedLogDirectory`, pharmed_data).
 
 | Platform | Klasör |
 | --- | --- |
 | Windows | `%LOCALAPPDATA%\PharMed\logs` |
 | macOS | `~/Library/Logs/PharMed` (sandbox'ta container içi, bkz. macOS bölümü) |
 
-Klasöre uygulamada **Ayarlar → Debug → Uygulama logları → Klasörü aç** ile ulaşılır.
+client'ta klasöre **Ayarlar → Debug → Uygulama logları → Klasörü aç** ile ulaşılır.
 
 **İşlem referansı ve korelasyon (#343):** Her kabin işlemi (master ekranlarda kuyruk başlarken, mobil kabinde çekmece açılırken, iade çekmecesi boşaltmada) bir akış kimliği (`flowId`) başlatır; işlem bitene ya da ekran kapanana kadar yazılan her kayıt bunu taşır ve backend'e `correlationId` olarak gider. Kullanıcıya gösterilen kabin işlemi hatalarının altında kısa hali (**Hata referansı: 7C1E2F9A**) görünür; log panelinde bu referansla aranır. Her HTTP isteği `X-Request-Id` (16 hex, logdaki `req`) ve işlem sürerken `X-Flow-Id` başlıklarını taşır. Ayrıntı: `MedLogger.beginFlow` (`packages/pharmed_ui/lib/src/logging/med_logger.dart`).
 
@@ -383,7 +383,7 @@ Oturum bağlamında kullanıcının adı tutulmaz, yalnızca `userId` tutulur. P
 
 **Donanım trafiği (#344):** Seri port (RS485) ve RFID okuyucuyla konuşulan son 200'er çerçeve (TX, RX, zaman aşımı, atılan yanıt, port olayları) yalnızca bellekte tutulur (`HardwareTrafficLog`, `packages/pharmed_hardware/lib/src/diagnostics/`). Donanım birimlerinin (`serial`, `cabin`, `rfid`, `trayLock`, `sensor`, kabin tarama/dizayn) WARN/ERROR kayıtlarına son 2 dakikanın kanal başına en fazla 30 çerçevesi `hw` alanı olarak eklenir; log panelinde kayıt detayında *Donanım trafiği* bölümünde görünür. Normal akışta dosyaya ya da sunucuya trafik yazılmaz. Ayrıntı: `packages/pharmed_data/lib/src/network/network_log_interceptor.dart`.
 
-INFO/WARN/ERROR kayıtları diskte bir kuyruğa (`<veri kökü>/log-outbox`) da yazılır ve arka planda `POST /api/FrontendLog/batch` ile backend'e gönderilir (`apps/pharmed-client/lib/core/logging/shipping/`). Gönderim oturumdaki Bearer token ile yapılır; backend kullanıcı ve istasyonu token'dan alır, bu yüzden giriş yapılmamışken kayıtlar kuyrukta bekler. Backend'in kabul ettiği/yinelenen saydığı kayıtlar kuyruktan silinir, reddettikleri tekrar gönderilmez. `LOG_UPLOAD_ENABLED=false` ile kapatılabilir.
+client ve manager'da INFO/WARN/ERROR kayıtları diskte bir kuyruğa da yazılır (client `<veri kökü>/log-outbox`, manager `<veri kökü>/log-outbox-manager`) ve arka planda `POST /api/FrontendLog/batch` ile backend'e gönderilir (`packages/pharmed_ui/lib/src/logging/shipping/`; `device.application` = `client` / `manager`). İki uygulamada da yakalanmamış Flutter/async hataları ERROR olarak yazılır. hw-test yalnızca dosyaya yazar. Gönderim oturumdaki Bearer token ile yapılır; backend kullanıcı ve istasyonu token'dan alır, bu yüzden giriş yapılmamışken kayıtlar kuyrukta bekler. Backend'in kabul ettiği/yinelenen saydığı kayıtlar kuyruktan silinir, reddettikleri tekrar gönderilmez. `LOG_UPLOAD_ENABLED=false` ile kapatılabilir.
 
 ## Donanım dokümanları
 
