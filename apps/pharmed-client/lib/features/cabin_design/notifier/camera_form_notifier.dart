@@ -353,7 +353,8 @@ class CameraFormNotifier extends ChangeNotifier with ApiRequestMixin {
     _selectedMac = cam.macAddress;
     _host = cam.ipAddress;
     _httpPort = cam.httpPort;
-    _macAddress = cam.macAddress;
+    // Alt ağ taramasında ARP'ta yoksa anahtar IP'den türetilir; MAC olarak saklanmaz.
+    _macAddress = SadpDiscovery.normalizeMac(cam.macAddress);
     _mode = cam.activated ? CameraSetupMode.existingCamera : CameraSetupMode.newCamera;
     _accountUsername = 'admin';
     _changeIp = suggestIpChange;

@@ -16,17 +16,20 @@ import 'package:pharmed_ui/pharmed_ui.dart' show MedLogger;
 
 import 'hikvision_activation_crypto.dart';
 import 'isapi_http_client.dart';
+import 'isapi_subnet_scan.dart';
 import 'sadp_discovery.dart';
 
 class HikvisionCameraSetupService implements ICameraSetupService {
   HikvisionCameraSetupService({
     IsapiHttpClient? http,
     SadpDiscovery? discovery,
+    IsapiSubnetScan? subnetScan,
     Future<HikvisionActivationCrypto> Function()? cryptoFactory,
     Future<bool> Function(String ip, int port)? addressInUse,
     this.pollInterval = const Duration(seconds: 3),
   }) : _http = http ?? IsapiHttpClient(),
        _discovery = discovery ?? SadpDiscovery(),
+       _subnetScan = subnetScan ?? IsapiSubnetScan(),
        _addressInUse = addressInUse ?? _isInUse,
        _cryptoFactory = cryptoFactory ?? (() => Isolate.run(HikvisionActivationCrypto.generate));
 
@@ -35,6 +38,7 @@ class HikvisionCameraSetupService implements ICameraSetupService {
 
   final IsapiHttpClient _http;
   final SadpDiscovery _discovery;
+  final IsapiSubnetScan _subnetScan;
   final Future<HikvisionActivationCrypto> Function() _cryptoFactory;
 
   /// Yeni IP'de cevap veren bir cihaz var mı (test için değiştirilebilir).
@@ -43,9 +47,17 @@ class HikvisionCameraSetupService implements ICameraSetupService {
   /// IP değişikliğinden sonra yeni adresi yoklama aralığı.
   final Duration pollInterval;
 
+  /// Önce SADP; hiç cevap gelmezse (güvenlik duvarı / çoklu yayın engeli)
+  /// aynı alt ağda HTTP ile yedek arama. [SWREQ-CAM-064] [SWREQ-CAM-065]
   @override
-  Future<Result<List<DiscoveredCamera>>> discover({Duration timeout = const Duration(seconds: 3)}) =>
-      _discovery.discover(timeout: timeout);
+  Future<Result<List<DiscoveredCamera>>> discover({Duration timeout = const Duration(seconds: 3)}) async {
+    final sadp = await _discovery.discover(timeout: timeout);
+    final found = sadp.data ?? const <DiscoveredCamera>[];
+    if (found.isNotEmpty) return sadp;
+    final scanned = await _subnetScan.scan();
+    if (scanned.isNotEmpty) return Result.ok(scanned);
+    return sadp; // boş liste ya da SADP hatası (port açılamadı)
+  }
 
   // ── Etkinleştirme ───────────────────────────────────────────────────────
 

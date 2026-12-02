@@ -567,7 +567,7 @@ class _DiscoveredCameraTile extends StatelessWidget {
                 children: [
                   Text(camera.model ?? 'Hikvision', style: MedTextStyles.bodyMd(weight: FontWeight.w600)),
                   Text(
-                    '${camera.ipAddress}  ·  ${camera.macAddress}',
+                    [camera.ipAddress, ?SadpDiscovery.normalizeMac(camera.macAddress)].join('  ·  '),
                     style: MedTextStyles.monoSm(color: MedColors.text3),
                   ),
                 ],
