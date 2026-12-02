@@ -1,3 +1,6 @@
+// #347 — stok işlem verisidir ve önbelleğe ALINMAZ. Bu sınıf yalnızca eski
+// sürümlerin yazdığı kopyayı temizlemek için duruyor; yeni kod save/read
+// çağırmamalı.
 import 'dart:convert';
 
 import 'package:pharmed_core/pharmed_core.dart';
@@ -46,8 +49,13 @@ class CabinStockLocalDataSource implements ICabinStockLocalDataSource {
     final raw = box.get(_stocksKey) as String?;
     if (raw == null) return null;
 
-    final list = jsonDecode(raw) as List;
-    return list.map((e) => CabinStockDTO.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    try {
+      final list = jsonDecode(raw) as List;
+      return list.map((e) => CabinStockDTO.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    } catch (_) {
+      await box.deleteAll([_stocksKey, _savedAtKey]);
+      return null;
+    }
   }
 
   @override

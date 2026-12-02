@@ -1,6 +1,6 @@
 // [SWREQ-CORE-003] [IEC 62304 §5.5]
 // Kalıcı uygulama ayarları — ilk kurulum durumu ve cihaz modu.
-// HiveCache wrapper'ından bağımsız; tüm flavor'larda yazar.
+// Ortak cache politikasından (cache_policy.dart) bağımsız; tüm flavor'larda yazar.
 // Sınıf: Class B
 
 import 'package:collection/collection.dart';
