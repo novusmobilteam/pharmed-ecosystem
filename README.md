@@ -255,7 +255,7 @@ Aynı dal ve uygulama için yeni bir çalıştırma başlarsa eskisi iptal edili
 
 **Adımlar**
 
-1. `plan` (Ubuntu): seçime göre derlenecek paket listesini üretir (client `pc` / `kabin`, manager, hw-test).
+1. `plan` (Ubuntu): önce açık `safety` etiketli issue'lara bakar; release'te varsa iş akışı burada düşer, elle çalıştırmada yalnızca uyarı verir (bkz. [Geliştirme akışı](#geliştirme-akışı)). Sonra seçime göre derlenecek paket listesini üretir (client `pc` / `kabin`, manager, hw-test).
 2. `build` (Windows, paket başına paralel):
     1. Flutter 3.38.6 kurulur (cache'li).
     2. Kökte `flutter pub get`, ardından `packages/pharmed_data`'da `build_runner`.
@@ -348,8 +348,23 @@ INFO/WARN/ERROR kayıtları diskte bir kuyruğa (`<veri kökü>/log-outbox`) da 
 
 **Bir iş için:**
 
-1. GitHub issue açılır. Etiketler: `type:*` (bug / feature / docs…), `scope:*` (client / manager…), gerekirse `area:*`.
+1. GitHub issue açılır. Etiketler: `type:*` (bug / feature / docs…), `scope:*` (client / manager / core / data / hardware…), gerekirse `area:*`, ayrıca bir `priority:*` ve gerekiyorsa `safety` (aşağıya bakın).
 2. Dal: `<tür>/<issue-no>-<kısa-açıklama>`, örn. `fix/107-census-default-selection`, `feature/111-operation-failure-logging`.
 3. Commit mesajı İngilizce ve kısa; gövdede `Refs #<issue-no>`.
 4. `dev`'e PR açılır; açıklamada `Refs #<issue-no>`.
 5. Davranışı, build'i ya da ayarları değiştiren her PR, ilgili README'yi de günceller.
+
+**Öncelik ve `safety` etiketi**
+
+| Etiket | Anlamı |
+| --- | --- |
+| `priority:p0` | Bir sonraki saha build'inden önce kapanmalı. |
+| `priority:p1` | Önümüzdeki 4–6 hafta. |
+| `priority:p2` | Planlı iyileştirme. |
+| `safety` | Hasta güvenliğini doğrudan etkileyebilecek hata ya da risk kontrolünün başarısız olması: yanlış göz/çekmece açılması, miadı geçmiş ya da yanlış ilacın verilmesi, yanlış hastaya işlem, stok miktarının yanlış kaydı gibi. |
+
+- Bir issue `safety` ise aynı zamanda `priority:p0` olur.
+- **Açık `safety` issue'su varken sahaya giden build ya da release alınmaz.** İstisna gerekiyorsa gerekçe ve geçici önlem ilgili issue'ya yazılır, release notunda belirtilir.
+- `safety` issue'sunu kapatan PR'ın açıklamasında düzeltmenin sahada nasıl doğrulanacağı yazılır.
+- Release'te (*Publish release*) Windows Build iş akışı açık `safety` issue'su olup olmadığına bakar; varsa build başlamadan düşer.
+- Yeni bir hata bildirildiğinde ilk soru: "Bu hata yanlış ilacı, yanlış miktarı ya da yanlış hastayı etkileyebilir mi?" Cevap evetse `safety` eklenir.
