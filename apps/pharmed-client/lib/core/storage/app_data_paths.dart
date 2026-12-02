@@ -2,6 +2,7 @@
 // Uygulamanın cihazda kalıcı veri yazdığı klasörler (loglar, kamera kayıtları).
 //
 //   Windows : %LOCALAPPDATA%\PharMed\…           (kiosk — değişmedi)
+//   Hive    : <kök>\hive\client (#346; bkz. client_storage.dart)
 //   macOS   : ~/Library/Application Support/PharMed/…, loglar ~/Library/Logs/PharMed
 //             (sandbox'ta HOME uygulama container'ını gösterir)
 //   Linux   : $XDG_DATA_HOME/PharMed ya da ~/.local/share/PharMed
@@ -12,27 +13,14 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:pharmed_data/pharmed_data.dart' show pharmedDataRoot;
+
+// Kök klasör artık pharmed_data'da (manager ve hw-test de kullanır, #346).
+export 'package:pharmed_data/pharmed_data.dart' show pharmedDataRoot, pharmedHiveDirectory;
 
 String? _env(String key) {
   final v = Platform.environment[key];
   return v == null || v.isEmpty ? null : v;
-}
-
-/// Kalıcı uygulama verisinin kökü.
-String pharmedDataRoot() {
-  if (Platform.isWindows) {
-    final base = _env('LOCALAPPDATA');
-    if (base != null) return p.join(base, 'PharMed');
-  } else if (Platform.isMacOS) {
-    final home = _env('HOME');
-    if (home != null) return p.join(home, 'Library', 'Application Support', 'PharMed');
-  } else if (Platform.isLinux) {
-    final xdg = _env('XDG_DATA_HOME');
-    if (xdg != null) return p.join(xdg, 'PharMed');
-    final home = _env('HOME');
-    if (home != null) return p.join(home, '.local', 'share', 'PharMed');
-  }
-  return p.join(Directory.systemTemp.path, 'PharMed');
 }
 
 /// Log dosyalarının klasörü. macOS'ta Console.app'in de gösterdiği standart

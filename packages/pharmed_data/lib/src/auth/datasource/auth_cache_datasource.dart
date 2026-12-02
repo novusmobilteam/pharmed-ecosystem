@@ -3,6 +3,11 @@
 // İki ayrı box — token box String (access + refresh ayrı key), user box Map.
 // Hive TypeAdapter yazmak yerine Map<String,dynamic> olarak serileştiriyoruz:
 // auth verisi basit ve versiyon yönetimi gerekmez.
+//
+// [SWREQ-DATA-AUTH-006] [KVKK] (#346) [cipher] verilirse iki kutu da AES ile
+// şifreli açılır (anahtar uygulamanın güvenli deposunda; client/manager
+// `secure_hive_key.dart`). Şifresiz eski bir kutu şifreyle açılamazsa diskten
+// silinip boş açılır: kullanıcı bir kez yeniden giriş yapar.
 // Sınıf: Class B
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -29,23 +34,38 @@ class AuthCacheDataSource implements IAuthCacheDataSource {
   static const _refreshTokenKey = 'refresh_token';
   static const _userKey = 'current_user';
 
-  AuthCacheDataSource({this.boxPrefix = ''});
+  /// Kutuları şifreleyen anahtar; null ise şifresiz (yalnızca test/mock).
+  final HiveCipher? cipher;
+
+  AuthCacheDataSource({this.boxPrefix = '', this.cipher});
+
+  Future<Box<T>> _open<T>(String name) async {
+    if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
+    try {
+      return await Hive.openBox<T>(name, encryptionCipher: cipher);
+    } catch (_) {
+      if (cipher == null) rethrow;
+      // Şifresiz eski kutu ya da bozuk dosya: sil ve boş aç.
+      await Hive.deleteBoxFromDisk(name);
+      return Hive.openBox<T>(name, encryptionCipher: cipher);
+    }
+  }
 
   @override
   Future<void> saveToken(String token) async {
-    final box = await Hive.openBox<String>(_tokenBoxName);
+    final box = await _open<String>(_tokenBoxName);
     await box.put(_tokenKey, token);
   }
 
   @override
   Future<String?> readToken() async {
-    final box = await Hive.openBox<String>(_tokenBoxName);
+    final box = await _open<String>(_tokenBoxName);
     return box.get(_tokenKey);
   }
 
   @override
   Future<void> saveRefreshToken(String? refreshToken) async {
-    final box = await Hive.openBox<String>(_tokenBoxName);
+    final box = await _open<String>(_tokenBoxName);
     if (refreshToken == null || refreshToken.isEmpty) {
       await box.delete(_refreshTokenKey);
     } else {
@@ -55,13 +75,13 @@ class AuthCacheDataSource implements IAuthCacheDataSource {
 
   @override
   Future<String?> readRefreshToken() async {
-    final box = await Hive.openBox<String>(_tokenBoxName);
+    final box = await _open<String>(_tokenBoxName);
     return box.get(_refreshTokenKey);
   }
 
   @override
   Future<void> saveUser(AppUser user) async {
-    final box = await Hive.openBox<dynamic>(_userBoxName);
+    final box = await _open<dynamic>(_userBoxName);
 
     await box.put(_userKey, {
       'id': user.id,
@@ -81,7 +101,7 @@ class AuthCacheDataSource implements IAuthCacheDataSource {
 
   @override
   Future<AppUser?> readUser() async {
-    final box = await Hive.openBox<dynamic>(_userBoxName);
+    final box = await _open<dynamic>(_userBoxName);
     final raw = box.get(_userKey);
     if (raw == null) return null;
 
@@ -105,8 +125,8 @@ class AuthCacheDataSource implements IAuthCacheDataSource {
 
   @override
   Future<void> clear() async {
-    final tokenBox = await Hive.openBox<String>(_tokenBoxName);
-    final userBox = await Hive.openBox<dynamic>(_userBoxName);
+    final tokenBox = await _open<String>(_tokenBoxName);
+    final userBox = await _open<dynamic>(_userBoxName);
     await Future.wait([tokenBox.clear(), userBox.clear()]);
   }
 }

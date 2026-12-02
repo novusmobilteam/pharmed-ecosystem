@@ -10,10 +10,12 @@ import 'package:pharmed_client/core/providers/auth_providers.dart';
 import 'package:pharmed_client/features/auth/notifier/auth_notifier.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 
+import '../storage/client_storage.dart';
+
 // ── AuthCacheDataSource ───────────────────────────────────────────
 
 final authCacheProvider = Provider<AuthCacheDataSource>((ref) {
-  return AuthCacheDataSource(boxPrefix: 'client_');
+  return AuthCacheDataSource(boxPrefix: 'client_', cipher: ClientStorage.authCipher);
 });
 
 // ── TokenHolder ───────────────────────────────────────────────────

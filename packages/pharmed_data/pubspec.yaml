@@ -14,6 +14,9 @@ dependencies:
   pharmed_ui:
     path: ../pharmed_ui
   dio: ^5.4.0
+  hive_flutter: ^1.1.0
+  flutter_secure_storage: ^10.3.4
+  path: ^1.9.0
   freezed_annotation: ^3.1.0
   json_annotation: ^4.9.0
 

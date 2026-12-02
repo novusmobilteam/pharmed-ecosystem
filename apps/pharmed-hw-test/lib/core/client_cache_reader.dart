@@ -1,7 +1,8 @@
 // Client'ın bu bilgisayarda tuttuğu kabin tanımını SALT OKUNUR okur.
 //
-// Client Hive kutularını kullanıcının Belgeler klasöründe tutar
-// (`Hive.initFlutter()`, alt klasörsüz). Client açıkken aynı Hive dosyasını
+// Client Hive kutularını %LOCALAPPDATA%\PharMed\hive\client klasöründe tutar
+// (#346; eski sürümler Belgeler klasöründe, alt klasörsüz). Önce yeni klasöre,
+// orada kabin tanımı yoksa Belgeler'e bakılır. Client açıkken aynı Hive dosyasını
 // ikinci bir uygulamanın açması güvenli değildir (kilit, bozulma riski).
 // Bu yüzden:
 //   1. Gereken .hive dosyaları geçici bir klasöre KOPYALANIR,
@@ -73,8 +74,11 @@ class ClientCacheReader {
   /// Kopyalar bu önekle açılır; test uygulamasının kendi kutularıyla çakışmaz.
   static const _prefix = 'hwtest_client_';
 
-  /// Client'ın Hive klasörü (Belgeler). Bulunamazsa null.
+  /// Client'ın Hive klasörü: kabin tanımı olan ilk konum (yeni klasör, sonra
+  /// eski sürümlerin kullandığı Belgeler). Bulunamazsa null.
   Future<Directory?> clientFolder() async {
+    final current = Directory(pharmedHiveDirectory('client'));
+    if (File(_path(current.path, _cabinBox)).existsSync()) return current;
     try {
       return await getApplicationDocumentsDirectory();
     } catch (_) {
