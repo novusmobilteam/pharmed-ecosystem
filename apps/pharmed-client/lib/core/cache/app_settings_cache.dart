@@ -99,7 +99,7 @@ class AppSettingsCache implements ICurrentCabinStore {
     await _box!.delete(_keyCurrentCabinId);
   }
 
-  /// [SWREQ-UI-SETTINGS-002] Seçili dil kodunu kaydeder ('tr' | 'en' | 'ar').
+  /// [SWREQ-UI-SETTINGS-002] Seçili dil kodunu kaydeder ('tr' | 'en' | 'fr').
   Future<void> saveLanguage(String code) async {
     await _open();
     await _box!.put(_keyLanguage, code);

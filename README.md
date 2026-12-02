@@ -82,7 +82,7 @@ Widgetbook kataloğu workspace dışındadır (kendi `pubspec.lock`'u var); kuru
 
 ## Flavor'lar
 
-Her Flutter uygulamasının üç giriş noktası var: `lib/main_<flavor>.dart`. Flavor derleme zamanında seçilir, çalışırken değişmez.
+Her Flutter uygulamasının üç giriş noktası var: `lib/main_<flavor>.dart`. Flavor derleme zamanında seçilir, çalışırken değişmez. `-t` verilmezse (`lib/main.dart`) **dev** açılır; client ve manager'da loglama ve yerel depo yine kurulur (#356). Sahaya giden build'de `-t lib/main_prod.dart` zorunludur.
 
 | Flavor | Giriş | Servis | Ne zaman |
 | --- | --- | --- | --- |

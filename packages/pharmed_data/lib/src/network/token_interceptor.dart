@@ -5,10 +5,7 @@
 // onUnauthorized → oturum kapanır.
 // Sınıf: Class B
 
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 import 'auth_token_provider.dart';
@@ -26,11 +23,6 @@ class TokenInterceptor extends Interceptor {
 
   static const _retriedKey = 'pharmed_auth_retried';
 
-  // Body'si debug'da yazdırılacak endpoint'ler
-  static const _debugBodyPaths = <String>[
-    '/auth/fingerprint-login', // ← gerçek path ile değiştir
-  ];
-
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final token = _tokenProvider.accessToken;
@@ -41,20 +33,7 @@ class TokenInterceptor extends Interceptor {
     options.headers['Content-Type'] = 'application/json';
     options.headers['Accept-Language'] = _tokenProvider.currentLocale;
 
-    if (kDebugMode && _debugBodyPaths.any(options.path.contains)) {
-      debugPrint('[${options.method}] ${options.uri}');
-      debugPrint('body: ${_prettyBody(options.data)}');
-    }
-
     return handler.next(options);
-  }
-
-  String _prettyBody(dynamic data) {
-    try {
-      return const JsonEncoder.withIndent('  ').convert(data);
-    } catch (_) {
-      return data.toString(); // FormData vb. encode edilemezse
-    }
   }
 
   @override
