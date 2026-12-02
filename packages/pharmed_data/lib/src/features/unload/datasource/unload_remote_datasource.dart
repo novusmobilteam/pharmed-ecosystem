@@ -16,6 +16,7 @@ class UnloadRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> masterUnload(List<Map<String, dynamic>> data) async {
     return await postRequest(
       path: '$_base/emptying',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       body: data,
@@ -26,6 +27,7 @@ class UnloadRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> mobileUnload(List<Map<String, dynamic>> data) async {
     return await postRequest(
       path: '$_base/emptyingMobile',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
       body: data,
       successLog: 'Unload process completed',
@@ -42,6 +44,7 @@ class UnloadRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> unloadReturnDrawer(List<int> medicineIds) async {
     return await postRequest(
       path: '/ReturnDrawerMaterial/empty',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
       body: {"returnDrawerMaterialIds": medicineIds},
       successLog: 'Unload process completed',
@@ -58,6 +61,7 @@ class UnloadRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> unloadReturnBox(List<int> medicineIds) async {
     return await postRequest(
       path: '/ReturnBoxMaterial/empty',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
       body: {"returnBoxMaterialIds": medicineIds},
       successLog: 'Unload process completed',

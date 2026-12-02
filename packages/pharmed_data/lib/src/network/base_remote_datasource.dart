@@ -92,6 +92,10 @@ abstract class BaseRemoteDataSource {
 
   // ── İstek Metodları ────────────────────────────────────────────────────────
   // ── Create (POST) ──────────────────────────────────────────────────────────
+  //
+  // [idempotent]: stok değiştiren istekler için true (#348). İsteğe
+  // `Idempotency-Key` eklenir, aynı anahtarlı istek yoldayken ikinci kez
+  // gönderilmez. Bkz. network/idempotency.dart.
 
   Future<Result<T?>> postRequest<T>({
     required String path,
@@ -100,6 +104,7 @@ abstract class BaseRemoteDataSource {
     required Parser<T> parser,
     String? successLog,
     ResponseEnvelope envelope = ResponseEnvelope.auto,
+    bool idempotent = false,
   }) {
     return _request<T>(
       method: HttpMethod.POST,
@@ -109,6 +114,7 @@ abstract class BaseRemoteDataSource {
       parser: parser,
       successLog: successLog ?? 'Kayıt başarıyla oluşturuldu',
       envelope: envelope,
+      idempotent: idempotent,
     );
   }
 
@@ -119,6 +125,7 @@ abstract class BaseRemoteDataSource {
     Parser<List<T>>? parser,
     String? successLog,
     ResponseEnvelope envelope = ResponseEnvelope.auto,
+    bool idempotent = false,
   }) {
     return _request<List<T>>(
       method: HttpMethod.POST,
@@ -128,6 +135,7 @@ abstract class BaseRemoteDataSource {
       parser: parser,
       successLog: successLog ?? 'Toplu kayıt başarıyla oluşturuldu',
       envelope: envelope,
+      idempotent: idempotent,
     );
   }
 
@@ -140,6 +148,7 @@ abstract class BaseRemoteDataSource {
     required Parser<T> parser,
     String? successLog,
     ResponseEnvelope envelope = ResponseEnvelope.auto,
+    bool idempotent = false,
   }) {
     return _request<T>(
       method: HttpMethod.PUT,
@@ -149,6 +158,7 @@ abstract class BaseRemoteDataSource {
       parser: parser,
       successLog: successLog ?? 'Güncelleme başarılı',
       envelope: envelope,
+      idempotent: idempotent,
     );
   }
 
@@ -159,6 +169,7 @@ abstract class BaseRemoteDataSource {
     Parser<List<T>>? parser,
     String? successLog,
     ResponseEnvelope envelope = ResponseEnvelope.auto,
+    bool idempotent = false,
   }) {
     return _request<List<T>>(
       method: HttpMethod.PUT,
@@ -168,6 +179,7 @@ abstract class BaseRemoteDataSource {
       parser: parser,
       successLog: successLog ?? 'Toplu güncelleme başarılı',
       envelope: envelope,
+      idempotent: idempotent,
     );
   }
 
@@ -269,7 +281,78 @@ abstract class BaseRemoteDataSource {
     String? successLog,
     String? emptyLog,
     ResponseEnvelope envelope = ResponseEnvelope.auto,
+    bool idempotent = false,
   }) async {
+    if (idempotent && (method == HttpMethod.POST || method == HttpMethod.PUT)) {
+      final key = Idempotency.keyFor(
+        scope: MedLogger.currentFlowId,
+        method: method.name,
+        path: path,
+        body: body,
+      );
+      return _deduper.run(
+        key,
+        () async {
+          final result = await _send<T>(
+            method: method,
+            path: path,
+            body: body,
+            query: query,
+            parser: parser,
+            successLog: successLog,
+            emptyLog: emptyLog,
+            envelope: envelope,
+            idempotencyKey: key,
+          );
+          // Zaman aşımında sunucu işlemi yapmış olabilir; tekrar deneme aynı
+          // anahtarla gider. İzi sürmek için anahtar loglanır.
+          if (result.when(ok: (_) => false, error: (e) => e is TimeoutException)) {
+            MedLogger.warn(
+              unit: logUnit,
+              swreq: 'SWREQ-NET-008',
+              message: 'Stok işlemi zaman aşımına uğradı; sunucuda tamamlanmış olabilir: ${method.name} $path',
+              event: 'net.mutation_outcome_unknown',
+              context: {'idem': key.substring(0, 8)},
+            );
+          }
+          return result;
+        },
+        onJoined: () => MedLogger.warn(
+          unit: logUnit,
+          swreq: 'SWREQ-NET-008',
+          message: 'Aynı işlem zaten gönderiliyor, ikinci istek gönderilmedi: ${method.name} $path',
+          event: 'net.duplicate_suppressed',
+          context: {'idem': key.substring(0, 8)},
+        ),
+      );
+    }
+    return _send<T>(
+      method: method,
+      path: path,
+      body: body,
+      query: query,
+      parser: parser,
+      successLog: successLog,
+      emptyLog: emptyLog,
+      envelope: envelope,
+    );
+  }
+
+  /// Eşzamanlı aynı anahtarlı istekleri birleştirir; tüm veri kaynakları ortak.
+  static final InFlightDeduper _deduper = InFlightDeduper();
+
+  Future<Result<T?>> _send<T>({
+    required HttpMethod method,
+    required String path,
+    Object? body,
+    Map<String, dynamic>? query,
+    Parser<T>? parser,
+    String? successLog,
+    String? emptyLog,
+    ResponseEnvelope envelope = ResponseEnvelope.auto,
+    String? idempotencyKey,
+  }) async {
+    final headers = idempotencyKey == null ? null : {Idempotency.header: idempotencyKey};
     MedLogger.debug(
       unit: logUnit,
       swreq: logSwreq,
@@ -282,8 +365,14 @@ abstract class BaseRemoteDataSource {
       // APIManager'a parser'ı geçiyoruz ki APIManager Result.ok(null) dönmesin.
       final result = await switch (method) {
         HttpMethod.GET => apiManager.get<dynamic>(path, queryParameters: query, parser: (d) => d),
-        HttpMethod.POST => apiManager.post<dynamic>(path, data: body, queryParameters: query, parser: (d) => d),
-        HttpMethod.PUT => apiManager.put<dynamic>(path, data: body, parser: (d) => d),
+        HttpMethod.POST => apiManager.post<dynamic>(
+          path,
+          data: body,
+          queryParameters: query,
+          headers: headers,
+          parser: (d) => d,
+        ),
+        HttpMethod.PUT => apiManager.put<dynamic>(path, data: body, headers: headers, parser: (d) => d),
         HttpMethod.DELETE => apiManager.delete<dynamic>(path, queryParameters: query, data: body, parser: (d) => d),
       };
 

@@ -52,6 +52,7 @@ class RefundRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> refundMobile({required int id, required double quantity}) async {
     return await postRequest(
       path: '/Prescription/detail/$id/refundMobilePharmacy',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
       query: {'id': id, 'quantity': quantity},
     );
@@ -60,6 +61,7 @@ class RefundRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> refundToBox({required int id, required double quantity}) async {
     return await postRequest(
       path: '/Prescription/detail/$id/refundReturnBox',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       query: {'id': id, 'quantity': quantity},
@@ -69,6 +71,7 @@ class RefundRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> refundToPharmacy({required int id, required double quantity}) async {
     return await postRequest(
       path: '/Prescription/detail/$id/refundPharmacy',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       query: {'id': id, 'quantity': quantity},
@@ -82,6 +85,7 @@ class RefundRemoteDataSource extends BaseRemoteDataSource {
   }) async {
     return await postRequest(
       path: '/Prescription/detail/$id/refundInstead', // instead :D
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       query: {'id': id, 'quantity': quantity, 'cabinDrawrDetailId': cabinDrawerDetailId},
@@ -91,6 +95,7 @@ class RefundRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> refundToDrawer({required int id, required double quantity}) async {
     return await postRequest(
       path: '/Prescription/detail/$id/refundDrawr',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       query: {'id': id, 'quantity': quantity},
@@ -119,6 +124,7 @@ class RefundRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> completePharmacyRefund(int id) async {
     return await postRequest(
       path: '/RefundWasteDescrutionTransaction/approve/$id',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
     );
   }

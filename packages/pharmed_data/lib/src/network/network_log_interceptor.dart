@@ -33,6 +33,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+import 'idempotency.dart';
+
 class NetworkLogInterceptor extends Interceptor {
   static const _unit = LogUnit.net;
   static const _swreq = 'SWREQ-NET-006';
@@ -73,8 +75,10 @@ class NetworkLogInterceptor extends Interceptor {
     final flowId = MedLogger.currentFlowId;
     if (flowId != null) options.headers[flowIdHeader] = flowId;
 
+    final idem = options.headers[Idempotency.header] as String?;
     final context = {
       'req': id,
+      if (idem != null) 'idem': idem.substring(0, 8),
       'method': options.method,
       'path': options.path,
       if (options.queryParameters.isNotEmpty) 'query': LogRedactor.redact(options.queryParameters),

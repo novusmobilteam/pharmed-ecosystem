@@ -43,6 +43,7 @@ class InconsistencyRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> solveInconsistency(int inconsistencyId, {required String description}) async {
     return await putRequest(
       path: '/CabinDrawrStock/inconsistencySolve',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
       body: {'inconsistencyId': inconsistencyId, 'description': description},
     );
