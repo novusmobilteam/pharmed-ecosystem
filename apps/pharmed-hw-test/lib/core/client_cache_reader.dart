@@ -193,12 +193,14 @@ class ClientCacheReader {
               rfidHost: cabin.rfidIp,
               rfidPort: int.tryParse(cabin.rfidPort ?? ''),
               units: [
-                for (final d in drawers)
+                // Port, client ile aynı çekmece→port haritasından (#335):
+                // sıradaki i. çekmece → MobileSlotVisual.portForDrawer(i).
+                for (final (i, d) in drawers.indexed)
                   CabinUnit(
                     row: DeviceConstants.serumSlaveRow,
                     kind: UnitKind.mobile,
                     name: 'Mobil çekmece ${d.orderNumber}',
-                    port: d.orderNumber,
+                    port: MobileSlotVisual.portForDrawer(i + 1),
                   ),
               ],
             ),
