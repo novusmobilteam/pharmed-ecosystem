@@ -1,7 +1,9 @@
 // packages/pharmed_hardware/lib/src/rfid/rfid_service.dart
 //
 // [SWREQ-CLI-RFID-001] [IEC 62304 §5.5]
-// UHF RFID okuyucu (UHFEx10) için TCP üzerinden stream-based implementasyon.
+// UHF RFID okuyucu (UHFEx10) için stream-based implementasyon. Bağlantı
+// katmanı TCP (Ethernet sürümü) ya da RS232 (seri sürüm) olabilir; protokol
+// ikisinde aynıdır — bkz. rfid_transport.dart.
 //
 // Protokol:
 //   CRC-16/MCRF4XX (poly=0x1021, init=0xFFFF, reflected, LSB-first)
@@ -13,7 +15,7 @@
 //   - Real-time Mode (0x76)  → cihaz otomatik tag yayınlar (reCmd 0xEE)
 //
 // Akış:
-//   connect → Answer Mode (defensive)
+//   connect / connectSerial → Answer Mode (defensive)
 //   startInventory → Real-time Mode + stream
 //   stopInventory  → Answer Mode + stream sonlandır
 //   disconnect     → stopInventory + close
@@ -21,11 +23,12 @@
 // Sınıf: Class B
 
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+
+import 'rfid_transport.dart';
 
 class RfidService implements IRfidService {
   static const _connectTimeoutSeconds = 5;
@@ -55,8 +58,8 @@ class RfidService implements IRfidService {
   static const int _antennaMask4 = 0x0F; // Ant1..Ant4 (saha cihazı)
   static const int _statusAntennaCheckFailure = 0xF9;
 
-  Socket? _socket;
-  StreamSubscription<List<int>>? _socketSub;
+  RfidTransport? _transport;
+  StreamSubscription<List<int>>? _transportSub;
 
   /// Bağlantı sırasında tespit edilen bağlı anten maskesi (bit0 = Ant1 …
   /// bit3 = Ant4). null → henüz tespit edilmedi / bağlı değil; 0 → hiç anten
@@ -72,7 +75,7 @@ class RfidService implements IRfidService {
       if ((_connectedAntennaMask ?? 0) & (1 << bit) != 0) bit + 1,
   ];
 
-  /// Socket'ten gelen ham byte'ları biriktiren buffer.
+  /// Bağlantıdan gelen ham byte'ları biriktiren buffer.
   final BytesBuilder _rxBuffer = BytesBuilder(copy: false);
 
   /// Aktif inventory için stream controller (single-subscription).
@@ -82,66 +85,85 @@ class RfidService implements IRfidService {
   Completer<Uint8List>? _pendingCommandCompleter;
 
   @override
-  bool get isConnected => _socket != null;
+  bool get isConnected => _transport != null;
+
+  /// Bağlı okuyucunun tanımı (`192.168.1.190:6000`, `COM4 @ 57600`); bağlı değilse null.
+  String? get connectionDescription => _transport?.description;
 
   bool get _inventoryActive => _inventoryController != null;
 
   @override
-  Future<Result<void>> connect(String host, int port) async {
-    if (_socket != null) return const Result.ok(null);
+  Future<Result<void>> connect(String host, int port) => _connectWith(
+    () => TcpRfidTransport.connect(host, port, timeout: const Duration(seconds: _connectTimeoutSeconds)),
+  );
 
+  /// [SWREQ-CLI-RFID-005] RS232 sürümüne seri port üzerinden bağlanır. Protokol
+  /// ve sonraki akış (Answer Mode, anten tespiti) [connect] ile aynıdır.
+  Future<Result<void>> connectSerial(String portName, {int baudRate = SerialRfidTransport.defaultBaudRate}) =>
+      _connectWith(() async => SerialRfidTransport.open(portName, baudRate: baudRate));
+
+  Future<Result<void>> _connectWith(Future<RfidTransport> Function() open) async {
+    if (_transport != null) return const Result.ok(null);
+
+    final RfidTransport transport;
     try {
-      _socket = await Socket.connect(host, port, timeout: const Duration(seconds: _connectTimeoutSeconds));
-      _socketSub = _socket!.listen(_handleIncomingData, onError: _handleSocketError, onDone: _handleSocketDone);
-
-      MedLogger.info(
-        unit: 'RfidService',
-        swreq: 'SWREQ-CLI-RFID-001',
-        message: 'RFID okuyucuya bağlanıldı',
-        context: {'host': host, 'port': port},
-      );
-
-      await Future.delayed(const Duration(milliseconds: 200)); // reader'ın hazırlanması için
-      final modeResult = await _setWorkingMode(_modeAnswer);
-      modeResult.when(
-        ok: (_) {},
-        error: (e) {
-          MedLogger.warn(
-            unit: 'RfidService',
-            swreq: 'SWREQ-CLI-RFID-001',
-            message: 'Defensive Answer Mode set başarısız (devam ediliyor)',
-            context: {'error': e.toString()},
-          );
-        },
-      );
-
-      // Çalışma antenlerini ayarla. Bağlı port belirsizse adaptive kullanılır.
-      final antResult = await _setWorkingAntennaAdaptive(_antennaMask4); // ← 4 anten için _antennaMask4
-      antResult.when(
-        ok: (mask) => _connectedAntennaMask = mask,
-        error: (e) {
-          _connectedAntennaMask = 0;
-          MedLogger.warn(
-            unit: 'RfidService',
-            swreq: 'SWREQ-CLI-RFID-001',
-            message: 'Anten ayarı başarısız (devam ediliyor)',
-            context: {'error': e.toString()},
-          );
-        },
-      );
-
-      return const Result.ok(null);
-    } on SocketException catch (e) {
+      transport = await open();
+    } on RfidTransportException catch (e) {
       MedLogger.error(
         unit: 'RfidService',
         swreq: 'SWREQ-CLI-RFID-001',
-        message: 'TCP bağlantı hatası',
+        message: 'RFID bağlantı hatası',
         context: {'error': e.message},
       );
       return Result.error(
         ServiceException(message: contextlessL10n().hw_rfid_connectFailedError(e.message), statusCode: 503),
       );
     }
+
+    _transport = transport;
+    _transportSub = transport.data.listen(
+      _handleIncomingData,
+      onError: _handleTransportError,
+      onDone: _handleTransportDone,
+    );
+
+    MedLogger.info(
+      unit: 'RfidService',
+      swreq: 'SWREQ-CLI-RFID-001',
+      message: 'RFID okuyucuya bağlanıldı',
+      context: {'target': transport.description},
+    );
+
+    await Future.delayed(const Duration(milliseconds: 200)); // reader'ın hazırlanması için
+    final modeResult = await _setWorkingMode(_modeAnswer);
+    modeResult.when(
+      ok: (_) {},
+      error: (e) {
+        MedLogger.warn(
+          unit: 'RfidService',
+          swreq: 'SWREQ-CLI-RFID-001',
+          message: 'Defensive Answer Mode set başarısız (devam ediliyor)',
+          context: {'error': e.toString()},
+        );
+      },
+    );
+
+    // Çalışma antenlerini ayarla. Bağlı port belirsizse adaptive kullanılır.
+    final antResult = await _setWorkingAntennaAdaptive(_antennaMask4); // ← 4 anten için _antennaMask4
+    antResult.when(
+      ok: (mask) => _connectedAntennaMask = mask,
+      error: (e) {
+        _connectedAntennaMask = 0;
+        MedLogger.warn(
+          unit: 'RfidService',
+          swreq: 'SWREQ-CLI-RFID-001',
+          message: 'Anten ayarı başarısız (devam ediliyor)',
+          context: {'error': e.toString()},
+        );
+      },
+    );
+
+    return const Result.ok(null);
   }
 
   @override
@@ -150,19 +172,17 @@ class RfidService implements IRfidService {
     _inventoryController = null;
     await controller?.close();
 
-    await _socketSub?.cancel();
-    _socketSub = null;
+    await _transportSub?.cancel();
+    _transportSub = null;
 
-    // close() yerine destroy() — RST gönderir, FIN/ACK handshake beklemez.
-    // Okuyucunun port'u daha hızlı serbest bırakmasını sağlar.
-    _socket?.destroy();
-    _socket = null;
+    await _transport?.close();
+    _transport = null;
 
     _rxBuffer.clear();
     _pendingCommandCompleter = null;
     _connectedAntennaMask = null;
 
-    // Okuyucunun TCP stack'ini temizlemesi için kısa bekleme.
+    // Okuyucunun bağlantıyı temizlemesi için kısa bekleme (TCP stack / seri port).
     await Future.delayed(const Duration(milliseconds: 300));
 
     MedLogger.info(unit: 'RfidService', swreq: 'SWREQ-CLI-RFID-001', message: 'RFID bağlantısı kapatıldı');
@@ -170,7 +190,7 @@ class RfidService implements IRfidService {
 
   @override
   Stream<RfidTag> startInventory() {
-    if (_socket == null) {
+    if (_transport == null) {
       throw StateError('startInventory: bağlı değil. Önce connect() çağırın.');
     }
     if (_inventoryActive) {
@@ -226,33 +246,50 @@ class RfidService implements IRfidService {
   }
 
   @override
-  Future<Result<RfidReaderInfo>> testConnection({required String ip, required int port}) async {
-    Socket? testSocket;
+  Future<Result<RfidReaderInfo>> testConnection({required String ip, required int port}) => _testWith(
+    () => TcpRfidTransport.connect(ip, port, timeout: const Duration(seconds: _connectTimeoutSeconds)),
+    unreachable: (m) => contextlessL10n().hw_rfid_unreachableError(m),
+  );
+
+  /// [SWREQ-CLI-RFID-005] RS232 bağlantı testi: portu ayrı açar, okuyucu
+  /// bilgisini ister, kapatır. Kalıcı bağlantı açıksa aynı port kullanılamaz.
+  Future<Result<RfidReaderInfo>> testSerialConnection(
+    String portName, {
+    int baudRate = SerialRfidTransport.defaultBaudRate,
+  }) => _testWith(
+    () async => SerialRfidTransport.open(portName, baudRate: baudRate),
+    unreachable: (m) => contextlessL10n().hw_rfid_connectFailedError(m),
+  );
+
+  Future<Result<RfidReaderInfo>> _testWith(
+    Future<RfidTransport> Function() open, {
+    required String Function(String message) unreachable,
+  }) async {
+    RfidTransport? transport;
+    StreamSubscription<List<int>>? sub;
     try {
-      testSocket = await Socket.connect(ip, port, timeout: const Duration(seconds: _connectTimeoutSeconds));
+      transport = await open();
 
-      final packet = _buildPacket(_cmdGetReaderInformation, []);
-      testSocket.add(packet);
-
+      // Yanıt parça parça gelebilir (seri portta tipik) — tam çerçeve
+      // ([Len] + Len bayt) birikene kadar topla.
       final completer = Completer<Uint8List>();
-      late StreamSubscription sub;
+      final buffer = BytesBuilder(copy: false);
+      sub = transport.data.listen(
+        (chunk) {
+          buffer.add(chunk);
+          final bytes = buffer.toBytes();
+          if (bytes.isNotEmpty && bytes.length >= bytes[0] + 1 && !completer.isCompleted) {
+            completer.complete(Uint8List.sublistView(bytes, 0, bytes[0] + 1));
+          }
+        },
+        onError: (Object e) {
+          if (!completer.isCompleted) completer.completeError(e);
+        },
+      );
 
-      sub = testSocket
-          .timeout(const Duration(seconds: _commandResponseTimeoutSeconds))
-          .listen(
-            (chunk) {
-              if (!completer.isCompleted) {
-                completer.complete(Uint8List.fromList(chunk));
-              }
-              sub.cancel();
-            },
-            onError: (e) {
-              if (!completer.isCompleted) completer.completeError(e);
-              sub.cancel();
-            },
-          );
+      transport.write(_buildPacket(_cmdGetReaderInformation, []));
 
-      final resp = await completer.future;
+      final resp = await completer.future.timeout(const Duration(seconds: _commandResponseTimeoutSeconds));
 
       if (resp.length < 9) {
         return Result.error(ServiceException(message: contextlessL10n().hw_rfid_invalidResponseError, statusCode: 502));
@@ -269,18 +306,17 @@ class RfidService implements IRfidService {
         unit: 'RfidService',
         swreq: 'SWREQ-CLI-RFID-003',
         message: 'RFID bağlantı testi başarılı',
-        context: {'ip': ip, 'port': port, 'fw': info.firmwareVersion},
+        context: {'target': transport.description, 'fw': info.firmwareVersion},
       );
 
       return Result.ok(info);
-    } on SocketException catch (e) {
-      return Result.error(
-        ServiceException(message: contextlessL10n().hw_rfid_unreachableError(e.message), statusCode: 503),
-      );
+    } on RfidTransportException catch (e) {
+      return Result.error(ServiceException(message: unreachable(e.message), statusCode: 503));
     } on TimeoutException {
       return Result.error(ServiceException(message: contextlessL10n().hw_rfid_testTimeoutError, statusCode: 408));
     } finally {
-      await testSocket?.close();
+      await sub?.cancel();
+      await transport?.close();
     }
   }
 
@@ -329,7 +365,7 @@ class RfidService implements IRfidService {
   /// (bağlantıdaki adaptive akışın aynısı). Answer Mode'da, envanter
   /// çalışmıyorken çağrılmalı. Dönen değer bağlı anten maskesidir.
   Future<Result<int>> detectAntennas() async {
-    if (_socket == null) {
+    if (_transport == null) {
       return Result.error(ServiceException(message: contextlessL10n().hw_rfid_notConnectedError, statusCode: 503));
     }
     final result = await _setWorkingAntennaAdaptive(_antennaMask4);
@@ -408,8 +444,8 @@ class RfidService implements IRfidService {
   }
 
   Future<Result<Uint8List>> _sendCommandAndWait(int cmd, List<int> data) async {
-    final socket = _socket;
-    if (socket == null) {
+    final transport = _transport;
+    if (transport == null) {
       return Result.error(ServiceException(message: contextlessL10n().hw_rfid_notConnectedError, statusCode: 503));
     }
     if (_pendingCommandCompleter != null) {
@@ -421,7 +457,7 @@ class RfidService implements IRfidService {
 
     try {
       final packet = _buildPacket(cmd, data);
-      socket.add(packet);
+      transport.write(packet);
 
       final resp = await completer.future.timeout(const Duration(seconds: _commandResponseTimeoutSeconds));
 
@@ -442,33 +478,35 @@ class RfidService implements IRfidService {
     }
   }
 
-  // ── Internal: Socket olayları ───────────────────────────────────────────
+  // ── Internal: Bağlantı olayları ─────────────────────────────────────────
 
   void _handleIncomingData(List<int> chunk) {
     _rxBuffer.add(chunk);
     _processBuffer();
   }
 
-  void _handleSocketError(Object e, StackTrace st) {
+  void _handleTransportError(Object e, StackTrace st) {
     MedLogger.error(
       unit: 'RfidService',
       swreq: 'SWREQ-CLI-RFID-001',
-      message: 'Socket hatası',
+      message: 'RFID bağlantı hatası (okuma)',
       context: {'error': e.toString()},
     );
     _pendingCommandCompleter?.completeError(e);
     _inventoryController?.addError(e);
   }
 
-  void _handleSocketDone() {
+  void _handleTransportDone() {
     MedLogger.warn(
       unit: 'RfidService',
       swreq: 'SWREQ-CLI-RFID-001',
-      message: 'Socket karşı taraf tarafından kapatıldı',
+      message: 'RFID bağlantısı karşı taraftan kapatıldı',
     );
-    _socket = null;
-    _socketSub = null;
-    _pendingCommandCompleter?.completeError(StateError('Socket kapandı'));
+    final transport = _transport;
+    _transport = null;
+    _transportSub = null;
+    transport?.close();
+    _pendingCommandCompleter?.completeError(StateError('Bağlantı kapandı'));
     _inventoryController?.close();
     _inventoryController = null;
   }

@@ -13,6 +13,7 @@ export 'src/fingerprint/fingerprint.dart';
 export 'src/printer/printer.dart';
 export 'src/rfid/mock_rfid_service.dart';
 export 'src/rfid/rfid_service.dart';
+export 'src/rfid/rfid_transport.dart';
 export 'src/serial_communication/mock_serial_communication_service.dart';
 export 'src/serial_communication/serial_communication_service.dart';
 export 'src/serial_communication/serial_port_lifecycle_observer.dart';

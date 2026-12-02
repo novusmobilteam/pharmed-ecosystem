@@ -38,8 +38,12 @@ class _TagStat {
   }
 }
 
-/// RFID testi (UHFEx10, TCP) — client ile aynı `RfidService`:
-///   1. Okuyucu bağlantısı ve bilgisi
+/// Okuyucuya bağlantı türü: Ethernet sürümü (TCP) ya da RS232 sürümü (seri port).
+/// Protokol ikisinde aynı; yalnız bağlantı katmanı değişir.
+enum _Link { tcp, serial }
+
+/// RFID testi (UHFEx10) — client ile aynı `RfidService`:
+///   1. Okuyucu bağlantısı (TCP/IP ya da RS232) ve bilgisi
 ///   2. Antenler: hangi portta anten bağlı (okuyucunun anten kontrolü)
 ///   3. Etiket okuma: anten bazında etiketler, okuma sayısı, RSSI (dBm)
 class RfidPage extends ConsumerStatefulWidget {
@@ -53,6 +57,12 @@ class _RfidPageState extends ConsumerState<RfidPage> {
   final _ip = TextEditingController(text: '192.168.1.190');
   final _port = TextEditingController(text: '6000');
   final _power = TextEditingController(text: '30');
+
+  /// [SWREQ-CLI-RFID-005] RS232 sürümü: COM port + baud hızı.
+  _Link _link = _Link.tcp;
+  List<String> _comPorts = const [];
+  String? _comPort;
+  int _baud = SerialRfidTransport.defaultBaudRate;
 
   /// Test edilen kabin (client tanımındaki RFID'li kabin); null → elle.
   int? _cabin;
@@ -118,13 +128,39 @@ class _RfidPageState extends ConsumerState<RfidPage> {
 
   int? get _portNo => int.tryParse(_port.text.trim());
 
-  String get _target => '${_ip.text.trim()}:${_port.text.trim()}';
+  String get _target =>
+      _link == _Link.tcp ? '${_ip.text.trim()}:${_port.text.trim()}' : '${_comPort ?? '—'} @ $_baud';
+
+  /// Kabin kartının (RS485) bağlı olduğu port; RFID için seçilemez.
+  String? get _rs485Port => ref.read(sessionProvider).port;
+
+  /// Seri portları listeler (RS485 kabin kartı portu hariç). Port taraması
+  /// bazı USB hub'larda yavaş olduğu için yalnız RS232 seçilince ve
+  /// "Yenile" ile yapılır.
+  void _loadComPorts() {
+    final rs485 = _rs485Port;
+    final ports = SerialRfidTransport.availablePorts().where((p) => p != rs485).toList()..sort();
+    setState(() {
+      _comPorts = ports;
+      if (!ports.contains(_comPort)) _comPort = ports.firstOrNull;
+    });
+  }
+
+  void _setLink(_Link link) {
+    setState(() {
+      _link = link;
+      _error = null;
+    });
+    if (link == _Link.serial && _comPorts.isEmpty) _loadComPorts();
+  }
 
   // ── 1. Bağlantı ────────────────────────────────────────────────────
 
   Future<void> _connect() async {
     final port = _portNo;
-    if (port == null) return setState(() => _error = 'Port geçersiz');
+    final comPort = _comPort;
+    if (_link == _Link.tcp && port == null) return setState(() => _error = 'Port geçersiz');
+    if (_link == _Link.serial && comPort == null) return setState(() => _error = 'COM port seçin');
     setState(() {
       _busy = true;
       _error = null;
@@ -132,20 +168,25 @@ class _RfidPageState extends ConsumerState<RfidPage> {
       _antennas = null;
     });
 
-    // Önce bağlantı testi (ayrı soket): okuyucu bilgisi.
-    final test = await _rfid.testConnection(ip: _ip.text.trim(), port: port);
+    // Önce bağlantı testi (ayrı soket / port açılışı): okuyucu bilgisi.
+    final test = _link == _Link.tcp
+        ? await _rfid.testConnection(ip: _ip.text.trim(), port: port!)
+        : await _rfid.testSerialConnection(comPort!, baudRate: _baud);
     final info = test.when(ok: (i) => i, error: (_) => null);
     final testError = test.when(ok: (_) => null, error: (e) => e.message);
 
-    final result = await _rfid.connect(_ip.text.trim(), port);
+    final result = _link == _Link.tcp
+        ? await _rfid.connect(_ip.text.trim(), port!)
+        : await _rfid.connectSerial(comPort!, baudRate: _baud);
     final connectError = result.when(ok: (_) => null, error: (e) => e.message);
     final ok = connectError == null;
     final antennas = ok ? _rfid.connectedAntennas : const <int>[];
 
     final infoText = info == null
         ? 'okuyucu bilgisi alınamadı${testError != null ? ' ($testError)' : ''}'
+              '${_link == _Link.serial ? ' — baud hızını ve kabloyu kontrol edin' : ''}'
         : 'firmware ${info.firmwareVersion} · tip ${info.readerType} · güç ${info.currentPower}/${info.maxPower} dBm';
-    _report.add('RFID bağlantısı ($_target)', ok ? StepResult.ok : StepResult.fail, detail: connectError ?? infoText);
+    _report.add('RFID bağlantısı (${_link == _Link.tcp ? 'TCP' : 'RS232'} · $_target)', ok ? StepResult.ok : StepResult.fail, detail: connectError ?? infoText);
     _scenario(ScenarioIds.rfidReader, ok ? TestStatus.passed : TestStatus.failed, connectError ?? infoText);
     if (ok) _recordAntennas(antennas);
 
@@ -331,6 +372,15 @@ class _RfidPageState extends ConsumerState<RfidPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SegmentedButton<_Link>(
+            segments: const [
+              ButtonSegment(value: _Link.tcp, label: Text('TCP/IP (Ethernet)'), icon: Icon(Icons.lan_outlined)),
+              ButtonSegment(value: _Link.serial, label: Text('RS232 (seri port)'), icon: Icon(Icons.cable)),
+            ],
+            selected: {_link},
+            onSelectionChanged: _connected || _busy ? null : (s) => _setLink(s.first),
+          ),
+          const SizedBox(height: MedSpacing.lg),
           Wrap(
             spacing: MedSpacing.lg,
             runSpacing: MedSpacing.lg,
@@ -346,15 +396,37 @@ class _RfidPageState extends ConsumerState<RfidPage> {
                   ],
                   onChanged: _connected ? null : _selectCabin,
                 ),
-              SizedBox(
-                width: 170,
-                child: TextField(
-                  controller: _ip,
-                  enabled: !_connected,
-                  decoration: const InputDecoration(labelText: 'IP', isDense: true, border: OutlineInputBorder()),
+              if (_link == _Link.tcp) ...[
+                SizedBox(
+                  width: 170,
+                  child: TextField(
+                    controller: _ip,
+                    enabled: !_connected,
+                    decoration: const InputDecoration(labelText: 'IP', isDense: true, border: OutlineInputBorder()),
+                  ),
                 ),
-              ),
-              NumberField(label: 'Port', controller: _port),
+                NumberField(label: 'Port', controller: _port),
+              ] else ...[
+                DropdownButton<String>(
+                  value: _comPort,
+                  hint: const Text('COM port yok'),
+                  items: [for (final p in _comPorts) DropdownMenuItem(value: p, child: Text(p))],
+                  onChanged: _connected ? null : (p) => setState(() => _comPort = p),
+                ),
+                IconButton(
+                  tooltip: 'Portları yenile',
+                  onPressed: _connected || _busy ? null : _loadComPorts,
+                  icon: const Icon(Icons.refresh),
+                ),
+                DropdownButton<int>(
+                  value: _baud,
+                  items: [
+                    for (final b in SerialRfidTransport.supportedBaudRates)
+                      DropdownMenuItem(value: b, child: Text('$b baud')),
+                  ],
+                  onChanged: _connected ? null : (b) => setState(() => _baud = b ?? _baud),
+                ),
+              ],
               if (!_connected)
                 BusyButton(label: 'Bağlan ve kontrol et', icon: Icons.link, busy: _busy, onPressed: _connect)
               else
@@ -365,7 +437,17 @@ class _RfidPageState extends ConsumerState<RfidPage> {
                 ),
             ],
           ),
-          if (cabins.isEmpty)
+          if (_link == _Link.serial)
+            Padding(
+              padding: const EdgeInsets.only(top: MedSpacing.sm),
+              child: Text(
+                'Okuyucunun RS232 kablosunun takılı olduğu portu seçin. Kabin kartının portu'
+                '${_rs485Port != null ? ' ($_rs485Port)' : ''} listede yer almaz. '
+                'Okuyucu bilgisi gelmiyorsa baud hızını değiştirip tekrar deneyin (fabrika ayarı 57600).',
+                style: hintStyle(fontSize: 12),
+              ),
+            )
+          else if (cabins.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: MedSpacing.sm),
               child: Text(
