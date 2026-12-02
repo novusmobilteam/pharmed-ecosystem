@@ -20,7 +20,7 @@ import 'shipping/shipping.dart';
 
 export '../storage/app_data_paths.dart' show appLogDirectoryPath, revealInFileManager;
 
-const _unit = 'SW-UNIT-APP';
+const _unit = LogUnit.app;
 const _swreq = 'SWREQ-CORE-LOG-003';
 
 /// `FlavorConfig.initialize` sonrasında, `runApp`'ten önce çağrılır.

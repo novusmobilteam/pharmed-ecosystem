@@ -33,7 +33,7 @@ class CabinStockLocalDataSource implements ICabinStockLocalDataSource {
     await box.put(_savedAtKey, DateTime.now().toIso8601String());
 
     MedLogger.info(
-      unit: 'SW-UNIT-DATA',
+      unit: LogUnit.data,
       swreq: 'SWREQ-DATA-STOCK-001',
       message: 'Kabin stok verisi cache\'e yazıldı',
       context: {'count': stocks.length},
@@ -64,6 +64,6 @@ class CabinStockLocalDataSource implements ICabinStockLocalDataSource {
     await box.delete(_stocksKey);
     await box.delete(_savedAtKey);
 
-    MedLogger.info(unit: 'SW-UNIT-DATA', swreq: 'SWREQ-DATA-STOCK-001', message: 'Kabin stok cache temizlendi');
+    MedLogger.info(unit: LogUnit.data, swreq: 'SWREQ-DATA-STOCK-001', message: 'Kabin stok cache temizlendi');
   }
 }

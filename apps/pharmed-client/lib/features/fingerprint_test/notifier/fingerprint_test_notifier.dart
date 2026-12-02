@@ -40,7 +40,7 @@ class FingerprintAttempt {
 class FingerprintTestNotifier extends ChangeNotifier {
   FingerprintTestNotifier({required IFingerprintScanner scanner}) : _scanner = scanner;
 
-  static const _unit = 'SW-UNIT-FP';
+  static const _unit = LogUnit.fingerprint;
   static const _swreq = 'SWREQ-FP-040';
   static const _maxHistory = 50;
 

@@ -8,7 +8,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
-import 'package:pharmed_ui/pharmed_ui.dart' show MedLogger;
+import 'package:pharmed_ui/pharmed_ui.dart' show LogUnit, MedLogger;
 
 import '../../../core/providers/providers.dart';
 
@@ -59,14 +59,14 @@ class ChangePasswordNotifier extends AutoDisposeNotifier<ChangePasswordState> {
 
     return result.when(
       ok: (_) {
-        MedLogger.info(unit: 'SW-UNIT-AUTH', swreq: 'SWREQ-CLI-AUTH-PWD-001', message: 'Şifre değiştirildi');
+        MedLogger.info(unit: LogUnit.auth, swreq: 'SWREQ-CLI-AUTH-PWD-001', message: 'Şifre değiştirildi');
         state = const ChangePasswordState(status: ChangePasswordStatus.success);
         return true;
       },
       error: (e) {
         // Şifre değerleri asla loglanmaz.
         MedLogger.error(
-          unit: 'SW-UNIT-AUTH',
+          unit: LogUnit.auth,
           swreq: 'SWREQ-CLI-AUTH-PWD-001',
           message: 'Şifre değiştirilemedi',
           context: {'errorType': e.runtimeType.toString()},

@@ -187,7 +187,7 @@ class MasterCensusSelectionNotifier extends ChangeNotifier with ApiRequestMixin 
 
     if (result.skipped.isNotEmpty) {
       MedLogger.warn(
-        unit: 'MasterCensus',
+        unit: LogUnit.census,
         swreq: 'SWREQ-CLI-MCENSUS-002',
         message: 'Bazı seçimler fiziksel çekmece kimliği çözülemediği için kuyruğa alınamadı',
         context: {

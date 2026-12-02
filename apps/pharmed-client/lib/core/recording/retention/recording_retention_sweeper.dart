@@ -66,7 +66,7 @@ class RecordingRetentionSweeper {
        _disk = diskProbe,
        _clock = clock;
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
 
   final HiveRecordingOutbox _outbox;
   final RecordingStorage _storage;

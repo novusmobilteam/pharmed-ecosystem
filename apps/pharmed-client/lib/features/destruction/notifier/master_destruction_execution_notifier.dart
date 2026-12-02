@@ -83,7 +83,7 @@ class MasterDestructionExecutionNotifier extends ChangeNotifier
     // olarak çıkarılan ilacın sistemde kalmasına yol açar. Kuyruk hatası.
     if (params.isEmpty) {
       MedLogger.warn(
-        unit: 'MasterDestruction',
+        unit: LogUnit.waste,
         swreq: 'SWREQ-CLI-MDESTRUCTION-002',
         message: 'İmha miktarı girilen hedefin stok kaydı çözülemedi',
         context: {'assignmentId': target.assignment.id},

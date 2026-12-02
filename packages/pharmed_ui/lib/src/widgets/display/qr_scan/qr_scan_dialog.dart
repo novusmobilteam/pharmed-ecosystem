@@ -227,7 +227,7 @@ class _QrScanDialogState extends State<QrScanDialog> {
       ok: (_) => Navigator.of(context).pop(QrScanOutcome.submitted),
       error: (e) {
         MedLogger.warn(
-          unit: 'QrScan',
+          unit: LogUnit.qrScan,
           swreq: 'SWREQ-UI-QRSCAN-001',
           message: 'Karekod gönderimi başarısız',
           context: {'operation': _request.operationLabel, 'count': _scan.scannedCount, 'error': e.message},

@@ -25,7 +25,7 @@ final printerSettingsNotifierProvider =
     NotifierProvider.autoDispose<PrinterSettingsNotifier, PrinterSettingsState>(PrinterSettingsNotifier.new);
 
 class PrinterSettingsNotifier extends AutoDisposeNotifier<PrinterSettingsState> {
-  static const _unit = 'SW-UNIT-PRN';
+  static const _unit = LogUnit.printer;
 
   bool _disposed = false;
 

@@ -65,7 +65,7 @@ mixin CabinOperationRecordingMixin<TJob extends DrawerJob<TTarget>, TTarget exte
   void recordServerOperationId(int? id) {
     if (id == null) {
       MedLogger.warn(
-        unit: 'SW-UNIT-CAM',
+        unit: LogUnit.camera,
         swreq: 'SWREQ-CAM-024',
         message: 'Kabin işlem servisi operationId döndürmedi; bu hedef videoya bağlanamayacak',
         context: {'type': recordedOperationType.name, 'recordingId': _recording?.operationId},
@@ -76,7 +76,7 @@ mixin CabinOperationRecordingMixin<TJob extends DrawerJob<TTarget>, TTarget exte
     if (handle == null) {
       // Kayıt hiç başlamadıysa (begin hatası vb.) bağlanacak video yok.
       MedLogger.warn(
-        unit: 'SW-UNIT-CAM',
+        unit: LogUnit.camera,
         swreq: 'SWREQ-CAM-024',
         message: 'Aktif kayıt yokken sunucu operationId geldi',
         context: {'type': recordedOperationType.name, 'serverOperationId': id},
@@ -100,7 +100,7 @@ mixin CabinOperationRecordingMixin<TJob extends DrawerJob<TTarget>, TTarget exte
         // Kabin çözülemezse hiçbir kamera eşleşmez ve kayıt SESSİZCE alınmaz —
         // bu yüzden görünür olmalı.
         MedLogger.warn(
-          unit: 'SW-UNIT-CAM',
+          unit: LogUnit.camera,
           swreq: 'SWREQ-CAM-010',
           message: 'Operasyonun kabinleri job\'lardan çözülemedi; kamera kaydı alınmayacak',
           context: {'type': recordedOperationType.name, 'jobs': jobs.length},

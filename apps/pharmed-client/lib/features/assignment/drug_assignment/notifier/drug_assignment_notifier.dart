@@ -526,7 +526,7 @@ class DrugAssignmentNotifier extends Notifier<DrugAssignmentUiState> {
       final e = result.when(ok: (_) => const UnexpectedException(), error: (e) => e);
       if (sharedTray) {
         MedLogger.warn(
-          unit: 'SW-UNIT-ASSIGNMENT',
+          unit: LogUnit.assignment,
           swreq: 'SWREQ-CLI-ASSIGN-OPEN-SHELF',
           message: 'Çoklu ilaçlı avadanlıkta tekil atama silme servisten reddedildi',
           context: {'assignmentId': current.assignment.id, 'cabinDrawerId': current.assignment.cabinDrawerId},
@@ -555,7 +555,7 @@ class DrugAssignmentNotifier extends Notifier<DrugAssignmentUiState> {
     final missing = others.where((a) => !remaining.contains(a.id)).length;
     if (missing > 0) {
       MedLogger.ruleRejected(
-        unit: 'SW-UNIT-ASSIGNMENT',
+        unit: LogUnit.assignment,
         swreq: 'SWREQ-CLI-ASSIGN-OPEN-SHELF',
         rule: 'OPEN_SHELF_DELETE_REMOVED_OTHERS',
         message: 'Çoklu ilaçlı avadanlıkta silme diğer ilaçların atamalarını da sildi',

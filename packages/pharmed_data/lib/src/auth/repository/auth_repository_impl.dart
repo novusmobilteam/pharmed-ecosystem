@@ -254,7 +254,7 @@ class AuthRepositoryImpl implements IAuthRepository {
     }
   }
 
-  static const _unit = 'SW-UNIT-DATA';
+  static const _unit = LogUnit.data;
   static const _swreqRefresh = 'SWREQ-DATA-AUTH-005';
 
   @override

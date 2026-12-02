@@ -135,7 +135,7 @@ class MasterRefundExecutionNotifier extends ChangeNotifier
 
     if (plan.skipped.isNotEmpty) {
       MedLogger.warn(
-        unit: 'MasterRefundExecution',
+        unit: LogUnit.refund,
         swreq: 'SWREQ-CLI-MREFUND-EXEC-001',
         message: 'İade kuyruğu başlatılmadı — fiziksel çekmecesi çözülemeyen kalem var',
         context: {

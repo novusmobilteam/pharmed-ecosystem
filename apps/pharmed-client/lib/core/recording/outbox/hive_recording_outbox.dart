@@ -195,7 +195,7 @@ class RecordingOutboxEntry {
 class HiveRecordingOutbox implements IOperationRecordingOutbox {
   HiveRecordingOutbox({required RecordingStorage storage, this.boxName = 'recording_outbox'}) : _storage = storage;
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
 
   final RecordingStorage _storage;
   final String boxName;

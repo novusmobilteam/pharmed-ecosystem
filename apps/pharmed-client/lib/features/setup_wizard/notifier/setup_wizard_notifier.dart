@@ -37,7 +37,7 @@ class SetupWizardNotifier extends Notifier<SetupWizardState> {
       case Ok(value: final installation):
         if (installation.isRestorable) {
           MedLogger.info(
-            unit: 'SW-UNIT-SETUP',
+            unit: LogUnit.setup,
             swreq: 'SWREQ-SETUP-RESTORE-003',
             message: 'Bu cihaza kayıtlı kurulum bulundu',
             context: {
@@ -78,7 +78,7 @@ class SetupWizardNotifier extends Notifier<SetupWizardState> {
     ref.invalidate(deviceModeProvider);
 
     MedLogger.info(
-      unit: 'SW-UNIT-SETUP',
+      unit: LogUnit.setup,
       swreq: 'SWREQ-SETUP-RESTORE-004',
       message: 'Kayıtlı kurulum geri yüklendi',
       context: {'stationId': installation.station?.id, 'cabinId': cabinId, 'deviceMode': cabinType.name},

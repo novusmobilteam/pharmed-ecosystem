@@ -89,7 +89,7 @@ class ScanCabinUseCase {
       final serumRows = controlCards.where((c) => c.isSerum).map((c) => c.rowAddress).toList();
       if (serumRows.length > 1) {
         MedLogger.warn(
-          unit: 'SW-UNIT-SCAN',
+          unit: LogUnit.cabinScan,
           swreq: 'SWREQ-SCAN-002',
           message: 'Birden fazla serum kartı bulundu — başka kabinde satır seçimi açık kalmış olabilir',
           context: {'adres': manager.addressIndex, 'satirlar': serumRows},
@@ -130,14 +130,14 @@ class ScanCabinUseCase {
         };
         if (config == null || type == null) {
           MedLogger.warn(
-            unit: 'SW-UNIT-SCAN',
+            unit: LogUnit.cabinScan,
             swreq: 'SWREQ-SCAN-002',
             message: config == null ? 'Kart tip numarası hiçbir tanımla eşleşmedi' : 'Tanımın çekmece tipi bulunamadı',
             context: cardLog,
           );
           continue;
         }
-        MedLogger.info(unit: 'SW-UNIT-SCAN', swreq: 'SWREQ-SCAN-002', message: 'Kontrol kartı eşleşti', context: cardLog);
+        MedLogger.info(unit: LogUnit.cabinScan, swreq: 'SWREQ-SCAN-002', message: 'Kontrol kartı eşleşti', context: cardLog);
 
         // [#275] Kübik çekmece kartı 16 ve 20 gözlüde aynı tip cevabını
         // verir (`.01,`). Göz sayısı sıra kartlarından yoklanır; tanımın göz
@@ -200,7 +200,7 @@ class ScanCabinUseCase {
     final others = cards.where((c) => !identical(c, serumCard)).toList();
     final standalone = others.isEmpty;
     MedLogger.info(
-      unit: 'SW-UNIT-SCAN',
+      unit: LogUnit.cabinScan,
       swreq: 'SWREQ-SCAN-002',
       message: standalone
           ? 'Bağımsız serum kabini: yalnız serum kartı bulundu, kapak sayısı sorulacak'
@@ -244,7 +244,7 @@ class ScanCabinUseCase {
 
     if (probe.lidCount == 0) {
       MedLogger.warn(
-        unit: 'SW-UNIT-SCAN',
+        unit: LogUnit.cabinScan,
         swreq: 'SWREQ-SCAN-003',
         message: 'Kübik sıra kartları cevap vermedi — göz sayısı tanımdan alındı',
         context: probeLog,
@@ -252,7 +252,7 @@ class ScanCabinUseCase {
       return (config: matched, type: matchedType);
     }
     if (probe.lidCount == matchedType.compartmentCount) {
-      MedLogger.info(unit: 'SW-UNIT-SCAN', swreq: 'SWREQ-SCAN-003', message: 'Kübik göz sayısı tanımla uyumlu', context: probeLog);
+      MedLogger.info(unit: LogUnit.cabinScan, swreq: 'SWREQ-SCAN-003', message: 'Kübik göz sayısı tanımla uyumlu', context: probeLog);
       return (config: matched, type: matchedType);
     }
 
@@ -268,7 +268,7 @@ class ScanCabinUseCase {
 
     if (candidates.isEmpty) {
       MedLogger.warn(
-        unit: 'SW-UNIT-SCAN',
+        unit: LogUnit.cabinScan,
         swreq: 'SWREQ-SCAN-003',
         message: 'Yoklanan kübik göz sayısına uyan tanım yok — eşleşen tanım kullanılacak',
         context: probeLog,
@@ -278,7 +278,7 @@ class ScanCabinUseCase {
 
     final chosen = candidates.first;
     MedLogger.info(
-      unit: 'SW-UNIT-SCAN',
+      unit: LogUnit.cabinScan,
       swreq: 'SWREQ-SCAN-003',
       message: 'Kübik tanımı yoklanan göz sayısına göre değiştirildi',
       context: {
@@ -305,7 +305,7 @@ class ScanCabinUseCase {
     final fresh = await _cabinRepository.getDrawerConfigs(forceRefresh: true);
     final data = fresh.when(ok: (d) => d, error: (_) => null);
     if (data != null) return data;
-    MedLogger.warn(unit: 'SW-UNIT-SCAN', swreq: 'SWREQ-SCAN-002', message: 'Çekmece tanımları tazelenemedi, cache kullanılıyor');
+    MedLogger.warn(unit: LogUnit.cabinScan, swreq: 'SWREQ-SCAN-002', message: 'Çekmece tanımları tazelenemedi, cache kullanılıyor');
     return (await _cabinRepository.getDrawerConfigs()).when(ok: (d) => d, error: (_) => null);
   }
 
@@ -313,7 +313,7 @@ class ScanCabinUseCase {
     final fresh = await _cabinRepository.getDrawerTypes(forceRefresh: true);
     final data = fresh.when(ok: (d) => d, error: (_) => null);
     if (data != null) return data;
-    MedLogger.warn(unit: 'SW-UNIT-SCAN', swreq: 'SWREQ-SCAN-002', message: 'Çekmece tipleri tazelenemedi, cache kullanılıyor');
+    MedLogger.warn(unit: LogUnit.cabinScan, swreq: 'SWREQ-SCAN-002', message: 'Çekmece tipleri tazelenemedi, cache kullanılıyor');
     return (await _cabinRepository.getDrawerTypes()).when(ok: (d) => d, error: (_) => null);
   }
 
@@ -329,7 +329,7 @@ class ScanCabinUseCase {
     byNo.forEach((no, ids) {
       if (ids.length > 1) {
         MedLogger.warn(
-          unit: 'SW-UNIT-SCAN',
+          unit: LogUnit.cabinScan,
           swreq: 'SWREQ-SCAN-002',
           message: 'Aynı cihaz tip numarası birden fazla tanımda — ilk tanım kullanılacak',
           context: {'tipNo': no, 'configIdler': ids},

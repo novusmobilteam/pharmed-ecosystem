@@ -69,7 +69,7 @@ class MobileDrawerSessionNotifier extends Notifier<MobileDrawerSessionState> {
           (event) => _onEvent(event, slotId: slotId),
           onError: (e, _) {
             MedLogger.error(
-              unit: 'MobileDrawerSessionNotifier',
+              unit: LogUnit.cabin,
               swreq: 'SWREQ-CLI-CABIN-OP-002',
               message: 'Stream hatası',
               context: {'error': e.toString()},

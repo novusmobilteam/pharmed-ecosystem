@@ -95,7 +95,7 @@ class TokenInterceptor extends Interceptor {
 
     options.extra[_retriedKey] = true;
     MedLogger.info(
-      unit: 'SW-UNIT-NET',
+      unit: LogUnit.net,
       swreq: 'SWREQ-DATA-AUTH-005',
       message: 'Token yenilendi, istek tekrar deneniyor',
       context: {'method': options.method, 'path': options.path},

@@ -15,7 +15,7 @@
 import 'dart:io';
 
 import 'package:pharmed_core/pharmed_core.dart';
-import 'package:pharmed_ui/pharmed_ui.dart' show MedLogger;
+import 'package:pharmed_ui/pharmed_ui.dart' show LogUnit, MedLogger;
 
 import 'isapi_http_client.dart';
 import 'sadp_discovery.dart';
@@ -33,7 +33,7 @@ class IsapiSubnetScan {
        _arpTable = arpTable ?? readArpTable,
        _http = http ?? IsapiHttpClient(timeout: probeTimeout);
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
   static const _swreq = 'SWREQ-CAM-065';
 
   final Duration probeTimeout;

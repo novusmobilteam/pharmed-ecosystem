@@ -52,7 +52,7 @@ class MockReceiptPrinter implements IReceiptPrinter {
       }
 
       MedLogger.info(
-        unit: 'SW-UNIT-PRN',
+        unit: LogUnit.printer,
         swreq: 'SWREQ-PRN-070',
         message: 'Mock yazıcı: fiş PNG olarak kaydedildi',
         context: {'title': document.title, 'files': files},
@@ -60,7 +60,7 @@ class MockReceiptPrinter implements IReceiptPrinter {
       return const Result.ok(null);
     } catch (e, st) {
       MedLogger.error(
-        unit: 'SW-UNIT-PRN',
+        unit: LogUnit.printer,
         swreq: 'SWREQ-PRN-070',
         message: 'Mock yazıcı: fiş kaydedilemedi',
         error: e,

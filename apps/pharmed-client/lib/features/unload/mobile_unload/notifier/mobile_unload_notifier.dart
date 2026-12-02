@@ -498,7 +498,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
       final r = await _reportMissingStock(prescriptionItemId: itemId, type: CabinInventoryType.unload);
       if (r is Error) {
         MedLogger.error(
-          unit: 'MobileUnloadNotifier',
+          unit: LogUnit.unload,
           swreq: 'SWREQ-CLI-UNLOAD-008',
           message: 'otomatik eksik bildirimi başarısız (retry yok)',
           context: {'itemId': itemId, 'epc': epc, 'error': r.error.message},
@@ -511,7 +511,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
       final r = await _reportMissingStock(prescriptionItemId: itemId, type: CabinInventoryType.unload);
       if (r is Error) {
         MedLogger.error(
-          unit: 'MobileUnloadNotifier',
+          unit: LogUnit.unload,
           swreq: 'SWREQ-CLI-UNLOAD-008',
           message: 'manuel eksik bildirimi başarısız (retry yok)',
           context: {'itemId': itemId, 'error': r.error.message},

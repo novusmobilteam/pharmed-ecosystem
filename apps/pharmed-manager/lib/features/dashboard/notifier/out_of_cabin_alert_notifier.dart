@@ -82,7 +82,7 @@ class OutOfCabinAlertNotifier extends ChangeNotifier {
       error: (e) {
         if (!silent) _error = e.message;
         MedLogger.error(
-          unit: 'OutOfCabinAlertNotifier',
+          unit: LogUnit.dashboard,
           swreq: 'SWREQ-MGR-DASH-004',
           message: 'Kabin dışı malzemeler çekilemedi',
           context: {'error': e.message},

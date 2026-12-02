@@ -757,7 +757,7 @@ class MasterIntakeSelectionNotifier extends ChangeNotifier with ApiRequestMixin,
             final sufficient = list.where((eq) => _hasEnoughEquivalentStock(it, eq)).toList();
             if (sufficient.length != list.length) {
               MedLogger.info(
-                unit: 'SW-UNIT-UI',
+                unit: LogUnit.ui,
                 swreq: 'SWREQ-CLI-MINTAKE-004',
                 message: 'Insufficient-stock equivalents filtered',
                 context: {'itemId': it.id, 'total': list.length, 'sufficient': sufficient.length},

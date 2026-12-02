@@ -72,7 +72,7 @@ class AssignRfidTagUseCase {
         final bestEpc = bestRssiByEpc.entries.reduce((a, b) => a.value > b.value ? a : b).key;
 
         MedLogger.info(
-          unit: 'AssignRfidTagUseCase',
+          unit: LogUnit.rfid,
           swreq: 'SWREQ-RFID-ASSIGN-001',
           message: 'En güçlü RFID etiketi seçildi',
           context: {'epc': bestEpc, 'rssi': bestRssiByEpc[bestEpc], 'totalUniqueTags': bestRssiByEpc.length},
@@ -125,7 +125,7 @@ class AssignRfidTagUseCase {
       return Result.ok(List.unmodifiable(tags));
     } catch (e) {
       MedLogger.error(
-        unit: 'AssignRfidTagUseCase',
+        unit: LogUnit.rfid,
         swreq: 'SWREQ-RFID-ASSIGN-001',
         message: 'Tag toplama hatası',
         context: {'error': e.toString()},

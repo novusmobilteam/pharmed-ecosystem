@@ -29,7 +29,7 @@ class ServerClockInterceptor extends Interceptor {
     if (skew == null || _warned || skew.abs() < _warnThreshold) return;
     _warned = true;
     MedLogger.warn(
-      unit: 'SW-UNIT-NETWORK',
+      unit: LogUnit.net,
       swreq: 'SWREQ-CORE-007',
       message: 'Cihaz saati sunucudan farklı; tarih filtreleri sunucu saatine göre hesaplanıyor',
       context: {'skewSeconds': skew.inSeconds, 'deviceNow': DateTime.now().toIso8601String()},

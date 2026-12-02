@@ -45,7 +45,7 @@ class RecordingUploadWorker {
        _clock = clock,
        _random = random ?? Random();
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
 
   final HiveRecordingOutbox _outbox;
   final RecordingStorage _storage;

@@ -31,7 +31,7 @@ class OperationRecordingCoordinator {
        _clock = clock,
        _idGenerator = idGenerator ?? _defaultId;
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
   static final _rng = Random.secure();
 
   /// Zamana göre sıralanabilir + rastgele ek: istasyonlar arası çakışmaz.

@@ -34,7 +34,7 @@ class _ActiveServiceGateState extends ConsumerState<ActiveServiceGate> {
   /// kurulum sihirbazı açılır (sihirbaz önce MAC ile kayıtlı kurulum arar).
   Future<void> _goToSetup() async {
     MedLogger.warn(
-      unit: 'SW-UNIT-UI',
+      unit: LogUnit.ui,
       swreq: 'SWREQ-CORE-003',
       message: 'Cihaz istasyona kayıtlı değil — yerel kurulum sıfırlanıp sihirbaz açılıyor',
     );

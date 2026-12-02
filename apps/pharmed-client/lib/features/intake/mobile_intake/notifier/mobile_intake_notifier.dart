@@ -534,7 +534,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
       final r = await _reportMissingStock.call(prescriptionItemId: prescriptionItemId, type: CabinInventoryType.intake);
       if (r is Error) {
         MedLogger.error(
-          unit: 'MobileIntakeNotifier',
+          unit: LogUnit.intake,
           swreq: 'SWREQ-CLI-INTAKE-008',
           message: 'otomatik eksik bildirimi başarısız (retry yok)',
           context: {'itemId': prescriptionItemId, 'epc': epc, 'error': r.error.message},
@@ -547,7 +547,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
       final r = await _reportMissingStock.call(prescriptionItemId: itemId, type: CabinInventoryType.intake);
       if (r is Error) {
         MedLogger.error(
-          unit: 'MobileIntakeNotifier',
+          unit: LogUnit.intake,
           swreq: 'SWREQ-CLI-INTAKE-008',
           message: 'manuel eksik bildirimi başarısız (retry yok)',
           context: {'itemId': itemId, 'error': r.error.message},

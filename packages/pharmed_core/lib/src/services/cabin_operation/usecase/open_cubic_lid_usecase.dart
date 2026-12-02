@@ -62,7 +62,7 @@ class OpenCubicLidUseCase {
         }
 
         MedLogger.warn(
-          unit: 'OpenCubicLid',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-CLI-CABIN-OP-012',
           message: 'Kübik kapak açılamadı, tekrar deneniyor',
           context: {

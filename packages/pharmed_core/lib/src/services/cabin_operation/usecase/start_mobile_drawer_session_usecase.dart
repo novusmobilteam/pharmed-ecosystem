@@ -17,7 +17,7 @@ class StartMobileDrawerSessionUseCase {
   final ScanManagerUseCase _scanManager;
   final ICabinOperationService _cabinOps;
 
-  static const _unit = 'MobileDrawerSession';
+  static const _unit = LogUnit.cabin;
 
   /// Açma komutundan sonra çekmecenin çekilmesi için beklenen en uzun süre.
   /// Aşılırsa oturum [MobileDrawerFailure.openNotConfirmed] ile biter;

@@ -18,7 +18,7 @@ class Step3Notifier extends Notifier<Step3State> {
   Future<void> loadStations() async {
     if (state.stationsLoadState == StationsLoadState.loading) return;
 
-    MedLogger.info(unit: 'SW-UNIT-SETUP', swreq: 'SWREQ-SETUP-UI-008', message: 'İstasyon listesi yükleniyor');
+    MedLogger.info(unit: LogUnit.setup, swreq: 'SWREQ-SETUP-UI-008', message: 'İstasyon listesi yükleniyor');
 
     state = state.copyWith(stationsLoadState: StationsLoadState.loading);
 
@@ -27,7 +27,7 @@ class Step3Notifier extends Notifier<Step3State> {
     result.when(
       ok: (stations) {
         MedLogger.info(
-          unit: 'SW-UNIT-SETUP',
+          unit: LogUnit.setup,
           swreq: 'SWREQ-SETUP-UI-008',
           message: 'İstasyon listesi yüklendi',
           context: {'count': stations.length},
@@ -36,7 +36,7 @@ class Step3Notifier extends Notifier<Step3State> {
       },
       error: (e) {
         MedLogger.error(
-          unit: 'SW-UNIT-SETUP',
+          unit: LogUnit.setup,
           swreq: 'SWREQ-SETUP-UI-008',
           message: 'İstasyon listesi yüklenemedi',
           error: e,
@@ -73,7 +73,7 @@ class Step3Notifier extends Notifier<Step3State> {
       ok: (value) => stationDetail = value,
       error: (e) {
         MedLogger.error(
-          unit: 'SW-UNIT-SETUP',
+          unit: LogUnit.setup,
           swreq: 'SWREQ-SETUP-UI-008',
           message: 'İstasyon detayı yüklenemedi',
           error: e,
@@ -118,7 +118,7 @@ class Step3Notifier extends Notifier<Step3State> {
         },
         error: (e) {
           MedLogger.error(
-            unit: 'SW-UNIT-SETUP',
+            unit: LogUnit.setup,
             swreq: 'SWREQ-SETUP-UI-008',
             message: 'Servis detayı yüklenemedi',
             error: e,
@@ -136,7 +136,7 @@ class Step3Notifier extends Notifier<Step3State> {
     }
 
     MedLogger.info(
-      unit: 'SW-UNIT-SETUP',
+      unit: LogUnit.setup,
       swreq: 'SWREQ-SETUP-UI-008',
       message: 'Servis detayları yüklendi',
       context: {'count': loaded.length},

@@ -38,7 +38,7 @@ class ScanManagerUseCase {
     if (target == null) {
       if (cabinNo != null || cabinId != null) {
         MedLogger.error(
-          unit: 'CabinOps',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-CABIN-OP-003',
           message: 'Kabin yönetim kartı adresi çözülemedi, bağlantıdaki kart kullanılıyor',
           context: {'cabinNo': cabinNo, 'cabinId': cabinId, 'kullanilanAdres': manager.addressChar},

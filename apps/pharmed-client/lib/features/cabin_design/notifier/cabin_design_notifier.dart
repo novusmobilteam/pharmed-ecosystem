@@ -82,7 +82,7 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
   final ActiveServiceNotifier _activeService;
   final ICameraDeviceRepository _cameraDevices;
 
-  static const _unit = 'SW-UNIT-CABIN-DESIGN';
+  static const _unit = LogUnit.cabinDesign;
   static const _swreq = 'SWREQ-CLI-CABIN-DESIGN-001';
 
   // ── Operasyonlar ──────────────────────────────────────────────────────────

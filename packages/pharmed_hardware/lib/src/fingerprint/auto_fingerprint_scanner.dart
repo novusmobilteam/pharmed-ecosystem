@@ -20,7 +20,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 class AutoFingerprintScanner implements IFingerprintScanner {
   AutoFingerprintScanner(this.candidates) : assert(candidates.isNotEmpty);
 
-  static const _unit = 'SW-UNIT-FP';
+  static const _unit = LogUnit.fingerprint;
   static const _swreq = 'SWREQ-FP-070';
 
   /// Deneme sırası önemlidir: önce gelen tercih edilir.

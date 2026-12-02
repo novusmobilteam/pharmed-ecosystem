@@ -12,7 +12,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:pharmed_core/pharmed_core.dart';
-import 'package:pharmed_ui/pharmed_ui.dart' show MedLogger;
+import 'package:pharmed_ui/pharmed_ui.dart' show LogUnit, MedLogger;
 
 import 'hikvision_activation_crypto.dart';
 import 'isapi_http_client.dart';
@@ -33,7 +33,7 @@ class HikvisionCameraSetupService implements ICameraSetupService {
        _addressInUse = addressInUse ?? _isInUse,
        _cryptoFactory = cryptoFactory ?? (() => Isolate.run(HikvisionActivationCrypto.generate));
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
   static const _swreq = 'SWREQ-CAM-060';
 
   final IsapiHttpClient _http;

@@ -57,7 +57,7 @@ class CabinSensorLogger {
       final cabinId = await _settings.getCurrentCabinId();
       if (cabinId == null) {
         MedLogger.warn(
-          unit: 'CabinSensor',
+          unit: LogUnit.sensor,
           swreq: 'SWREQ-HW-SENSOR-003',
           message: 'Kabin seçili değil — sensör okuması kaydedilmedi',
         );

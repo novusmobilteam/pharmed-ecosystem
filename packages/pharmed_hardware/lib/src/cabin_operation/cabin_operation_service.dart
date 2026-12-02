@@ -116,7 +116,7 @@ class CabinOperationService implements ICabinOperationService {
     final preferredPort = targetPort ?? await _readSavedComPort();
 
     if (preferredPort == null) {
-      MedLogger.error(unit: 'CabinOps', swreq: 'SWREQ-CABIN-OP-003', message: 'COM port bilinmiyor — cache boş');
+      MedLogger.error(unit: LogUnit.cabin, swreq: 'SWREQ-CABIN-OP-003', message: 'COM port bilinmiyor — cache boş');
       return null;
     }
 
@@ -124,7 +124,7 @@ class CabinOperationService implements ICabinOperationService {
     if (manager != null) return manager;
 
     MedLogger.error(
-      unit: 'CabinOps',
+      unit: LogUnit.cabin,
       swreq: 'SWREQ-CABIN-OP-003',
       message: 'Yönetim kartı bulunamadı',
       context: {'port': preferredPort},
@@ -151,7 +151,7 @@ class CabinOperationService implements ICabinOperationService {
       }
     } catch (e) {
       MedLogger.warn(
-        unit: 'CabinOps',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CABIN-OP-003',
         message: 'Port denemesi başarısız',
         context: {'port': port, 'error': e.toString()},
@@ -191,7 +191,7 @@ class CabinOperationService implements ICabinOperationService {
           lastResponse = response;
           if (response != null && response.trim() == '+ok-') {
             MedLogger.info(
-              unit: 'CabinOps',
+              unit: LogUnit.cabin,
               swreq: 'SWREQ-CABIN-OP-003',
               message: 'Yönetim kartı bulundu (hedef adres)',
               context: {'adres': targetAddressIndex, 'deneme': attempt + 1},
@@ -210,7 +210,7 @@ class CabinOperationService implements ICabinOperationService {
       final responders = await _probeResponsiveAddresses(exclude: targetAddressIndex);
 
       MedLogger.error(
-        unit: 'CabinOps',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CABIN-OP-003',
         message: 'Hedef adreste yönetim kartı bulunamadı',
         context: {
@@ -236,7 +236,7 @@ class CabinOperationService implements ICabinOperationService {
         debugPrint(response);
         if (response != null && response.trim() == '+ok-') {
           MedLogger.info(
-            unit: 'CabinOps',
+            unit: LogUnit.cabin,
             swreq: 'SWREQ-CABIN-OP-003',
             message: 'Yönetim kartı bulundu (varsayılan A)',
             context: {'adres': 1, 'deneme': attempt + 1},
@@ -248,7 +248,7 @@ class CabinOperationService implements ICabinOperationService {
     }
 
     // 2. A bulunamadıysa — diğer adresleri tara (eski/farklı cihazlar için)
-    MedLogger.warn(unit: 'CabinOps', swreq: 'SWREQ-CABIN-OP-003', message: 'Adres A bulunamadı, tam tarama yapılıyor');
+    MedLogger.warn(unit: LogUnit.cabin, swreq: 'SWREQ-CABIN-OP-003', message: 'Adres A bulunamadı, tam tarama yapılıyor');
 
     for (int i = 2; i <= 16; i++) {
       for (int attempt = 0; attempt < 2; attempt++) {
@@ -259,7 +259,7 @@ class CabinOperationService implements ICabinOperationService {
           );
           if (response != null && response.trim() == '+ok-') {
             MedLogger.info(
-              unit: 'CabinOps',
+              unit: LogUnit.cabin,
               swreq: 'SWREQ-CABIN-OP-003',
               message: 'Yönetim kartı bulundu',
               context: {'adres': i, 'deneme': attempt + 1},
@@ -418,7 +418,7 @@ class CabinOperationService implements ICabinOperationService {
         });
 
         MedLogger.info(
-          unit: 'CabinOps',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-CABIN-OP-003',
           message: 'Status poll',
           context: {'slaveSelected': isSelected, 'port': port},
@@ -431,7 +431,7 @@ class CabinOperationService implements ICabinOperationService {
         }
 
         MedLogger.info(
-          unit: 'CabinOps',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-CABIN-OP-003',
           message: 'Status RAW',
           context: {'cmd': statusCommand, 'response': response},
@@ -439,7 +439,7 @@ class CabinOperationService implements ICabinOperationService {
         yield _parseMobileDrawerStatus(response);
       } catch (e) {
         MedLogger.warn(
-          unit: 'CabinOps',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-CABIN-OP-003',
           message: 'Status poll exception',
           context: {'error': e.toString()},
@@ -482,7 +482,7 @@ class CabinOperationService implements ICabinOperationService {
     final failure = _parseCubicOpenFailure(response);
     if (failure != null) {
       MedLogger.warn(
-        unit: 'CabinOps',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CABIN-OP-003',
         message: 'Kübik kapak açılamadı',
         context: {'row': row, 'port': port, 'lidIndex': lidIndex, 'failure': failure.name, 'response': response},
@@ -515,7 +515,7 @@ class CabinOperationService implements ICabinOperationService {
           consecutiveFailures++;
           if (consecutiveFailures >= maxConsecutiveFailures) {
             MedLogger.warn(
-              unit: 'CabinOps',
+              unit: LogUnit.cabin,
               swreq: 'SWREQ-CABIN-OP-003',
               message: 'Durum sorgusu art arda $consecutiveFailures kez basarisiz - timeoutError',
               context: {'row': row, 'port': port, 'drawer': drawer},
@@ -653,7 +653,7 @@ class CabinOperationService implements ICabinOperationService {
     }
 
     MedLogger.warn(
-      unit: 'CabinOps',
+      unit: LogUnit.cabin,
       swreq: 'SWREQ-CABIN-OP-003',
       message: 'Yönetim kartında satır seçilemedi',
       context: {
@@ -686,7 +686,7 @@ class CabinOperationService implements ICabinOperationService {
         // Cevap yoksa kart hatta olmayabilir; tekrar tekrar denememek için listeden çıkar.
         _managersWithSelection.remove(address);
         MedLogger.warn(
-          unit: 'CabinOps',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-CABIN-OP-003',
           message: 'Yönetim kartında satır seçimi bırakılamadı',
           context: {'adres': address, 'hedefAdres': exceptManager},
@@ -724,7 +724,7 @@ class CabinOperationService implements ICabinOperationService {
       _batteryReadCount++;
       if (volts == null) {
         MedLogger.warn(
-          unit: 'CabinOps',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-HW-SENSOR-001',
           message: 'Akü yanıtı çözülemedi',
           context: {'adres': manager.addressChar, 'cmd': command, 'response': response},
@@ -732,7 +732,7 @@ class CabinOperationService implements ICabinOperationService {
       } else if (_batteryReadCount == 1 || _batteryReadCount % _batteryRawLogEvery == 0) {
         // Sahada yanlış akü yüzdesinin kaynağını görmek için ham yanıt.
         MedLogger.info(
-          unit: 'CabinOps',
+          unit: LogUnit.cabin,
           swreq: 'SWREQ-HW-SENSOR-001',
           message: 'Akü ham okuma',
           context: {
@@ -746,7 +746,7 @@ class CabinOperationService implements ICabinOperationService {
       return volts;
     } catch (e) {
       MedLogger.warn(
-        unit: 'CabinOps',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-HW-SENSOR-001',
         message: 'Akü voltajı okunamadı',
         context: {'error': e.toString()},
@@ -776,7 +776,7 @@ class CabinOperationService implements ICabinOperationService {
           final result = CabinSensorParser.parseTempHumidity(response);
           if (result == null) {
             MedLogger.warn(
-              unit: 'CabinOps',
+              unit: LogUnit.cabin,
               swreq: 'SWREQ-HW-SENSOR-001',
               message: 'Isı/nem yanıtı çözülemedi',
               context: {'adres': manager.addressChar, 'cmd': command, 'response': response},
@@ -785,7 +785,7 @@ class CabinOperationService implements ICabinOperationService {
           return result;
         } catch (e) {
           MedLogger.warn(
-            unit: 'CabinOps',
+            unit: LogUnit.cabin,
             swreq: 'SWREQ-HW-SENSOR-001',
             message: 'Isı/nem okunamadı',
             context: {'error': e.toString()},
@@ -852,7 +852,7 @@ class CabinOperationService implements ICabinOperationService {
       return _parseMasterCubicLidStatus(response, row: row, port: port, lidIndex: lidIndex);
     } catch (e) {
       MedLogger.warn(
-        unit: 'CabinOps',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CABIN-OP-003',
         message: 'Kübik kapak durum sorgusu exception',
         context: {'row': row, 'port': port, 'lidIndex': lidIndex, 'error': e.toString()},
@@ -878,7 +878,7 @@ class CabinOperationService implements ICabinOperationService {
         consecutiveFailures++;
         if (consecutiveFailures >= maxConsecutiveFailures) {
           MedLogger.warn(
-            unit: 'CabinOps',
+            unit: LogUnit.cabin,
             swreq: 'SWREQ-CABIN-OP-003',
             message: 'Kübik kapak durum sorgusu art arda $consecutiveFailures kez basarisiz - timeoutError',
             context: {'row': row, 'port': port, 'lidIndex': lidIndex},
@@ -971,7 +971,7 @@ class CabinOperationService implements ICabinOperationService {
 
     if (response.contains(_rawCubicSlaveTimeout)) {
       MedLogger.warn(
-        unit: 'CabinOps',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CABIN-OP-003',
         message: 'Kübik slave kart yanıt vermedi (hz)',
         context: {'row': row, 'port': port, 'lidIndex': lidIndex},

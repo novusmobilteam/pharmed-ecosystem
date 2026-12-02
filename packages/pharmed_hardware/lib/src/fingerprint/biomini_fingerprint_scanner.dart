@@ -38,7 +38,7 @@ class BioMiniFingerprintScanner implements IFingerprintScanner {
 
   static const vendor = 'suprema';
 
-  static const _unit = 'SW-UNIT-FP';
+  static const _unit = LogUnit.fingerprint;
   static const _swreqOpen = 'SWREQ-FP-020';
   static const _swreqCapture = 'SWREQ-FP-021';
   static const _swreqCancel = 'SWREQ-FP-022';

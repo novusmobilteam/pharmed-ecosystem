@@ -93,7 +93,7 @@ class CameraFormNotifier extends ChangeNotifier with ApiRequestMixin {
        _enabled = existing?.enabled ?? true,
        _setupActive = existing == null;
 
-  static const _unit = 'SW-UNIT-CAM';
+  static const _unit = LogUnit.camera;
   static const _swreq = 'SWREQ-CAM-060';
 
   /// Kayıt için kamerada açılan, yalnızca izleme yetkili hesap.

@@ -2,7 +2,9 @@
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pharmed_client/core/hardware/hardware.dart';
 import 'package:pharmed_client/core/logging/shipping/shipping.dart';
+import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
@@ -123,6 +125,52 @@ void main() {
       final first = o.headers[NetworkLogInterceptor.requestIdHeader];
       interceptor.onRequest(o, _NoopRequestHandler());
       expect(o.headers[NetworkLogInterceptor.requestIdHeader], first);
+    });
+  });
+
+  group('Olay kodu ve önceki adımlar', () {
+    test('event context\'e yazılır, WARN/ERROR\'da errorType olarak gönderilir', () {
+      MedLogger.warn(unit: LogUnit.serial, swreq: 'S', message: 'x', event: 'serial.queue_timeout');
+      final warn = sink.entries.last;
+      expect(warn.context?['event'], 'serial.queue_timeout');
+      expect(DeviceLogMapper.toJson(warn, appRunId: 'run')!['errorType'], 'serial.queue_timeout');
+
+      MedLogger.info(unit: LogUnit.serial, swreq: 'S', message: 'y', event: 'serial.recovery.ok');
+      expect(DeviceLogMapper.toJson(sink.entries.last, appRunId: 'run')!.containsKey('errorType'), isFalse);
+    });
+
+    test('açık errorType olay kodunun önüne geçer', () {
+      MedLogger.error(
+        unit: LogUnit.net,
+        swreq: 'S',
+        message: 'x',
+        event: 'net.error.badResponse',
+        context: {'errorType': 'ServiceException'},
+      );
+      expect(DeviceLogMapper.toJson(sink.entries.last, appRunId: 'run')!['errorType'], 'ServiceException');
+    });
+
+    test('ikinci hata da önceki adımlarıyla yazılır (tampon boşaltılmaz)', () {
+      MedLogger.debug(unit: LogUnit.net, swreq: 'S', message: 'adım-a');
+      MedLogger.warn(unit: LogUnit.net, swreq: 'S', message: 'ilk hata');
+      MedLogger.error(unit: LogUnit.net, swreq: 'S', message: 'ikinci hata');
+      final first = sink.entries[sink.entries.length - 2];
+      final second = sink.entries.last;
+      expect(first.breadcrumbs?.any((l) => l.contains('adım-a')), isTrue);
+      expect(second.breadcrumbs?.any((l) => l.contains('adım-a')), isTrue);
+    });
+
+    test('kabin işlemi hatasının olay kodu', () {
+      expect(
+        const CabinMasterDrawerFailure(failure: MasterDrawerFailure.managerConnectFailed).logEvent,
+        'cabin.master_drawer.managerConnectFailed',
+      );
+      expect(const CabinApiFailure(message: 'x').logEvent, 'cabin.api_failure');
+      expect(const CabinApiFailure(message: 'x').logContext, {'message': 'x'});
+      expect(
+        const CabinValidationFailure(reason: CabinValidationReason.noValidTargets).logEvent,
+        'cabin.validation.noValidTargets',
+      );
     });
   });
 }

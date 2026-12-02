@@ -40,7 +40,7 @@ class OperationReceiptService {
         operatorName: _operatorName(),
       );
       MedLogger.info(
-        unit: 'SW-UNIT-PRN',
+        unit: LogUnit.printer,
         swreq: 'SWREQ-PRN-091',
         message: 'İşlem fişi yazdırılıyor',
         context: {'kind': kind.name, 'lines': lines.length},
@@ -52,7 +52,7 @@ class OperationReceiptService {
       );
       if (skipped) {
         MedLogger.info(
-          unit: 'SW-UNIT-PRN',
+          unit: LogUnit.printer,
           swreq: 'SWREQ-PRN-091',
           message: 'Kioskta yazıcı tanımlı değil, işlem fişi atlandı',
           context: {'kind': kind.name, 'lines': lines.length},
@@ -62,7 +62,7 @@ class OperationReceiptService {
       return result;
     } catch (e, st) {
       MedLogger.error(
-        unit: 'SW-UNIT-PRN',
+        unit: LogUnit.printer,
         swreq: 'SWREQ-PRN-091',
         message: 'İşlem fişi oluşturulamadı',
         context: {'kind': kind.name, 'lines': lines.length},

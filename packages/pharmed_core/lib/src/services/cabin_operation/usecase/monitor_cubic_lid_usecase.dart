@@ -32,7 +32,7 @@ class MonitorCubicLidUseCase {
       );
     } catch (e) {
       MedLogger.warn(
-        unit: 'MonitorCubicLid',
+        unit: LogUnit.cabin,
         swreq: 'SWREQ-CLI-CABIN-OP-013',
         message: 'Kübik kapak izlemesi başlatılamadı — manager edinilemedi',
         context: {'error': e.toString()},

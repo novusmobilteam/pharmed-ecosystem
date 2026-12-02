@@ -33,7 +33,7 @@ class SecuGenFingerprintScanner implements IFingerprintScanner {
 
   static const vendor = 'secugen';
 
-  static const _unit = 'SW-UNIT-FP';
+  static const _unit = LogUnit.fingerprint;
   static const _swreqOpen = 'SWREQ-FP-060';
   static const _swreqCapture = 'SWREQ-FP-061';
   static const _swreqCancel = 'SWREQ-FP-062';
