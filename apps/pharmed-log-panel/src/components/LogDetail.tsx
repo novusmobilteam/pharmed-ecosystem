@@ -31,6 +31,11 @@ function EntryBody({ e }: { e: LogEntry }) {
   const deviceName = useDeviceName();
   const stationName = useStationName();
   const d = e.level !== 'INFO' ? diagnoseEntry(e) : undefined;
+  // Donanım hatalarında istemcinin eklediği son seri port / RFID çerçeveleri (#344)
+  // ayrı bölümde gösterilir; bağlamdan çıkarılır.
+  const rawHw = e.context?.hw;
+  const hw = Array.isArray(rawHw) ? rawHw.filter((x): x is string => typeof x === 'string') : [];
+  const ctx = hw.length && e.context ? Object.fromEntries(Object.entries(e.context).filter(([k]) => k !== 'hw')) : e.context;
   const s = e.session;
   const opId = operationIdOf(e);
   const sender = e.sender;
@@ -132,10 +137,27 @@ function EntryBody({ e }: { e: LogEntry }) {
         )}
       </dl>
 
-      {e.context && Object.keys(e.context).length > 0 && (
+      {ctx && Object.keys(ctx).length > 0 && (
         <section className="detail-section">
           <h3>Bağlam</h3>
-          <JsonView value={e.context} />
+          <JsonView value={ctx} />
+        </section>
+      )}
+
+      {hw.length > 0 && (
+        <section className="detail-section">
+          <h3>Donanım trafiği ({hw.length})</h3>
+          <ol className="crumbs">
+            {hw.map((line, i) => {
+              const [time, ...rest] = line.split(' ');
+              return (
+                <li key={i}>
+                  <time>{time}</time>
+                  <code>{rest.join(' ')}</code>
+                </li>
+              );
+            })}
+          </ol>
         </section>
       )}
 

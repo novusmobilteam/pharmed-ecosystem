@@ -87,6 +87,10 @@ Kiosktaki bir kabin işlemi (alım, dolum, sayım, mobil dolum…) başlarken bi
 - Kayıt detayındaki **İşlemin izi** bağlantısı işlemin bütün kayıtlarını sırayla gösterir (`#/trace?flow=<kimlik>`).
 - Satırlarda kısa referans gri etiket olarak görünür; oturumdaki `flow` alanı işlemin adıdır.
 
+### Donanım trafiği (#344)
+
+Kioskta donanım kaynaklı bir uyarı/hata yazıldığında kayda son seri port ve RFID çerçeveleri (`context.hw`) eklenir. Kayıt detayında **Donanım trafiği** bölümünde satır satır gösterilir: `SER TX COM3 :Ya262;`, `SER RX COM3 +ok- 37ms`, `SER TO …` (yanıt gelmedi), `SER DROP …` (başka komutun geç yanıtı atıldı), `RFID TX/RX …` (hex).
+
 ### Dışa aktarım
 
 Loglar → **Dışa aktar**: ekrandaki filtre ve zaman aralığına uyan en yeni **N kayıt** (en yeniden eskiye) indirilir.

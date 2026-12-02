@@ -9,6 +9,7 @@
 library pharmed_hardware;
 
 export 'src/cabin_operation/cabin_operation_service.dart';
+export 'src/diagnostics/hardware_traffic_log.dart';
 export 'src/camera/camera.dart';
 export 'src/cabin_operation/mock_cabin_operation_service.dart';
 export 'src/fingerprint/fingerprint.dart';

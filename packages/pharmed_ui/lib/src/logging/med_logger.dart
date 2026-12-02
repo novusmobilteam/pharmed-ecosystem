@@ -361,6 +361,39 @@ abstract final class MedLogger {
     setSessionValue('flow', null);
   }
 
+  // ── Ek bağlam (attachment) ─────────────────────────────────
+  // [SWREQ-CORE-LOG-006] (#344) Belirli birimlerin WARN/ERROR kayıtlarına
+  // otomatik eklenen bağlam. Örn. donanım hatalarına son seri port/RFID
+  // çerçeveleri (`hw`). Normal akışta hiçbir şey yazılmaz; yalnızca hata anında
+  // sağlayıcı çağrılır.
+
+  static final Map<String, ({Set<String> units, Object? Function() provide})> _attachments = {};
+
+  /// [units]'ten birinin WARN/ERROR kaydına, context'te [key] yoksa [provide]
+  /// sonucu eklenir. Sağlayıcı null ya da boş liste dönerse eklenmez.
+  /// Aynı [key] ile tekrar çağrılırsa öncekinin yerini alır.
+  static void registerAttachment(String key, {required Set<String> units, required Object? Function() provide}) {
+    _attachments[key] = (units: units, provide: provide);
+  }
+
+  static void unregisterAttachment(String key) => _attachments.remove(key);
+
+  static Map<String, dynamic>? _withAttachments(String unit, Map<String, dynamic>? context) {
+    if (_attachments.isEmpty) return context;
+    Map<String, dynamic>? result = context;
+    for (final MapEntry(:key, :value) in _attachments.entries) {
+      if (!value.units.contains(unit) || (context?.containsKey(key) ?? false)) continue;
+      try {
+        final data = value.provide();
+        if (data == null || (data is Iterable && data.isEmpty)) continue;
+        result = {...?result, key: data};
+      } catch (_) {
+        // Ek bağlam hiçbir zaman loglamayı durdurmamalı.
+      }
+    }
+    return result;
+  }
+
   // ── Public API ──────────────────────────────────────────────
 
   // [event]: sabit, dil bağımsız olay kodu (ör. `serial.queue_timeout`,
@@ -502,6 +535,8 @@ abstract final class MedLogger {
         context = {...?context, 'suppressedRepeats': state.suppressed};
       }
     }
+
+    if (level.index >= LogLevel.warn.index) context = _withAttachments(unit, context);
 
     // WARN/ERROR: penceredeki debug adımları "önceki adımlar" olarak eklenir.
     List<String>? breadcrumbs;

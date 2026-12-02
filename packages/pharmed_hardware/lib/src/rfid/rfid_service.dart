@@ -28,6 +28,7 @@ import 'dart:typed_data';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+import '../diagnostics/hardware_traffic_log.dart';
 import 'rfid_transport.dart';
 
 class RfidService implements IRfidService {
@@ -454,15 +455,32 @@ class RfidService implements IRfidService {
 
     final completer = Completer<Uint8List>();
     _pendingCommandCompleter = completer;
+    final traffic = HardwareTrafficLog.instance;
+    final watch = Stopwatch()..start();
 
     try {
       final packet = _buildPacket(cmd, data);
       transport.write(packet);
+      traffic.addBytes(HardwareChannel.rfid, HardwareFrameKind.tx, packet, target: transport.description);
 
       final resp = await completer.future.timeout(const Duration(seconds: _commandResponseTimeoutSeconds));
+      traffic.addBytes(
+        HardwareChannel.rfid,
+        HardwareFrameKind.rx,
+        resp,
+        target: transport.description,
+        elapsed: watch.elapsed,
+      );
 
       return Result.ok(resp);
     } on TimeoutException {
+      traffic.add(
+        HardwareChannel.rfid,
+        HardwareFrameKind.timeout,
+        'cmd=0x${cmd.toRadixString(16).padLeft(2, '0')}',
+        target: transport.description,
+        elapsed: watch.elapsed,
+      );
       return Result.error(
         ServiceException(
           message: contextlessL10n().hw_rfid_commandTimeoutError(cmd.toRadixString(16)),
@@ -486,6 +504,7 @@ class RfidService implements IRfidService {
   }
 
   void _handleTransportError(Object e, StackTrace st) {
+    HardwareTrafficLog.instance.add(HardwareChannel.rfid, HardwareFrameKind.event, 'bağlantı hatası: $e');
     MedLogger.error(
       unit: LogUnit.rfid,
       swreq: 'SWREQ-CLI-RFID-001',
@@ -497,6 +516,7 @@ class RfidService implements IRfidService {
   }
 
   void _handleTransportDone() {
+    HardwareTrafficLog.instance.add(HardwareChannel.rfid, HardwareFrameKind.event, 'bağlantı karşı taraftan kapatıldı');
     MedLogger.warn(
       unit: LogUnit.rfid,
       swreq: 'SWREQ-CLI-RFID-001',
