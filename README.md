@@ -415,6 +415,8 @@ Sahaya giden her build bir etiketten çıkar; etiketsiz build sahaya gönderilme
 4. `dev`'e PR açılır; açıklamada `Refs #<issue-no>`.
 5. Davranışı, build'i ya da ayarları değiştiren her PR, ilgili README'yi de günceller.
 
+**Mimari kararlar:** `docs/adr/` altında. Client'ta yeni ekranlar `ChangeNotifier` + `ApiRequestMixin` ile yazılır ([ADR 0001](docs/adr/0001-client-ekran-state-yonetimi.md)).
+
 **Öncelik ve `safety` etiketi**
 
 | Etiket | Anlamı |
