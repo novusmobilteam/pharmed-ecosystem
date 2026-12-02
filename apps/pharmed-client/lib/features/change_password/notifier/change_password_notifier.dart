@@ -8,7 +8,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
-import 'package:pharmed_ui/pharmed_ui.dart' show MedLogger;
+import 'package:pharmed_ui/pharmed_ui.dart' show LogUnit, MedLogger;
 
 import '../../../core/providers/providers.dart';
 

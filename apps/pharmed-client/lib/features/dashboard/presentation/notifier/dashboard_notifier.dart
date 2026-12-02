@@ -4,7 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
-import 'package:pharmed_ui/pharmed_ui.dart' show MedLogger;
+import 'package:pharmed_ui/pharmed_ui.dart' show LogUnit, MedLogger;
 import 'package:pharmed_utils/pharmed_utils.dart';
 
 import '../../../../core/cache/app_settings_cache.dart';
