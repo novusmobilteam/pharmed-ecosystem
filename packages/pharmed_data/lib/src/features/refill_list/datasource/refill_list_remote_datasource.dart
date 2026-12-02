@@ -93,6 +93,7 @@ class RefillListRemoteDataSource extends BaseRemoteDataSource {
     print(data.map((e) => e.toJson()).toList());
     return await postRequest(
       path: '$_basePath/fiilingDetail/fill',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
       body: data.map((e) => e.toJson()).toList(),
     );

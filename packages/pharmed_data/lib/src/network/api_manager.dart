@@ -87,12 +87,13 @@ class APIManager {
     path: path,
   );
 
-  Future<Result<T>> put<T>(String path, {dynamic data, T Function(dynamic)? parser}) => _execute(
-    call: () => _dio.put<dynamic>(path, data: data),
-    parser: parser,
-    method: 'PUT',
-    path: path,
-  );
+  Future<Result<T>> put<T>(String path, {dynamic data, Map<String, String>? headers, T Function(dynamic)? parser}) =>
+      _execute(
+        call: () => _dio.put<dynamic>(path, data: data, options: headers == null ? null : Options(headers: headers)),
+        parser: parser,
+        method: 'PUT',
+        path: path,
+      );
 
   Future<Result<T>> patch<T>(String path, {dynamic data, T Function(dynamic)? parser}) => _execute(
     call: () => _dio.patch<dynamic>(path, data: data),

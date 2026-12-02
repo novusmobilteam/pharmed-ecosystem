@@ -53,6 +53,7 @@ class CabinStockRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> refillMasterCabin(List<dynamic> data) async {
     return await postRequest(
       path: _base,
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       body: data.map((e) => e.toJson()).toList(),
@@ -65,6 +66,7 @@ class CabinStockRemoteDataSource extends BaseRemoteDataSource {
     //return Result.error(CustomException(message: 'message'));
     return await postRequest(
       path: '$_base/mobileCabin',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
       body: data.map((e) => e.toJson()).toList(),
       successLog: 'Filling process completed',
@@ -94,6 +96,7 @@ class CabinStockRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> reportMissingStock({required int prescriptionItemId, required int cabinInventoryTypeId}) async {
     return await postRequest(
       path: '/CabinDrawrStock/mobileStockShortageReported/$prescriptionItemId',
+      idempotent: true,
       query: {'stockNotificationType': cabinInventoryTypeId},
       parser: BaseRemoteDataSource.voidParser(),
     );
@@ -105,6 +108,7 @@ class CabinStockRemoteDataSource extends BaseRemoteDataSource {
   }) async {
     return await postRequest(
       path: '/CabinDrawrStock/mobileExcessStockReported',
+      idempotent: true,
       body: data,
       query: {'stockNotificationType': cabinInventoryTypeId},
       parser: BaseRemoteDataSource.voidParser(),
@@ -114,6 +118,7 @@ class CabinStockRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> approveMissingStock(int prescriptionItemId) async {
     final res = await postRequest(
       path: '$_base/mobileStockShortageReportedApprove/$prescriptionItemId',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
     );
 
@@ -123,6 +128,7 @@ class CabinStockRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> rejectMissingStock(int prescriptionItemId) async {
     final res = await postRequest(
       path: '$_base/mobileStockShortageReportedReject/$prescriptionItemId',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
     );
 

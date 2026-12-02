@@ -16,6 +16,7 @@ class CensusRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> masterCensus(List<dynamic> data) async {
     return await putRequest(
       path: '$_base/censusQuantity',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       body: data,
@@ -27,6 +28,7 @@ class CensusRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> mobileCensus(List<dynamic> data) async {
     return await postRequest(
       path: '$_base/censusQuantityMobile',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
       body: data,
       successLog: 'Census quantity updated',

@@ -29,17 +29,28 @@ class WasteRemoteDataSource extends BaseRemoteDataSource {
   }
 
   Future<Result<void>> masterWastage(Map<String, dynamic> data) async {
-    return await postRequest(path: '$_base/wastage', parser: BaseRemoteDataSource.voidParser(), body: data);
+    return await postRequest(
+      path: '$_base/wastage',
+      idempotent: true,
+      parser: BaseRemoteDataSource.voidParser(),
+      body: data,
+    );
   }
 
   Future<Result<void>> masterDestruction(Map<String, dynamic> data) async {
-    return await postRequest(path: '$_base/destruction', parser: BaseRemoteDataSource.voidParser(), body: data);
+    return await postRequest(
+      path: '$_base/destruction',
+      idempotent: true,
+      parser: BaseRemoteDataSource.voidParser(),
+      body: data,
+    );
   }
 
   /// Master kabin imha — sunucu işlem kaydının operationId'sini döner.
   Future<Result<int?>> masterDisposeMaterial(List<Map<String, dynamic>> data) async {
     return await postRequest(
       path: '/CabinDrawrStock/destruction',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       body: data,
@@ -55,10 +66,20 @@ class WasteRemoteDataSource extends BaseRemoteDataSource {
   }
 
   Future<Result<void>> mobileWastage(Map<String, dynamic> data) async {
-    return await postRequest(path: '$_base/wastageMobile', parser: BaseRemoteDataSource.voidParser(), body: data);
+    return await postRequest(
+      path: '$_base/wastageMobile',
+      idempotent: true,
+      parser: BaseRemoteDataSource.voidParser(),
+      body: data,
+    );
   }
 
   Future<Result<void>> mobileDestruction(Map<String, dynamic> data) async {
-    return await postRequest(path: '$_base/destructionMobile', parser: BaseRemoteDataSource.voidParser(), body: data);
+    return await postRequest(
+      path: '$_base/destructionMobile',
+      idempotent: true,
+      parser: BaseRemoteDataSource.voidParser(),
+      body: data,
+    );
   }
 }

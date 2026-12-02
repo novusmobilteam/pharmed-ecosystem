@@ -21,6 +21,7 @@ class IntakeRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<void>> completeMobileIntake(List<Map<String, dynamic>> data) async {
     return await postRequest(
       path: '/Prescription/detail/collectMobile',
+      idempotent: true,
       parser: BaseRemoteDataSource.voidParser(),
       body: data,
     );
@@ -62,6 +63,7 @@ class IntakeRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> completeFreeIntake(Map<String, dynamic> data) async {
     return await postRequest(
       path: '/PatientIndependentMaterial',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       body: data,
@@ -71,6 +73,7 @@ class IntakeRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> completeOrderedIntake(Map<String, dynamic> data) async {
     return await postRequest(
       path: '/Prescription/detail/collect',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       body: data,
@@ -80,6 +83,7 @@ class IntakeRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> completeOrderlessIntake(Map<String, dynamic> data) async {
     return await postRequest(
       path: '/Prescription/detail/OrderlessCollect',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       body: data,
@@ -89,6 +93,7 @@ class IntakeRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> completeUrgentIntake(Map<String, dynamic> data) async {
     return await postRequest(
       path: '/Prescription/detail/UrgentOrderlessCollect',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       body: data,
@@ -111,7 +116,11 @@ class IntakeRemoteDataSource extends BaseRemoteDataSource {
   }
 
   Future<Result<void>> intakePatientMedicine({required int id}) async {
-    return await postRequest(path: '/Patient/otherDrugCollect/$id', parser: BaseRemoteDataSource.voidParser());
+    return await postRequest(
+      path: '/Patient/otherDrugCollect/$id',
+      idempotent: true,
+      parser: BaseRemoteDataSource.voidParser(),
+    );
   }
 
   Future<Result<List<PatientMedicineIntakeItemDto>?>> getPatientMedicines({required int hospitalizationId}) async {
@@ -139,6 +148,7 @@ class IntakeRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> completeEquivalentIntake(Map<String, dynamic> data) {
     return postRequest(
       path: '/Prescription/detail/equivalent/collect',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       body: data,
@@ -173,6 +183,7 @@ class IntakeRemoteDataSource extends BaseRemoteDataSource {
   Future<Result<int?>> completeRedirectedIntake({required int referralId, double? censusQuantity}) async {
     return await postRequest(
       path: '/Prescription/referral/collect/$referralId',
+      idempotent: true,
       parser: BaseRemoteDataSource.operationIdParser(),
       envelope: ResponseEnvelope.apiResponseRoot,
       query: {'censusQuantity': censusQuantity},
