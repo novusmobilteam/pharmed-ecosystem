@@ -48,6 +48,15 @@ String pharmedDataRoot() {
   return p.join(Directory.systemTemp.path, 'PharMed');
 }
 
+/// Log dosyalarının klasörü (client ve manager ortak; dosya adları uygulamaya
+/// göre ayrılır). macOS'ta Console.app'in de gösterdiği `~/Library/Logs`
+/// altı; diğerlerinde veri kökünün `logs` alt klasörü.
+String pharmedLogDirectory() {
+  final home = Platform.environment['HOME'];
+  if (Platform.isMacOS && home != null && home.isNotEmpty) return p.join(home, 'Library', 'Logs', 'PharMed');
+  return p.join(pharmedDataRoot(), 'logs');
+}
+
 /// Bir uygulamanın Hive klasörü: `<pharmedDataRoot>/hive/<app>`.
 String pharmedHiveDirectory(String app) => p.join(pharmedDataRoot(), 'hive', app);
 

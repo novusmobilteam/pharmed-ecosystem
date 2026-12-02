@@ -18,10 +18,16 @@ class LogShippingConfig {
     this.maxBackoff = const Duration(hours: 1),
   });
 
-  factory LogShippingConfig.fromEnvironment() => const LogShippingConfig(
-    enabled: bool.fromEnvironment('LOG_UPLOAD_ENABLED', defaultValue: true),
-    appVersion: String.fromEnvironment('APP_VERSION', defaultValue: 'dev'),
+  /// [application]: `client` ya da `manager` (#352).
+  factory LogShippingConfig.fromEnvironment({String application = 'client'}) => LogShippingConfig(
+    enabled: const bool.fromEnvironment('LOG_UPLOAD_ENABLED', defaultValue: true),
+    application: application,
+    appVersion: const String.fromEnvironment('APP_VERSION', defaultValue: 'dev'),
   );
+
+  /// Kuyruk klasörü uygulama başına ayrıdır; aynı makinede client ve manager
+  /// birlikte çalışabilir. client eski adı korur (mevcut kuyruk kaybolmasın).
+  String get outboxFolder => application == 'client' ? 'log-outbox' : 'log-outbox-$application';
 
   final bool enabled;
 

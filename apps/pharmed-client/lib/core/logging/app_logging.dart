@@ -19,7 +19,6 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import '../flavor/app_flavor.dart';
 import '../hardware/hardware_mode.dart';
 import '../storage/app_data_paths.dart';
-import 'shipping/shipping.dart';
 
 export '../storage/app_data_paths.dart' show appLogDirectoryPath, revealInFileManager;
 

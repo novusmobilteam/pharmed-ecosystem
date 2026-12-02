@@ -1,7 +1,6 @@
 // [SWREQ-CORE-LOG-007] Loglarda kişisel veri maskeleme (#345).
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pharmed_client/core/logging/shipping/shipping.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 

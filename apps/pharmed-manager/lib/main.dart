@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:pharmed_manager/core/logging/app_logging.dart';
 import 'package:pharmed_manager/core/storage/manager_storage.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:media_kit/media_kit.dart';
@@ -20,6 +21,7 @@ void main() async {
   MediaKit.ensureInitialized(); // operasyon kaydı oynatıcısı
   final prefs = await SharedPreferences.getInstance();
   FlavorConfig.initialize(AppFlavor.dev); // geliştirme için
+  await initManagerLogging(verbose: true);
   await initManagerStorage();
   runApp(ManagerApp(prefs: prefs));
 }
