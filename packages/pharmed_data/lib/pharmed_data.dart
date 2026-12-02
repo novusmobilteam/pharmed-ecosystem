@@ -12,6 +12,8 @@ export 'src/network/network_log_interceptor.dart';
 export 'src/features/device_log/datasource/device_log_remote_datasource.dart';
 
 export 'src/auth/auth.dart';
+export 'src/storage/app_hive_storage.dart';
+export 'src/storage/secure_hive_key.dart';
 export 'src/features/user/user.dart';
 export 'src/features/role/role.dart';
 export 'src/features/warehouse/warehouse.dart';

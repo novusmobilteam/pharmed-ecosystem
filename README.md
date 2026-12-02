@@ -320,6 +320,21 @@ VITE_API_BASE_URL=https://agena.novusyazilim.com npm run build    # gerçek back
 
 **Kapalı kurum ağı: taşınabilir paket.** Backend'e yalnızca kurum ağından erişilebiliyorsa panel, o ağdaki bir Windows bilgisayarda kurulumsuz çalışan paketle açılır. Paket [Log Panel Package](#log-panel-package-githubworkflowslog-panel-packageyml) iş akışıyla üretilir. Klasör kopyalanır, `baslat.bat` çalıştırılır, tarayıcıda `http://127.0.0.1:8080` açılır. Sunucu adresi (ör. `agena.novusyazilim.com`, `https://192.168.13.34:8443`) giriş ekranında girilir ve hatırlanır; derlemeye gömülmediği için aynı paket her kurumda kullanılır. Yanındaki yerel sunucu (Caddy) istekleri seçilen backend'e iletir: backend'de CORS gerekmez, sertifika doğrulaması açıktır (sertifika Windows'ta güvenilir olmalı, client/manager'daki gibi). Ayrıntılar: `apps/pharmed-log-panel/README.md` → *Taşınabilir paket*.
 
+## Cihazdaki yerel veri (#346)
+
+client ve manager yerel depolarını (Hive: ayarlar, kabin tanımı önbelleği, kamera listesi, oturum) **ayrı** klasörlerde tutar. Aynı makinede ikisi birlikte açık olabilir.
+
+| Uygulama | Windows | macOS |
+| --- | --- | --- |
+| client | `%LOCALAPPDATA%\PharMed\hive\client` | `~/Library/Application Support/PharMed/hive/client` |
+| manager | `%LOCALAPPDATA%\PharMed\hive\manager` | `~/Library/Application Support/PharMed/hive/manager` |
+
+- Eski sürümler Hive'ı kullanıcının **Belgeler** klasöründe, iki uygulama için ortak tutuyordu. İlk açılışta eski konumdaki ayar ve önbellek kutuları yeni klasöre **kopyalanır**; eski dosyalar diğer uygulama henüz güncellenmemiş olabileceği için yerinde bırakılır.
+- **Token ve kullanıcı kutuları** (`*_auth_token`, `*_auth_user`) taşınmaz, eski konumdan silinir. Yeni konumda AES ile şifrelenir. Anahtar dosyanın yanında değil, işletim sisteminin güvenli deposundadır (Windows Kimlik Bilgisi Yöneticisi, macOS Keychain). Bu yüzden güncellemeden sonra kullanıcılar **bir kez yeniden giriş yapar**.
+- Güvenli depo okunamazsa uygulama açılır, oturum şifresiz saklanır ve ERROR loglanır (`storage.secure_key_unavailable`).
+- hw-test, client'ın kabin tanımını önce yeni klasörde, yoksa Belgeler'de arar (salt okunur kopya).
+- Bilgisayar test sürümünde seçili test cihazının deposu değişmedi: `<veri kökü>/dev-devices/<profil>/hive`.
+
 ## Cihazdaki loglar
 
 client, `MedLogger` kayıtlarını cihazda günlük dosyalara yazar: `pharmed-client-YYYY-MM-DD.log`, 14 gün saklanır.

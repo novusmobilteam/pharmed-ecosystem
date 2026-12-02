@@ -5,6 +5,8 @@
 import 'package:dio/dio.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
+
+import '../storage/manager_storage.dart';
 import 'package:pharmed_manager/core/flavor/app_flavor.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -29,7 +31,9 @@ class AuthProviders {
       },
     ),
 
-    Provider<AuthCacheDataSource>(create: (_) => AuthCacheDataSource(boxPrefix: 'manager_')),
+    Provider<AuthCacheDataSource>(
+      create: (_) => AuthCacheDataSource(boxPrefix: 'manager_', cipher: ManagerStorage.authCipher),
+    ),
     Provider<AuthRemoteDataSource>(create: (ctx) => AuthRemoteDataSource(dio: ctx.read<Dio>())),
 
     Provider<UserRemoteDataSource>(create: (ctx) => UserRemoteDataSource(apiManager: ctx.read<APIManager>())),

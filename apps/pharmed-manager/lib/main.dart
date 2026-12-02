@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:pharmed_manager/core/storage/manager_storage.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:pharmed_manager/core/flavor/app_flavor.dart';
 
@@ -20,7 +20,7 @@ void main() async {
   MediaKit.ensureInitialized(); // operasyon kaydı oynatıcısı
   final prefs = await SharedPreferences.getInstance();
   FlavorConfig.initialize(AppFlavor.dev); // geliştirme için
-  await Hive.initFlutter();
+  await initManagerStorage();
   runApp(ManagerApp(prefs: prefs));
 }
 
