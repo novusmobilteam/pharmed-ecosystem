@@ -23,12 +23,10 @@ class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
 
   Future<Result<ApiResponse<List<HospitalizationDto>>?>> getHospitalizations(int patientId) {
     return fetchRequest(
-      path: DemoEndpoints.hospitalizationList,
+      path: DemoEndpoints.hospitalization,
       skip: 0,
       take: 200,
-      searchQuery: '$patientId',
-      searchFields: ['patientId'],
-      searchOperator: '=',
+      query: {DemoEndpoints.hospitalizationPatientIdParam: patientId},
       envelope: ResponseEnvelope.raw,
       parser: BaseRemoteDataSource.apiResponseListParser(HospitalizationDto.fromJson),
       successLog: 'Demo hospitalizations fetched',
@@ -45,10 +43,14 @@ class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
     );
   }
 
-  Future<Result<List<PrescriptionDto>?>> getPrescriptions(int hospitalizationId) {
+  Future<Result<ApiResponse<List<PrescriptionDto>>?>> getPrescriptions(int hospitalizationId) {
     return fetchRequest(
-      path: DemoEndpoints.prescriptionsOfHospitalization(hospitalizationId),
-      parser: BaseRemoteDataSource.listParser(PrescriptionDto.fromJson),
+      path: DemoEndpoints.prescription,
+      skip: 0,
+      take: 200,
+      query: {DemoEndpoints.prescriptionHospitalizationIdParam: hospitalizationId},
+      envelope: ResponseEnvelope.raw,
+      parser: BaseRemoteDataSource.apiResponseListParser(PrescriptionDto.fromJson),
       successLog: 'Demo prescriptions fetched',
       emptyLog: 'No demo prescriptions',
     );
@@ -64,10 +66,14 @@ class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
     );
   }
 
-  Future<Result<List<PrescriptionItemDto>?>> getItems(int prescriptionId) {
+  Future<Result<ApiResponse<List<PrescriptionItemDto>>?>> getItems(int prescriptionId) {
     return fetchRequest(
-      path: DemoEndpoints.itemsOfPrescription(prescriptionId),
-      parser: BaseRemoteDataSource.listParser(PrescriptionItemDto.fromJson),
+      path: DemoEndpoints.prescriptionDetail,
+      skip: 0,
+      take: 500,
+      query: {DemoEndpoints.prescriptionDetailPrescriptionIdParam: prescriptionId},
+      envelope: ResponseEnvelope.raw,
+      parser: BaseRemoteDataSource.apiResponseListParser(PrescriptionItemDto.fromJson),
       successLog: 'Demo prescription items fetched',
       emptyLog: 'No demo prescription items',
     );
@@ -109,13 +115,24 @@ class DemoClinicalRepository {
   Future<Result<List<Prescription>>> prescriptionsOf(Hospitalization h) async {
     if (h.id == null) return const Result.ok([]);
     final res = await _ds.getPrescriptions(h.id!);
-    return res.when(ok: (l) => Result.ok(_rx.toEntityList(l ?? const [])), error: Result.error);
+    return res.when(
+      // Sunucu filtrelese de yalnızca bu yatışınkiler.
+      ok: (r) => Result.ok(
+        _rx.toEntityList(r?.data ?? const []).where((p) => p.hospitalizationId == null || p.hospitalizationId == h.id).toList(),
+      ),
+      error: Result.error,
+    );
   }
 
   Future<Result<List<PrescriptionItem>>> itemsOf(Prescription p) async {
     if (p.id == null) return const Result.ok([]);
     final res = await _ds.getItems(p.id!);
-    return res.when(ok: (l) => Result.ok(_item.toEntityList(l ?? const [])), error: Result.error);
+    return res.when(
+      ok: (r) => Result.ok(
+        _item.toEntityList(r?.data ?? const []).where((i) => i.prescriptionId == null || i.prescriptionId == p.id).toList(),
+      ),
+      error: Result.error,
+    );
   }
 
   /// Normal akış: reçete başlığı → (adet bazlı kalemleri böl) → kalemler.

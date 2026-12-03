@@ -25,16 +25,18 @@ DemoPatient uçlarının request/response modeli `/Patient` ile aynıdır (`Pati
 
 ### Demo yatış / reçete uçları
 
-Backend ekibi hazırlıyor; sözleşmeler PharMed karşılıklarıyla birebir aynı (`HospitalizationDto`, `PrescriptionDto`, `PrescriptionItemDto`). Yollar tahmini ve yalnızca `lib/core/demo_endpoints.dart` içinde:
+Sözleşmeler PharMed karşılıklarıyla birebir aynı (`HospitalizationDto`, `PrescriptionDto`, `PrescriptionItemDto`); yollar `lib/core/demo_endpoints.dart` içinde. Listeler DevExtreme grid parametreleri + aşağıdaki query parametresiyle çağrılır ve `{data, totalCount}` döner; istemci ayrıca üst kayda göre süzer.
 
-| İş | Varsayılan yol | PharMed karşılığı |
+| İş | Demo uç | PharMed karşılığı |
 | --- | --- | --- |
-| Hastanın yatışları | `GET /DemoPatient/hospitalization/all` (`patientId =`) | `GET /Patient/hospitalization/all` |
-| Yatış aç | `POST /DemoPatient/hospitalization` | `POST /Patient/hospitalization` |
-| Yatışın reçeteleri | `GET /DemoPrescription/prescription/{hospitalizationId}` | `GET /Prescription/prescription/{id}` |
+| Hastanın yatışları | `GET /DemoPatientHospitalization?patientId=` | `GET /Patient/hospitalization/all` |
+| Yatış aç | `POST /DemoPatientHospitalization` | `POST /Patient/hospitalization` |
+| Yatışın reçeteleri | `GET /DemoPrescription?patientHospitalizationId=` | `GET /Prescription/prescription/{id}` |
 | Reçete başlığı | `POST /DemoPrescription` | `POST /Prescription` |
-| Reçetenin kalemleri | `GET /DemoPrescriptionDetail/prescription/{prescriptionId}` | — |
+| Reçetenin kalemleri | `GET /DemoPrescriptionDetail?prescriptionId=` | — |
 | Kalemleri kaydet | `POST /DemoPrescriptionDetail/bulk` | `POST /Prescription/detail/bulk` |
+
+Backend'de ayrıca `/{id}` GET/PUT/DELETE, yatış için `PUT /DemoPatientHospitalization/hospitalizationExit/{id}` (taburcu) ve `PUT /DemoPrescriptionDetail/bulk` var; uygulama şimdilik kullanmıyor.
 
 ### Eşleştirme (mükerrer kontrolü)
 

@@ -1,29 +1,27 @@
 /// Demo (simülatör tarafı) backend uçları. Sözleşmeler PharMed'deki karşılıklarıyla
 /// birebir aynıdır (PatientDto / HospitalizationDto / PrescriptionDto /
-/// PrescriptionItemDto). Yollar backend ekibiyle netleşince yalnızca burası değişir.
+/// PrescriptionItemDto). Listeler DevExtreme grid parametreleri (skip/take/filter)
+/// + aşağıdaki query parametreleriyle çalışır ve `{data, totalCount}` döner.
 abstract final class DemoEndpoints {
-  // ── Hasta (yayında) ───────────────────────────────────────────────
+  // ── Hasta (karşılığı: /Patient) ───────────────────────────────────
+  /// GET liste, POST; `/{id}` GET/PUT/DELETE.
   static const patient = '/DemoPatient';
 
   // ── Yatış (karşılığı: /Patient/hospitalization) ───────────────────
-  /// GET: liste (`patientId =` filtresiyle hastanın yatışları).
-  static const hospitalizationList = '/DemoPatient/hospitalization/all';
-
-  /// POST: yatış aç.
-  static const hospitalization = '/DemoPatient/hospitalization';
+  /// GET liste (`patientId`, `isDischarged` query), POST yatış aç.
+  static const hospitalization = '/DemoPatientHospitalization';
+  static const hospitalizationPatientIdParam = 'patientId';
 
   // ── Reçete (karşılığı: /Prescription) ─────────────────────────────
-  /// POST: reçete başlığı.
+  /// GET liste (`patientHospitalizationId` query), POST reçete başlığı.
   static const prescription = '/DemoPrescription';
-
-  /// GET: yatışın reçeteleri.
-  static String prescriptionsOfHospitalization(int hospitalizationId) =>
-      '/DemoPrescription/prescription/$hospitalizationId';
+  static const prescriptionHospitalizationIdParam = 'patientHospitalizationId';
 
   // ── Reçete kalemi (karşılığı: /Prescription/detail) ───────────────
+  /// GET liste (`prescriptionId` query).
+  static const prescriptionDetail = '/DemoPrescriptionDetail';
+  static const prescriptionDetailPrescriptionIdParam = 'prescriptionId';
+
   /// POST: `{ "prescriptionDetails": [...] }`.
   static const prescriptionDetailBulk = '/DemoPrescriptionDetail/bulk';
-
-  /// GET: reçetenin kalemleri.
-  static String itemsOfPrescription(int prescriptionId) => '/DemoPrescriptionDetail/prescription/$prescriptionId';
 }
