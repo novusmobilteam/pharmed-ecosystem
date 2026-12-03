@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +8,7 @@ import '../../../../core/core.dart';
 import '../../assignment/view/assignment_screen.dart';
 import '../../auth/notifier/auth_notifier.dart';
 import '../../auth/notifier/auth_state.dart';
+import '../../auth/view/session_expired_dialog.dart';
 import '../../authorization/authorization_screen.dart';
 import '../../cabin_temperature/view/cabin_temperature_screen.dart';
 import '../../change_password/view/change_password_view.dart';
@@ -65,6 +68,42 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _menusFetchedForSession = false;
   bool _isLoginModalOpen = false; // ardışık dokunuşlarda çift modal açılmasın
 
+  late final AuthNotifier _authNotifier;
+  bool _wasLoggedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _authNotifier = context.read<AuthNotifier>();
+    _wasLoggedIn = _authNotifier.isLoggedIn;
+    _authNotifier.addListener(_onAuthChanged);
+  }
+
+  @override
+  void dispose() {
+    _authNotifier.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  /// [SWREQ-DATA-AUTH-005] Açık oturum sunucu tarafında sona erdiyse
+  /// (401 + başarısız refresh) kullanıcı dialog ile bilgilendirilir ve
+  /// girişe yönlendirilir. Manuel çıkışta/zaman aşımında dialog çıkmaz.
+  void _onAuthChanged() {
+    final state = _authNotifier.state;
+    final loggedIn = _authNotifier.isLoggedIn;
+    final expired = _wasLoggedIn && state is AuthLoggedOut && state.sessionExpired;
+    _wasLoggedIn = loggedIn;
+    if (!expired) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Oturum kapandı: açık kalan dialog/panel'ler (form, ayarlar vb.)
+      // artık geçersiz — kapatılıp dialog ana ekranın üstünde açılır.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      unawaited(showSessionExpiredDialog(context, onLogin: () => _onLoginTap(context)));
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     // GestureDetector'ın onTap kararı için Consumer2'nin dışında,
@@ -93,8 +132,8 @@ class _HomeScreenState extends State<HomeScreen> {
               _menusFetchedForSession = false;
             }
 
-            // Login olduğunda menü yükleniyorsa spinner (mevcut davranış)
-            if (isLoggedIn && notifier.isFetching && notifier.isEmpty) {
+            // Login olduğunda menü yükleniyorsa (ya da istek henüz başlamadıysa) spinner
+            if (isLoggedIn && notifier.isEmpty && (notifier.isFetching || !notifier.menusResolved)) {
               return const Center(child: CircularProgressIndicator.adaptive());
             }
 
@@ -162,14 +201,11 @@ class _HomeScreenState extends State<HomeScreen> {
               elevation: 0,
               child: LoginModal(
                 isLoading: auth.state is AuthLoading,
-                onLogin: (email, password, onError) async {
-                  await authNotifier.login(email: email, password: password, onError: onError);
-                  // Login başarılıysa menüleri çek
-                  if (authNotifier.state is AuthLoggedIn && context.mounted) {
-                    context.read<HomeNotifier>().fetchMenus();
-                  }
-                },
-                currentLanguage: context.watch<SettingsNotifier>().language,
+                // Menüler login sonrası HomeScreen build'inde
+                // (_menusFetchedForSession) çekilir; burada tekrar çekilmez.
+                onLogin: (email, password, onError) =>
+                    authNotifier.login(email: email, password: password, onError: onError),
+                currentLanguage: ctx.watch<SettingsNotifier>().language,
                 onLanguageChanged: (lang) => context.read<SettingsNotifier>().setLanguage(lang),
               ),
             );

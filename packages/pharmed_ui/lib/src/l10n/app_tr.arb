@@ -1484,6 +1484,14 @@
   "@session_locked_suffix": {
     "description": "Text after the reason phrase in the locked-session banner"
   },
+  "session_expired_title": "Oturum Sona Erdi",
+  "@session_expired_title": {
+    "description": "Title of the dialog shown when the session ended on the server (401 and refresh token failed)"
+  },
+  "session_expired_message": "Oturumunuz sona erdi. Bu hesapla başka bir yerden giriş yapılmış ya da oturum süresi dolmuş olabilir. Devam etmek için lütfen tekrar giriş yapın.",
+  "@session_expired_message": {
+    "description": "Body of the session-expired dialog; explains likely causes and asks the user to sign in again"
+  },
   "movement_noHistory": "Hareket kaydı bulunamadı.",
   "@movement_noHistory": {
     "description": "Empty state message when a prescription item has no movement history"

@@ -1282,6 +1282,13 @@ class AppLocalizationsTr extends AppLocalizations {
       ' nedeniyle kapatıldı. İşlem yapmak için giriş yapın.';
 
   @override
+  String get session_expired_title => 'Oturum Sona Erdi';
+
+  @override
+  String get session_expired_message =>
+      'Oturumunuz sona erdi. Bu hesapla başka bir yerden giriş yapılmış ya da oturum süresi dolmuş olabilir. Devam etmek için lütfen tekrar giriş yapın.';
+
+  @override
   String get movement_noHistory => 'Hareket kaydı bulunamadı.';
 
   @override

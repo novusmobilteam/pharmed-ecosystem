@@ -6,7 +6,13 @@ sealed class AuthState {
 
 /// Kullanıcı giriş yapmamış veya oturum düşmüş.
 final class AuthLoggedOut extends AuthState {
-  const AuthLoggedOut();
+  /// [SWREQ-DATA-AUTH-005] `true` → açık oturum, 401 + başarısız refresh
+  /// nedeniyle sunucu tarafında sona erdi (başka yerden giriş, refresh token
+  /// süresi doldu). UI kullanıcıyı dialog ile bilgilendirip girişe yönlendirir.
+  /// Manuel çıkış ve hareketsizlik zaman aşımında `false`.
+  const AuthLoggedOut({this.sessionExpired = false});
+
+  final bool sessionExpired;
 }
 
 /// Giriş işlemi devam ediyor.

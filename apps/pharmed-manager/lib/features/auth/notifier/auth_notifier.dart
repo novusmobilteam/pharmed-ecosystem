@@ -114,11 +114,25 @@ class AuthNotifier extends ChangeNotifier {
     _setState(const AuthLoggedOut());
   }
 
+  /// [SWREQ-DATA-AUTH-005] 401 alındı ve refresh token ile yenileme de
+  /// başarısız oldu (TokenInterceptor). Yalnızca açık bir oturum varken
+  /// işlenir: eşzamanlı 401'lerin ikincisi ve sonrası no-op olur, böylece
+  /// kullanıcıya tek bir "oturum sona erdi" dialog'u gösterilir.
   void onUnauthorized() {
+    if (!isLoggedIn) return;
+
+    MedLogger.warn(
+      unit: LogUnit.auth,
+      swreq: 'SWREQ-DATA-AUTH-005',
+      message: 'Oturum sunucu tarafında sona erdi, kullanıcı çıkışa alındı',
+      context: {'userId': currentUser?.id},
+      event: 'auth.session_expired',
+    );
+
     _cancelTimers();
     _tokenHolder.setToken(null);
     _logoutUseCase();
-    _setState(const AuthLoggedOut());
+    _setState(const AuthLoggedOut(sessionExpired: true));
   }
 
   void extendSession() {

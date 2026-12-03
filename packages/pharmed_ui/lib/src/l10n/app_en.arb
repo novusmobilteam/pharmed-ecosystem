@@ -790,6 +790,8 @@
   "session_locked_prefix": "Your session ",
   "session_locked_reason": "timed out",
   "session_locked_suffix": " and was closed. Please log in to continue.",
+  "session_expired_title": "Session Expired",
+  "session_expired_message": "Your session has expired. This account may have signed in from another location, or the session may have timed out. Please sign in again to continue.",
   "movement_noHistory": "No movement history found.",
   "movement_performedBy": "Performed by",
   "common_search_noPatientResults": "No patients match your search.",

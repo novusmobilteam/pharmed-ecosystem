@@ -1,6 +1,6 @@
 part of 'home_screen.dart';
 
-class HomeAppBar extends StatefulWidget implements PreferredSizeWidget {
+class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeAppBar({
     super.key,
     required this.isLoggedIn,
@@ -23,21 +23,6 @@ class HomeAppBar extends StatefulWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(62);
 
   @override
-  State<HomeAppBar> createState() => _HomeAppBarState();
-}
-
-class _HomeAppBarState extends State<HomeAppBar> {
-  late String _timeStr;
-  late final Stream<String> _clockStream;
-
-  @override
-  void initState() {
-    super.initState();
-    _timeStr = DateTime.now().formattedTime;
-    _clockStream = Stream.periodic(const Duration(seconds: 1), (_) => _timeStr);
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Container(
       color: MedColors.bg,
@@ -52,7 +37,7 @@ class _HomeAppBarState extends State<HomeAppBar> {
         ),
         child: Row(
           children: [
-            _AppLogo(onTap: widget.onHomeTap),
+            _AppLogo(onTap: onHomeTap),
             SizedBox(width: 10),
             Text(
               context.l10n.home_appBarBadgeLabel,
@@ -67,7 +52,7 @@ class _HomeAppBarState extends State<HomeAppBar> {
             const Spacer(),
             // Kabin dışı malzeme uyarısı (tüm istasyonlar, #315) — client
             // app bar'ındaki uyarının karşılığı; yoksa çizilmez.
-            if (widget.isLoggedIn)
+            if (isLoggedIn)
               Consumer<OutOfCabinAlertNotifier>(
                 builder: (context, alert, _) => alert.count > 0
                     ? Padding(
@@ -81,43 +66,41 @@ class _HomeAppBarState extends State<HomeAppBar> {
                       )
                     : const SizedBox.shrink(),
               ),
-            StreamBuilder<String>(
-              stream: _clockStream,
-              initialData: _timeStr,
-              builder: (_, snap) => _ClockLabel(time: snap.data ?? _timeStr),
-            ),
+            // Kendi Timer'ını yöneten bağımsız widget — Row'un çocukları
+            // login/logout'ta değişip element yeniden kurulsa bile güvenli.
+            const _ClockLabel(),
 
             SizedBox(width: 10),
 
-            if (!widget.isLoggedIn)
+            if (!isLoggedIn)
               MedRectangleIconButton(
                 iconData: PhosphorIcons.signIn(),
                 color: MedColors.blue,
                 iconColor: Colors.white,
-                onPressed: widget.onLoginTap,
+                onPressed: onLoginTap,
               )
-            else if (widget.user != null)
-              _UserInfo(user: widget.user!),
+            else if (user != null)
+              _UserInfo(user: user!),
 
             const SizedBox(width: 10),
 
-            if (widget.isLoggedIn) ...[
+            if (isLoggedIn) ...[
               MedRectangleIconButton(
                 iconData: PhosphorIcons.gear(),
                 borderColor: MedColors.border,
                 tooltip: context.l10n.home_devSettingsTooltip,
-                onPressed: widget.onSettingsTap,
+                onPressed: onSettingsTap,
               ),
               const SizedBox(width: 5),
             ],
 
-            if (widget.isLoggedIn)
+            if (isLoggedIn)
               MedRectangleIconButton(
                 iconData: PhosphorIcons.signOut(),
                 iconColor: Colors.white,
                 tooltip: context.l10n.dashboard_logoutTooltip,
                 color: MedColors.red,
-                onPressed: widget.onLogoutTap,
+                onPressed: onLogoutTap,
               ),
           ],
         ),
@@ -228,15 +211,41 @@ class _AppLogo extends StatelessWidget {
   }
 }
 
-class _ClockLabel extends StatelessWidget {
-  const _ClockLabel({required this.time});
+/// App bar saati. Önceden HomeAppBar state'inde tek seferlik bir
+/// `Stream.periodic` tutuluyordu; single-subscription olduğu için
+/// StreamBuilder yeniden kurulunca "Stream has already been listened to"
+/// fırlatıyordu ve saat ilk değerde donuk kalıyordu.
+class _ClockLabel extends StatefulWidget {
+  const _ClockLabel();
 
-  final String time;
+  @override
+  State<_ClockLabel> createState() => _ClockLabelState();
+}
+
+class _ClockLabelState extends State<_ClockLabel> {
+  late String _time;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _time = DateTime.now().formattedTime;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final next = DateTime.now().formattedTime;
+      if (next != _time && mounted) setState(() => _time = next);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Text(
-      time,
+      _time,
       style: TextStyle(
         fontFamily: MedFonts.mono,
         fontSize: 12,
