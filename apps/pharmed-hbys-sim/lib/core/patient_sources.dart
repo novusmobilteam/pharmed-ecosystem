@@ -4,6 +4,8 @@
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 
+import 'demo_endpoints.dart';
+
 /// Liste ekranının veri kaynağı.
 abstract interface class PatientSource {
   Future<Result<ApiResponse<List<Patient>>>> list({int? skip, int? take, String? search});
@@ -40,7 +42,7 @@ List<Patient> _exactTc(List<PatientDto>? dtos, String tcNo, PatientMapper mapper
 class DemoPatientRemoteDataSource extends BaseRemoteDataSource {
   DemoPatientRemoteDataSource({required super.apiManager});
 
-  static const _base = '/DemoPatient';
+  static const _base = DemoEndpoints.patient;
 
   @override
   String get logSwreq => 'SWREQ-DATA-DEMOPATIENT-001';

@@ -1,0 +1,391 @@
+// Demo yatış + reçete (simülatör tarafı) ve PharMed'e aktarım.
+//
+// Normal PharMed akışıyla aynı: reçete bir yatışa bağlıdır; önce reçete başlığı
+// (`patientHospitalizationId`), sonra kalemler (bulk) kaydedilir. Adet bazlı
+// kalemler CreatePrescriptionUseCase'teki kuralla kopyalara bölünür.
+
+import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_data/pharmed_data.dart';
+
+import 'demo_endpoints.dart';
+import 'patient_sources.dart';
+
+// ── Demo tarafı ─────────────────────────────────────────────────────
+
+class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
+  DemoClinicalRemoteDataSource({required super.apiManager});
+
+  @override
+  String get logSwreq => 'SWREQ-DATA-DEMOCLINICAL-001';
+
+  @override
+  String get logUnit => 'SW-UNIT-DEMOCLINICAL';
+
+  Future<Result<ApiResponse<List<HospitalizationDto>>?>> getHospitalizations(int patientId) {
+    return fetchRequest(
+      path: DemoEndpoints.hospitalizationList,
+      skip: 0,
+      take: 200,
+      searchQuery: '$patientId',
+      searchFields: ['patientId'],
+      searchOperator: '=',
+      envelope: ResponseEnvelope.raw,
+      parser: BaseRemoteDataSource.apiResponseListParser(HospitalizationDto.fromJson),
+      successLog: 'Demo hospitalizations fetched',
+      emptyLog: 'No demo hospitalizations',
+    );
+  }
+
+  Future<Result<void>> createHospitalization(HospitalizationDto dto) {
+    return postRequest<void>(
+      path: DemoEndpoints.hospitalization,
+      body: dto.toJson(),
+      parser: BaseRemoteDataSource.voidParser(),
+      successLog: 'Demo hospitalization created',
+    );
+  }
+
+  Future<Result<List<PrescriptionDto>?>> getPrescriptions(int hospitalizationId) {
+    return fetchRequest(
+      path: DemoEndpoints.prescriptionsOfHospitalization(hospitalizationId),
+      parser: BaseRemoteDataSource.listParser(PrescriptionDto.fromJson),
+      successLog: 'Demo prescriptions fetched',
+      emptyLog: 'No demo prescriptions',
+    );
+  }
+
+  Future<Result<PrescriptionDto?>> createPrescription(PrescriptionDto dto) {
+    return postRequest<PrescriptionDto?>(
+      path: DemoEndpoints.prescription,
+      body: dto.toJson(),
+      parser: BaseRemoteDataSource.singleParser(PrescriptionDto.fromJson),
+      successLog: 'Demo prescription created',
+      envelope: ResponseEnvelope.apiResponse,
+    );
+  }
+
+  Future<Result<List<PrescriptionItemDto>?>> getItems(int prescriptionId) {
+    return fetchRequest(
+      path: DemoEndpoints.itemsOfPrescription(prescriptionId),
+      parser: BaseRemoteDataSource.listParser(PrescriptionItemDto.fromJson),
+      successLog: 'Demo prescription items fetched',
+      emptyLog: 'No demo prescription items',
+    );
+  }
+
+  Future<Result<void>> createItems(List<PrescriptionItemDto> items) {
+    return postRequest<void>(
+      path: DemoEndpoints.prescriptionDetailBulk,
+      body: {'prescriptionDetails': items.map((e) => e.toJson()).toList()},
+      parser: BaseRemoteDataSource.voidParser(),
+      successLog: 'Demo prescription items created',
+    );
+  }
+}
+
+class DemoClinicalRepository {
+  DemoClinicalRepository(this._ds);
+
+  final DemoClinicalRemoteDataSource _ds;
+  final _hosp = const HospitalizationMapper();
+  final _rx = const PrescriptionMapper();
+  final _item = const PrescriptionItemMapper();
+
+  Future<Result<List<Hospitalization>>> hospitalizationsOf(Patient patient) async {
+    if (patient.id == null) return const Result.ok([]);
+    final res = await _ds.getHospitalizations(patient.id!);
+    return res.when(
+      ok: (r) {
+        // Filtre uygulanmasa bile yalnızca bu hastanınkiler.
+        final list = _hosp.toEntityList(r?.data ?? const []);
+        return Result.ok(list.where((h) => h.patient?.id == null || h.patient!.id == patient.id).toList());
+      },
+      error: Result.error,
+    );
+  }
+
+  Future<Result<void>> createHospitalization(Hospitalization h) => _ds.createHospitalization(_hosp.toDto(h));
+
+  Future<Result<List<Prescription>>> prescriptionsOf(Hospitalization h) async {
+    if (h.id == null) return const Result.ok([]);
+    final res = await _ds.getPrescriptions(h.id!);
+    return res.when(ok: (l) => Result.ok(_rx.toEntityList(l ?? const [])), error: Result.error);
+  }
+
+  Future<Result<List<PrescriptionItem>>> itemsOf(Prescription p) async {
+    if (p.id == null) return const Result.ok([]);
+    final res = await _ds.getItems(p.id!);
+    return res.when(ok: (l) => Result.ok(_item.toEntityList(l ?? const [])), error: Result.error);
+  }
+
+  /// Normal akış: reçete başlığı → (adet bazlı kalemleri böl) → kalemler.
+  Future<Result<Prescription?>> createPrescription(Prescription prescription, List<PrescriptionItem> items) async {
+    final rCreate = await _ds.createPrescription(_rx.toDto(prescription));
+    return rCreate.when(
+      error: Result.error,
+      ok: (dto) async {
+        final id = dto?.id;
+        if (id == null) {
+          return Result.error(CustomException(message: 'Reçete oluşturuldu ancak id dönmedi.'));
+        }
+        final expanded = expandPrescriptionItems(items).map((e) => e.copyWith(prescriptionId: id)).toList();
+        final rItems = await _ds.createItems(_item.toDtoList(expanded));
+        return rItems.when(ok: (_) => Result.ok(_rx.toEntity(dto!)), error: Result.error);
+      },
+    );
+  }
+}
+
+/// CreatePrescriptionUseCase._expandItems ile aynı kural: adet bazlı ilaçta
+/// `dosePiece > 1` olan kalem `dosePiece` adet 1'lik kaleme bölünür; ölçü
+/// birimli (isMeasureUnit) ilaçlar bölünmez. Saatler tüm kopyalara aynen geçer.
+List<PrescriptionItem> expandPrescriptionItems(List<PrescriptionItem> items) {
+  final result = <PrescriptionItem>[];
+  for (final item in items) {
+    final medicine = item.medicine;
+    final dose = item.dosePiece ?? 1;
+    final isMeasureUnit = medicine is Drug && medicine.isMeasureUnit;
+    if (isMeasureUnit || dose <= 1) {
+      result.add(item);
+      continue;
+    }
+    for (var i = 0; i < dose.round(); i++) {
+      result.add(item.copyWith(dosePiece: 1.0));
+    }
+  }
+  return result;
+}
+
+// ── PharMed tarafı: arama + aktarım ─────────────────────────────────
+
+/// PharMed'de yatış koduyla yatış arama (`/Patient/hospitalization/all`, `code =`).
+class PharmedClinicalLookupDataSource extends BaseRemoteDataSource {
+  PharmedClinicalLookupDataSource({required super.apiManager});
+
+  @override
+  String get logSwreq => 'SWREQ-DATA-HOSPITALIZATION-001';
+
+  @override
+  String get logUnit => 'SW-UNIT-HOSPITALIZATION';
+
+  Future<Result<ApiResponse<List<HospitalizationDto>>?>> findHospitalizationsByCode(int code) {
+    return fetchRequest(
+      path: '/Patient/hospitalization/all',
+      skip: 0,
+      take: 20,
+      searchQuery: '$code',
+      searchFields: ['code'],
+      searchOperator: '=',
+      envelope: ResponseEnvelope.raw,
+      parser: BaseRemoteDataSource.apiResponseListParser(HospitalizationDto.fromJson),
+      successLog: 'Hospitalization lookup by code',
+      emptyLog: 'No hospitalization with code',
+    );
+  }
+}
+
+/// Bir demo kaydın PharMed'deki karşılığı (yoksa null).
+class PharmedLinks {
+  const PharmedLinks({this.patient, this.hospitalizations = const {}, this.prescriptions = const {}});
+
+  final Patient? patient;
+
+  /// demo yatış kodu → PharMed yatışı
+  final Map<int, Hospitalization> hospitalizations;
+
+  /// demo reçete kodu → PharMed reçetesi
+  final Map<int, Prescription> prescriptions;
+}
+
+/// Demo hasta / yatış / reçeteyi PharMed'e aktarır. Eşleştirme anahtarları:
+/// hasta → TC, yatış → yatış kodu (`code`), reçete → reçete kodu (`code`).
+/// Eksik üst kayıt (reçete için yatış, yatış için hasta) önce aktarılır;
+/// PharMed'de zaten olan kayıt tekrar oluşturulmaz.
+class PharmedTransferService {
+  PharmedTransferService({
+    required PharmedPatientSource patients,
+    required IHospitalizationRepository hospitalizations,
+    required IPrescriptionRepository prescriptions,
+    required PharmedClinicalLookupDataSource lookup,
+  }) : _patients = patients,
+       _hospitalizations = hospitalizations,
+       _prescriptions = prescriptions,
+       _lookup = lookup;
+
+  final PharmedPatientSource _patients;
+  final IHospitalizationRepository _hospitalizations;
+  final IPrescriptionRepository _prescriptions;
+  final PharmedClinicalLookupDataSource _lookup;
+  final _hosp = const HospitalizationMapper();
+
+  // ── Arama ─────────────────────────────────────────────────────────
+
+  Future<Result<Patient?>> findPatient(Patient demo) async {
+    final tc = demo.tcNo?.trim() ?? '';
+    if (tc.isEmpty) return const Result.ok(null);
+    final res = await _patients.findByTcNo(tc);
+    return res.when(ok: (l) => Result.ok(l.firstOrNull), error: Result.error);
+  }
+
+  Future<Result<Hospitalization?>> findHospitalization(Hospitalization demo, Patient pharmedPatient) async {
+    final code = demo.code;
+    if (code == null) return const Result.ok(null);
+    final res = await _lookup.findHospitalizationsByCode(code);
+    return res.when(
+      ok: (r) {
+        final list = _hosp.toEntityList(r?.data ?? const []);
+        final match = list.where((h) => h.code == code && (h.patient?.id == null || h.patient!.id == pharmedPatient.id));
+        return Result.ok(match.firstOrNull);
+      },
+      error: Result.error,
+    );
+  }
+
+  Future<Result<Prescription?>> findPrescription(Prescription demo, Hospitalization pharmedHosp) async {
+    final code = demo.code;
+    if (code == null || pharmedHosp.id == null) return const Result.ok(null);
+    final res = await _prescriptions.getPatientPrescriptions(pharmedHosp.id!);
+    return res.when(ok: (l) => Result.ok(l.where((p) => p.code == code).firstOrNull), error: Result.error);
+  }
+
+  /// Hastanın, yatışlarının ve reçetelerinin PharMed karşılıkları.
+  Future<Result<PharmedLinks>> links(Patient demo, Map<Hospitalization, List<Prescription>> tree) async {
+    final rp = await findPatient(demo);
+    final pp = rp.when<Patient?>(ok: (p) => p, error: (_) => null);
+    if (rp.isError) return Result.error(_err(rp));
+    if (pp == null) return const Result.ok(PharmedLinks());
+
+    final hosps = <int, Hospitalization>{};
+    final rxs = <int, Prescription>{};
+    for (final entry in tree.entries) {
+      final rh = await findHospitalization(entry.key, pp);
+      if (rh.isError) return Result.error(_err(rh));
+      final ph = rh.data;
+      if (ph == null || entry.key.code == null) continue;
+      hosps[entry.key.code!] = ph;
+      for (final rx in entry.value) {
+        final rr = await findPrescription(rx, ph);
+        if (rr.isError) return Result.error(_err(rr));
+        if (rr.data != null && rx.code != null) rxs[rx.code!] = rr.data!;
+      }
+    }
+    return Result.ok(PharmedLinks(patient: pp, hospitalizations: hosps, prescriptions: rxs));
+  }
+
+  // ── Aktarım ───────────────────────────────────────────────────────
+
+  /// Hasta: PharMed'de aynı TC varsa onu döndürür, yoksa oluşturur.
+  Future<Result<Patient>> ensurePatient(Patient demo) async {
+    final found = await findPatient(demo);
+    if (found.isError) return Result.error(_err(found));
+    if (found.data != null) return Result.ok(found.data!);
+
+    final created = await _patients.transfer(demo);
+    if (created.isError) return Result.error(_err(created));
+    // POST yanıtı boş olabilir: TC ile tekrar bul.
+    final again = await findPatient(demo);
+    if (again.isError) return Result.error(_err(again));
+    final p = again.data ?? created.data;
+    if (p?.id == null) {
+      return Result.error(CustomException(message: 'Hasta aktarıldı ancak PharMed id\'si alınamadı.'));
+    }
+    return Result.ok(p!);
+  }
+
+  /// Yatış: önce hasta; PharMed'de aynı kodlu yatış varsa onu döndürür, yoksa açar.
+  Future<Result<Hospitalization>> ensureHospitalization(Patient demoPatient, Hospitalization demo) async {
+    if (demo.code == null) {
+      return Result.error(const ValidationException(message: 'Yatış kodu olmayan yatış aktarılamaz.', field: 'code'));
+    }
+    final rp = await ensurePatient(demoPatient);
+    if (rp.isError) return Result.error(_err(rp));
+    final patient = rp.data!;
+
+    final found = await findHospitalization(demo, patient);
+    if (found.isError) return Result.error(_err(found));
+    if (found.data != null) return Result.ok(found.data!);
+
+    // Servis/oda/yatak/doktor PharMed'in kendi tanımlarından seçildiği için id'ler aynıdır.
+    final created = await _hospitalizations.createHospitalization(
+      Hospitalization(
+        code: demo.code,
+        patient: patient,
+        physicalService: demo.physicalService,
+        physicalServiceId: demo.physicalServiceId ?? demo.physicalService?.id,
+        inpatientService: demo.inpatientService,
+        inpatientServiceId: demo.inpatientServiceId ?? demo.inpatientService?.id,
+        doctor: demo.doctor,
+        roomId: demo.roomId ?? demo.room?.id,
+        bedId: demo.bedId ?? demo.bed?.id,
+        admissionDate: demo.admissionDate,
+        description: demo.description,
+        isBaby: demo.isBaby,
+      ),
+    );
+    if (created.isError) return Result.error(_err(created));
+    final again = await findHospitalization(demo, patient);
+    if (again.isError) return Result.error(_err(again));
+    if (again.data?.id == null) {
+      return Result.error(CustomException(message: 'Yatış aktarıldı ancak PharMed\'de bulunamadı.'));
+    }
+    return Result.ok(again.data!);
+  }
+
+  /// Reçete: önce yatış (ve hasta); PharMed'de aynı kodlu reçete varsa atlar.
+  /// Kalemler demo tarafta zaten bölünmüş ve PharMed birimine çevrilmiş olduğu
+  /// için yeniden bölünmez/çevrilmez (ilaç nesnesi gönderilmez, yalnızca id).
+  Future<Result<bool>> transferPrescription(
+    Patient demoPatient,
+    Hospitalization demoHosp,
+    Prescription demo,
+    List<PrescriptionItem> items,
+  ) async {
+    if (demo.code == null) {
+      return Result.error(const ValidationException(message: 'Reçete kodu olmayan reçete aktarılamaz.', field: 'code'));
+    }
+    if (items.isEmpty) {
+      return Result.error(const ValidationException(message: 'Kalemi olmayan reçete aktarılamaz.', field: 'items'));
+    }
+    final rh = await ensureHospitalization(demoPatient, demoHosp);
+    if (rh.isError) return Result.error(_err(rh));
+    final hosp = rh.data!;
+
+    final found = await findPrescription(demo, hosp);
+    if (found.isError) return Result.error(_err(found));
+    if (found.data != null) return const Result.ok(false);
+
+    final rCreate = await _prescriptions.createPrescription(
+      Prescription(code: demo.code, hospitalizationId: hosp.id, hospitalization: hosp, prescriptionDate: demo.prescriptionDate),
+    );
+    if (rCreate.isError) return Result.error(_err(rCreate));
+    final prescId = rCreate.data?.id;
+    if (prescId == null) {
+      return Result.error(CustomException(message: 'Reçete aktarıldı ancak PharMed id\'si dönmedi.'));
+    }
+    final rItems = await _prescriptions.createPrescriptionDetail(
+      items
+          .map(
+            (i) => PrescriptionItem(
+              prescriptionId: prescId,
+              medicineId: i.medicineId ?? i.medicine?.id,
+              doctorId: i.doctorId ?? i.doctor?.id,
+              dosePiece: i.dosePiece,
+              requestType: i.requestType,
+              firstDoseEmergency: i.firstDoseEmergency,
+              askDoctor: i.askDoctor,
+              inCaseOfNecessity: i.inCaseOfNecessity,
+              times: i.times,
+              description: i.description,
+            ),
+          )
+          .toList(),
+    );
+    if (rItems.isError) return Result.error(_err(rItems));
+    return const Result.ok(true);
+  }
+
+  AppException _err(Result<Object?> r) => r.when<AppException>(
+    ok: (_) => CustomException(message: 'Beklenmeyen durum'),
+    error: (e) => e,
+  );
+}

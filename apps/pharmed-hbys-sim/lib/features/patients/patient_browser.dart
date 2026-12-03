@@ -15,6 +15,7 @@ class PatientBrowser extends StatefulWidget {
     this.actions = const [],
     this.statusLabel,
     this.searchHint = 'Hasta adına göre ara',
+    this.detailWidth = 380,
   });
 
   final PatientsNotifier notifier;
@@ -24,6 +25,7 @@ class PatientBrowser extends StatefulWidget {
   /// Satırın son sütununda gösterilecek etiket (ör. "Aktarıldı"); null → boş.
   final String? Function(PatientsNotifier n, int index)? statusLabel;
   final String searchHint;
+  final double detailWidth;
 
   @override
   State<PatientBrowser> createState() => _PatientBrowserState();
@@ -98,7 +100,7 @@ class _PatientBrowserState extends State<PatientBrowser> {
           ),
         ),
         const VerticalDivider(width: 1),
-        SizedBox(width: 380, child: widget.detail),
+        SizedBox(width: widget.detailWidth, child: widget.detail),
       ],
     );
   }
