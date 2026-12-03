@@ -22,7 +22,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ALLOWLIST = ROOT / "tool" / "ci" / "layer_deps_allowlist.txt"
 
-APPS = {"pharmed_client", "pharmed_manager", "pharmed_hw_test", "pharmed_widgetbook"}
+APPS = {"pharmed_client", "pharmed_manager", "pharmed_hw_test", "pharmed_hbys_sim", "pharmed_widgetbook"}
 
 # paket klasörü -> import etmesi YASAK paketler
 FORBIDDEN: dict[str, set[str]] = {

@@ -1,0 +1,253 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pharmed_core/pharmed_core.dart';
+
+import '../../core/format.dart';
+import '../../core/providers.dart';
+import '../../core/sample_patient.dart';
+
+/// Yeni HBYS hastası: `POST /Patient`. Oluşturulan hastayı döndürür.
+class CreatePatientDialog extends ConsumerStatefulWidget {
+  const CreatePatientDialog({super.key});
+
+  static Future<Patient?> show(BuildContext context) =>
+      showDialog<Patient>(context: context, barrierDismissible: false, builder: (_) => const CreatePatientDialog());
+
+  @override
+  ConsumerState<CreatePatientDialog> createState() => _CreatePatientDialogState();
+}
+
+class _CreatePatientDialogState extends ConsumerState<CreatePatientDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _surname = TextEditingController();
+  final _tcNo = TextEditingController();
+  final _protocolNo = TextEditingController();
+  final _weight = TextEditingController();
+  final _mother = TextEditingController();
+  final _father = TextEditingController();
+  final _phone = TextEditingController();
+  final _address = TextEditingController();
+  final _description = TextEditingController();
+
+  DateTime? _birthDate;
+  Gender _gender = Gender.unknown;
+  bool _busy = false;
+  String? _error;
+
+  List<TextEditingController> get _all => [
+    _name,
+    _surname,
+    _tcNo,
+    _protocolNo,
+    _weight,
+    _mother,
+    _father,
+    _phone,
+    _address,
+    _description,
+  ];
+
+  @override
+  void dispose() {
+    for (final c in _all) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _fillSample() {
+    final p = SamplePatient.create();
+    setState(() {
+      _name.text = p.name ?? '';
+      _surname.text = p.surname ?? '';
+      _tcNo.text = p.tcNo ?? '';
+      _protocolNo.text = p.protocolNo ?? '';
+      _weight.text = p.weight?.toString() ?? '';
+      _mother.text = p.motherName ?? '';
+      _father.text = p.fatherName ?? '';
+      _phone.text = p.phone ?? '';
+      _address.text = p.address ?? '';
+      _birthDate = p.birthDate;
+      _gender = p.gender ?? Gender.unknown;
+    });
+  }
+
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? DateTime(now.year - 30),
+      firstDate: DateTime(1900),
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _birthDate = picked);
+  }
+
+  String? _t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    final patient = Patient(
+      name: _t(_name),
+      surname: _t(_surname),
+      tcNo: _t(_tcNo),
+      protocolNo: _t(_protocolNo),
+      weight: int.tryParse(_weight.text.trim()),
+      birthDate: _birthDate,
+      gender: _gender,
+      motherName: _t(_mother),
+      fatherName: _t(_father),
+      phone: _t(_phone),
+      address: _t(_address),
+      description: _t(_description),
+    );
+
+    final res = await ref.read(patientRepositoryProvider).createPatient(patient);
+    if (!mounted) return;
+    res.when(
+      ok: (created) => Navigator.of(context).pop(created ?? patient),
+      error: (e) => setState(() {
+        _busy = false;
+        _error = e.message;
+      }),
+    );
+  }
+
+  Widget _field(
+    TextEditingController c,
+    String label, {
+    String? Function(String?)? validator,
+    List<TextInputFormatter>? formatters,
+    int maxLines = 1,
+  }) {
+    return TextFormField(
+      controller: c,
+      validator: validator,
+      inputFormatters: formatters,
+      maxLines: maxLines,
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), isDense: true),
+    );
+  }
+
+  String? _required(String? v) => (v == null || v.trim().isEmpty) ? 'Zorunlu alan' : null;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final digits = [FilteringTextInputFormatter.digitsOnly];
+
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Expanded(child: Text('Yeni hasta')),
+          TextButton.icon(
+            onPressed: _busy ? null : _fillSample,
+            icon: const Icon(Icons.auto_fix_high, size: 18),
+            label: const Text('Örnek veri doldur'),
+          ),
+        ],
+      ),
+      content: SizedBox(
+        width: 640,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(child: _field(_name, 'Ad *', validator: _required)),
+                    Expanded(child: _field(_surname, 'Soyad *', validator: _required)),
+                  ],
+                ),
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: _field(
+                        _tcNo,
+                        'TC Kimlik No *',
+                        formatters: [...digits, LengthLimitingTextInputFormatter(11)],
+                        validator: (v) {
+                          final s = v?.trim() ?? '';
+                          if (s.isEmpty) return 'Zorunlu alan';
+                          return isValidTcNo(s) ? null : 'Geçerli bir TC kimlik no girin';
+                        },
+                      ),
+                    ),
+                    Expanded(child: _field(_protocolNo, 'Protokol No', formatters: digits)),
+                  ],
+                ),
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: _pickBirthDate,
+                        child: InputDecorator(
+                          decoration: const InputDecoration(
+                            labelText: 'Doğum Tarihi',
+                            border: OutlineInputBorder(),
+                            isDense: true,
+                            suffixIcon: Icon(Icons.calendar_today_outlined, size: 18),
+                          ),
+                          child: Text(formatDate(_birthDate)),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: DropdownButtonFormField<Gender>(
+                        initialValue: _gender,
+                        decoration: const InputDecoration(
+                          labelText: 'Cinsiyet',
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                        ),
+                        items: [
+                          for (final g in Gender.values) DropdownMenuItem(value: g, child: Text(genderLabel(g))),
+                        ],
+                        onChanged: (g) => setState(() => _gender = g ?? Gender.unknown),
+                      ),
+                    ),
+                    Expanded(child: _field(_weight, 'Kilo (kg)', formatters: digits)),
+                  ],
+                ),
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(child: _field(_mother, 'Anne Adı')),
+                    Expanded(child: _field(_father, 'Baba Adı')),
+                    Expanded(child: _field(_phone, 'Telefon', formatters: digits)),
+                  ],
+                ),
+                _field(_address, 'Adres'),
+                _field(_description, 'Açıklama', maxLines: 2),
+                if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Vazgeç')),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: _busy
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Text('Kaydet'),
+        ),
+      ],
+    );
+  }
+}
