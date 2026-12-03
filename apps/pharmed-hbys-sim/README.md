@@ -11,13 +11,16 @@ PharMed'e hasta gönderen dış sistemi (HBYS) taklit eden küçük masaüstü u
 | Giriş (PharMed kullanıcısı) | `POST /Login/login` (client/manager ile aynı) |
 | **Kayıtlar** — sayfalı (50) liste, isme göre arama | `GET /DemoPatient` |
 | Kayıt detayı (sağ panel, seçince güncel kayıt çekilir) | `GET /DemoPatient/{id}` |
-| Yeni kayıt — "Örnek veri doldur" ile geçerli TC'li rastgele hasta | `POST /DemoPatient` |
-| **PharMed'e aktar** — onaydan sonra kayıt PharMed'de yeni hasta olarak oluşturulur (kaynak id gönderilmez) | `POST /Patient` |
+| Yeni kayıt — "Örnek veri doldur" ile geçerli TC'li rastgele hasta; aynı TC'li başka kayıt varsa kaydedilmez | `GET /DemoPatient` (TC araması) → `POST /DemoPatient` |
+| Düzenle (aynı TC kontrolü, kaydın kendisi hariç) | `PUT /DemoPatient/{id}` |
+| Sil (onaylı; backend silinmiş olarak işaretler, PharMed'e aktarılmış hasta etkilenmez) | `DELETE /DemoPatient/{id}` |
+| PharMed durumu — kayıt seçilince TC PharMed'de aranır: "PharMed'de kayıtlı (Id …)" / "PharMed'de yok" | `GET /Patient` (`filter=["tcNo","=",…]`) |
+| **PharMed'e aktar** — yalnızca PharMed'de aynı TC yoksa etkin; onaydan sonra TC tekrar kontrol edilir, sonra kayıt PharMed'de yeni hasta olarak oluşturulur (kaynak id gönderilmez) | `GET /Patient` (TC) → `POST /Patient` |
 | **PharMed hastaları** — salt okunur liste + detay; aktarımı doğrulamak için | `GET /Patient` |
 
-DemoPatient uçlarının request/response modeli `/Patient` ile aynıdır (`PatientDto`, `PatientMapper`). Backend'de `PUT` / `DELETE /DemoPatient/{id}` de var; uygulama şimdilik kullanmıyor.
+DemoPatient uçlarının request/response modeli `/Patient` ile aynıdır (`PatientDto`, `PatientMapper`).
 
-"Aktarıldı" işareti yalnızca bu oturum içindir (uygulama kapanınca sıfırlanır); aynı kayıt tekrar aktarılırsa PharMed'de yeni bir hasta oluşur.
+**TC kontrolü:** TC araması DevExtreme filtresiyle (`tcNo = …`) yapılır, yanıt istemcide de tam eşleşmeye süzülür. TC'si olmayan kayıt aktarılmaz. PharMed kontrolü yapılamazsa (servis hatası) aktarım yapılmaz; DemoPatient'teki mükerrer kontrolü yapılamazsa kayda engel olunmaz (backend karar verir). Aktarılmış bir kaydı sonradan düzenlemek PharMed'deki hastayı değiştirmez.
 
 ## Yapı
 
@@ -27,12 +30,12 @@ lib/
   core/
     env.dart              # flavor, APP_VERSION, görünen ad
     providers.dart        # Riverpod DI: APIManager, auth, hasta kaynakları, oturum
-    patient_sources.dart  # DemoPatient datasource/repository, PharMed /Patient kaynağı + aktarım
+    patient_sources.dart  # DemoPatient datasource/repository (CRUD + TC araması), PharMed /Patient kaynağı + TC araması + aktarım
     format.dart           # tarih/cinsiyet biçimleri, TC doğrulama
     sample_patient.dart   # örnek hasta üretici
   features/
     login/                # giriş ekranı
-    patients/             # sekmeler, ortak liste+detay (PatientBrowser), yeni kayıt formu
+    patients/             # sekmeler, ortak liste+detay (PatientBrowser), kayıt formu (yeni/düzenle)
 ```
 
 Riverpod yalnızca DI/yaşam döngüsü için; ekran durumu `ChangeNotifier`'dadır (ADR 0001).

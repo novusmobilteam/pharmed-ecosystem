@@ -8,17 +8,20 @@ import '../../core/sample_patient.dart';
 /// Kaydet işlemi: oluşturulan hastayı (yanıt boşsa null) döndürür.
 typedef SavePatient = Future<Result<Patient?>> Function(Patient patient);
 
-/// Yeni hasta formu. Kaydı [save] yapar (kayıtlar sekmesinde `POST /DemoPatient`).
+/// Hasta formu: [initial] yoksa yeni kayıt, varsa düzenleme. Kaydı [save] yapar
+/// (kayıtlar sekmesinde `POST` / `PUT /DemoPatient`). Kaydedilen hastayı döndürür.
 class CreatePatientDialog extends StatefulWidget {
-  const CreatePatientDialog({super.key, required this.save});
+  const CreatePatientDialog({super.key, required this.save, this.initial});
 
   final SavePatient save;
+  final Patient? initial;
 
-  static Future<Patient?> show(BuildContext context, {required SavePatient save}) => showDialog<Patient>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => CreatePatientDialog(save: save),
-  );
+  static Future<Patient?> show(BuildContext context, {required SavePatient save, Patient? initial}) =>
+      showDialog<Patient>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => CreatePatientDialog(save: save, initial: initial),
+      );
 
   @override
   State<CreatePatientDialog> createState() => _CreatePatientDialogState();
@@ -63,21 +66,32 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
     super.dispose();
   }
 
-  void _fillSample() {
-    final p = SamplePatient.create();
-    setState(() {
-      _name.text = p.name ?? '';
-      _surname.text = p.surname ?? '';
-      _tcNo.text = p.tcNo ?? '';
-      _protocolNo.text = p.protocolNo ?? '';
-      _weight.text = p.weight?.toString() ?? '';
-      _mother.text = p.motherName ?? '';
-      _father.text = p.fatherName ?? '';
-      _phone.text = p.phone ?? '';
-      _address.text = p.address ?? '';
-      _birthDate = p.birthDate;
-      _gender = p.gender ?? Gender.unknown;
-    });
+  bool get _isEdit => widget.initial != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.initial;
+    if (p != null) {
+      _fill(p);
+      _description.text = p.description ?? '';
+    }
+  }
+
+  void _fillSample() => setState(() => _fill(SamplePatient.create()));
+
+  void _fill(Patient p) {
+    _name.text = p.name ?? '';
+    _surname.text = p.surname ?? '';
+    _tcNo.text = p.tcNo ?? '';
+    _protocolNo.text = p.protocolNo ?? '';
+    _weight.text = p.weight?.toString() ?? '';
+    _mother.text = p.motherName ?? '';
+    _father.text = p.fatherName ?? '';
+    _phone.text = p.phone ?? '';
+    _address.text = p.address ?? '';
+    _birthDate = p.birthDate;
+    _gender = p.gender ?? Gender.unknown;
   }
 
   Future<void> _pickBirthDate() async {
@@ -101,6 +115,7 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
     });
 
     final patient = Patient(
+      id: widget.initial?.id,
       name: _t(_name),
       surname: _t(_surname),
       tcNo: _t(_tcNo),
@@ -152,8 +167,9 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const Expanded(child: Text('Yeni kayıt')),
-          TextButton.icon(
+          Expanded(child: Text(_isEdit ? 'Kaydı düzenle' : 'Yeni kayıt')),
+          if (!_isEdit)
+            TextButton.icon(
             onPressed: _busy ? null : _fillSample,
             icon: const Icon(Icons.auto_fix_high, size: 18),
             label: const Text('Örnek veri doldur'),

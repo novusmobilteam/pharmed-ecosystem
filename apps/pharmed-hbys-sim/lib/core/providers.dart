@@ -61,14 +61,16 @@ final demoPatientRepositoryProvider = Provider<DemoPatientRepository>((ref) {
 
 /// PharMed hastaları: `/Patient` (liste + aktarım).
 final pharmedPatientSourceProvider = Provider<PharmedPatientSource>((ref) {
+  final api = ref.read(apiManagerProvider);
   return PharmedPatientSource(
     PatientRepositoryImpl(
-      dataSource: PatientRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
+      dataSource: PatientRemoteDataSource(apiManager: api),
       patientMapper: PatientMapper(),
       myPatientMapper: MyPatientMapper(),
       hospitalizationMapper: HospitalizationMapper(),
       urgentPatientMapper: UrgentPatientMapper(),
     ),
+    PharmedPatientLookupDataSource(apiManager: api),
   );
 });
 
