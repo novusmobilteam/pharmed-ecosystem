@@ -15,6 +15,7 @@ class MainFlutterWindow: NSWindow {
     self.setContentSize(MainFlutterWindow.initialContentSize)
     self.contentMinSize = MainFlutterWindow.minContentSize
     self.center()
+    self.title = "Hasta Kayıt"
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 

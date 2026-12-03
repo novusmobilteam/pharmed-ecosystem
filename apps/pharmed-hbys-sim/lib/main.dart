@@ -1,5 +1,5 @@
-// [IEC 62304] Test aracı — tıbbi cihaz yazılımının parçası değildir. HBYS'yi
-// taklit eder: hasta listeler, hasta oluşturur ve PharMed'e yatış gönderir.
+// [IEC 62304] Test aracı — tıbbi cihaz yazılımının parçası değildir. Dış hasta
+// kayıt sistemini taklit eder: DemoPatient kayıtlarını yönetir, PharMed'e aktarır.
 
 import 'dart:io';
 
@@ -43,7 +43,7 @@ class HbysSimApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final loggedIn = ref.watch(sessionProvider.select((s) => s != null));
     return MaterialApp(
-      title: 'HBYS Simülatörü',
+      title: appDisplayName,
       theme: MedTheme.manager(),
       debugShowCheckedModeBanner: false,
       locale: const Locale('tr'),

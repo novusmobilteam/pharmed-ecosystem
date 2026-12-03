@@ -1,7 +1,6 @@
-// Bağımlılıklar: ağ + giriş + hasta/yatış/servis/kullanıcı repository'leri.
+// Bağımlılıklar: ağ + giriş + hasta kaynakları (DemoPatient ve PharMed /Patient).
 // Riverpod yalnızca DI ve yaşam döngüsü içindir; ekran durumu ChangeNotifier'da
-// tutulur (ADR 0001). Manager/client ile aynı pharmed_data sınıfları kullanılır,
-// HBYS simülatörü için ayrı bir backend ucu yoktur.
+// tutulur (ADR 0001).
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +8,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 
 import 'env.dart';
+import 'patient_sources.dart';
 
 // ── Ağ ve giriş ───────────────────────────────────────────────────
 
@@ -52,31 +52,25 @@ final Provider<IAuthRepository> authRepositoryProvider = Provider<IAuthRepositor
   );
 });
 
-// ── HBYS verisi ───────────────────────────────────────────────────
+// ── Hasta kaynakları ──────────────────────────────────────────────
 
-final patientRepositoryProvider = Provider<IPatientRepository>((ref) {
-  return PatientRepositoryImpl(
-    dataSource: PatientRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
-    patientMapper: PatientMapper(),
-    myPatientMapper: MyPatientMapper(),
-    hospitalizationMapper: HospitalizationMapper(),
-    urgentPatientMapper: UrgentPatientMapper(),
-  );
+/// Kayıtlar: `/DemoPatient`.
+final demoPatientRepositoryProvider = Provider<DemoPatientRepository>((ref) {
+  return DemoPatientRepository(DemoPatientRemoteDataSource(apiManager: ref.read(apiManagerProvider)));
 });
 
-final hospitalizationRepositoryProvider = Provider<IHospitalizationRepository>((ref) {
-  return HospitalizationRepositoryImpl(
-    dataSource: HospitalizationRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
-    mapper: HospitalizationMapper(),
-  );
-});
-
-final serviceRepositoryProvider = Provider<IServiceRepository>((ref) {
-  return ServiceRepositoryImpl(
-    dataSource: ServiceRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
-    mapper: ServiceMapper(),
-    roomMapper: RoomMapper(),
-    bedMapper: BedMapper(),
+/// PharMed hastaları: `/Patient` (liste + aktarım).
+final pharmedPatientSourceProvider = Provider<PharmedPatientSource>((ref) {
+  final api = ref.read(apiManagerProvider);
+  return PharmedPatientSource(
+    PatientRepositoryImpl(
+      dataSource: PatientRemoteDataSource(apiManager: api),
+      patientMapper: PatientMapper(),
+      myPatientMapper: MyPatientMapper(),
+      hospitalizationMapper: HospitalizationMapper(),
+      urgentPatientMapper: UrgentPatientMapper(),
+    ),
+    PharmedPatientLookupDataSource(apiManager: api),
   );
 });
 

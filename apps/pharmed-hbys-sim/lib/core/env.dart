@@ -1,3 +1,7 @@
+/// Arayüzde görünen uygulama adı (pencere, giriş kartı, üst bar).
+/// Windows pencere başlığı ayrıca `windows/runner/main.cpp`'de.
+const appDisplayName = 'Hasta Kayıt';
+
 /// Derleme ortamı. `lib/main_<flavor>.dart` dosyaları [AppEnv.init] çağırır.
 class AppEnv {
   AppEnv._(this.flavor, this.baseUrl);

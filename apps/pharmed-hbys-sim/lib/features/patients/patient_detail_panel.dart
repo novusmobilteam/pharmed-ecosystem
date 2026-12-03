@@ -3,13 +3,22 @@ import 'package:pharmed_core/pharmed_core.dart';
 
 import '../../core/format.dart';
 
-/// Seçili hastanın HBYS kaydı ve "PharMed'e gönder" eylemi.
+/// Seçili hastanın kaydı; altına sekmeye özel eylemler ([footer]) eklenir.
 class PatientDetailPanel extends StatelessWidget {
-  const PatientDetailPanel({super.key, required this.patient, required this.sent, required this.onSend});
+  const PatientDetailPanel({
+    super.key,
+    required this.patient,
+    required this.idLabel,
+    this.loading = false,
+    this.error,
+    this.footer = const [],
+  });
 
   final Patient? patient;
-  final bool sent;
-  final VoidCallback? onSend;
+  final String idLabel;
+  final bool loading;
+  final String? error;
+  final List<Widget> footer;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +49,7 @@ class PatientDetailPanel extends StatelessWidget {
       ('Telefon', orDash(p.phone)),
       ('Adres', orDash(p.address)),
       ('Açıklama', orDash(p.description)),
-      ('HBYS Hasta Id', orDash(p.id)),
+      (idLabel, orDash(p.id)),
     ];
 
     return ListView(
@@ -53,7 +62,14 @@ class PatientDetailPanel extends StatelessWidget {
             Expanded(child: Text(p.fullName, style: theme.textTheme.titleLarge)),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 8),
+        if (loading) const LinearProgressIndicator(minHeight: 2) else const SizedBox(height: 2),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('Detay alınamadı: $error', style: TextStyle(color: theme.colorScheme.error)),
+          ),
+        const SizedBox(height: 12),
         for (final (label, value) in rows)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -65,20 +81,7 @@ class PatientDetailPanel extends StatelessWidget {
               ],
             ),
           ),
-        const SizedBox(height: 24),
-        if (sent)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              'Bu oturumda PharMed\'e gönderildi. Tekrar gönderilirse yeni bir yatış açılır.',
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
-        FilledButton.icon(
-          onPressed: onSend,
-          icon: const Icon(Icons.send_outlined),
-          label: const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Text('PharMed\'e gönder (yatış aç)')),
-        ),
+        if (footer.isNotEmpty) ...[const SizedBox(height: 24), ...footer],
       ],
     );
   }
