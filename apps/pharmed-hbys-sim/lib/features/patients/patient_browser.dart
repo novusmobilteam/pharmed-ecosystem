@@ -37,7 +37,13 @@ class _PatientBrowserState extends State<PatientBrowser> {
   void initState() {
     super.initState();
     _searchCtrl.text = widget.notifier.search;
-    unawaited(widget.notifier.ensureLoaded());
+    // İlk yükleme bir sonraki kareye ertelenir: load() ilk await'ten önce
+    // notifyListeners() çağırır; build/initState sırasında ChangeNotifierProvider
+    // güncellenirse Riverpod "modify a provider while the widget tree was building"
+    // assertion'ı atar (sekme geçişinde TabBarView yeni sekmeyi kurarken).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(widget.notifier.ensureLoaded());
+    });
   }
 
   @override
