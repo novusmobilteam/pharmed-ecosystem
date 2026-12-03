@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 
+import 'clinical_sources.dart';
 import 'env.dart';
 import 'patient_sources.dart';
 
@@ -71,6 +72,52 @@ final pharmedPatientSourceProvider = Provider<PharmedPatientSource>((ref) {
       urgentPatientMapper: UrgentPatientMapper(),
     ),
     PharmedPatientLookupDataSource(apiManager: api),
+  );
+});
+
+// ── PharMed tanımları (servis/oda/yatak, ilaç) ────────────────────
+
+final serviceRepositoryProvider = Provider<IServiceRepository>((ref) {
+  return ServiceRepositoryImpl(
+    dataSource: ServiceRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
+    mapper: ServiceMapper(),
+    roomMapper: RoomMapper(),
+    bedMapper: BedMapper(),
+  );
+});
+
+final medicineRepositoryProvider = Provider<IMedicineRepository>((ref) {
+  return MedicineRepositoryImpl(
+    dataSource: MedicineRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
+    mapper: MedicineMapper(),
+    drugMapper: DrugMapper(),
+    mcMapper: MedicalConsumableMapper(),
+  );
+});
+
+// ── Yatış + reçete ────────────────────────────────────────────────
+
+/// Simülatör tarafı yatış/reçete (demo uçlar).
+final demoClinicalRepositoryProvider = Provider<DemoClinicalRepository>((ref) {
+  return DemoClinicalRepository(DemoClinicalRemoteDataSource(apiManager: ref.read(apiManagerProvider)));
+});
+
+/// PharMed'e hasta / yatış / reçete aktarımı.
+final pharmedTransferProvider = Provider<PharmedTransferService>((ref) {
+  final api = ref.read(apiManagerProvider);
+  return PharmedTransferService(
+    patients: ref.read(pharmedPatientSourceProvider),
+    hospitalizations: HospitalizationRepositoryImpl(
+      dataSource: HospitalizationRemoteDataSource(apiManager: api),
+      mapper: HospitalizationMapper(),
+    ),
+    prescriptions: PrescriptionRepositoryImpl(
+      dataSource: PrescriptionRemoteDataSource(apiManager: api),
+      prescriptionMapper: PrescriptionMapper(),
+      prescriptionItemMapper: PrescriptionItemMapper(),
+      prescriptionItemMovementMapper: PrescriptionItemMovementMapper(),
+    ),
+    lookup: PharmedClinicalLookupDataSource(apiManager: api),
   );
 });
 

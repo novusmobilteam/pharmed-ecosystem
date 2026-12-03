@@ -4,6 +4,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 
 import '../../core/env.dart';
 import '../../core/providers.dart';
+import '../clinical/clinical_section.dart';
 import 'create_patient_dialog.dart';
 import 'patient_browser.dart';
 import 'patient_detail_panel.dart';
@@ -146,6 +147,7 @@ class _RecordsTab extends ConsumerWidget {
 
     return PatientBrowser(
       notifier: n,
+      detailWidth: 520,
       actions: [
         FilledButton.icon(
           onPressed: () => _create(context, ref),
@@ -191,6 +193,15 @@ class _RecordsTab extends ConsumerWidget {
                       ),
                     ),
                   ],
+                ),
+                const Divider(height: 32),
+                ClinicalSection(
+                  key: ValueKey('clinical_${p.id}'),
+                  patient: p,
+                  onTransferred: () {
+                    n.checkPharmed();
+                    ref.read(pharmedPatientsNotifierProvider).load();
+                  },
                 ),
               ],
       ),

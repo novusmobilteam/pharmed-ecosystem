@@ -16,9 +16,35 @@ PharMed'e hasta gönderen dış sistemi (HBYS) taklit eden küçük masaüstü u
 | Sil (onaylı; backend silinmiş olarak işaretler, PharMed'e aktarılmış hasta etkilenmez) | `DELETE /DemoPatient/{id}` |
 | PharMed durumu — kayıt seçilince TC PharMed'de aranır: "PharMed'de kayıtlı (Id …)" / "PharMed'de yok" | `GET /Patient` (`filter=["tcNo","=",…]`) |
 | **PharMed'e aktar** — yalnızca PharMed'de aynı TC yoksa etkin; onaydan sonra TC tekrar kontrol edilir, sonra kayıt PharMed'de yeni hasta olarak oluşturulur (kaynak id gönderilmez) | `GET /Patient` (TC) → `POST /Patient` |
+| **Yatış aç** — fiziksel/yatan servis, oda, yatak, doktor (PharMed tanımlarından), yatış tarihi, bebek; rastgele 9 haneli yatış kodu | demo yatış ucu (aşağıda) |
+| **Reçete yaz** — yalnızca yatışı olan hastaya; doktor + kalemler (ilaç, doz, istem tipi, 1–6 uygulama saati, ilk doz acil / doktora sor / gerektiğinde, açıklama); rastgele 9 haneli reçete kodu. Normal akıştaki gibi başlık → kalemler; adet bazlı kalemler `CreatePrescriptionUseCase` kuralıyla bölünür | demo reçete uçları (aşağıda) |
+| **Aktarım** — "Hepsini PharMed'e aktar" (hasta + yatışlar + reçeteler) ya da tek tek (hasta / yatış / reçete). Eksik üst kayıt önce aktarılır; PharMed'de olan atlanır | `POST /Patient`, `POST /Patient/hospitalization`, `POST /Prescription` + `POST /Prescription/detail/bulk` |
 | **PharMed hastaları** — salt okunur liste + detay; aktarımı doğrulamak için | `GET /Patient` |
 
 DemoPatient uçlarının request/response modeli `/Patient` ile aynıdır (`PatientDto`, `PatientMapper`).
+
+### Demo yatış / reçete uçları
+
+Backend ekibi hazırlıyor; sözleşmeler PharMed karşılıklarıyla birebir aynı (`HospitalizationDto`, `PrescriptionDto`, `PrescriptionItemDto`). Yollar tahmini ve yalnızca `lib/core/demo_endpoints.dart` içinde:
+
+| İş | Varsayılan yol | PharMed karşılığı |
+| --- | --- | --- |
+| Hastanın yatışları | `GET /DemoPatient/hospitalization/all` (`patientId =`) | `GET /Patient/hospitalization/all` |
+| Yatış aç | `POST /DemoPatient/hospitalization` | `POST /Patient/hospitalization` |
+| Yatışın reçeteleri | `GET /DemoPrescription/prescription/{hospitalizationId}` | `GET /Prescription/prescription/{id}` |
+| Reçete başlığı | `POST /DemoPrescription` | `POST /Prescription` |
+| Reçetenin kalemleri | `GET /DemoPrescriptionDetail/prescription/{prescriptionId}` | — |
+| Kalemleri kaydet | `POST /DemoPrescriptionDetail/bulk` | `POST /Prescription/detail/bulk` |
+
+### Eşleştirme (mükerrer kontrolü)
+
+| Kayıt | Anahtar | PharMed'de arama |
+| --- | --- | --- |
+| Hasta | TC | `GET /Patient` (`tcNo =`) |
+| Yatış | yatış kodu (`code`) | `GET /Patient/hospitalization/all` (`code =`), aynı hastanınki |
+| Reçete | reçete kodu (`code`) | `GET /Prescription/prescription/{PharMed yatış id}` |
+
+Kayıt seçilince her yatış ve reçetenin PharMed durumu ("PharMed · Id …" / "Aktarılmadı") gösterilir. Reçete aktarımında kalemler demo tarafta zaten bölünmüş ve PharMed birimine çevrilmiş olduğundan yeniden bölünmez/çevrilmez (yalnızca ilaç id'si gönderilir). Servis/oda/yatak/doktor/ilaç PharMed tanımlarından seçildiği için id'ler iki tarafta aynıdır.
 
 **TC kontrolü:** TC araması DevExtreme filtresiyle (`tcNo = …`) yapılır, yanıt istemcide de tam eşleşmeye süzülür. TC'si olmayan kayıt aktarılmaz. PharMed kontrolü yapılamazsa (servis hatası) aktarım yapılmaz; DemoPatient'teki mükerrer kontrolü yapılamazsa kayda engel olunmaz (backend karar verir). Aktarılmış bir kaydı sonradan düzenlemek PharMed'deki hastayı değiştirmez.
 
@@ -30,12 +56,15 @@ lib/
   core/
     env.dart              # flavor, APP_VERSION, görünen ad
     providers.dart        # Riverpod DI: APIManager, auth, hasta kaynakları, oturum
+    demo_endpoints.dart   # demo uç yolları (tek yer)
+    clinical_sources.dart # demo yatış/reçete + PharMed eşleştirme ve aktarım (PharmedTransferService)
     patient_sources.dart  # DemoPatient datasource/repository (CRUD + TC araması), PharMed /Patient kaynağı + TC araması + aktarım
     format.dart           # tarih/cinsiyet biçimleri, TC doğrulama
     sample_patient.dart   # örnek hasta üretici
   features/
     login/                # giriş ekranı
     patients/             # sekmeler, ortak liste+detay (PatientBrowser), kayıt formu (yeni/düzenle)
+    clinical/             # yatışlar+reçeteler bölümü, yatış formu, reçete formu, aktarım (ClinicalNotifier)
 ```
 
 Riverpod yalnızca DI/yaşam döngüsü için; ekran durumu `ChangeNotifier`'dadır (ADR 0001).
