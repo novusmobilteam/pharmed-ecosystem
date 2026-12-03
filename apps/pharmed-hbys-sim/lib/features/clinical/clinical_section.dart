@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 
+import '../../core/clinical_sources.dart';
 import '../../core/format.dart';
 import '../../core/providers.dart';
 import 'admission_dialog.dart';
@@ -44,6 +45,7 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
       patient: widget.patient,
       demo: ref.read(demoClinicalRepositoryProvider),
       transfer: ref.read(pharmedTransferProvider),
+      names: ref.read(referenceNamesProvider),
     );
     // Build sırasında bildirim yapılmasın diye ilk kareden sonra yükle.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -105,46 +107,47 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
       builder: (context, _) {
         final n = _n;
         final busy = n.busy != null;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        return ListView(
+          padding: const EdgeInsets.all(16),
           children: [
+            // Araç çubuğu: yatış aç + hepsini aktar + yenile
             Row(
               children: [
-                Expanded(child: Text('Yatışlar ve reçeteler', style: theme.textTheme.titleMedium)),
+                FilledButton.icon(
+                  onPressed: busy ? null : _admit,
+                  icon: const Icon(Icons.local_hotel_outlined, size: 18),
+                  label: const Text('Yatış aç'),
+                ),
+                const SizedBox(width: 8),
+                if (n.tree.isNotEmpty)
+                  OutlinedButton.icon(
+                    onPressed: busy || n.loading || n.allTransferred
+                        ? null
+                        : () => _afterTransfer(n.transferAll(), 'Hasta, yatışlar ve reçeteler PharMed\'e aktarıldı.'),
+                    icon: Icon(n.allTransferred ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined, size: 18),
+                    label: Text(n.allTransferred ? 'Hepsi PharMed\'de' : 'Hepsini aktar'),
+                  ),
+                const Spacer(),
                 IconButton(
                   tooltip: 'Yenile',
                   onPressed: n.loading || busy ? null : n.load,
                   icon: const Icon(Icons.refresh, size: 20),
                 ),
-                TextButton.icon(
-                  onPressed: busy ? null : _admit,
-                  icon: const Icon(Icons.local_hotel_outlined, size: 18),
-                  label: const Text('Yatış aç'),
-                ),
               ],
             ),
-            if (n.loading || busy) const LinearProgressIndicator(minHeight: 2),
+            const SizedBox(height: 8),
+            if (n.loading || busy) const LinearProgressIndicator(minHeight: 2) else const SizedBox(height: 2),
             if (n.busy != null)
-              Padding(padding: const EdgeInsets.only(top: 4), child: Text(n.busy!, style: theme.textTheme.bodySmall)),
+              Padding(padding: const EdgeInsets.only(top: 6), child: Text(n.busy!, style: theme.textTheme.bodySmall)),
             if (n.error != null) _ErrorText(n.error!),
             if (n.linksError != null) _ErrorText('PharMed kontrolü yapılamadı: ${n.linksError}'),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             if (!n.loading && n.tree.isEmpty)
-              Text(
-                'Yatış yok. Reçete yazmak için önce yatış açın.',
-                style: theme.textTheme.bodySmall,
+              _EmptyState(
+                icon: Icons.local_hotel_outlined,
+                text: 'Bu kayıt için yatış yok.\nReçete yazmak için önce yatış açın.',
               ),
             for (final entry in n.tree.entries) _hospitalizationCard(context, entry.key, entry.value),
-            if (n.tree.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              FilledButton.tonalIcon(
-                onPressed: busy || n.loading || n.allTransferred
-                    ? null
-                    : () => _afterTransfer(n.transferAll(), 'Hasta, yatışlar ve reçeteler PharMed\'e aktarıldı.'),
-                icon: const Icon(Icons.cloud_upload_outlined),
-                label: Text(n.allTransferred ? 'Hepsi PharMed\'de' : 'Hepsini PharMed\'e aktar'),
-              ),
-            ],
           ],
         );
       },
@@ -158,9 +161,14 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
     final ph = n.pharmedHospitalization(h);
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 8, 8),
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -171,10 +179,11 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Yatış ${h.code ?? '-'}', style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 2),
+                      Text(n.placeOf(h), style: theme.textTheme.bodySmall),
                       Text(
-                        '${h.physicalService?.name ?? '-'} · ${h.room?.name ?? '-'}/${h.bed?.name ?? '-'} · '
-                        '${formatDateTime(h.admissionDate)}${h.doctor != null ? ' · ${h.doctor!.fullName}' : ''}',
-                        style: theme.textTheme.bodySmall,
+                        '${formatDateTime(h.admissionDate)} · ${n.doctorOf(h)}',
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                       ),
                     ],
                   ),
@@ -182,7 +191,12 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
                 _PharmedChip(inPharmed: ph != null, id: ph?.id),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
+            if (prescriptions.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text('Reçete yok.', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+              ),
             for (final p in prescriptions) _prescriptionRow(context, h, p),
             Row(
               children: [
@@ -285,7 +299,8 @@ class _PharmedChip extends StatelessWidget {
   }
 }
 
-/// Reçetenin kalemleri (demo).
+/// Reçetenin kalemleri (demo). Sunucudaki satırlar (saat başına / kopya başına)
+/// mantıksal kaleme gruplanır; doz reçete birimiyle gösterilir.
 class _PrescriptionItemsDialog extends StatelessWidget {
   const _PrescriptionItemsDialog({required this.notifier, required this.hospitalization, required this.prescription});
 
@@ -293,9 +308,15 @@ class _PrescriptionItemsDialog extends StatelessWidget {
   final Hospitalization hospitalization;
   final Prescription prescription;
 
-  String _times(List<DateTime>? t) => (t == null || t.isEmpty)
-      ? '-'
-      : t.map((x) => '${x.hour.toString().padLeft(2, '0')}:${x.minute.toString().padLeft(2, '0')}').join(', ');
+  String _hhmm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  String _dose(BuildContext context, PrescriptionLine l) {
+    final m = l.sample.medicine;
+    final dose = l.totalDose;
+    if (m == null) return formatAmount(dose);
+    // Reçete birimi (adet / ml / mg ...); sayı tam ise ondalıksız.
+    return '${formatAmount(dose)} ${m.prescriptionUnitLocalized(context)}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -303,7 +324,7 @@ class _PrescriptionItemsDialog extends StatelessWidget {
     return AlertDialog(
       title: Text('Reçete ${prescription.code ?? '-'}'),
       content: SizedBox(
-        width: 640,
+        width: 680,
         child: FutureBuilder<Result<List<PrescriptionItem>>>(
           future: notifier.itemsOf(prescription),
           builder: (context, snap) {
@@ -312,32 +333,68 @@ class _PrescriptionItemsDialog extends StatelessWidget {
             }
             return snap.data!.when(
               error: (e) => Text('Kalemler alınamadı: ${e.message}', style: TextStyle(color: theme.colorScheme.error)),
-              ok: (items) {
-                if (items.isEmpty) return const Text('Kalem yok.');
+              ok: (rows) {
+                final lines = groupPrescriptionItems(rows);
+                if (lines.isEmpty) return const Text('Kalem yok.');
                 return ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 420),
+                  constraints: const BoxConstraints(maxHeight: 460),
                   child: ListView.separated(
                     shrinkWrap: true,
-                    itemCount: items.length,
+                    itemCount: lines.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, i) {
-                      final it = items[i];
+                      final l = lines[i];
+                      final it = l.sample;
                       final flags = [
                         if (it.requestType == RequestType.emergency) 'Acil',
                         if (it.firstDoseEmergency ?? false) 'İlk doz acil',
                         if (it.askDoctor ?? false) 'Doktora sor',
                         if (it.inCaseOfNecessity ?? false) 'Gerektiğinde',
                       ];
-                      return ListTile(
-                        dense: true,
-                        title: Text(it.medicine?.name ?? 'İlaç ${it.medicineId ?? '-'}'),
-                        subtitle: Text(
-                          [
-                            'Doz ${it.dosePiece ?? '-'}',
-                            'Saatler ${_times(it.times)}',
-                            if (flags.isNotEmpty) flags.join(', '),
-                            if ((it.description ?? '').isNotEmpty) it.description!,
-                          ].join(' · '),
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(it.medicine?.name ?? 'İlaç ${it.medicineId ?? '-'}', style: theme.textTheme.titleSmall),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: [
+                                      for (final t in l.times)
+                                        Chip(
+                                          avatar: const Icon(Icons.schedule, size: 14),
+                                          label: Text(_hhmm(t)),
+                                          visualDensity: VisualDensity.compact,
+                                        ),
+                                      if (l.times.isEmpty)
+                                        Text('Saat yok', style: TextStyle(color: theme.colorScheme.error, fontSize: 12)),
+                                      for (final f in flags)
+                                        Chip(label: Text(f), visualDensity: VisualDensity.compact),
+                                    ],
+                                  ),
+                                  if ((it.description ?? '').isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 4),
+                                      child: Text(it.description!, style: theme.textTheme.bodySmall),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(_dose(context, l), style: theme.textTheme.titleSmall),
+                                Text('doz', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
+                              ],
+                            ),
+                          ],
                         ),
                       );
                     },
@@ -349,6 +406,28 @@ class _PrescriptionItemsDialog extends StatelessWidget {
         ),
       ),
       actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Kapat'))],
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Column(
+        children: [
+          Icon(icon, size: 36, color: theme.colorScheme.outline),
+          const SizedBox(height: 8),
+          Text(text, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline)),
+        ],
+      ),
     );
   }
 }

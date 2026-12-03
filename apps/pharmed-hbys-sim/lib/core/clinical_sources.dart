@@ -23,12 +23,10 @@ class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
 
   Future<Result<ApiResponse<List<HospitalizationDto>>?>> getHospitalizations(int patientId) {
     return fetchRequest(
-      path: DemoEndpoints.hospitalizationList,
+      path: DemoEndpoints.hospitalization,
       skip: 0,
       take: 200,
-      searchQuery: '$patientId',
-      searchFields: ['patientId'],
-      searchOperator: '=',
+      query: {DemoEndpoints.hospitalizationPatientIdParam: patientId},
       envelope: ResponseEnvelope.raw,
       parser: BaseRemoteDataSource.apiResponseListParser(HospitalizationDto.fromJson),
       successLog: 'Demo hospitalizations fetched',
@@ -45,10 +43,14 @@ class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
     );
   }
 
-  Future<Result<List<PrescriptionDto>?>> getPrescriptions(int hospitalizationId) {
+  Future<Result<ApiResponse<List<PrescriptionDto>>?>> getPrescriptions(int hospitalizationId) {
     return fetchRequest(
-      path: DemoEndpoints.prescriptionsOfHospitalization(hospitalizationId),
-      parser: BaseRemoteDataSource.listParser(PrescriptionDto.fromJson),
+      path: DemoEndpoints.prescription,
+      skip: 0,
+      take: 200,
+      query: {DemoEndpoints.prescriptionHospitalizationIdParam: hospitalizationId},
+      envelope: ResponseEnvelope.raw,
+      parser: BaseRemoteDataSource.apiResponseListParser(PrescriptionDto.fromJson),
       successLog: 'Demo prescriptions fetched',
       emptyLog: 'No demo prescriptions',
     );
@@ -64,10 +66,14 @@ class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
     );
   }
 
-  Future<Result<List<PrescriptionItemDto>?>> getItems(int prescriptionId) {
+  Future<Result<ApiResponse<List<PrescriptionItemDto>>?>> getItems(int prescriptionId) {
     return fetchRequest(
-      path: DemoEndpoints.itemsOfPrescription(prescriptionId),
-      parser: BaseRemoteDataSource.listParser(PrescriptionItemDto.fromJson),
+      path: DemoEndpoints.prescriptionDetail,
+      skip: 0,
+      take: 500,
+      query: {DemoEndpoints.prescriptionDetailPrescriptionIdParam: prescriptionId},
+      envelope: ResponseEnvelope.raw,
+      parser: BaseRemoteDataSource.apiResponseListParser(PrescriptionItemDto.fromJson),
       successLog: 'Demo prescription items fetched',
       emptyLog: 'No demo prescription items',
     );
@@ -84,9 +90,11 @@ class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
 }
 
 class DemoClinicalRepository {
-  DemoClinicalRepository(this._ds);
+  DemoClinicalRepository(this._ds, this._medicines);
 
   final DemoClinicalRemoteDataSource _ds;
+  final IMedicineRepository _medicines;
+  final Map<int, Drug?> _drugCache = {};
   final _hosp = const HospitalizationMapper();
   final _rx = const PrescriptionMapper();
   final _item = const PrescriptionItemMapper();
@@ -97,7 +105,7 @@ class DemoClinicalRepository {
     return res.when(
       ok: (r) {
         // Filtre uygulanmasa bile yalnızca bu hastanınkiler.
-        final list = _hosp.toEntityList(r?.data ?? const []);
+        final list = (r?.data ?? const <HospitalizationDto>[]).map(_withIds).toList();
         return Result.ok(list.where((h) => h.patient?.id == null || h.patient!.id == patient.id).toList());
       },
       error: Result.error,
@@ -106,16 +114,71 @@ class DemoClinicalRepository {
 
   Future<Result<void>> createHospitalization(Hospitalization h) => _ds.createHospitalization(_hosp.toDto(h));
 
+  /// Demo liste servis/doktor/oda/yatağı yalnızca id olarak döndürüyor.
+  /// HospitalizationMapper.toEntity `doctorId`'yi taşımaz, toDto da id'leri iç içe
+  /// nesnelerden okur; aktarımda boş gitmesinler diye id'lerden nesne tamamlanır.
+  Hospitalization _withIds(HospitalizationDto d) {
+    final h = _hosp.toEntity(d);
+    return h.copyWith(
+      patient: h.patient ?? (d.patientId != null ? Patient(id: d.patientId) : null),
+      physicalService: h.physicalService ?? (d.physicalServiceId != null ? HospitalService(id: d.physicalServiceId) : null),
+      inpatientService: h.inpatientService ?? (d.inpatientServiceId != null ? HospitalService(id: d.inpatientServiceId) : null),
+      doctor: h.doctor ?? (d.doctorId != null ? User(id: d.doctorId) : null),
+      room: h.room ?? (d.roomId != null ? Room(id: d.roomId) : null),
+      bed: h.bed ?? (d.bedId != null ? Bed(id: d.bedId) : null),
+    );
+  }
+
   Future<Result<List<Prescription>>> prescriptionsOf(Hospitalization h) async {
     if (h.id == null) return const Result.ok([]);
     final res = await _ds.getPrescriptions(h.id!);
-    return res.when(ok: (l) => Result.ok(_rx.toEntityList(l ?? const [])), error: Result.error);
+    return res.when(
+      // Sunucu filtrelese de yalnızca bu yatışınkiler.
+      ok: (r) => Result.ok(
+        _rx.toEntityList(r?.data ?? const []).where((p) => p.hospitalizationId == null || p.hospitalizationId == h.id).toList(),
+      ),
+      error: Result.error,
+    );
   }
 
   Future<Result<List<PrescriptionItem>>> itemsOf(Prescription p) async {
     if (p.id == null) return const Result.ok([]);
     final res = await _ds.getItems(p.id!);
-    return res.when(ok: (l) => Result.ok(_item.toEntityList(l ?? const [])), error: Result.error);
+    final err = res.when<AppException?>(ok: (_) => null, error: (e) => e);
+    if (err != null) return Result.error(err);
+    final rows = _item
+        .toEntityList(res.data?.data ?? const [])
+        .where((i) => i.prescriptionId == null || i.prescriptionId == p.id)
+        .toList();
+    return Result.ok(await _withMedicine(rows));
+  }
+
+  /// Kalemlerde ilaç nesnesi yoksa id'den çözülür ve backend miktarı reçete
+  /// birimine çevrilir (PrescriptionItemMapper ilaç varken bunu kendisi yapar).
+  /// Aktarımda ilaç nesnesi gönderildiği için toDto miktarı geri çevirir.
+  Future<List<PrescriptionItem>> _withMedicine(List<PrescriptionItem> rows) async {
+    final out = <PrescriptionItem>[];
+    for (final r in rows) {
+      final id = r.medicineId;
+      if (r.medicine != null || id == null) {
+        out.add(r);
+        continue;
+      }
+      if (!_drugCache.containsKey(id)) {
+        final rd = await _medicines.getDrug(id);
+        _drugCache[id] = rd.when(ok: (d) => d, error: (_) => null);
+      }
+      final drug = _drugCache[id];
+      out.add(
+        drug == null
+            ? r
+            : r.copyWith(
+                medicine: drug,
+                dosePiece: r.dosePiece == null ? null : drug.prescriptionUnitsOf(r.dosePiece),
+              ),
+      );
+    }
+    return out;
   }
 
   /// Normal akış: reçete başlığı → (adet bazlı kalemleri böl) → kalemler.
@@ -154,6 +217,60 @@ List<PrescriptionItem> expandPrescriptionItems(List<PrescriptionItem> items) {
     }
   }
   return result;
+}
+
+/// Satırın uygulama saatleri. Sunucu her saati ayrı satırda tekil `time` ile
+/// döndürür; gönderirken ise `time: [..]` listesi kullanılır.
+List<DateTime> itemTimes(PrescriptionItem i) =>
+    (i.times?.isNotEmpty ?? false) ? i.times! : (i.time != null ? [i.time!] : const []);
+
+/// Tam sayıysa ondalıksız: 100.0 → "100", 2.5 → "2.5".
+String formatAmount(num? v) {
+  if (v == null) return '-';
+  if (v == v.roundToDouble()) return v.round().toString();
+  return v.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+}
+
+/// Detay görünümü için mantıksal kalem: aynı ilaç/doz/istem/bayrak/açıklamalı
+/// satırlar (sunucuda saat başına ve adet bazlı bölmede kopya başına bir satır).
+class PrescriptionLine {
+  PrescriptionLine(this.sample, this.times, this.copies);
+
+  final PrescriptionItem sample;
+
+  /// Farklı uygulama saatleri (sıralı).
+  final List<DateTime> times;
+
+  /// Saat başına satır sayısı (adet bazlı bölmede kopya sayısı).
+  final int copies;
+
+  /// Toplam doz (reçete birimi): kalem dozu × kopya.
+  num? get totalDose => sample.dosePiece == null ? null : sample.dosePiece! * copies;
+}
+
+List<PrescriptionLine> groupPrescriptionItems(List<PrescriptionItem> rows) {
+  String key(PrescriptionItem i) => [
+    i.medicineId ?? i.medicine?.id,
+    i.dosePiece,
+    i.requestType?.name,
+    i.firstDoseEmergency,
+    i.askDoctor,
+    i.inCaseOfNecessity,
+    i.description ?? '',
+    i.doctorId ?? i.doctor?.id,
+  ].join('|');
+
+  final groups = <String, List<PrescriptionItem>>{};
+  for (final r in rows) {
+    groups.putIfAbsent(key(r), () => []).add(r);
+  }
+  return groups.values.map((g) {
+    final all = g.expand(itemTimes).toList();
+    final distinct = <String, DateTime>{for (final t in all) '${t.hour}:${t.minute}': t}.values.toList()
+      ..sort((a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute));
+    final copies = distinct.isEmpty ? g.length : (all.length / distinct.length).round().clamp(1, 1 << 20);
+    return PrescriptionLine(g.first, distinct, copies);
+  }).toList();
 }
 
 // ── PharMed tarafı: arama + aktarım ─────────────────────────────────
@@ -297,6 +414,14 @@ class PharmedTransferService {
     if (demo.code == null) {
       return Result.error(const ValidationException(message: 'Yatış kodu olmayan yatış aktarılamaz.', field: 'code'));
     }
+    final missing = [
+      if (demo.physicalService?.id == null) 'fiziksel servis',
+      if (demo.inpatientService?.id == null) 'yatan servis',
+      if (demo.doctor?.id == null) 'doktor',
+    ];
+    if (missing.isNotEmpty) {
+      return Result.error(ValidationException(message: 'Yatışta ${missing.join(', ')} eksik; aktarılamaz.', field: 'hospitalization'));
+    }
     final rp = await ensurePatient(demoPatient);
     if (rp.isError) return Result.error(_err(rp));
     final patient = rp.data!;
@@ -310,10 +435,11 @@ class PharmedTransferService {
       Hospitalization(
         code: demo.code,
         patient: patient,
+        // HospitalizationMapper.toDto id'leri bu nesnelerden okur.
         physicalService: demo.physicalService,
-        physicalServiceId: demo.physicalServiceId ?? demo.physicalService?.id,
+        physicalServiceId: demo.physicalService?.id,
         inpatientService: demo.inpatientService,
-        inpatientServiceId: demo.inpatientServiceId ?? demo.inpatientService?.id,
+        inpatientServiceId: demo.inpatientService?.id,
         doctor: demo.doctor,
         roomId: demo.roomId ?? demo.room?.id,
         bedId: demo.bedId ?? demo.bed?.id,
@@ -346,6 +472,11 @@ class PharmedTransferService {
     if (items.isEmpty) {
       return Result.error(const ValidationException(message: 'Kalemi olmayan reçete aktarılamaz.', field: 'items'));
     }
+    if (items.any((i) => itemTimes(i).isEmpty)) {
+      return Result.error(
+        const ValidationException(message: 'Uygulama saati olmayan kalem var; reçete aktarılamaz.', field: 'times'),
+      );
+    }
     final rh = await ensureHospitalization(demoPatient, demoHosp);
     if (rh.isError) return Result.error(_err(rh));
     final hosp = rh.data!;
@@ -365,8 +496,11 @@ class PharmedTransferService {
     final rItems = await _prescriptions.createPrescriptionDetail(
       items
           .map(
+            // Satır başına bir kalem, kendi saat(ler)iyle. İlaç nesnesi verilir ki
+            // toDto reçete birimini PharMed miktarına çevirsin (yoksa olduğu gibi gider).
             (i) => PrescriptionItem(
               prescriptionId: prescId,
+              medicine: i.medicine,
               medicineId: i.medicineId ?? i.medicine?.id,
               doctorId: i.doctorId ?? i.doctor?.id,
               dosePiece: i.dosePiece,
@@ -374,7 +508,7 @@ class PharmedTransferService {
               firstDoseEmergency: i.firstDoseEmergency,
               askDoctor: i.askDoctor,
               inCaseOfNecessity: i.inCaseOfNecessity,
-              times: i.times,
+              times: itemTimes(i),
               description: i.description,
             ),
           )
@@ -388,4 +522,46 @@ class PharmedTransferService {
     ok: (_) => CustomException(message: 'Beklenmeyen durum'),
     error: (e) => e,
   );
+}
+
+/// Servis ve doktor adları (demo yatışlarda yalnızca id gelir).
+class ReferenceNames {
+  ReferenceNames({required IServiceRepository services, required IUserManager users})
+    : _services = services,
+      _users = users;
+
+  final IServiceRepository _services;
+  final IUserManager _users;
+
+  Map<int, String> services = const {};
+  Map<int, String> doctors = const {};
+  bool _loaded = false;
+
+  Future<void> ensureLoaded() async {
+    if (_loaded) return;
+    _loaded = true;
+    final rs = await GetServicesUseCase(_services)(PagedQueryParams(skip: 0, take: 1000));
+    rs.when(
+      ok: (r) => services = {for (final s in r.data ?? const <HospitalService>[]) if (s.id != null) s.id!: s.name ?? ''},
+      error: (_) => _loaded = false,
+    );
+    final rd = await GetDoctorsUseCase(_users)(GetDoctorsParams(skip: 0, take: 1000));
+    rd.when(
+      ok: (r) => doctors = {for (final u in r?.data ?? const <User>[]) if (u.id != null) u.id!: u.fullName},
+      error: (_) => _loaded = false,
+    );
+  }
+
+  String service(HospitalService? s) {
+    if (s == null) return '-';
+    final n = (s.name?.isNotEmpty ?? false) ? s.name! : services[s.id];
+    return (n == null || n.isEmpty) ? 'Servis #${s.id}' : n;
+  }
+
+  String doctor(User? u) {
+    if (u == null) return '-';
+    final full = '${u.name ?? ''} ${u.surname ?? ''}'.trim();
+    if (full.isNotEmpty) return full;
+    return doctors[u.id] ?? 'Doktor #${u.id}';
+  }
 }

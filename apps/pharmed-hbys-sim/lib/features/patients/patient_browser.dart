@@ -142,11 +142,19 @@ class _PatientTable extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (n.loading) const LinearProgressIndicator(minHeight: 2) else const SizedBox(height: 2),
-          const _Row(header: true, cells: ['Ad Soyad', 'TC Kimlik No', 'Protokol No', 'Doğum Tarihi', 'Cinsiyet', '']),
+          ColoredBox(
+            color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            child: const _Row(header: true, cells: ['Ad Soyad', 'TC Kimlik No', 'Protokol No', 'Doğum Tarihi', 'Cinsiyet', '']),
+          ),
           const Divider(height: 1),
           Expanded(
             child: ListView.separated(
@@ -156,7 +164,10 @@ class _PatientTable extends StatelessWidget {
                 final p = n.patients[i];
                 final selected = n.selected?.id == p.id;
                 return Material(
-                  color: selected ? theme.colorScheme.primary.withValues(alpha: 0.08) : Colors.transparent,
+                  color: selected ? theme.colorScheme.primary.withValues(alpha: 0.10) : Colors.transparent,
+                  shape: Border(
+                    left: BorderSide(color: selected ? theme.colorScheme.primary : Colors.transparent, width: 3),
+                  ),
                   child: InkWell(
                     onTap: () => n.select(p),
                     child: _Row(

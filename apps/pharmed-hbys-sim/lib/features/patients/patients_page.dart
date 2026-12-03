@@ -160,50 +160,40 @@ class _RecordsTab extends ConsumerWidget {
         idLabel: 'Kayıt Id',
         loading: n.loadingDetail,
         error: n.detailError,
-        footer: p == null
+        status: p == null ? null : _PharmedStatus(notifier: n, hasTc: hasTc),
+        actions: p == null
             ? const []
             : [
-                _PharmedStatus(notifier: n, hasTc: hasTc),
-                const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: canTransfer ? () => _transfer(context, ref, p) : null,
-                  icon: const Icon(Icons.send_outlined),
-                  label: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10),
-                    child: Text('PharMed\'e aktar'),
+                  icon: const Icon(Icons.send_outlined, size: 18),
+                  label: const Text('PharMed\'e aktar'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: n.loadingDetail ? null : () => _edit(context, ref, p),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: const Text('Düzenle'),
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onError,
                   ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: n.loadingDetail ? null : () => _edit(context, ref, p),
-                        icon: const Icon(Icons.edit_outlined),
-                        label: const Text('Düzenle'),
-                      ),
-                    ),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-                        onPressed: n.loadingDetail ? null : () => _delete(context, ref, p),
-                        icon: const Icon(Icons.delete_outline),
-                        label: const Text('Sil'),
-                      ),
-                    ),
-                  ],
-                ),
-                const Divider(height: 32),
-                ClinicalSection(
-                  key: ValueKey('clinical_${p.id}'),
-                  patient: p,
-                  onTransferred: () {
-                    n.checkPharmed();
-                    ref.read(pharmedPatientsNotifierProvider).load();
-                  },
+                  onPressed: n.loadingDetail ? null : () => _delete(context, ref, p),
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: const Text('Sil'),
                 ),
               ],
+        clinical: p == null
+            ? null
+            : ClinicalSection(
+                key: ValueKey('clinical_${p.id}'),
+                patient: p,
+                onTransferred: () {
+                  n.checkPharmed();
+                  ref.read(pharmedPatientsNotifierProvider).load();
+                },
+              ),
       ),
     );
   }

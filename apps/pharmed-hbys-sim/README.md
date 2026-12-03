@@ -10,7 +10,7 @@ PharMed'e hasta gönderen dış sistemi (HBYS) taklit eden küçük masaüstü u
 | --- | --- |
 | Giriş (PharMed kullanıcısı) | `POST /Login/login` (client/manager ile aynı) |
 | **Kayıtlar** — sayfalı (50) liste, isme göre arama | `GET /DemoPatient` |
-| Kayıt detayı (sağ panel, seçince güncel kayıt çekilir) | `GET /DemoPatient/{id}` |
+| Kayıt detayı (sağ panel, seçince güncel kayıt çekilir): başlıkta ad/TC/PharMed durumu; **Bilgiler** ve **Yatışlar ve reçeteler** sekmeleri | `GET /DemoPatient/{id}` |
 | Yeni kayıt — "Örnek veri doldur" ile geçerli TC'li rastgele hasta; aynı TC'li başka kayıt varsa kaydedilmez | `GET /DemoPatient` (TC araması) → `POST /DemoPatient` |
 | Düzenle (aynı TC kontrolü, kaydın kendisi hariç) | `PUT /DemoPatient/{id}` |
 | Sil (onaylı; backend silinmiş olarak işaretler, PharMed'e aktarılmış hasta etkilenmez) | `DELETE /DemoPatient/{id}` |
@@ -25,16 +25,18 @@ DemoPatient uçlarının request/response modeli `/Patient` ile aynıdır (`Pati
 
 ### Demo yatış / reçete uçları
 
-Backend ekibi hazırlıyor; sözleşmeler PharMed karşılıklarıyla birebir aynı (`HospitalizationDto`, `PrescriptionDto`, `PrescriptionItemDto`). Yollar tahmini ve yalnızca `lib/core/demo_endpoints.dart` içinde:
+Sözleşmeler PharMed karşılıklarıyla birebir aynı (`HospitalizationDto`, `PrescriptionDto`, `PrescriptionItemDto`); yollar `lib/core/demo_endpoints.dart` içinde. Listeler DevExtreme grid parametreleri + aşağıdaki query parametresiyle çağrılır ve `{data, totalCount}` döner; istemci ayrıca üst kayda göre süzer.
 
-| İş | Varsayılan yol | PharMed karşılığı |
+| İş | Demo uç | PharMed karşılığı |
 | --- | --- | --- |
-| Hastanın yatışları | `GET /DemoPatient/hospitalization/all` (`patientId =`) | `GET /Patient/hospitalization/all` |
-| Yatış aç | `POST /DemoPatient/hospitalization` | `POST /Patient/hospitalization` |
-| Yatışın reçeteleri | `GET /DemoPrescription/prescription/{hospitalizationId}` | `GET /Prescription/prescription/{id}` |
+| Hastanın yatışları | `GET /DemoPatientHospitalization?patientId=` | `GET /Patient/hospitalization/all` |
+| Yatış aç | `POST /DemoPatientHospitalization` | `POST /Patient/hospitalization` |
+| Yatışın reçeteleri | `GET /DemoPrescription?patientHospitalizationId=` | `GET /Prescription/prescription/{id}` |
 | Reçete başlığı | `POST /DemoPrescription` | `POST /Prescription` |
-| Reçetenin kalemleri | `GET /DemoPrescriptionDetail/prescription/{prescriptionId}` | — |
+| Reçetenin kalemleri | `GET /DemoPrescriptionDetail?prescriptionId=` | — |
 | Kalemleri kaydet | `POST /DemoPrescriptionDetail/bulk` | `POST /Prescription/detail/bulk` |
+
+Backend'de ayrıca `/{id}` GET/PUT/DELETE, yatış için `PUT /DemoPatientHospitalization/hospitalizationExit/{id}` (taburcu) ve `PUT /DemoPrescriptionDetail/bulk` var; uygulama şimdilik kullanmıyor.
 
 ### Eşleştirme (mükerrer kontrolü)
 
@@ -44,7 +46,7 @@ Backend ekibi hazırlıyor; sözleşmeler PharMed karşılıklarıyla birebir ay
 | Yatış | yatış kodu (`code`) | `GET /Patient/hospitalization/all` (`code =`), aynı hastanınki |
 | Reçete | reçete kodu (`code`) | `GET /Prescription/prescription/{PharMed yatış id}` |
 
-Kayıt seçilince her yatış ve reçetenin PharMed durumu ("PharMed · Id …" / "Aktarılmadı") gösterilir. Reçete aktarımında kalemler demo tarafta zaten bölünmüş ve PharMed birimine çevrilmiş olduğundan yeniden bölünmez/çevrilmez (yalnızca ilaç id'si gönderilir). Servis/oda/yatak/doktor/ilaç PharMed tanımlarından seçildiği için id'ler iki tarafta aynıdır.
+Demo yatış listesi servis/doktor/oda/yatağı yalnızca id olarak döndürür; okurken bu id'lerden nesneler tamamlanır (ortak `HospitalizationMapper.toDto` id'leri nesnelerden okur), servis ve doktor adları PharMed listelerinden çözülür. Kayıt seçilince her yatış ve reçetenin PharMed durumu ("PharMed · Id …" / "Aktarılmadı") gösterilir. Sunucu her uygulama saatini ayrı kalem satırı olarak saklar ve tekil `time` döndürür (gönderirken `time: [..]` listesi); detayda satırlar mantıksal kaleme gruplanıp saatler birlikte, doz reçete birimiyle (ör. `100 ml`, `2 adet`) gösterilir. Kalemde ilaç nesnesi gelmezse ilaç id'den çözülür. Aktarımda her satır kendi saatiyle ve ilaç nesnesiyle gönderilir, böylece miktar PharMed birimine doğru çevrilir. Reçete aktarımında kalemler demo tarafta zaten bölünmüş ve PharMed birimine çevrilmiş olduğundan yeniden bölünmez/çevrilmez (yalnızca ilaç id'si gönderilir). Servis/oda/yatak/doktor/ilaç PharMed tanımlarından seçildiği için id'ler iki tarafta aynıdır.
 
 **TC kontrolü:** TC araması DevExtreme filtresiyle (`tcNo = …`) yapılır, yanıt istemcide de tam eşleşmeye süzülür. TC'si olmayan kayıt aktarılmaz. PharMed kontrolü yapılamazsa (servis hatası) aktarım yapılmaz; DemoPatient'teki mükerrer kontrolü yapılamazsa kayda engel olunmaz (backend karar verir). Aktarılmış bir kaydı sonradan düzenlemek PharMed'deki hastayı değiştirmez.
 
