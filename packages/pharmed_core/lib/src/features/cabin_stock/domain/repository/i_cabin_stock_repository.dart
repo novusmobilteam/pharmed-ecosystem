@@ -19,7 +19,11 @@ abstract class ICabinStockRepository {
   /// Mobil kabin dolum işlemi
   Future<Result<void>> refillMobileCabin(List<dynamic> data);
 
+  /// Master kabinli istasyonun stok listesi (`CabinDrawrStock/stock/{stationId}`).
   Future<Result<List<StationStock>>> getStationStocks(int stationId);
+
+  /// Mobil kabinli istasyonun stok listesi (`CabinDrawrStock/mobileStock/{stationId}`).
+  Future<Result<List<StationStock>>> getMobileStationStocks(int stationId);
 
   /// Eksik stok bildirimi onaylama işlemi
   Future<Result<void>> approveMissingStock(int prescriptionItemId);

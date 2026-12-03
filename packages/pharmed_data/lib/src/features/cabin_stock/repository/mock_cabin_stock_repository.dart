@@ -89,6 +89,12 @@ class MockCabinStockRepository implements ICabinStockRepository {
   }
 
   @override
+  Future<Result<List<StationStock>>> getMobileStationStocks(int stationId) async {
+    await Future.delayed(_delay);
+    return Result.ok([]);
+  }
+
+  @override
   Future<Result<void>> refillMobileCabin(List<dynamic> data) async {
     await Future.delayed(_delay);
     return Result.ok([]);
