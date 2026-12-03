@@ -300,7 +300,7 @@ class _PharmedChip extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({required this.icon, required this.text});
+  const EmptyState({super.key, required this.icon, required this.text});
 
   final IconData icon;
   final String text;
