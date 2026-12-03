@@ -103,7 +103,7 @@ class DemoClinicalRepository {
     return res.when(
       ok: (r) {
         // Filtre uygulanmasa bile yalnızca bu hastanınkiler.
-        final list = _hosp.toEntityList(r?.data ?? const []);
+        final list = (r?.data ?? const <HospitalizationDto>[]).map(_withIds).toList();
         return Result.ok(list.where((h) => h.patient?.id == null || h.patient!.id == patient.id).toList());
       },
       error: Result.error,
@@ -111,6 +111,21 @@ class DemoClinicalRepository {
   }
 
   Future<Result<void>> createHospitalization(Hospitalization h) => _ds.createHospitalization(_hosp.toDto(h));
+
+  /// Demo liste servis/doktor/oda/yatağı yalnızca id olarak döndürüyor.
+  /// HospitalizationMapper.toEntity `doctorId`'yi taşımaz, toDto da id'leri iç içe
+  /// nesnelerden okur; aktarımda boş gitmesinler diye id'lerden nesne tamamlanır.
+  Hospitalization _withIds(HospitalizationDto d) {
+    final h = _hosp.toEntity(d);
+    return h.copyWith(
+      patient: h.patient ?? (d.patientId != null ? Patient(id: d.patientId) : null),
+      physicalService: h.physicalService ?? (d.physicalServiceId != null ? HospitalService(id: d.physicalServiceId) : null),
+      inpatientService: h.inpatientService ?? (d.inpatientServiceId != null ? HospitalService(id: d.inpatientServiceId) : null),
+      doctor: h.doctor ?? (d.doctorId != null ? User(id: d.doctorId) : null),
+      room: h.room ?? (d.roomId != null ? Room(id: d.roomId) : null),
+      bed: h.bed ?? (d.bedId != null ? Bed(id: d.bedId) : null),
+    );
+  }
 
   Future<Result<List<Prescription>>> prescriptionsOf(Hospitalization h) async {
     if (h.id == null) return const Result.ok([]);
@@ -314,6 +329,14 @@ class PharmedTransferService {
     if (demo.code == null) {
       return Result.error(const ValidationException(message: 'Yatış kodu olmayan yatış aktarılamaz.', field: 'code'));
     }
+    final missing = [
+      if (demo.physicalService?.id == null) 'fiziksel servis',
+      if (demo.inpatientService?.id == null) 'yatan servis',
+      if (demo.doctor?.id == null) 'doktor',
+    ];
+    if (missing.isNotEmpty) {
+      return Result.error(ValidationException(message: 'Yatışta ${missing.join(', ')} eksik; aktarılamaz.', field: 'hospitalization'));
+    }
     final rp = await ensurePatient(demoPatient);
     if (rp.isError) return Result.error(_err(rp));
     final patient = rp.data!;
@@ -327,10 +350,11 @@ class PharmedTransferService {
       Hospitalization(
         code: demo.code,
         patient: patient,
+        // HospitalizationMapper.toDto id'leri bu nesnelerden okur.
         physicalService: demo.physicalService,
-        physicalServiceId: demo.physicalServiceId ?? demo.physicalService?.id,
+        physicalServiceId: demo.physicalService?.id,
         inpatientService: demo.inpatientService,
-        inpatientServiceId: demo.inpatientServiceId ?? demo.inpatientService?.id,
+        inpatientServiceId: demo.inpatientService?.id,
         doctor: demo.doctor,
         roomId: demo.roomId ?? demo.room?.id,
         bedId: demo.bedId ?? demo.bed?.id,
@@ -405,4 +429,46 @@ class PharmedTransferService {
     ok: (_) => CustomException(message: 'Beklenmeyen durum'),
     error: (e) => e,
   );
+}
+
+/// Servis ve doktor adları (demo yatışlarda yalnızca id gelir).
+class ReferenceNames {
+  ReferenceNames({required IServiceRepository services, required IUserManager users})
+    : _services = services,
+      _users = users;
+
+  final IServiceRepository _services;
+  final IUserManager _users;
+
+  Map<int, String> services = const {};
+  Map<int, String> doctors = const {};
+  bool _loaded = false;
+
+  Future<void> ensureLoaded() async {
+    if (_loaded) return;
+    _loaded = true;
+    final rs = await GetServicesUseCase(_services)(PagedQueryParams(skip: 0, take: 1000));
+    rs.when(
+      ok: (r) => services = {for (final s in r.data ?? const <HospitalService>[]) if (s.id != null) s.id!: s.name ?? ''},
+      error: (_) => _loaded = false,
+    );
+    final rd = await GetDoctorsUseCase(_users)(GetDoctorsParams(skip: 0, take: 1000));
+    rd.when(
+      ok: (r) => doctors = {for (final u in r?.data ?? const <User>[]) if (u.id != null) u.id!: u.fullName},
+      error: (_) => _loaded = false,
+    );
+  }
+
+  String service(HospitalService? s) {
+    if (s == null) return '-';
+    final n = (s.name?.isNotEmpty ?? false) ? s.name! : services[s.id];
+    return (n == null || n.isEmpty) ? 'Servis #${s.id}' : n;
+  }
+
+  String doctor(User? u) {
+    if (u == null) return '-';
+    final full = '${u.name ?? ''} ${u.surname ?? ''}'.trim();
+    if (full.isNotEmpty) return full;
+    return doctors[u.id] ?? 'Doktor #${u.id}';
+  }
 }

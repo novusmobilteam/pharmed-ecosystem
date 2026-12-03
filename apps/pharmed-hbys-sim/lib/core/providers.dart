@@ -102,6 +102,12 @@ final demoClinicalRepositoryProvider = Provider<DemoClinicalRepository>((ref) {
   return DemoClinicalRepository(DemoClinicalRemoteDataSource(apiManager: ref.read(apiManagerProvider)));
 });
 
+/// Servis/doktor adları (oturum boyunca önbellekte).
+final referenceNamesProvider = Provider<ReferenceNames>((ref) {
+  ref.watch(sessionProvider);
+  return ReferenceNames(services: ref.read(serviceRepositoryProvider), users: ref.read(userRepositoryProvider));
+});
+
 /// PharMed'e hasta / yatış / reçete aktarımı.
 final pharmedTransferProvider = Provider<PharmedTransferService>((ref) {
   final api = ref.read(apiManagerProvider);

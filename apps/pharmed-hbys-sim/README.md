@@ -10,7 +10,7 @@ PharMed'e hasta gönderen dış sistemi (HBYS) taklit eden küçük masaüstü u
 | --- | --- |
 | Giriş (PharMed kullanıcısı) | `POST /Login/login` (client/manager ile aynı) |
 | **Kayıtlar** — sayfalı (50) liste, isme göre arama | `GET /DemoPatient` |
-| Kayıt detayı (sağ panel, seçince güncel kayıt çekilir) | `GET /DemoPatient/{id}` |
+| Kayıt detayı (sağ panel, seçince güncel kayıt çekilir): başlıkta ad/TC/PharMed durumu; **Bilgiler** ve **Yatışlar ve reçeteler** sekmeleri | `GET /DemoPatient/{id}` |
 | Yeni kayıt — "Örnek veri doldur" ile geçerli TC'li rastgele hasta; aynı TC'li başka kayıt varsa kaydedilmez | `GET /DemoPatient` (TC araması) → `POST /DemoPatient` |
 | Düzenle (aynı TC kontrolü, kaydın kendisi hariç) | `PUT /DemoPatient/{id}` |
 | Sil (onaylı; backend silinmiş olarak işaretler, PharMed'e aktarılmış hasta etkilenmez) | `DELETE /DemoPatient/{id}` |
@@ -46,7 +46,7 @@ Backend'de ayrıca `/{id}` GET/PUT/DELETE, yatış için `PUT /DemoPatientHospit
 | Yatış | yatış kodu (`code`) | `GET /Patient/hospitalization/all` (`code =`), aynı hastanınki |
 | Reçete | reçete kodu (`code`) | `GET /Prescription/prescription/{PharMed yatış id}` |
 
-Kayıt seçilince her yatış ve reçetenin PharMed durumu ("PharMed · Id …" / "Aktarılmadı") gösterilir. Reçete aktarımında kalemler demo tarafta zaten bölünmüş ve PharMed birimine çevrilmiş olduğundan yeniden bölünmez/çevrilmez (yalnızca ilaç id'si gönderilir). Servis/oda/yatak/doktor/ilaç PharMed tanımlarından seçildiği için id'ler iki tarafta aynıdır.
+Demo yatış listesi servis/doktor/oda/yatağı yalnızca id olarak döndürür; okurken bu id'lerden nesneler tamamlanır (ortak `HospitalizationMapper.toDto` id'leri nesnelerden okur), servis ve doktor adları PharMed listelerinden çözülür. Kayıt seçilince her yatış ve reçetenin PharMed durumu ("PharMed · Id …" / "Aktarılmadı") gösterilir. Reçete aktarımında kalemler demo tarafta zaten bölünmüş ve PharMed birimine çevrilmiş olduğundan yeniden bölünmez/çevrilmez (yalnızca ilaç id'si gönderilir). Servis/oda/yatak/doktor/ilaç PharMed tanımlarından seçildiği için id'ler iki tarafta aynıdır.
 
 **TC kontrolü:** TC araması DevExtreme filtresiyle (`tcNo = …`) yapılır, yanıt istemcide de tam eşleşmeye süzülür. TC'si olmayan kayıt aktarılmaz. PharMed kontrolü yapılamazsa (servis hatası) aktarım yapılmaz; DemoPatient'teki mükerrer kontrolü yapılamazsa kayda engel olunmaz (backend karar verir). Aktarılmış bir kaydı sonradan düzenlemek PharMed'deki hastayı değiştirmez.
 

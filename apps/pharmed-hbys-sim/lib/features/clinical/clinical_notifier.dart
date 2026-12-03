@@ -6,11 +6,16 @@ import '../../core/clinical_sources.dart';
 /// Seçili kaydın yatışları + reçeteleri (demo) ve PharMed'deki karşılıkları;
 /// hepsini ya da tek tek aktarım.
 class ClinicalNotifier extends ChangeNotifier {
-  ClinicalNotifier({required this.patient, required DemoClinicalRepository demo, required PharmedTransferService transfer})
-    : _demo = demo,
-      _transfer = transfer;
+  ClinicalNotifier({
+    required this.patient,
+    required DemoClinicalRepository demo,
+    required PharmedTransferService transfer,
+    required this.names,
+  }) : _demo = demo,
+       _transfer = transfer;
 
   final Patient patient;
+  final ReferenceNames names;
   final DemoClinicalRepository _demo;
   final PharmedTransferService _transfer;
 
@@ -50,6 +55,8 @@ class ClinicalNotifier extends ChangeNotifier {
     _error = null;
     _notify();
 
+    await names.ensureLoaded();
+    if (_disposed) return;
     final rh = await _demo.hospitalizationsOf(patient);
     if (_disposed) return;
     final tree = <Hospitalization, List<Prescription>>{};
@@ -86,6 +93,15 @@ class ClinicalNotifier extends ChangeNotifier {
     res.when(ok: (l) => _links = l, error: (e) => _linksError = e.message);
     _notify();
   }
+
+  /// "Dahiliye · Oda 12 / Yatak 3"
+  String placeOf(Hospitalization h) {
+    final room = h.room?.name ?? (h.roomId != null ? '#${h.roomId}' : '-');
+    final bed = h.bed?.name ?? (h.bedId != null ? '#${h.bedId}' : '-');
+    return '${names.service(h.physicalService)} · Oda $room / Yatak $bed';
+  }
+
+  String doctorOf(Hospitalization h) => names.doctor(h.doctor);
 
   Future<Result<List<PrescriptionItem>>> itemsOf(Prescription p) => _demo.itemsOf(p);
 

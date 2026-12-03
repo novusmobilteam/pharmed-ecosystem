@@ -231,6 +231,8 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
                     Expanded(
                       child: DropdownButtonFormField<Gender>(
                         initialValue: _gender,
+                        // Tema varsayılanı titleMedium (kalın); normal punto.
+                        style: theme.textTheme.bodyMedium,
                         decoration: const InputDecoration(
                           labelText: 'Cinsiyet',
                           border: OutlineInputBorder(),

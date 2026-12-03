@@ -225,6 +225,8 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
                   width: 130,
                   child: DropdownButtonFormField<RequestType>(
                     initialValue: item.requestType ?? RequestType.normal,
+                    // Tema varsayılanı titleMedium (kalın); normal punto.
+                    style: theme.textTheme.bodyMedium,
                     decoration: const InputDecoration(labelText: 'İstem', border: OutlineInputBorder(), isDense: true),
                     items: const [
                       DropdownMenuItem(value: RequestType.normal, child: Text('Normal')),
