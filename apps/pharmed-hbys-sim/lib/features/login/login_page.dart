@@ -71,7 +71,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   children: [
                     Icon(Icons.local_hospital_outlined, size: 40, color: theme.colorScheme.primary),
                     const SizedBox(height: 12),
-                    Text('HBYS Simülatörü', style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
+                    Text(appDisplayName, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
                     const SizedBox(height: 4),
                     Text(
                       'PharMed hesabınızla giriş yapın',

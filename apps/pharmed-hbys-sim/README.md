@@ -1,20 +1,23 @@
 # pharmed-hbys-sim — HBYS simülatörü
 
-PharMed'in HBYS (Hastane Bilgi Yönetim Sistemi) tarafını taklit eden küçük masaüstü uygulaması. Test ve demo içindir; sahaya gitmez, tıbbi cihaz yazılımının parçası değildir.
+PharMed'e hasta gönderen dış sistemi (HBYS) taklit eden küçük masaüstü uygulaması. Test ve demo içindir; sahaya gitmez, tıbbi cihaz yazılımının parçası değildir.
+
+**Arayüzde "HBYS" geçmez.** Görünen ad "Hasta Kayıt" (`lib/core/env.dart` → `appDisplayName`; Windows pencere başlığı `windows/runner/main.cpp`, macOS `macos/Runner/MainFlutterWindow.swift`). Klasör, paket ve exe adı (`pharmed_hbys_sim`) değişmedi.
 
 ## Ne yapar
 
-| Ekran / eylem | Servis |
+| Sekme / eylem | Servis |
 | --- | --- |
-| Giriş (PharMed kullanıcısı) | `LoginUseCase` → `POST /Login/login` (client/manager ile aynı) |
-| Hasta listesi — sayfalı (50), isme göre arama | `GET /Patient` |
-| Hasta detayı (sağ panel) | Listeden gelen kayıt |
-| Yeni hasta — "Örnek veri doldur" ile geçerli TC'li rastgele hasta | `POST /Patient` |
-| PharMed'e gönder = yatış açma: fiziksel/yatan servis, oda, yatak, doktor, yatış tarihi, bebek | `GET /Service`, `GET /Room/service/{id}`, `GET /Bed/room/{id}`, doktorlar `GET /User/roleDoctor` → `POST /Patient/hospitalization` |
+| Giriş (PharMed kullanıcısı) | `POST /Login/login` (client/manager ile aynı) |
+| **Kayıtlar** — sayfalı (50) liste, isme göre arama | `GET /DemoPatient` |
+| Kayıt detayı (sağ panel, seçince güncel kayıt çekilir) | `GET /DemoPatient/{id}` |
+| Yeni kayıt — "Örnek veri doldur" ile geçerli TC'li rastgele hasta | `POST /DemoPatient` |
+| **PharMed'e aktar** — onaydan sonra kayıt PharMed'de yeni hasta olarak oluşturulur (kaynak id gönderilmez) | `POST /Patient` |
+| **PharMed hastaları** — salt okunur liste + detay; aktarımı doğrulamak için | `GET /Patient` |
 
-Yeni backend ucu yoktur; `pharmed_data`'daki `PatientRepositoryImpl`, `HospitalizationRepositoryImpl`, `ServiceRepositoryImpl`, `UserRepositoryImpl` kullanılır. Gönderilen yatış manager'daki **Yatışlar** ekranında ve client hasta listelerinde görünür.
+DemoPatient uçlarının request/response modeli `/Patient` ile aynıdır (`PatientDto`, `PatientMapper`). Backend'de `PUT` / `DELETE /DemoPatient/{id}` de var; uygulama şimdilik kullanmıyor.
 
-"Gönderildi" işareti yalnızca bu oturum içindir (uygulama kapanınca sıfırlanır); aynı hasta tekrar gönderilirse yeni bir yatış açılır.
+"Aktarıldı" işareti yalnızca bu oturum içindir (uygulama kapanınca sıfırlanır); aynı kayıt tekrar aktarılırsa PharMed'de yeni bir hasta oluşur.
 
 ## Yapı
 
@@ -22,14 +25,14 @@ Yeni backend ucu yoktur; `pharmed_data`'daki `PatientRepositoryImpl`, `Hospitali
 lib/
   main.dart, main_dev.dart, main_prod.dart   # flavor girişleri (sunucu: ApiConstants.baseUrl)
   core/
-    env.dart            # flavor + APP_VERSION
-    providers.dart      # Riverpod DI: APIManager, auth, repository'ler, oturum
-    format.dart         # tarih/cinsiyet biçimleri, TC doğrulama
-    sample_patient.dart # örnek hasta üretici
+    env.dart              # flavor, APP_VERSION, görünen ad
+    providers.dart        # Riverpod DI: APIManager, auth, hasta kaynakları, oturum
+    patient_sources.dart  # DemoPatient datasource/repository, PharMed /Patient kaynağı + aktarım
+    format.dart           # tarih/cinsiyet biçimleri, TC doğrulama
+    sample_patient.dart   # örnek hasta üretici
   features/
-    login/              # giriş ekranı
-    patients/           # liste + detay + yeni hasta (PatientsNotifier: ChangeNotifier)
-    admission/          # PharMed'e gönder diyaloğu (AdmissionFormNotifier: ChangeNotifier)
+    login/                # giriş ekranı
+    patients/             # sekmeler, ortak liste+detay (PatientBrowser), yeni kayıt formu
 ```
 
 Riverpod yalnızca DI/yaşam döngüsü için; ekran durumu `ChangeNotifier`'dadır (ADR 0001).
@@ -41,4 +44,4 @@ dart run melos run run:hbys-sim:dev   # Windows
 dart run melos run run:hbys-sim:mac   # macOS
 ```
 
-Kuruma özel sunucu: `--dart-define=API_BASE_URL=<sunucu>` (bkz. kök README). Windows paketi: Actions → *Windows Build* → app `hbys-sim`. Loglar `pharmed-hbys-sim-YYYY-MM-DD.log` olarak ortak log klasörüne yazılır, backend'e gönderilmez.
+Sunucu: `--dart-define=API_BASE_URL=<sunucu>` (verilmezse agena; sona `/api` kendiliğinden eklenir — bkz. kök README). VS Code'da `launch.json` içinde `toolArgs`'a yazılır. Windows paketi: Actions → *Windows Build* → app `hbys-sim`. Loglar `pharmed-hbys-sim-YYYY-MM-DD.log` olarak ortak log klasörüne yazılır, backend'e gönderilmez.

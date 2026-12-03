@@ -2,14 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 
+import '../../core/patient_sources.dart';
 import '../../core/providers.dart';
 
-/// HBYS hasta listesi: `GET /Patient` (sayfalı, isim araması), seçim ve
-/// bu oturumda PharMed'e gönderilen hastalar.
+/// Sayfalı hasta listesi + seçim + seçilen kaydın detayı. Hem kayıtlar
+/// (DemoPatient) hem PharMed hastaları sekmesi bunu kullanır.
 class PatientsNotifier extends ChangeNotifier {
-  PatientsNotifier(this._repository);
+  PatientsNotifier(this._source);
 
-  final IPatientRepository _repository;
+  final PatientSource _source;
 
   static const pageSize = 50;
 
@@ -37,31 +38,39 @@ class PatientsNotifier extends ChangeNotifier {
   Patient? _selected;
   Patient? get selected => _selected;
 
-  /// Bu oturumda PharMed'e yatışı gönderilen hasta id'leri.
-  final Set<int> _sentIds = {};
-  bool isSent(Patient p) => p.id != null && _sentIds.contains(p.id);
+  bool _loadingDetail = false;
+  bool get loadingDetail => _loadingDetail;
+
+  String? _detailError;
+  String? get detailError => _detailError;
+
+  /// Bu oturumda PharMed'e aktarılan kayıt id'leri (yalnızca kayıtlar sekmesi).
+  final Set<int> _transferredIds = {};
+  bool isTransferred(Patient p) => p.id != null && _transferredIds.contains(p.id);
 
   bool _disposed = false;
+  bool _loaded = false;
+
+  /// İlk görünüşte bir kez yükler.
+  Future<void> ensureLoaded() async {
+    if (_loaded) return;
+    _loaded = true;
+    await load();
+  }
 
   Future<void> load() async {
+    _loaded = true;
     _loading = true;
     _error = null;
     _notify();
 
-    final res = await _repository.getPatients(
-      skip: _page * pageSize,
-      take: pageSize,
-      search: _search.isEmpty ? null : _search,
-    );
+    final res = await _source.list(skip: _page * pageSize, take: pageSize, search: _search.isEmpty ? null : _search);
     if (_disposed) return;
 
     res.when(
       ok: (r) {
         _patients = r.data ?? const [];
         _totalCount = r.totalCount ?? _patients.length;
-        if (_selected != null) {
-          _selected = _patients.where((p) => p.id == _selected!.id).firstOrNull ?? _selected;
-        }
       },
       error: (e) => _error = e.message,
     );
@@ -89,19 +98,29 @@ class PatientsNotifier extends ChangeNotifier {
     await load();
   }
 
-  void select(Patient? p) {
+  /// Seçer ve kaynağın detay ucundan güncel kaydı çeker.
+  Future<void> select(Patient p) async {
     _selected = p;
+    _detailError = null;
+    _loadingDetail = true;
+    _notify();
+
+    final res = await _source.detail(p);
+    if (_disposed || _selected?.id != p.id) return;
+    res.when(ok: (d) => _selected = d ?? p, error: (e) => _detailError = e.message);
+    _loadingDetail = false;
     _notify();
   }
 
-  /// Yeni oluşturulan hasta: listeyi yenile ve hastayı seç.
-  Future<void> onCreated(Patient? created) async {
-    if (created != null) _selected = created;
+  /// Yeni kayıt: listeyi yenile ve kaydı seç.
+  Future<void> onCreated(Patient created) async {
     await load();
+    if (_disposed) return;
+    await select(created);
   }
 
-  void markSent(Patient p) {
-    if (p.id != null) _sentIds.add(p.id!);
+  void markTransferred(Patient p) {
+    if (p.id != null) _transferredIds.add(p.id!);
     _notify();
   }
 
@@ -116,6 +135,14 @@ class PatientsNotifier extends ChangeNotifier {
   }
 }
 
-final patientsNotifierProvider = ChangeNotifierProvider.autoDispose<PatientsNotifier>((ref) {
-  return PatientsNotifier(ref.read(patientRepositoryProvider))..load();
+/// Kayıtlar (`/DemoPatient`). Oturum değişince yeniden kurulur.
+final recordsNotifierProvider = ChangeNotifierProvider<PatientsNotifier>((ref) {
+  ref.watch(sessionProvider);
+  return PatientsNotifier(ref.read(demoPatientRepositoryProvider));
+});
+
+/// PharMed hastaları (`/Patient`, salt okunur). Oturum değişince yeniden kurulur.
+final pharmedPatientsNotifierProvider = ChangeNotifierProvider<PatientsNotifier>((ref) {
+  ref.watch(sessionProvider);
+  return PatientsNotifier(ref.read(pharmedPatientSourceProvider));
 });
