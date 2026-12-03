@@ -6807,6 +6807,24 @@
   "@printer_settings_noPortsWarning": {},
   "printer_settings_noPrintersWarning": "No installed Windows printer found.",
   "@printer_settings_noPrintersWarning": {},
+  "printer_settings_connectionUsb": "USB",
+  "@printer_settings_connectionUsb": {},
+  "printer_settings_usbPrinterLabel": "USB printer",
+  "@printer_settings_usbPrinterLabel": {},
+  "printer_settings_usbDeviceLabel": "Receipt printer (USB · {deviceId})",
+  "@printer_settings_usbDeviceLabel": {
+    "placeholders": {
+      "deviceId": {
+        "type": "String"
+      }
+    }
+  },
+  "printer_settings_noUsbPrintersWarning": "No USB printer found. Check that the printer is on and its USB cable is plugged in, then refresh the list.",
+  "@printer_settings_noUsbPrintersWarning": {},
+  "printer_settings_showAdvancedButton": "Advanced connection settings",
+  "@printer_settings_showAdvancedButton": {},
+  "printer_settings_hideAdvancedButton": "Hide advanced settings",
+  "@printer_settings_hideAdvancedButton": {},
   "printer_settings_refreshTooltip": "Refresh list",
   "@printer_settings_refreshTooltip": {},
   "printer_settings_saveButton": "Save",
@@ -6835,7 +6853,7 @@
   },
   "printer_error_notConfigured": "No printer is set up. Select the connection under Settings › Printer.",
   "@printer_error_notConfigured": {},
-  "printer_error_connectionFailed": "Could not connect to the printer. Check the cable and the selected port.",
+  "printer_error_connectionFailed": "Could not connect to the printer. Check that the printer is on, its cable is plugged in, and the selection in Settings › Printer.",
   "@printer_error_connectionFailed": {},
   "printer_error_writeFailed": "The receipt could not be sent to the printer.",
   "@printer_error_writeFailed": {},

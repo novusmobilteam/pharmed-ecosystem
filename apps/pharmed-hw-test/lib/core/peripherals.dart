@@ -67,6 +67,7 @@ ReceiptDocument buildTestReceipt(PrinterConfig config) {
   final connection = switch (config.connectionType) {
     PrinterConnectionType.serial => '${config.target} · ${config.baudRate}',
     PrinterConnectionType.windowsSpooler => config.target,
+    PrinterConnectionType.usb => 'USB · ${UsbPrinterDevice.describe(config.target)}',
   };
   return ReceiptDocument(
     title: 'Deneme fişi',

@@ -1,8 +1,11 @@
 // pharmed-client/lib/features/printer_settings/notifier/printer_settings_state.dart
 //
-// [SWREQ-PRN-050]
+// [SWREQ-PRN-050] [SWREQ-PRN-032]
 // Ayarlar › Yazıcı bölümünün durumu. Form (bağlantı türü / hedef / baud),
 // kayıtlı ayar ile karşılaştırılarak "kaydedilmemiş değişiklik" tespit edilir.
+//
+// Varsayılan bağlantı USB'dir; seri port, Windows yazıcısı ve baud "Gelişmiş"
+// bölümündedir ([showAdvanced]).
 //
 // Sınıf: Class B
 
@@ -25,11 +28,13 @@ class PrinterSettingsState {
   const PrinterSettingsState({
     this.isLoading = true,
     this.saved,
-    this.connectionType = PrinterConnectionType.serial,
+    this.connectionType = PrinterConnectionType.usb,
     this.target,
     this.baudRate = PrinterConfig.defaultBaudRate,
     this.serialPorts = const [],
     this.windowsPrinters = const [],
+    this.usbPrinters = const [],
+    this.showAdvanced = false,
     this.isSaving = false,
     this.isPrinting = false,
     this.feedback,
@@ -52,6 +57,12 @@ class PrinterSettingsState {
   final List<String> serialPorts;
   final List<String> windowsPrinters;
 
+  /// Bağlı USB yazıcıların kimlikleri (`VID_xxxx&PID_xxxx`).
+  final List<String> usbPrinters;
+
+  /// Seri port / Windows yazıcısı / baud seçenekleri görünür mü.
+  final bool showAdvanced;
+
   final bool isSaving;
   final bool isPrinting;
   final PrinterSettingsFeedback? feedback;
@@ -59,6 +70,7 @@ class PrinterSettingsState {
   List<String> get targets => switch (connectionType) {
     PrinterConnectionType.serial => serialPorts,
     PrinterConnectionType.windowsSpooler => windowsPrinters,
+    PrinterConnectionType.usb => usbPrinters,
   };
 
   /// Formdaki ayar; hedef seçilmediyse null.
@@ -81,6 +93,8 @@ class PrinterSettingsState {
     int? baudRate,
     List<String>? serialPorts,
     List<String>? windowsPrinters,
+    List<String>? usbPrinters,
+    bool? showAdvanced,
     bool? isSaving,
     bool? isPrinting,
     PrinterSettingsFeedback? feedback,
@@ -94,6 +108,8 @@ class PrinterSettingsState {
       baudRate: baudRate ?? this.baudRate,
       serialPorts: serialPorts ?? this.serialPorts,
       windowsPrinters: windowsPrinters ?? this.windowsPrinters,
+      usbPrinters: usbPrinters ?? this.usbPrinters,
+      showAdvanced: showAdvanced ?? this.showAdvanced,
       isSaving: isSaving ?? this.isSaving,
       isPrinting: isPrinting ?? this.isPrinting,
       feedback: clearFeedback ? null : (feedback ?? this.feedback),

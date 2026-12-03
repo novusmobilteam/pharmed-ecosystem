@@ -6,6 +6,11 @@
 //
 // Test fişi formdaki (henüz kaydedilmemiş olabilir) ayarla basılır; böylece
 // kurulumda doğru port bulunmadan ayar kaydedilmek zorunda kalınmaz.
+//
+// [SWREQ-PRN-032] Kolay kurulum: kayıtlı ayar yoksa bağlantı türü USB gelir ve
+// tek USB yazıcı bağlıysa kendiliğinden seçilir — kullanıcı yalnızca test fişi
+// basıp kaydeder. USB yazıcı sürücü/kuyruk gerektirmez ve yalnızca USB yazıcı
+// sınıfı cihazlar listelendiği için kabin portuna yanlışlıkla bayt gitmez.
 // Mock yazıcı etkinse test fişi de mock'a gider (PNG önizleme).
 //
 // Sınıf: Class B
@@ -62,23 +67,44 @@ class PrinterSettingsNotifier extends AutoDisposeNotifier<PrinterSettingsState> 
     ];
   }
 
+  /// Bağlı USB yazıcıların kimlikleri (aynı kimlik bir kez).
+  static List<String> _usbPrinterKeys() => {for (final d in UsbPrinterTransport.discover()) d.key}.toList();
+
+  /// Tek USB yazıcı bağlıysa onun kimliği; yoksa ya da birden fazlaysa null
+  /// (birden fazlaysa kullanıcı seçer).
+  static String? _singleUsb(List<String> usb) => usb.length == 1 ? usb.single : null;
+
   Future<void> _load() async {
     final saved = await _settings.getPrinterConfig();
     _cabinPort = await _settings.getComPort();
     final ports = _printerPorts();
     final printers = WindowsSpoolerPrinterTransport.installedPrinters();
+    final usb = _usbPrinterKeys();
+    final type = saved?.connectionType ?? PrinterConnectionType.usb;
+    final autoSelected = saved == null ? _singleUsb(usb) : null;
+    if (autoSelected != null) {
+      MedLogger.info(
+        unit: _unit,
+        swreq: 'SWREQ-PRN-032',
+        message: 'USB yazıcı bulundu, otomatik seçildi',
+        context: {'target': autoSelected},
+      );
+    }
     _emit(
       PrinterSettingsState(
         isLoading: false,
         saved: saved,
-        connectionType: saved?.connectionType ?? PrinterConnectionType.serial,
-        target: saved?.target,
+        connectionType: type,
+        target: saved?.target ?? autoSelected,
         baudRate: saved?.baudRate ?? PrinterConfig.defaultBaudRate,
         serialPorts: _withSelected(ports, saved?.connectionType == PrinterConnectionType.serial ? saved?.target : null),
         windowsPrinters: _withSelected(
           printers,
           saved?.connectionType == PrinterConnectionType.windowsSpooler ? saved?.target : null,
         ),
+        usbPrinters: _withSelected(usb, saved?.connectionType == PrinterConnectionType.usb ? saved?.target : null),
+        // Kayıtlı ayar USB dışındaysa gelişmiş bölüm açık gelir.
+        showAdvanced: type != PrinterConnectionType.usb,
       ),
     );
   }
@@ -94,15 +120,26 @@ class PrinterSettingsNotifier extends AutoDisposeNotifier<PrinterSettingsState> 
   void setConnectionType(PrinterConnectionType type) {
     if (type == state.connectionType) return;
     final saved = state.saved;
+    // Kayıtlı türe geri dönülürse kayıtlı hedef geri gelir; USB'ye geçilirse
+    // tek bağlı yazıcı kendiliğinden seçilir.
+    final target = saved?.connectionType == type
+        ? saved!.target
+        : (type == PrinterConnectionType.usb ? _singleUsb(state.usbPrinters) : null);
     _emit(
       state.copyWith(
         connectionType: type,
-        // Kayıtlı türe geri dönülürse kayıtlı hedef geri gelir.
-        target: saved?.connectionType == type ? saved!.target : null,
-        clearTarget: saved?.connectionType != type,
+        target: target,
+        clearTarget: target == null,
         clearFeedback: true,
       ),
     );
+  }
+
+  void setShowAdvanced(bool show) {
+    // Gelişmiş bölüm yalnızca USB seçiliyken kapatılabilir; aksi halde seçili
+    // bağlantı türü görünmez olurdu.
+    if (!show && state.connectionType != PrinterConnectionType.usb) return;
+    _emit(state.copyWith(showAdvanced: show));
   }
 
   void setTarget(String? target) => _emit(state.copyWith(target: target, clearTarget: target == null, clearFeedback: true));
@@ -110,8 +147,18 @@ class PrinterSettingsNotifier extends AutoDisposeNotifier<PrinterSettingsState> 
   void setBaudRate(int baudRate) => _emit(state.copyWith(baudRate: baudRate, clearFeedback: true));
 
   void refreshTargets() {
+    final usb = _withSelected(
+      _usbPrinterKeys(),
+      state.connectionType == PrinterConnectionType.usb ? state.target : null,
+    );
+    // Yazıcı sonradan takıldıysa: USB seçili ve hedef boşsa tek yazıcı seçilir.
+    final autoSelected = state.connectionType == PrinterConnectionType.usb && state.target == null
+        ? _singleUsb(usb)
+        : null;
     _emit(
       state.copyWith(
+        usbPrinters: usb,
+        target: autoSelected,
         serialPorts: _withSelected(
           _printerPorts(),
           state.connectionType == PrinterConnectionType.serial ? state.target : null,

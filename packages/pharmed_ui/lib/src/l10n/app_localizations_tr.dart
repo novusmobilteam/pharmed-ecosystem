@@ -9204,6 +9204,26 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kurulu Windows yazıcısı bulunamadı.';
 
   @override
+  String get printer_settings_connectionUsb => 'USB';
+
+  @override
+  String get printer_settings_usbPrinterLabel => 'USB yazıcı';
+
+  @override
+  String printer_settings_usbDeviceLabel(String deviceId) {
+    return 'Fiş yazıcısı (USB · $deviceId)';
+  }
+
+  @override
+  String get printer_settings_noUsbPrintersWarning => 'USB yazıcı bulunamadı. Yazıcının açık ve USB kablosunun takılı olduğunu kontrol edip listeyi yenileyin.';
+
+  @override
+  String get printer_settings_showAdvancedButton => 'Gelişmiş bağlantı ayarları';
+
+  @override
+  String get printer_settings_hideAdvancedButton => 'Gelişmiş ayarları gizle';
+
+  @override
   String get printer_settings_refreshTooltip => 'Listeyi yenile';
 
   @override
@@ -9244,7 +9264,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get printer_error_connectionFailed =>
-      'Yazıcıya bağlanılamadı. Kabloyu ve port seçimini kontrol edin.';
+      'Yazıcıya bağlanılamadı. Yazıcının açık ve kablosunun takılı olduğunu, Ayarlar › Yazıcı\'daki seçimi kontrol edin.';
 
   @override
   String get printer_error_writeFailed => 'Fiş yazıcıya gönderilemedi.';

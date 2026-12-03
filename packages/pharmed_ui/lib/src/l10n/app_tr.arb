@@ -11460,6 +11460,35 @@
   "@printer_settings_noPrintersWarning": {
     "description": "Settings > Printer: shown when no Windows printer queue is installed"
   },
+  "printer_settings_connectionUsb": "USB",
+  "@printer_settings_connectionUsb": {
+    "description": "Settings > Printer: connection type option for a USB printer (sent directly, no driver or Windows queue needed)"
+  },
+  "printer_settings_usbPrinterLabel": "USB yazıcı",
+  "@printer_settings_usbPrinterLabel": {
+    "description": "Settings > Printer: label of the dropdown listing detected USB printers"
+  },
+  "printer_settings_usbDeviceLabel": "Fiş yazıcısı (USB · {deviceId})",
+  "@printer_settings_usbDeviceLabel": {
+    "description": "Settings > Printer: option text for a detected USB printer; deviceId is its USB vendor:product id, e.g. 28E9:0289",
+    "placeholders": {
+      "deviceId": {
+        "type": "String"
+      }
+    }
+  },
+  "printer_settings_noUsbPrintersWarning": "USB yazıcı bulunamadı. Yazıcının açık ve USB kablosunun takılı olduğunu kontrol edip listeyi yenileyin.",
+  "@printer_settings_noUsbPrintersWarning": {
+    "description": "Settings > Printer: shown when no USB printer is detected"
+  },
+  "printer_settings_showAdvancedButton": "Gelişmiş bağlantı ayarları",
+  "@printer_settings_showAdvancedButton": {
+    "description": "Settings > Printer: reveals serial port / Windows printer / baud options"
+  },
+  "printer_settings_hideAdvancedButton": "Gelişmiş ayarları gizle",
+  "@printer_settings_hideAdvancedButton": {
+    "description": "Settings > Printer: hides the advanced connection options"
+  },
   "printer_settings_refreshTooltip": "Listeyi yenile",
   "@printer_settings_refreshTooltip": {
     "description": "Settings > Printer: tooltip of the button that reloads ports / printers"
@@ -11509,7 +11538,7 @@
   "@printer_error_notConfigured": {
     "description": "Printer error: no printer connection saved on this kiosk (PrinterFailureReason.notConfigured)"
   },
-  "printer_error_connectionFailed": "Yazıcıya bağlanılamadı. Kabloyu ve port seçimini kontrol edin.",
+  "printer_error_connectionFailed": "Yazıcıya bağlanılamadı. Yazıcının açık ve kablosunun takılı olduğunu, Ayarlar › Yazıcı'daki seçimi kontrol edin.",
   "@printer_error_connectionFailed": {
     "description": "Printer error: port / printer queue could not be opened (PrinterFailureReason.connectionFailed)"
   },

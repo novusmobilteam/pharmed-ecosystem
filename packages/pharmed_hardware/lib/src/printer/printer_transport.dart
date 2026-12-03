@@ -3,8 +3,10 @@
 // [SWREQ-PRN-030] [SWREQ-PRN-031] [IEC 62304 §5.5]
 // Hazır ESC/POS baytlarını yazıcıya ileten katman.
 //
-//   SerialPrinterTransport          → seri port (USB-TTL), sahadaki hedef bağlantı
-//   WindowsSpoolerPrinterTransport  → Windows kuyruğuna RAW (USB yazıcı sınıfı)
+//   SerialPrinterTransport          → seri port (USB-TTL dönüştürücü)
+//   WindowsSpoolerPrinterTransport  → Windows kuyruğuna RAW (kurulu sürücü + kuyruk)
+//   UsbPrinterTransport             → USB yazıcı sınıfına doğrudan; sahadaki varsayılan
+//                                     (usb_printer_transport.dart)
 //
 // Her iki gönderim de bloklayan FFI çağrılarıdır (9600 baud'da onlarca saniye
 // sürebilir), bu yüzden ayrı bir isolate'te çalışır; UI donmaz.

@@ -1,8 +1,9 @@
 // pharmed-client/lib/features/printer_settings/view/printer_settings_view.dart
 //
 // [SWREQ-PRN-050] [SWREQ-PRN-080]
-// Ayarlar › Yazıcı bölümü: bağlantı türü, port / Windows yazıcısı, baud,
-// kaydet, kaldır ve test fişi.
+// Ayarlar › Yazıcı bölümü: bağlı USB yazıcı (varsayılan, otomatik seçilir),
+// kaydet, kaldır ve test fişi. Seri port / Windows yazıcısı / baud "Gelişmiş"
+// bölümünde.
 //
 // Sınıf: Class B
 
@@ -97,11 +98,27 @@ class _ConnectionForm extends StatelessWidget {
   final PrinterSettingsState state;
   final PrinterSettingsNotifier notifier;
 
+  /// Gelişmiş bölümdeki seçim sırası (USB, sahadaki varsayılan, başta).
+  static const _types = [
+    PrinterConnectionType.usb,
+    PrinterConnectionType.serial,
+    PrinterConnectionType.windowsSpooler,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isSerial = state.connectionType == PrinterConnectionType.serial;
+    final type = state.connectionType;
     final targets = state.targets;
+
+    final (targetLabel, emptyWarning) = switch (type) {
+      PrinterConnectionType.usb => (l10n.printer_settings_usbPrinterLabel, l10n.printer_settings_noUsbPrintersWarning),
+      PrinterConnectionType.serial => (l10n.printer_settings_portLabel, l10n.printer_settings_noPortsWarning),
+      PrinterConnectionType.windowsSpooler => (
+        l10n.printer_settings_printerLabel,
+        l10n.printer_settings_noPrintersWarning,
+      ),
+    };
 
     return Container(
       width: double.infinity,
@@ -114,14 +131,20 @@ class _ConnectionForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.printer_settings_connectionLabel, style: MedTextStyles.bodySm(color: MedColors.text2)),
-          const SizedBox(height: MedSpacing.sm),
-          MedSegmentedButton(
-            selectedIndex: PrinterConnectionType.values.indexOf(state.connectionType),
-            labels: [l10n.printer_settings_connectionSerial, l10n.printer_settings_connectionSpooler],
-            onChanged: state.isBusy ? (_) {} : (i) => notifier.setConnectionType(PrinterConnectionType.values[i]),
-          ),
-          const SizedBox(height: MedSpacing.xl),
+          if (state.showAdvanced) ...[
+            Text(l10n.printer_settings_connectionLabel, style: MedTextStyles.bodySm(color: MedColors.text2)),
+            const SizedBox(height: MedSpacing.sm),
+            MedSegmentedButton(
+              selectedIndex: _types.indexOf(type),
+              labels: [
+                l10n.printer_settings_connectionUsb,
+                l10n.printer_settings_connectionSerial,
+                l10n.printer_settings_connectionSpooler,
+              ],
+              onChanged: state.isBusy ? (_) {} : (i) => notifier.setConnectionType(_types[i]),
+            ),
+            const SizedBox(height: MedSpacing.xl),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -129,13 +152,15 @@ class _ConnectionForm extends StatelessWidget {
                 // Dropdown seçili değeri yalnızca ilk build'de okur; seçenek ya da
                 // seçim dışarıdan değişince yeniden kurulması için anahtar.
                 child: MedDropdownInputField<String>(
-                  key: ValueKey('${state.connectionType.name}|${targets.join(',')}|${state.target}'),
-                  label: isSerial ? l10n.printer_settings_portLabel : l10n.printer_settings_printerLabel,
+                  key: ValueKey('${type.name}|${targets.join(',')}|${state.target}'),
+                  label: targetLabel,
                   placeholder: l10n.printer_settings_selectPlaceholder,
                   options: targets,
                   initialValue: state.target,
                   enabled: !state.isBusy && targets.isNotEmpty,
-                  labelBuilder: (v) => v,
+                  labelBuilder: (v) => v == null || type != PrinterConnectionType.usb
+                      ? v
+                      : l10n.printer_settings_usbDeviceLabel(UsbPrinterDevice.describe(v)),
                   onChanged: notifier.setTarget,
                 ),
               ),
@@ -152,12 +177,9 @@ class _ConnectionForm extends StatelessWidget {
           ),
           if (targets.isEmpty) ...[
             const SizedBox(height: MedSpacing.sm),
-            Text(
-              isSerial ? l10n.printer_settings_noPortsWarning : l10n.printer_settings_noPrintersWarning,
-              style: MedTextStyles.bodySm(color: MedColors.amber),
-            ),
+            Text(emptyWarning, style: MedTextStyles.bodySm(color: MedColors.amber)),
           ],
-          if (isSerial) ...[
+          if (state.showAdvanced && type == PrinterConnectionType.serial) ...[
             const SizedBox(height: MedSpacing.xl),
             MedDropdownInputField<int>(
               key: ValueKey('baud|${state.baudRate}'),
@@ -169,6 +191,18 @@ class _ConnectionForm extends StatelessWidget {
               onChanged: (v) {
                 if (v != null) notifier.setBaudRate(v);
               },
+            ),
+          ],
+          // Gelişmiş bölüm yalnızca USB seçiliyken kapatılabilir.
+          if (!state.showAdvanced || type == PrinterConnectionType.usb) ...[
+            const SizedBox(height: MedSpacing.lg),
+            MedButton(
+              label: state.showAdvanced
+                  ? l10n.printer_settings_hideAdvancedButton
+                  : l10n.printer_settings_showAdvancedButton,
+              variant: MedButtonVariant.ghost,
+              prefixIcon: Icon(state.showAdvanced ? PhosphorIcons.caretUp() : PhosphorIcons.caretDown()),
+              onPressed: state.isBusy ? null : () => notifier.setShowAdvanced(!state.showAdvanced),
             ),
           ],
         ],

@@ -11,12 +11,15 @@ import 'package:intl/intl.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+import 'package:pharmed_client/core/hardware/printer/printer.dart';
+
 ReceiptDocument buildPrinterTestReceipt(PrinterConfig config, {DateTime? now}) {
   final l10n = contextlessL10n();
   final at = now ?? DateTime.now();
   final connection = switch (config.connectionType) {
     PrinterConnectionType.serial => '${config.target} · ${config.baudRate}',
     PrinterConnectionType.windowsSpooler => config.target,
+    PrinterConnectionType.usb => 'USB · ${UsbPrinterDevice.describe(config.target)}',
   };
 
   return ReceiptDocument(
