@@ -90,9 +90,11 @@ class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
 }
 
 class DemoClinicalRepository {
-  DemoClinicalRepository(this._ds);
+  DemoClinicalRepository(this._ds, this._medicines);
 
   final DemoClinicalRemoteDataSource _ds;
+  final IMedicineRepository _medicines;
+  final Map<int, Drug?> _drugCache = {};
   final _hosp = const HospitalizationMapper();
   final _rx = const PrescriptionMapper();
   final _item = const PrescriptionItemMapper();
@@ -142,12 +144,41 @@ class DemoClinicalRepository {
   Future<Result<List<PrescriptionItem>>> itemsOf(Prescription p) async {
     if (p.id == null) return const Result.ok([]);
     final res = await _ds.getItems(p.id!);
-    return res.when(
-      ok: (r) => Result.ok(
-        _item.toEntityList(r?.data ?? const []).where((i) => i.prescriptionId == null || i.prescriptionId == p.id).toList(),
-      ),
-      error: Result.error,
-    );
+    final err = res.when<AppException?>(ok: (_) => null, error: (e) => e);
+    if (err != null) return Result.error(err);
+    final rows = _item
+        .toEntityList(res.data?.data ?? const [])
+        .where((i) => i.prescriptionId == null || i.prescriptionId == p.id)
+        .toList();
+    return Result.ok(await _withMedicine(rows));
+  }
+
+  /// Kalemlerde ilaç nesnesi yoksa id'den çözülür ve backend miktarı reçete
+  /// birimine çevrilir (PrescriptionItemMapper ilaç varken bunu kendisi yapar).
+  /// Aktarımda ilaç nesnesi gönderildiği için toDto miktarı geri çevirir.
+  Future<List<PrescriptionItem>> _withMedicine(List<PrescriptionItem> rows) async {
+    final out = <PrescriptionItem>[];
+    for (final r in rows) {
+      final id = r.medicineId;
+      if (r.medicine != null || id == null) {
+        out.add(r);
+        continue;
+      }
+      if (!_drugCache.containsKey(id)) {
+        final rd = await _medicines.getDrug(id);
+        _drugCache[id] = rd.when(ok: (d) => d, error: (_) => null);
+      }
+      final drug = _drugCache[id];
+      out.add(
+        drug == null
+            ? r
+            : r.copyWith(
+                medicine: drug,
+                dosePiece: r.dosePiece == null ? null : drug.prescriptionUnitsOf(r.dosePiece),
+              ),
+      );
+    }
+    return out;
   }
 
   /// Normal akış: reçete başlığı → (adet bazlı kalemleri böl) → kalemler.
@@ -186,6 +217,60 @@ List<PrescriptionItem> expandPrescriptionItems(List<PrescriptionItem> items) {
     }
   }
   return result;
+}
+
+/// Satırın uygulama saatleri. Sunucu her saati ayrı satırda tekil `time` ile
+/// döndürür; gönderirken ise `time: [..]` listesi kullanılır.
+List<DateTime> itemTimes(PrescriptionItem i) =>
+    (i.times?.isNotEmpty ?? false) ? i.times! : (i.time != null ? [i.time!] : const []);
+
+/// Tam sayıysa ondalıksız: 100.0 → "100", 2.5 → "2.5".
+String formatAmount(num? v) {
+  if (v == null) return '-';
+  if (v == v.roundToDouble()) return v.round().toString();
+  return v.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+}
+
+/// Detay görünümü için mantıksal kalem: aynı ilaç/doz/istem/bayrak/açıklamalı
+/// satırlar (sunucuda saat başına ve adet bazlı bölmede kopya başına bir satır).
+class PrescriptionLine {
+  PrescriptionLine(this.sample, this.times, this.copies);
+
+  final PrescriptionItem sample;
+
+  /// Farklı uygulama saatleri (sıralı).
+  final List<DateTime> times;
+
+  /// Saat başına satır sayısı (adet bazlı bölmede kopya sayısı).
+  final int copies;
+
+  /// Toplam doz (reçete birimi): kalem dozu × kopya.
+  num? get totalDose => sample.dosePiece == null ? null : sample.dosePiece! * copies;
+}
+
+List<PrescriptionLine> groupPrescriptionItems(List<PrescriptionItem> rows) {
+  String key(PrescriptionItem i) => [
+    i.medicineId ?? i.medicine?.id,
+    i.dosePiece,
+    i.requestType?.name,
+    i.firstDoseEmergency,
+    i.askDoctor,
+    i.inCaseOfNecessity,
+    i.description ?? '',
+    i.doctorId ?? i.doctor?.id,
+  ].join('|');
+
+  final groups = <String, List<PrescriptionItem>>{};
+  for (final r in rows) {
+    groups.putIfAbsent(key(r), () => []).add(r);
+  }
+  return groups.values.map((g) {
+    final all = g.expand(itemTimes).toList();
+    final distinct = <String, DateTime>{for (final t in all) '${t.hour}:${t.minute}': t}.values.toList()
+      ..sort((a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute));
+    final copies = distinct.isEmpty ? g.length : (all.length / distinct.length).round().clamp(1, 1 << 20);
+    return PrescriptionLine(g.first, distinct, copies);
+  }).toList();
 }
 
 // ── PharMed tarafı: arama + aktarım ─────────────────────────────────
@@ -387,6 +472,11 @@ class PharmedTransferService {
     if (items.isEmpty) {
       return Result.error(const ValidationException(message: 'Kalemi olmayan reçete aktarılamaz.', field: 'items'));
     }
+    if (items.any((i) => itemTimes(i).isEmpty)) {
+      return Result.error(
+        const ValidationException(message: 'Uygulama saati olmayan kalem var; reçete aktarılamaz.', field: 'times'),
+      );
+    }
     final rh = await ensureHospitalization(demoPatient, demoHosp);
     if (rh.isError) return Result.error(_err(rh));
     final hosp = rh.data!;
@@ -406,8 +496,11 @@ class PharmedTransferService {
     final rItems = await _prescriptions.createPrescriptionDetail(
       items
           .map(
+            // Satır başına bir kalem, kendi saat(ler)iyle. İlaç nesnesi verilir ki
+            // toDto reçete birimini PharMed miktarına çevirsin (yoksa olduğu gibi gider).
             (i) => PrescriptionItem(
               prescriptionId: prescId,
+              medicine: i.medicine,
               medicineId: i.medicineId ?? i.medicine?.id,
               doctorId: i.doctorId ?? i.doctor?.id,
               dosePiece: i.dosePiece,
@@ -415,7 +508,7 @@ class PharmedTransferService {
               firstDoseEmergency: i.firstDoseEmergency,
               askDoctor: i.askDoctor,
               inCaseOfNecessity: i.inCaseOfNecessity,
-              times: i.times,
+              times: itemTimes(i),
               description: i.description,
             ),
           )

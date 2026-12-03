@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+import '../../core/clinical_sources.dart';
 import '../../core/format.dart';
 import '../../core/providers.dart';
 import 'clinical_notifier.dart';
@@ -209,14 +210,14 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
                 SizedBox(
                   width: 150,
                   child: TextFormField(
-                    initialValue: item.dosePiece?.toString() ?? '',
+                    initialValue: item.dosePiece == null ? '' : formatAmount(item.dosePiece),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
                     decoration: InputDecoration(
                       labelText: 'Doz *',
                       border: const OutlineInputBorder(),
                       isDense: true,
-                      helperText: item.medicine?.prescriptionDoseText(context, item.dosePiece),
+                      suffixText: item.medicine?.prescriptionUnitLocalized(context),
                     ),
                     onChanged: (v) => _update(d, (i) => i.copyWith(dosePiece: double.tryParse(v.replaceAll(',', '.')) ?? 0)),
                   ),

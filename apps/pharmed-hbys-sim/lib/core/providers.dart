@@ -99,7 +99,10 @@ final medicineRepositoryProvider = Provider<IMedicineRepository>((ref) {
 
 /// Simülatör tarafı yatış/reçete (demo uçlar).
 final demoClinicalRepositoryProvider = Provider<DemoClinicalRepository>((ref) {
-  return DemoClinicalRepository(DemoClinicalRemoteDataSource(apiManager: ref.read(apiManagerProvider)));
+  return DemoClinicalRepository(
+    DemoClinicalRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
+    ref.read(medicineRepositoryProvider),
+  );
 });
 
 /// Servis/doktor adları (oturum boyunca önbellekte).
