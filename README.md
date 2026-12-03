@@ -29,6 +29,7 @@ Hastane ilaç kabini yönetim sistemi. Kabinlerin yanındaki dokunmatik kiosk uy
 | `apps/pharmed-client` | Kiosk uygulaması: ilaç alım, iade, dolum, sayım, boşaltma, imha; kabin donanımı (RS485, RFID), parmak izi, fiş yazıcı, kamera kaydı | Flutter, Riverpod | Kabin yanındaki Windows kiosk |
 | `apps/pharmed-manager` | Yönetim paneli: ilaç/kullanıcı/rol/istasyon tanımları, reçete onayı, raporlar | Flutter, Provider/ChangeNotifier | Windows masaüstü |
 | `apps/pharmed-hw-test` | Saha teknisyenleri için donanım test uygulaması (istasyondan bağımsız): hat taraması (yönetim kartları a–p), kart taraması (tip/tanım eşleşmesi, kübik göz yoklama), master çekmece/kübik/serum testi, mobil kabin çekmece testi, serum kabini kapak keşfi, RFID okuyucu testi (TCP / RS232), ham komut konsolu, test raporu. Ayrıntı: [`apps/pharmed-hw-test/README.md`](apps/pharmed-hw-test/README.md) | Flutter, Riverpod | Kabin bilgisayarı (Windows) |
+| `apps/pharmed-hbys-sim` | HBYS simülatörü (test aracı, sahaya gitmez): PharMed hesabıyla giriş, HBYS hasta listesi (`GET /Patient`) ve detayı, yeni hasta (`POST /Patient`, örnek veri doldurma), seçilen hastayı PharMed'e gönderme = yatış açma (`POST /Patient/hospitalization`: servis, oda, yatak, doktor). Yeni backend ucu kullanmaz. Ayrıntı: [`apps/pharmed-hbys-sim/README.md`](apps/pharmed-hbys-sim/README.md) | Flutter, Riverpod (DI) + ChangeNotifier | Windows / macOS masaüstü |
 | `apps/pharmed-log-panel` | Kiosk ve sunucu loglarını izleme paneli: sorun grupları, log gezgini, istek izi, teşhis kartı, sunucu hataları | Vite, React, TypeScript | Tarayıcı (statik dosyalar) |
 | `apps/pharmed-widgetbook` | `pharmed_ui` bileşen kataloğu | Flutter, Widgetbook | Tarayıcı / Windows |
 | `packages/pharmed_core` | Domain: entity'ler, use case'ler, `Result<T>`, `AppException` | Dart | client + manager |
@@ -77,6 +78,8 @@ Melos betikleri (kökte):
 | `dart run melos run run:manager:dev` | Manager'ı dev flavor ile macOS'ta çalıştırır |
 | `dart run melos run run:hw-test:dev` | Donanım test uygulamasını dev ortamıyla Windows'ta çalıştırır |
 | `dart run melos run run:hw-test:mac` | Donanım test uygulamasını macOS'ta açar — yalnız arayüz kontrolü (seri port/kabin yok) |
+| `dart run melos run run:hbys-sim:dev` | HBYS simülatörünü dev ortamıyla Windows'ta çalıştırır |
+| `dart run melos run run:hbys-sim:mac` | HBYS simülatörünü macOS'ta çalıştırır |
 
 Widgetbook kataloğu workspace dışındadır (kendi `pubspec.lock`'u var); kurulumu için `apps/pharmed-widgetbook/README.md`.
 
@@ -178,7 +181,7 @@ Dikkat edilecekler:
 
 ## Kuruma özel sunucu ile build
 
-Uygulamalar birden çok kurumda kullanılır ve her kurumun kendi sunucusu vardır. Sunucu adresi derleme zamanında `--dart-define=API_BASE_URL=<sunucu>` ile verilir; **verilmezse agena sunucusu** (`https://agena.novusyazilim.com/api`) kullanılır. Ayar client, manager ve hw-test için aynıdır; `mock` flavor'da servise çıkılmadığı için etkisizdir.
+Uygulamalar birden çok kurumda kullanılır ve her kurumun kendi sunucusu vardır. Sunucu adresi derleme zamanında `--dart-define=API_BASE_URL=<sunucu>` ile verilir; **verilmezse agena sunucusu** (`https://agena.novusyazilim.com/api`) kullanılır. Ayar client, manager, hw-test ve hbys-sim için aynıdır; `mock` flavor'da servise çıkılmadığı için etkisizdir.
 
 - Değer sunucu köküdür: şema + IP/alan adı + port, örneğin `https://10.0.0.5:8443`. Uygulama sonuna `/api` ekler (`https://10.0.0.5:8443/api`). Swagger adresi (`/swagger/index.html`) verilmez.
 - `/api` ile birlikte verilirse tekrar eklenmez; sondaki `/` atılır.
@@ -199,6 +202,10 @@ flutter build windows --release -t lib/main_prod.dart --dart-define=API_BASE_URL
 # pharmed-hw-test (donanım test uygulaması)
 cd apps/pharmed-hw-test
 flutter build windows --release -t lib/main_prod.dart --dart-define=API_BASE_URL=https://localhost:8443 --dart-define=APP_VERSION=v0.4.1
+
+# pharmed-hbys-sim (HBYS simülatörü, test aracı)
+cd apps/pharmed-hbys-sim
+flutter build windows --release -t lib/main_prod.dart --dart-define=API_BASE_URL=https://localhost:8443 --dart-define=APP_VERSION=v0.4.1
 ```
 
 Çıktı her uygulamada `build/windows/x64/runner/Release/` — klasörün tamamı dağıtılır. Agena'ya giden normal build için aynı komutlardan `API_BASE_URL`'yi çıkarmak yeterlidir.
@@ -207,7 +214,7 @@ flutter build windows --release -t lib/main_prod.dart --dart-define=API_BASE_URL
 
 Hepsi derleme zamanında verilir: `flutter run|build … --dart-define=AD=değer`. Verilmeyen ayar varsayılan değerini alır.
 
-**Sunucu (client, manager, hw-test)**
+**Sunucu (client, manager, hw-test, hbys-sim)**
 
 | Ayar | Varsayılan | Ne yapar |
 | --- | --- | --- |
@@ -248,22 +255,22 @@ client, manager ve/veya donanım test uygulaması için Windows build'i alır ve
 
 | Tetikleyici | Ne derlenir | Çıktı nereye gider |
 | --- | --- | --- |
-| Elle: Actions → "Windows Build" → Run workflow | Seçilen dal, uygulama (`client` / `manager` / `hw-test` / `both` = client + manager / `all` = üçü), flavor (`dev` / `prod` / `mock`) ve client için cihaz (`both` / `pc` / `kabin`) | Çalıştırma sayfasının altındaki **Artifacts** (14 gün saklanır) |
-| Release yayınlanınca (`release: published`) | Release etiketinin kodu, **dev** flavor: client `pc` + client `kabin` + manager + hw-test | Artifacts + release'e zip olarak eklenir |
+| Elle: Actions → "Windows Build" → Run workflow | Seçilen dal, uygulama (`client` / `manager` / `hw-test` / `hbys-sim` / `both` = client + manager / `all` = client + manager + hw-test), flavor (`dev` / `prod` / `mock`) ve client için cihaz (`both` / `pc` / `kabin`) | Çalıştırma sayfasının altındaki **Artifacts** (14 gün saklanır) |
+| Release yayınlanınca (`release: published`) | Release etiketinin kodu, **dev** flavor: client `pc` + client `kabin` + manager + hw-test (HBYS simülatörü release'e girmez, yalnızca elle seçilir) | Artifacts + release'e zip olarak eklenir |
 
 Aynı dal ve uygulama için yeni bir çalıştırma başlarsa eskisi iptal edilir.
 
 **Adımlar**
 
-1. `plan` (Ubuntu): release'te önce etiket biçimini ve pubspec sürümüyle uyumunu denetler (`tool/release/check_version.py`), sonra açık `safety` etiketli issue'lara bakar; release'te varsa iş akışı burada düşer, elle çalıştırmada yalnızca uyarı verir (bkz. [Geliştirme akışı](#geliştirme-akışı)). Sonra seçime göre derlenecek paket listesini üretir (client `pc` / `kabin`, manager, hw-test).
+1. `plan` (Ubuntu): release'te önce etiket biçimini ve pubspec sürümüyle uyumunu denetler (`tool/release/check_version.py`), sonra açık `safety` etiketli issue'lara bakar; release'te varsa iş akışı burada düşer, elle çalıştırmada yalnızca uyarı verir (bkz. [Geliştirme akışı](#geliştirme-akışı)). Sonra seçime göre derlenecek paket listesini üretir (client `pc` / `kabin`, manager, hw-test, hbys-sim).
 2. `build` (Windows, paket başına paralel):
     1. Flutter 3.38.6 kurulur (cache'li).
     2. Kökte `flutter pub get`, ardından `packages/pharmed_data`'da `build_runner`.
-    3. (hw-test hariç) media_kit'in ANGLE ve libmpv arşivleri, eklentinin kendi `CMakeLists.txt`'inden okunan adres ve MD5 ile önceden indirilip cache'lenir (geçici ağ hatalarında tekrar dener).
-    4. (manager hariç) ffmpeg arşivi cache'ten geri yüklenir; yoksa CMake indirir ve SHA-256 doğrular.
+    3. (hw-test ve hbys-sim hariç) media_kit'in ANGLE ve libmpv arşivleri, eklentinin kendi `CMakeLists.txt`'inden okunan adres ve MD5 ile önceden indirilip cache'lenir (geçici ağ hatalarında tekrar dener).
+    4. (manager ve hbys-sim hariç) ffmpeg arşivi cache'ten geri yüklenir; yoksa CMake indirir ve SHA-256 doğrular.
     5. `flutter build windows --release -t lib/main_<flavor>.dart --build-name=<pubspec sürümü> --build-number=<çalıştırma no> --dart-define=APP_VERSION=<sürüm>`; client'ta ayrıca `--dart-define=HARDWARE=mock|real`. Sürüm: release'te etiket (ör. `v0.4.1`), elle çalıştırmada `<dal>-<kısa commit>`.
     6. Paket klasöründe VC++ runtime DLL'leri (`vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`) var mı kontrol edilir; eksikse build kırılır.
-    7. (manager hariç) Pakette `ffmpeg/ffmpeg.exe` var mı ve çalışıyor mu kontrol edilir; yoksa build kırılır.
+    7. (manager ve hbys-sim hariç) Pakette `ffmpeg/ffmpeg.exe` var mı ve çalışıyor mu kontrol edilir; yoksa build kırılır.
     8. `build/windows/x64/runner/Release/` zip'lenir. Ad: `<uygulama>-<YYYYMMDD-HHMM>-<etiket ya da dal-commit>-<flavor>[-pc|-kabin]-windows.zip` (saat Türkiye saati).
     9. Zip artifact olarak, release'te ayrıca release'e yüklenir.
 
@@ -294,7 +301,7 @@ Dart kodu değişen PR'larda katman kuralı, yasak kalıp, format, analiz ve bir
 
 **Tetikleme**
 
-- **PR:** `packages/**`, `apps/pharmed-client/**`, `apps/pharmed-manager/**`, `apps/pharmed-hw-test/**`, kök `pubspec.yaml` / `pubspec.lock` / `analysis_options.yaml`, `tool/ci/**`, `tool/compliance/**`, `docs/soup.md` ya da iş akışı değişince.
+- **PR:** `packages/**`, `apps/pharmed-client/**`, `apps/pharmed-manager/**`, `apps/pharmed-hw-test/**`, `apps/pharmed-hbys-sim/**`, kök `pubspec.yaml` / `pubspec.lock` / `analysis_options.yaml`, `tool/ci/**`, `tool/compliance/**`, `docs/soup.md` ya da iş akışı değişince.
 - **Elle:** Actions → *Tests* → *Run workflow* → branch. Elle çalıştırmada PR'a özel adımlar (yasak kalıp, format) atlanır.
 
 **Adımlar** (Ubuntu, Flutter 3.38.6)
@@ -304,7 +311,7 @@ Dart kodu değişen PR'larda katman kuralı, yasak kalıp, format, analiz ve bir
 2. **Yasak kalıplar** (yalnızca PR, `tool/ci/check_forbidden_patterns.py <taban>`): PR'ın **eklediği** satırlarda `lib/` altında `print(`, her yerde `GEÇİCİ` ve `badCertificateCallback` işi düşürür. Mevcut kod etkilenmez.
 3. `flutter pub get` (workspace) ve `pharmed_data`'da `build_runner`.
 4. **Format** (yalnızca PR): değişen `.dart` dosyaları `dart format` ile denetlenir. Satır genişliği 120 (kök ve uygulama `analysis_options.yaml` → `formatter.page_width`). Repo henüz toptan formatlanmadığı için şimdilik yalnızca **uyarı** verir.
-5. `flutter analyze --no-fatal-infos --no-fatal-warnings`: `pharmed_utils`, `pharmed_core`, `pharmed_data`, `pharmed_ui`, `pharmed_hardware`, client, manager, hw-test. Yalnızca **hatalar** işi düşürür; derleme hatası Windows build'den önce burada görünür. Paketlerin lint kuralları kökteki `analysis_options.yaml`'dadır (`avoid_print`, `empty_catches`, `unawaited_futures` …).
+5. `flutter analyze --no-fatal-infos --no-fatal-warnings`: `pharmed_utils`, `pharmed_core`, `pharmed_data`, `pharmed_ui`, `pharmed_hardware`, client, manager, hw-test, hbys-sim. Yalnızca **hatalar** işi düşürür; derleme hatası Windows build'den önce burada görünür. Paketlerin lint kuralları kökteki `analysis_options.yaml`'dadır (`avoid_print`, `empty_catches`, `unawaited_futures` …).
 6. `apps/pharmed-client`'ta `flutter test` (cihaz gerektirmeyen testler: sahte kamera, okuyucu, yazıcı). Şablondan kalan `test/widget_test.dart` ve `main`'i olmayan (yorum satırına alınmış) test dosyaları atlanır.
 7. `packages/pharmed_hardware`'de `flutter test` (seri port komut kuyruğu ve yanıt eşleştirme gibi cihazsız testler).
 8. **İzlenebilirlik raporu** (`tool/compliance/trace_report.py`): kod ve testlerdeki `SWREQ-*` / `HAZ-*` etiketlerinden gereksinim → kod → test eşlemesi (`trace.md`, `trace.csv`). Özeti iş sayfasında, tamamı **swreq-trace** artefaktında (90 gün). Bir testin hangi gereksinimi doğruladığı test dosyasının başına `// [SWREQ-…]` yazılarak belirtilir. Yerelde: `python3 tool/compliance/trace_report.py`.

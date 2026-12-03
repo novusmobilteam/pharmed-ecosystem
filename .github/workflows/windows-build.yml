@@ -6,6 +6,7 @@
 #   pharmed-client  …-dev-kabin  → kabinde test: gerçek API, gerçek cihazlar (HARDWARE=real)
 #   pharmed-manager …-dev
 #   pharmed-hw-test …-dev        → saha teknisyenleri için donanım test uygulaması
+# HBYS simülatörü (hbys-sim) yalnızca elle seçilince derlenir; release'e girmez.
 
 name: Windows Build
 
@@ -15,7 +16,7 @@ on:
       app:
         description: Hangi uygulama?
         type: choice
-        options: [client, manager, hw-test, both, all]
+        options: [client, manager, hw-test, hbys-sim, both, all]
         default: client
       flavor:
         description: Flavor (lib/main_<flavor>.dart) — hangi backend
@@ -91,6 +92,10 @@ jobs:
           if [ "$app" = "hw-test" ] || [ "$app" = "all" ]; then
             rows+=('{"app":"pharmed-hw-test","hardware":"","variant":""}')
           fi
+          # HBYS simülatörü sahaya gitmez: yalnızca elle seçilince (all'a dahil değil).
+          if [ "$app" = "hbys-sim" ]; then
+            rows+=('{"app":"pharmed-hbys-sim","hardware":"","variant":""}')
+          fi
           json="[$(IFS=,; echo "${rows[*]}")]"
           echo "include=$json" >> "$GITHUB_OUTPUT"
           echo "Matris: $json"
@@ -140,7 +145,7 @@ jobs:
       # actions/cache yalnızca job BAŞARILI biterse kaydeder → bozuk arşiv cache'e giremez.
       # Key pubspec.lock'a bağlı → eklenti sürümü değişince cache otomatik yenilenir.
       - name: Cache media_kit native arşivleri
-        if: matrix.app != 'pharmed-hw-test'
+        if: matrix.app != 'pharmed-hw-test' && matrix.app != 'pharmed-hbys-sim'
         uses: actions/cache@v4
         with:
           path: apps/${{ matrix.app }}/build/windows/x64/*.7z
@@ -151,7 +156,7 @@ jobs:
       # eklenti sürümünün kendi CMakeLists.txt'inden okunur → sürüm değişince
       # bu adımı güncellemek gerekmez. curl retry + net hata mesajı (HTTP kodu) verir.
       - name: media_kit arşivlerini önceden indir
-        if: matrix.app != 'pharmed-hw-test'
+        if: matrix.app != 'pharmed-hw-test' && matrix.app != 'pharmed-hbys-sim'
         shell: pwsh
         env:
           APP: ${{ matrix.app }}
@@ -203,7 +208,7 @@ jobs:
       # (packages/pharmed_hardware/third_party/ffmpeg/ffmpeg.cmake). Cache'lenir;
       # key, sürümü tutan ffmpeg.cmake'e bağlı.
       - name: Cache ffmpeg arşivi
-        if: matrix.app != 'pharmed-manager'
+        if: matrix.app != 'pharmed-manager' && matrix.app != 'pharmed-hbys-sim'
         uses: actions/cache@v4
         with:
           path: apps/${{ matrix.app }}/build/windows/x64/ffmpeg-*.zip
@@ -242,7 +247,7 @@ jobs:
 
       # Kamera kaydı / kamera testi ffmpeg olmadan çalışmaz (client, hw-test).
       - name: ffmpeg kontrolü
-        if: matrix.app != 'pharmed-manager'
+        if: matrix.app != 'pharmed-manager' && matrix.app != 'pharmed-hbys-sim'
         shell: pwsh
         run: |
           $exe = "apps/${{ matrix.app }}/build/windows/x64/runner/Release/ffmpeg/ffmpeg.exe"

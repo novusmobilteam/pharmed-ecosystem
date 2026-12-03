@@ -2,7 +2,7 @@
 # PR'larda otomatik, elle de tetiklenebilir (#342).
 #
 # PR: Dart kodu (packages/**, apps/pharmed-client/**, apps/pharmed-manager/**,
-#     apps/pharmed-hw-test/**) ya da tool/ci/** değişince çalışır.
+#     apps/pharmed-hw-test/**, apps/pharmed-hbys-sim/**) ya da tool/ci/** değişince çalışır.
 # Elle: Actions → "Tests" → Run workflow → branch seç.
 #
 # katman:  tool/ci/check_layer_deps.py — yeni katman ihlali işi düşürür (bilinenler allowlist'te).
@@ -27,6 +27,7 @@ on:
       - apps/pharmed-client/**
       - apps/pharmed-manager/**
       - apps/pharmed-hw-test/**
+      - apps/pharmed-hbys-sim/**
       - pubspec.yaml
       - analysis_options.yaml
       - tool/ci/**
@@ -91,7 +92,7 @@ jobs:
 
       - name: Analiz (yalnızca hatalar düşürür)
         run: |
-          for dir in packages/pharmed_utils packages/pharmed_core packages/pharmed_data packages/pharmed_ui packages/pharmed_hardware apps/pharmed-client apps/pharmed-manager apps/pharmed-hw-test; do
+          for dir in packages/pharmed_utils packages/pharmed_core packages/pharmed_data packages/pharmed_ui packages/pharmed_hardware apps/pharmed-client apps/pharmed-manager apps/pharmed-hw-test apps/pharmed-hbys-sim; do
             echo "::group::flutter analyze $dir"
             (cd "$dir" && flutter analyze --no-fatal-infos --no-fatal-warnings) || failed="$failed $dir"
             echo "::endgroup::"
