@@ -561,6 +561,8 @@
   "session_locked_prefix": "Votre session ",
   "session_locked_reason": "a expiré",
   "session_locked_suffix": " et a été fermée. Veuillez vous connecter pour continuer.",
+  "session_expired_title": "Session expirée",
+  "session_expired_message": "Votre session a expiré. Ce compte s’est peut-être connecté depuis un autre emplacement ou la session a expiré. Veuillez vous reconnecter pour continuer.",
   "movement_noHistory": "Aucun historique de mouvement trouvé.",
   "movement_performedBy": "Effectué par",
   "common_search_noPatientResults": "Aucun patient ne correspond à votre recherche.",

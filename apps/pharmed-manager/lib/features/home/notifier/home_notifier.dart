@@ -11,7 +11,12 @@ class HomeNotifier extends ChangeNotifier with ApiRequestMixin {
 
   HomeNotifier({required GetFilteredMenusUseCase getFilteredMenusUseCase, required AuthNotifier authNotifier})
     : _getFilteredMenusUseCase = getFilteredMenusUseCase,
-      _authNotifier = authNotifier;
+      _authNotifier = authNotifier {
+    _wasLoggedIn = _authNotifier.isLoggedIn;
+    _authNotifier.addListener(_onAuthChanged);
+  }
+
+  bool _wasLoggedIn = false;
 
   OperationKey fetchOp = OperationKey.fetch();
 
@@ -28,6 +33,11 @@ class HomeNotifier extends ChangeNotifier with ApiRequestMixin {
   int get activeTab => _activeTab;
 
   bool get isFetching => isLoading(fetchOp);
+
+  /// Bu oturumda menü isteği sonuçlandı mı (başarılı ya da hatalı). Login
+  /// sonrası ilk frame'de "yetkili menü yok" ekranının yanıp sönmemesi için.
+  bool _menusResolved = false;
+  bool get menusResolved => _menusResolved;
   bool get isEmpty => _menuTree.isEmpty;
 
   String? get statusMessage => message(fetchOp);
@@ -64,9 +74,18 @@ class HomeNotifier extends ChangeNotifier with ApiRequestMixin {
       fetchOp,
       operation: () => _getFilteredMenusUseCase.call(userId: _authNotifier.currentUser?.id),
       onData: (data) {
+        // İstek uçuştayken oturum kapandıysa eski kullanıcının menüleri yazılmasın.
+        if (!_authNotifier.isLoggedIn) return;
+        _menusResolved = true;
         _activeTab = 0;
+        // Yeni oturum her zaman dashboard'dan başlar.
+        _activeChildMenu = null;
         _menuTree = data.tree.sorted((a, b) => (b.orderNo ?? 0).compareTo(a.orderNo ?? 0)).toList();
         _flattenedMenus = data.flattened;
+        notifyListeners();
+      },
+      onFailed: (_) {
+        _menusResolved = true;
         notifyListeners();
       },
     );
@@ -89,5 +108,28 @@ class HomeNotifier extends ChangeNotifier with ApiRequestMixin {
     _activeTab = -1;
     _activeChildMenu = null;
     notifyListeners();
+  }
+
+  /// Oturum kapanınca (manuel çıkış, zaman aşımı, 401) navigasyon ve menüler
+  /// sıfırlanır: sonraki girişte son açık ekran değil dashboard açılır ve
+  /// önceki kullanıcının yetkili menüleri bir sonraki kullanıcıya taşınmaz.
+  void _onAuthChanged() {
+    final loggedIn = _authNotifier.isLoggedIn;
+    if (loggedIn == _wasLoggedIn) return;
+    _wasLoggedIn = loggedIn;
+    if (loggedIn) return;
+
+    _menuTree = [];
+    _flattenedMenus = [];
+    _menusResolved = false;
+    _activeTab = 0;
+    _activeChildMenu = null;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _authNotifier.removeListener(_onAuthChanged);
+    super.dispose();
   }
 }

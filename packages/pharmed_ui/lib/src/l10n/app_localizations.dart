@@ -2416,6 +2416,18 @@ abstract class AppLocalizations {
   /// **' and was closed. Please log in to continue.'**
   String get session_locked_suffix;
 
+  /// No description provided for @session_expired_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Session Expired'**
+  String get session_expired_title;
+
+  /// No description provided for @session_expired_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. This account may have signed in from another location, or the session may have timed out. Please sign in again to continue.'**
+  String get session_expired_message;
+
   /// No description provided for @movement_noHistory.
   ///
   /// In en, this message translates to:

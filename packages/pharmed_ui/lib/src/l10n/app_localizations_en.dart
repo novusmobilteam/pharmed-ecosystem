@@ -1289,6 +1289,13 @@ class AppLocalizationsEn extends AppLocalizations {
       ' and was closed. Please log in to continue.';
 
   @override
+  String get session_expired_title => 'Session Expired';
+
+  @override
+  String get session_expired_message =>
+      'Your session has expired. This account may have signed in from another location, or the session may have timed out. Please sign in again to continue.';
+
+  @override
   String get movement_noHistory => 'No movement history found.';
 
   @override
