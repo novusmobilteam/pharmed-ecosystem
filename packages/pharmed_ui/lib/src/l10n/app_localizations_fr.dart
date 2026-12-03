@@ -9497,6 +9497,26 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune imprimante Windows installée.';
 
   @override
+  String get printer_settings_connectionUsb => 'USB';
+
+  @override
+  String get printer_settings_usbPrinterLabel => 'Imprimante USB';
+
+  @override
+  String printer_settings_usbDeviceLabel(String deviceId) {
+    return 'Imprimante de reçus (USB · $deviceId)';
+  }
+
+  @override
+  String get printer_settings_noUsbPrintersWarning => 'Aucune imprimante USB trouvée. Vérifiez que l\'imprimante est allumée et que son câble USB est branché, puis actualisez la liste.';
+
+  @override
+  String get printer_settings_showAdvancedButton => 'Paramètres de connexion avancés';
+
+  @override
+  String get printer_settings_hideAdvancedButton => 'Masquer les paramètres avancés';
+
+  @override
   String get printer_settings_refreshTooltip => 'Actualiser la liste';
 
   @override
@@ -9538,7 +9558,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get printer_error_connectionFailed =>
-      'Impossible de se connecter à l\'imprimante. Vérifiez le câble et le port sélectionné.';
+      'Impossible de se connecter à l\'imprimante. Vérifiez qu\'elle est allumée, que son câble est branché et la sélection dans Paramètres › Imprimante.';
 
   @override
   String get printer_error_writeFailed =>

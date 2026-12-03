@@ -16144,6 +16144,42 @@ abstract class AppLocalizations {
   /// **'No installed Windows printer found.'**
   String get printer_settings_noPrintersWarning;
 
+  /// No description provided for @printer_settings_connectionUsb.
+  ///
+  /// In en, this message translates to:
+  /// **'USB'**
+  String get printer_settings_connectionUsb;
+
+  /// No description provided for @printer_settings_usbPrinterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'USB printer'**
+  String get printer_settings_usbPrinterLabel;
+
+  /// No description provided for @printer_settings_usbDeviceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt printer (USB · {deviceId})'**
+  String printer_settings_usbDeviceLabel(String deviceId);
+
+  /// No description provided for @printer_settings_noUsbPrintersWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'No USB printer found. Check that the printer is on and its USB cable is plugged in, then refresh the list.'**
+  String get printer_settings_noUsbPrintersWarning;
+
+  /// No description provided for @printer_settings_showAdvancedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced connection settings'**
+  String get printer_settings_showAdvancedButton;
+
+  /// No description provided for @printer_settings_hideAdvancedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide advanced settings'**
+  String get printer_settings_hideAdvancedButton;
+
   /// No description provided for @printer_settings_refreshTooltip.
   ///
   /// In en, this message translates to:
@@ -16213,7 +16249,7 @@ abstract class AppLocalizations {
   /// No description provided for @printer_error_connectionFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not connect to the printer. Check the cable and the selected port.'**
+  /// **'Could not connect to the printer. Check that the printer is on, its cable is plugged in, and the selection in Settings › Printer.'**
   String get printer_error_connectionFailed;
 
   /// No description provided for @printer_error_writeFailed.

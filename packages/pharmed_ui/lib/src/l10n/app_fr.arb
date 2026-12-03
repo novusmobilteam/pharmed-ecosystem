@@ -5614,6 +5614,24 @@
   "@printer_settings_noPortsWarning": {},
   "printer_settings_noPrintersWarning": "Aucune imprimante Windows installée.",
   "@printer_settings_noPrintersWarning": {},
+  "printer_settings_connectionUsb": "USB",
+  "@printer_settings_connectionUsb": {},
+  "printer_settings_usbPrinterLabel": "Imprimante USB",
+  "@printer_settings_usbPrinterLabel": {},
+  "printer_settings_usbDeviceLabel": "Imprimante de reçus (USB · {deviceId})",
+  "@printer_settings_usbDeviceLabel": {
+    "placeholders": {
+      "deviceId": {
+        "type": "String"
+      }
+    }
+  },
+  "printer_settings_noUsbPrintersWarning": "Aucune imprimante USB trouvée. Vérifiez que l'imprimante est allumée et que son câble USB est branché, puis actualisez la liste.",
+  "@printer_settings_noUsbPrintersWarning": {},
+  "printer_settings_showAdvancedButton": "Paramètres de connexion avancés",
+  "@printer_settings_showAdvancedButton": {},
+  "printer_settings_hideAdvancedButton": "Masquer les paramètres avancés",
+  "@printer_settings_hideAdvancedButton": {},
   "printer_settings_refreshTooltip": "Actualiser la liste",
   "@printer_settings_refreshTooltip": {},
   "printer_settings_saveButton": "Enregistrer",
@@ -5642,7 +5660,7 @@
   },
   "printer_error_notConfigured": "Aucune imprimante n'est configurée. Choisissez la connexion dans Réglages › Imprimante.",
   "@printer_error_notConfigured": {},
-  "printer_error_connectionFailed": "Impossible de se connecter à l'imprimante. Vérifiez le câble et le port sélectionné.",
+  "printer_error_connectionFailed": "Impossible de se connecter à l'imprimante. Vérifiez qu'elle est allumée, que son câble est branché et la sélection dans Paramètres › Imprimante.",
   "@printer_error_connectionFailed": {},
   "printer_error_writeFailed": "Le reçu n'a pas pu être envoyé à l'imprimante.",
   "@printer_error_writeFailed": {},

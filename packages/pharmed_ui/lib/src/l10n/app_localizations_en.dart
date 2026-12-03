@@ -9295,6 +9295,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'No installed Windows printer found.';
 
   @override
+  String get printer_settings_connectionUsb => 'USB';
+
+  @override
+  String get printer_settings_usbPrinterLabel => 'USB printer';
+
+  @override
+  String printer_settings_usbDeviceLabel(String deviceId) {
+    return 'Receipt printer (USB · $deviceId)';
+  }
+
+  @override
+  String get printer_settings_noUsbPrintersWarning => 'No USB printer found. Check that the printer is on and its USB cable is plugged in, then refresh the list.';
+
+  @override
+  String get printer_settings_showAdvancedButton => 'Advanced connection settings';
+
+  @override
+  String get printer_settings_hideAdvancedButton => 'Hide advanced settings';
+
+  @override
   String get printer_settings_refreshTooltip => 'Refresh list';
 
   @override
@@ -9335,7 +9355,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printer_error_connectionFailed =>
-      'Could not connect to the printer. Check the cable and the selected port.';
+      'Could not connect to the printer. Check that the printer is on, its cable is plugged in, and the selection in Settings › Printer.';
 
   @override
   String get printer_error_writeFailed =>

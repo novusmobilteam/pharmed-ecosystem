@@ -26,6 +26,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import 'esc_pos_encoder.dart';
 import 'printer_transport.dart';
 import 'receipt_rasterizer.dart';
+import 'usb_printer_transport.dart';
 
 typedef PrinterConfigLoader = Future<PrinterConfig?> Function();
 typedef PrinterTransportFactory = IPrinterTransport Function(PrinterConfig config);
@@ -67,6 +68,7 @@ class EscPosReceiptPrinter implements IReceiptPrinter {
   static IPrinterTransport defaultTransport(PrinterConfig config) => switch (config.connectionType) {
     PrinterConnectionType.serial => SerialPrinterTransport(portName: config.target, baudRate: config.baudRate),
     PrinterConnectionType.windowsSpooler => WindowsSpoolerPrinterTransport(printerName: config.target),
+    PrinterConnectionType.usb => UsbPrinterTransport(target: config.target),
   };
 
   @override
@@ -138,13 +140,27 @@ class EscPosReceiptPrinter implements IReceiptPrinter {
     }
   }
 
-  /// Gönderim üst sınırı: seri hatta veri boyutu ve baud'a göre (beklenen sürenin
-  /// 2 katı + 30 sn), kuyrukta sabit 60 sn. Uzun envanter listesi 9600 baud'da
-  /// dakikalar sürebileceğinden sabit bir süre kullanılmaz.
+  /// Gönderim üst sınırı (beklenen sürenin 2 katı + 30 sn):
+  ///   - seri hatta veri boyutu ve baud'a göre,
+  ///   - USB'de baskı süresine göre: doğrudan gönderimde yazma, yazıcı kâğıdı
+  ///     ilerlettikçe ilerler. Fiş uzunluğu raster bayt sayısından kestirilir
+  ///     (384 nokta = 48 bayt/satır, 8 satır ≈ 1 mm) ve temkinli 30 mm/sn alınır,
+  ///   - kuyrukta sabit 60 sn (iş biriktiriciye bırakılınca döner).
+  /// Uzun envanter listesi dakikalar sürebileceğinden seri ve USB'de sabit süre
+  /// kullanılmaz.
   static Duration sendTimeout(PrinterConfig config, int byteCount) {
-    if (config.connectionType != PrinterConnectionType.serial) return const Duration(seconds: 60);
-    final expectedMs = byteCount * 10 * 1000 ~/ config.baudRate;
-    return Duration(milliseconds: expectedMs * 2 + 30000);
+    switch (config.connectionType) {
+      case PrinterConnectionType.windowsSpooler:
+        return const Duration(seconds: 60);
+      case PrinterConnectionType.serial:
+        final expectedMs = byteCount * 10 * 1000 ~/ config.baudRate;
+        return Duration(milliseconds: expectedMs * 2 + 30000);
+      case PrinterConnectionType.usb:
+        const bytesPerMm = 48 * 8;
+        const mmPerSecond = 30;
+        final expectedMs = byteCount * 1000 ~/ (bytesPerMm * mmPerSecond);
+        return Duration(milliseconds: expectedMs * 2 + 30000);
+    }
   }
 
   /// Fişi yazıcıya gidecek ESC/POS baytlarına çevirir.

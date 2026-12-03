@@ -79,7 +79,7 @@ class _PrinterCard extends ConsumerStatefulWidget {
 class _PrinterCardState extends ConsumerState<_PrinterCard> {
   static const _bauds = [9600, 19200, 38400, 57600, 115200];
 
-  PrinterConnectionType _type = PrinterConnectionType.serial;
+  PrinterConnectionType _type = PrinterConnectionType.usb;
   String? _target;
   int _baud = PrinterConfig.defaultBaudRate;
   List<String> _targets = const [];
@@ -106,9 +106,11 @@ class _PrinterCardState extends ConsumerState<_PrinterCard> {
   }
 
   void _loadTargets() {
-    final targets = _type == PrinterConnectionType.serial
-        ? SerialPrinterTransport.availablePorts()
-        : WindowsSpoolerPrinterTransport.installedPrinters();
+    final targets = switch (_type) {
+      PrinterConnectionType.serial => SerialPrinterTransport.availablePorts(),
+      PrinterConnectionType.windowsSpooler => WindowsSpoolerPrinterTransport.installedPrinters(),
+      PrinterConnectionType.usb => {for (final d in UsbPrinterTransport.discover()) d.key}.toList(),
+    };
     _targets = targets;
     if (_target != null && !targets.contains(_target)) _target = null;
     _target ??= targets.isNotEmpty ? targets.first : null;
@@ -136,9 +138,11 @@ class _PrinterCardState extends ConsumerState<_PrinterCard> {
     final result = await printer.printReceipt(buildTestReceipt(config));
     await printer.close();
     final error = result.when(ok: (_) => null, error: (e) => e.message);
-    final where = config.connectionType == PrinterConnectionType.serial
-        ? '${config.target} · ${config.baudRate}'
-        : config.target;
+    final where = switch (config.connectionType) {
+      PrinterConnectionType.serial => '${config.target} · ${config.baudRate}',
+      PrinterConnectionType.windowsSpooler => config.target,
+      PrinterConnectionType.usb => 'USB · ${UsbPrinterDevice.describe(config.target)}',
+    };
     ref
         .read(testReportProvider)
         .add('Fiş yazıcı deneme fişi ($where)', error == null ? StepResult.info : StepResult.fail, detail: error);
@@ -183,6 +187,7 @@ class _PrinterCardState extends ConsumerState<_PrinterCard> {
               SegmentedButton<PrinterConnectionType>(
                 showSelectedIcon: false,
                 segments: const [
+                  ButtonSegment(value: PrinterConnectionType.usb, label: Text('USB')),
                   ButtonSegment(value: PrinterConnectionType.serial, label: Text('Seri port')),
                   ButtonSegment(value: PrinterConnectionType.windowsSpooler, label: Text('Windows yazıcısı')),
                 ],
@@ -198,7 +203,13 @@ class _PrinterCardState extends ConsumerState<_PrinterCard> {
               DropdownButton<String>(
                 value: _target,
                 hint: Text(_type == PrinterConnectionType.serial ? 'Port yok' : 'Yazıcı yok'),
-                items: [for (final t in _targets) DropdownMenuItem(value: t, child: Text(t))],
+                items: [
+                  for (final t in _targets)
+                    DropdownMenuItem(
+                      value: t,
+                      child: Text(_type == PrinterConnectionType.usb ? 'USB · ${UsbPrinterDevice.describe(t)}' : t),
+                    ),
+                ],
                 onChanged: _busy ? null : (v) => setState(() => _target = v),
               ),
               if (_type == PrinterConnectionType.serial)

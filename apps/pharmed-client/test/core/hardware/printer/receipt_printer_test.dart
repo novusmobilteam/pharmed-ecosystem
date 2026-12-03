@@ -1,4 +1,4 @@
-// [SWTEST-PRN-001..008] Termal yazıcı katmanı — cihaz gerektirmeyen testler.
+// [SWTEST-PRN-001..010] Termal yazıcı katmanı — cihaz gerektirmeyen testler.
 
 import 'dart:typed_data';
 
@@ -232,6 +232,61 @@ void main() {
     test('Windows kuyruğunda sabit 60 sn', () {
       const spooler = PrinterConfig(connectionType: PrinterConnectionType.windowsSpooler, target: 'POS-58');
       expect(EscPosReceiptPrinter.sendTimeout(spooler, 1 << 20), const Duration(seconds: 60));
+    });
+  });
+
+  group('USB yazıcı [SWTEST-PRN-009]', () {
+    const path = r'\\?\usb#vid_28e9&pid_0289#usb0001#{28d78fad-5a12-11d1-ae5b-0000f803a8c2}';
+
+    test('arayüz yolundan VID/PID ve kalıcı kimlik çıkarılır', () {
+      final device = UsbPrinterDevice.fromDevicePath(path);
+      expect(device.vendorId, 0x28E9);
+      expect(device.productId, 0x0289);
+      expect(device.key, 'VID_28E9&PID_0289');
+    });
+
+    test('kayıtlı kimlik büyük/küçük harften bağımsız eşleşir, yol da kabul edilir', () {
+      final device = UsbPrinterDevice.fromDevicePath(path);
+      expect(device.matches('vid_28e9&pid_0289'), isTrue);
+      expect(device.matches(path.toUpperCase()), isTrue);
+      expect(device.matches('VID_0403&PID_6001'), isFalse);
+    });
+
+    test('VID/PID okunamazsa kimlik yolun kendisidir', () {
+      const odd = r'\\?\root#printer#0000#{28d78fad-5a12-11d1-ae5b-0000f803a8c2}';
+      final device = UsbPrinterDevice.fromDevicePath(odd);
+      expect(device.vendorId, isNull);
+      expect(device.key, odd);
+      expect(device.matches(odd), isTrue);
+    });
+
+    test('ekran kimliği kısa gösterilir', () {
+      expect(UsbPrinterDevice.describe('VID_28E9&PID_0289'), '28E9:0289');
+      expect(UsbPrinterDevice.describe('POS-58'), 'POS-58');
+    });
+
+    test('USB ayarı USB transport ile gönderilir', () {
+      const usb = PrinterConfig(connectionType: PrinterConnectionType.usb, target: 'VID_28E9&PID_0289');
+      expect(EscPosReceiptPrinter.defaultTransport(usb), isA<UsbPrinterTransport>());
+    });
+
+    test('bağlı olmayan USB yazıcı connectionFailed döner, exception fırlatılmaz', () async {
+      const missing = PrinterConfig(connectionType: PrinterConnectionType.usb, target: 'VID_FFFF&PID_FFFF');
+      final printer = EscPosReceiptPrinter(loadConfig: () async => missing);
+      expect(_reasonOf(await printer.printReceipt(_sampleDoc)), PrinterFailureReason.connectionFailed);
+    });
+  });
+
+  group('USB gönderim zaman aşımı [SWTEST-PRN-010]', () {
+    const usb = PrinterConfig(connectionType: PrinterConnectionType.usb, target: 'VID_28E9&PID_0289');
+
+    test('kısa fişte ~30 sn taban', () {
+      expect(EscPosReceiptPrinter.sendTimeout(usb, 4000).inSeconds, inInclusiveRange(30, 31));
+    });
+
+    test('uzun listede baskı süresiyle ölçeklenir', () {
+      // 200 KB raster ≈ 520 mm → 30 mm/sn ile ~17 sn → 2×17 + 30 ≈ 64 sn
+      expect(EscPosReceiptPrinter.sendTimeout(usb, 200000).inSeconds, inInclusiveRange(62, 66));
     });
   });
 }
