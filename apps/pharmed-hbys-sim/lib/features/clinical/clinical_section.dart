@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 
-import '../../core/clinical_sources.dart';
 import '../../core/format.dart';
 import '../../core/providers.dart';
 import 'admission_dialog.dart';
 import 'clinical_notifier.dart';
 import 'prescription_form_dialog.dart';
+import 'prescription_items_dialog.dart';
 
 /// Seçili kaydın yatışları ve reçeteleri; yatış aç / reçete yaz ve PharMed'e
 /// aktarım (hepsi ya da tek tek). [onTransferred] aktarım sonrası çağrılır
@@ -95,7 +95,7 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
   Future<void> _showItems(Hospitalization h, Prescription p) async {
     await showDialog<void>(
       context: context,
-      builder: (_) => _PrescriptionItemsDialog(notifier: _n, hospitalization: h, prescription: p),
+      builder: (_) => PrescriptionItemsDialog(title: 'Reçete ${p.code ?? '-'}', load: () => _n.itemsOf(p)),
     );
   }
 
@@ -143,7 +143,7 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
             if (n.linksError != null) _ErrorText('PharMed kontrolü yapılamadı: ${n.linksError}'),
             const SizedBox(height: 12),
             if (!n.loading && n.tree.isEmpty)
-              _EmptyState(
+              EmptyState(
                 icon: Icons.local_hotel_outlined,
                 text: 'Bu kayıt için yatış yok.\nReçete yazmak için önce yatış açın.',
               ),
@@ -299,119 +299,8 @@ class _PharmedChip extends StatelessWidget {
   }
 }
 
-/// Reçetenin kalemleri (demo). Sunucudaki satırlar (saat başına / kopya başına)
-/// mantıksal kaleme gruplanır; doz reçete birimiyle gösterilir.
-class _PrescriptionItemsDialog extends StatelessWidget {
-  const _PrescriptionItemsDialog({required this.notifier, required this.hospitalization, required this.prescription});
-
-  final ClinicalNotifier notifier;
-  final Hospitalization hospitalization;
-  final Prescription prescription;
-
-  String _hhmm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
-  String _dose(BuildContext context, PrescriptionLine l) {
-    final m = l.sample.medicine;
-    final dose = l.totalDose;
-    if (m == null) return formatAmount(dose);
-    // Reçete birimi (adet / ml / mg ...); sayı tam ise ondalıksız.
-    return '${formatAmount(dose)} ${m.prescriptionUnitLocalized(context)}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AlertDialog(
-      title: Text('Reçete ${prescription.code ?? '-'}'),
-      content: SizedBox(
-        width: 680,
-        child: FutureBuilder<Result<List<PrescriptionItem>>>(
-          future: notifier.itemsOf(prescription),
-          builder: (context, snap) {
-            if (!snap.hasData) {
-              return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
-            }
-            return snap.data!.when(
-              error: (e) => Text('Kalemler alınamadı: ${e.message}', style: TextStyle(color: theme.colorScheme.error)),
-              ok: (rows) {
-                final lines = groupPrescriptionItems(rows);
-                if (lines.isEmpty) return const Text('Kalem yok.');
-                return ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 460),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: lines.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, i) {
-                      final l = lines[i];
-                      final it = l.sample;
-                      final flags = [
-                        if (it.requestType == RequestType.emergency) 'Acil',
-                        if (it.firstDoseEmergency ?? false) 'İlk doz acil',
-                        if (it.askDoctor ?? false) 'Doktora sor',
-                        if (it.inCaseOfNecessity ?? false) 'Gerektiğinde',
-                      ];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(it.medicine?.name ?? 'İlaç ${it.medicineId ?? '-'}', style: theme.textTheme.titleSmall),
-                                  const SizedBox(height: 6),
-                                  Wrap(
-                                    spacing: 6,
-                                    runSpacing: 6,
-                                    children: [
-                                      for (final t in l.times)
-                                        Chip(
-                                          avatar: const Icon(Icons.schedule, size: 14),
-                                          label: Text(_hhmm(t)),
-                                          visualDensity: VisualDensity.compact,
-                                        ),
-                                      if (l.times.isEmpty)
-                                        Text('Saat yok', style: TextStyle(color: theme.colorScheme.error, fontSize: 12)),
-                                      for (final f in flags)
-                                        Chip(label: Text(f), visualDensity: VisualDensity.compact),
-                                    ],
-                                  ),
-                                  if ((it.description ?? '').isNotEmpty)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 4),
-                                      child: Text(it.description!, style: theme.textTheme.bodySmall),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(_dose(context, l), style: theme.textTheme.titleSmall),
-                                Text('doz', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
-            );
-          },
-        ),
-      ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Kapat'))],
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.icon, required this.text});
+class EmptyState extends StatelessWidget {
+  const EmptyState({required this.icon, required this.text});
 
   final IconData icon;
   final String text;

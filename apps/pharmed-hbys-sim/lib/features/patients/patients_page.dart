@@ -5,6 +5,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 import '../../core/env.dart';
 import '../../core/providers.dart';
 import '../clinical/clinical_section.dart';
+import '../clinical/pharmed_clinical_view.dart';
 import 'create_patient_dialog.dart';
 import 'patient_browser.dart';
 import 'patient_detail_panel.dart';
@@ -250,7 +251,14 @@ class _PharmedTab extends ConsumerWidget {
     final n = ref.watch(pharmedPatientsNotifierProvider);
     return PatientBrowser(
       notifier: n,
-      detail: PatientDetailPanel(patient: n.selected, idLabel: 'PharMed Hasta Id'),
+      detailWidth: 520,
+      detail: PatientDetailPanel(
+        patient: n.selected,
+        idLabel: 'PharMed Hasta Id',
+        clinical: n.selected == null
+            ? null
+            : PharmedClinicalView(key: ValueKey('pharmed_clinical_${n.selected!.id}'), patient: n.selected!),
+      ),
     );
   }
 }

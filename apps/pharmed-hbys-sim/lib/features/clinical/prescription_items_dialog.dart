@@ -1,0 +1,122 @@
+import 'package:flutter/material.dart';
+import 'package:pharmed_core/pharmed_core.dart';
+
+import '../../core/clinical_sources.dart';
+
+/// Reçetenin kalemleri (demo ya da PharMed). Sunucudaki satırlar (saat başına /
+/// kopya başına) mantıksal kaleme gruplanır; doz reçete birimiyle gösterilir.
+class PrescriptionItemsDialog extends StatefulWidget {
+  const PrescriptionItemsDialog({super.key, required this.title, required this.load});
+
+  final String title;
+  final Future<Result<List<PrescriptionItem>>> Function() load;
+
+  @override
+  State<PrescriptionItemsDialog> createState() => _PrescriptionItemsDialogState();
+}
+
+class _PrescriptionItemsDialogState extends State<PrescriptionItemsDialog> {
+  late final Future<Result<List<PrescriptionItem>>> _future = widget.load();
+
+  String _hhmm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  String _dose(BuildContext context, PrescriptionLine l) {
+    final m = l.sample.medicine;
+    final dose = l.totalDose;
+    if (m == null) return formatAmount(dose);
+    // Reçete birimi (adet / ml / mg ...); sayı tam ise ondalıksız.
+    return '${formatAmount(dose)} ${m.prescriptionUnitLocalized(context)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
+      content: SizedBox(
+        width: 680,
+        child: FutureBuilder<Result<List<PrescriptionItem>>>(
+          future: _future,
+          builder: (context, snap) {
+            if (!snap.hasData) {
+              return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
+            }
+            return snap.data!.when(
+              error: (e) => Text('Kalemler alınamadı: ${e.message}', style: TextStyle(color: theme.colorScheme.error)),
+              ok: (rows) {
+                final lines = groupPrescriptionItems(rows);
+                if (lines.isEmpty) return const Text('Kalem yok.');
+                return ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 460),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: lines.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, i) {
+                      final l = lines[i];
+                      final it = l.sample;
+                      final flags = [
+                        if (it.requestType == RequestType.emergency) 'Acil',
+                        if (it.firstDoseEmergency ?? false) 'İlk doz acil',
+                        if (it.askDoctor ?? false) 'Doktora sor',
+                        if (it.inCaseOfNecessity ?? false) 'Gerektiğinde',
+                      ];
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(it.medicine?.name ?? 'İlaç ${it.medicineId ?? '-'}', style: theme.textTheme.titleSmall),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: [
+                                      for (final t in l.times)
+                                        Chip(
+                                          avatar: const Icon(Icons.schedule, size: 14),
+                                          label: Text(_hhmm(t)),
+                                          visualDensity: VisualDensity.compact,
+                                        ),
+                                      if (l.times.isEmpty)
+                                        Text('Saat yok', style: TextStyle(color: theme.colorScheme.error, fontSize: 12)),
+                                      for (final f in flags)
+                                        Chip(label: Text(f), visualDensity: VisualDensity.compact),
+                                    ],
+                                  ),
+                                  if ((it.description ?? '').isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 4),
+                                      child: Text(it.description!, style: theme.textTheme.bodySmall),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(_dose(context, l), style: theme.textTheme.titleSmall),
+                                Text('doz', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Kapat'))],
+    );
+  }
+}
+
