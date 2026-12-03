@@ -58,7 +58,7 @@ class PatientsNotifier extends ChangeNotifier {
   String? get pharmedCheckError => _pharmedCheckError;
 
   /// Seçili kayıt PharMed'de var mı? (yalnızca kontrol tamamlandıysa true/false)
-  bool? get inPharmed => _pharmedMatches == null ? null : _pharmedMatches!.isNotEmpty;
+  bool? get inPharmed => _pharmedMatches?.isNotEmpty;
 
   bool _disposed = false;
   bool _loaded = false;
