@@ -7,7 +7,7 @@ class TableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final columnDefs = _buildColumnDefs(context);
+    final columnDefs = _buildColumnDefs(context, isMobile: notifier.isMobileStation);
 
     return MedTable<StationStock>(
       data: notifier.items,
@@ -54,31 +54,36 @@ class TableView extends StatelessWidget {
 String _qty(num? value, StationStock item) =>
     item.medicine?.backendQuantityLabel(value) ?? (value ?? 0).formatFractional;
 
-List<TableColumnDef<StationStock>> _buildColumnDefs(BuildContext context) => [
+/// Mobil kabin servisi yalnızca mevcut miktarı döner — [isMobile] iken
+/// max/rezerve/kalan/dolum sütunları "0" göstermesin diye gizlenir.
+List<TableColumnDef<StationStock>> _buildColumnDefs(BuildContext context, {required bool isMobile}) => [
   TableColumnDef(title: context.l10n.stationStock_table_cabinNameColumn, displayValue: (item) => item.cabin?.name),
   TableColumnDef(title: context.l10n.stationStock_table_codeColumn, displayValue: StationStockListNotifier.codeOf),
   TableColumnDef(title: context.l10n.stationStock_table_barcodeColumn, displayValue: (item) => item.medicine?.barcode),
   TableColumnDef(title: context.l10n.medicine_fieldName, displayValue: (item) => item.medicine?.name),
-  TableColumnDef(
-    title: context.l10n.stationStock_table_maxQuantityColumn,
-    displayValue: (item) => _qty(item.maxQuantity, item),
-  ),
+  if (!isMobile)
+    TableColumnDef(
+      title: context.l10n.stationStock_table_maxQuantityColumn,
+      displayValue: (item) => _qty(item.maxQuantity, item),
+    ),
   TableColumnDef(
     title: context.l10n.stationStock_table_currentQuantityColumn,
     displayValue: (item) => _qty(item.currentQuantity, item),
   ),
-  TableColumnDef(
-    title: context.l10n.stationStock_table_reservedColumn,
-    displayValue: (item) => _qty(item.reservedQuantity, item),
-  ),
-  TableColumnDef(
-    title: context.l10n.stationStock_table_remainingColumn,
-    displayValue: (item) => _qty(item.remainingQuantity, item),
-    sortValue: (item) => item.remainingQuantity ?? 0,
-  ),
-  TableColumnDef(
-    title: context.l10n.stationStock_table_fillingColumn,
-    displayValue: (item) => _qty(item.fillingQuantity, item),
-    sortValue: (item) => item.fillingQuantity ?? 0,
-  ),
+  if (!isMobile) ...[
+    TableColumnDef(
+      title: context.l10n.stationStock_table_reservedColumn,
+      displayValue: (item) => _qty(item.reservedQuantity, item),
+    ),
+    TableColumnDef(
+      title: context.l10n.stationStock_table_remainingColumn,
+      displayValue: (item) => _qty(item.remainingQuantity, item),
+      sortValue: (item) => item.remainingQuantity ?? 0,
+    ),
+    TableColumnDef(
+      title: context.l10n.stationStock_table_fillingColumn,
+      displayValue: (item) => _qty(item.fillingQuantity, item),
+      sortValue: (item) => item.fillingQuantity ?? 0,
+    ),
+  ],
 ];

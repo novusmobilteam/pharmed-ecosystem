@@ -16,9 +16,11 @@ class StationStockListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) =>
-          StationStockListNotifier(getStationsUseCase: context.read(), getStationStockUseCase: context.read())
-            ..getStations(),
+      create: (context) => StationStockListNotifier(
+        getStationsUseCase: context.read(),
+        getStationStockUseCase: context.read(),
+        getCabinsByStationUseCase: context.read(),
+      )..getStations(),
       child: Consumer<StationStockListNotifier>(
         builder: (context, notifier, _) {
           return MedResponsiveLayout(

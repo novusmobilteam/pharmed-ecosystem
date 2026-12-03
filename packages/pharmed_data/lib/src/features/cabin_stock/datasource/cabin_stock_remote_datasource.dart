@@ -82,12 +82,28 @@ class CabinStockRemoteDataSource extends BaseRemoteDataSource {
     return res.when(ok: (data) => Result.ok(data ?? []), error: Result.error);
   }
 
+  /// Master kabinli istasyonun stok listesi.
   Future<Result<List<StationStockDTO>>> getStationStocks(int stationId) async {
     final res = await fetchRequest<List<StationStockDTO>>(
       path: '$_base/stock/$stationId',
       parser: BaseRemoteDataSource.listParser(StationStockDTO.fromJson),
       successLog: 'Station stocks fetched',
       emptyLog: 'No station stocks',
+    );
+
+    return res.when(ok: (data) => Result.ok(data ?? const <StationStockDTO>[]), error: Result.error);
+  }
+
+  /// Mobil kabinli istasyonun stok listesi.
+  ///
+  /// Yanıt aynı [StationStockDTO] şemasındadır; ancak yalnızca
+  /// `currentQuantity` gelir — max/rezerve/kalan/dolum alanları null kalır.
+  Future<Result<List<StationStockDTO>>> getMobileStationStocks(int stationId) async {
+    final res = await fetchRequest<List<StationStockDTO>>(
+      path: '$_base/mobileStock/$stationId',
+      parser: BaseRemoteDataSource.listParser(StationStockDTO.fromJson),
+      successLog: 'Mobile station stocks fetched',
+      emptyLog: 'No mobile station stocks',
     );
 
     return res.when(ok: (data) => Result.ok(data ?? const <StationStockDTO>[]), error: Result.error);

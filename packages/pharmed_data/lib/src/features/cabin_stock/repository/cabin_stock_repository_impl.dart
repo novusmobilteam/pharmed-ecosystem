@@ -83,6 +83,12 @@ class CabinStockRepositoryImpl implements ICabinStockRepository {
   }
 
   @override
+  Future<Result<List<StationStock>>> getMobileStationStocks(int stationId) async {
+    final result = await _dataSource.getMobileStationStocks(stationId);
+    return result.when(ok: (dtos) => Result.ok(_stationMapper.toEntityList(dtos)), error: (e) => Result.error(e));
+  }
+
+  @override
   Future<Result<void>> approveMissingStock(int prescriptionItemId) async {
     return await _dataSource.approveMissingStock(prescriptionItemId);
   }
