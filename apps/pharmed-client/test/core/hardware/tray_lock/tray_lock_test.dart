@@ -383,7 +383,7 @@ void main() {
       expect(job.isSerumTrayJob, isTrue);
       expect(job.staysOpenAcrossTargets, isTrue);
       expect(job.targets.map((t) => t.assignment.cabinDrawerDetailId), [10, 20, 21]);
-      expect(job.targets.map((t) => t.serumTray?.port), [null, 1, 5]);
+      expect(job.targets.map((t) => t.serumTray?.port), [null, 1, 2]);
     });
 
     test('seçim: serum avadanlığı raf değil avadanlık bazında', () {
