@@ -12023,6 +12023,54 @@ abstract class AppLocalizations {
   /// **'Assignments or stock were found in the replaced drawer. Unload the drawer and delete its assignments, then scan again.'**
   String get cabinDesign_replace_blockedSaveError;
 
+  /// No description provided for @cabinDesign_mobile_layoutSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Row / Cell Layout'**
+  String get cabinDesign_mobile_layoutSectionTitle;
+
+  /// No description provided for @cabinDesign_mobile_rowCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Row Count'**
+  String get cabinDesign_mobile_rowCountLabel;
+
+  /// No description provided for @cabinDesign_mobile_statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get cabinDesign_mobile_statusLabel;
+
+  /// No description provided for @cabinDesign_mobile_changedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'CHANGED'**
+  String get cabinDesign_mobile_changedBadge;
+
+  /// No description provided for @cabinDesign_mobile_resetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get cabinDesign_mobile_resetButton;
+
+  /// No description provided for @cabinDesign_mobile_layoutInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining cells keep their bed assignments. If a cell to be removed has a bed assignment, the layout cannot be saved; remove that assignment first.'**
+  String get cabinDesign_mobile_layoutInfo;
+
+  /// No description provided for @cabinDesign_mobile_invalidLayoutError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid drawer layout: each drawer must have 1–8 rows and each row 1–8 cells.'**
+  String get cabinDesign_mobile_invalidLayoutError;
+
+  /// No description provided for @cabinDesign_mobile_blockedSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Cells to be removed have bed assignments ({details}). Remove these assignments first, then save again.'**
+  String cabinDesign_mobile_blockedSaveError(String details);
+
   /// No description provided for @cabinDesign_serum_sectionTitle.
   ///
   /// In en, this message translates to:

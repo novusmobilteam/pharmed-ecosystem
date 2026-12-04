@@ -8110,6 +8110,44 @@
   "@cabinDesign_replace_blockedSaveError": {
     "description": "Save error when the replaced drawer has assignments or stock at save time"
   },
+  "cabinDesign_mobile_layoutSectionTitle": "Satır / Göz Düzeni",
+  "@cabinDesign_mobile_layoutSectionTitle": {
+    "description": "Section header for the mobile drawer's row/cell layout editor in the cabin design screen (#408)"
+  },
+  "cabinDesign_mobile_rowCountLabel": "Satır Sayısı",
+  "@cabinDesign_mobile_rowCountLabel": {
+    "description": "Info field label: number of rows in the selected mobile drawer"
+  },
+  "cabinDesign_mobile_statusLabel": "Durum",
+  "@cabinDesign_mobile_statusLabel": {
+    "description": "Info field label: open fault/maintenance status of the selected mobile drawer"
+  },
+  "cabinDesign_mobile_changedBadge": "DEĞİŞTİ",
+  "@cabinDesign_mobile_changedBadge": {
+    "description": "Badge on a mobile drawer whose layout has unsaved changes"
+  },
+  "cabinDesign_mobile_resetButton": "Geri Al",
+  "@cabinDesign_mobile_resetButton": {
+    "description": "Button that discards the selected mobile drawer's unsaved layout changes"
+  },
+  "cabinDesign_mobile_layoutInfo": "Kalan gözler mevcut yatak atamalarını korur. Kaldırılacak bir gözde yatak ataması varsa kayıt yapılmaz; önce o atamayı kaldırın.",
+  "@cabinDesign_mobile_layoutInfo": {
+    "description": "Info text under the mobile layout editor explaining how bed assignments are affected"
+  },
+  "cabinDesign_mobile_invalidLayoutError": "Geçersiz çekmece düzeni: her çekmecede 1–8 satır, her satırda 1–8 göz olmalı.",
+  "@cabinDesign_mobile_invalidLayoutError": {
+    "description": "Save error when a mobile drawer layout is outside the allowed row/cell limits"
+  },
+  "cabinDesign_mobile_blockedSaveError": "Kaldırılacak gözlerde yatak ataması var ({details}). Önce bu atamaları kaldırın, sonra tekrar kaydedin.",
+  "@cabinDesign_mobile_blockedSaveError": {
+    "description": "Save error when cells to be removed from a mobile drawer still have bed assignments",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "description": "Affected drawers and bed names, e.g. '2: Yatak 3, Yatak 4'"
+      }
+    }
+  },
   "cabinDesign_serum_sectionTitle": "İç Dizayn",
   "@cabinDesign_serum_sectionTitle": {
     "description": "Section header for the serum cabinet's manual internal layout panel"

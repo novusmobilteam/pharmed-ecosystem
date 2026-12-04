@@ -313,7 +313,7 @@ class CabinRepositoryImpl implements ICabinRepository {
   }
 
   @override
-  Future<Result<void>> updateMobileDrawerSlots(List<MobileDrawerRequestDTO> drawers) async {
+  Future<Result<void>> updateMobileDrawerSlots(List<MobileDrawerSlotDTO> drawers) async {
     final result = await _remote.updateMobileDrawerSlots(drawers);
     return result.when(
       ok: (_) async {

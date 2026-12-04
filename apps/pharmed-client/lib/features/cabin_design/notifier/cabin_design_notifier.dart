@@ -28,6 +28,8 @@ final cabinDesignNotifierProvider = ChangeNotifierProvider.autoDispose<CabinDesi
     getSerumLayout: ref.read(getSerumLayoutUseCaseProvider),
     saveSerumLayout: ref.read(saveSerumLayoutUseCaseProvider),
     updateCabin: ref.read(updateCabinUseCaseProvider),
+    getBedAssignments: ref.read(getBedAssignmentsUseCaseProvider),
+    updateMobileLayout: ref.read(updateMobileCabinLayoutUseCaseProvider),
     activeService: ref.read(activeServiceNotifierProvider),
     cameraDevices: ref.read(cameraDeviceRepositoryProvider),
   );
@@ -48,6 +50,8 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
     required GetSerumLayoutUseCase getSerumLayout,
     required SaveSerumLayoutUseCase saveSerumLayout,
     required UpdateCabinUseCase updateCabin,
+    required GetBedAssignmentsUseCase getBedAssignments,
+    required UpdateMobileCabinLayoutUseCase updateMobileLayout,
     required ActiveServiceNotifier activeService,
     required ICameraDeviceRepository cameraDevices,
   }) : _cameraDevices = cameraDevices,
@@ -64,6 +68,8 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
        _getSerumLayout = getSerumLayout,
        _saveSerumLayout = saveSerumLayout,
        _updateCabin = updateCabin,
+       _getBedAssignments = getBedAssignments,
+       _updateMobileLayout = updateMobileLayout,
        _activeService = activeService;
 
   final GetCurrentStationUseCase _getCurrentStation;
@@ -79,6 +85,8 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
   final GetSerumLayoutUseCase _getSerumLayout;
   final SaveSerumLayoutUseCase _saveSerumLayout;
   final UpdateCabinUseCase _updateCabin;
+  final GetBedAssignmentsUseCase _getBedAssignments;
+  final UpdateMobileCabinLayoutUseCase _updateMobileLayout;
   final ActiveServiceNotifier _activeService;
   final ICameraDeviceRepository _cameraDevices;
 
@@ -124,6 +132,14 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
 
   List<DrawerGroup> _groups = const [];
   List<DrawerGroup> get groups => _groups;
+
+  /// [#408] Mobil kabinin kayıtlı çekmeceleri. Mobil kabinde [groups] boştur;
+  /// görsel, seçim ve düzenleme bu listeden yapılır.
+  List<MobileDrawerSlot> _mobileSlots = const [];
+  List<MobileDrawerSlot> get mobileSlots => _mobileSlots;
+
+  /// Mobil çekmecelerin açık arıza/bakım durumu (slotId → durum).
+  Map<int, CabinWorkingStatus> _mobileWorkingStatus = const {};
 
   int? _selectedSlotId;
   int? get selectedSlotId => _selectedSlotId;
@@ -198,6 +214,78 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
 
   bool get isMaster => _cabin?.type == CabinType.master;
 
+  /// Mobil kabin: kart taraması yok, düzen kullanıcı tanımlı (#408).
+  bool get isMobile => _cabin?.type == CabinType.mobile;
+
+  // ── Mobil kabin düzeni (#408) ─────────────────────────────────────────────
+
+  MobileDrawerSlot? get selectedMobileSlot =>
+      isMobile ? _mobileSlots.firstWhereOrNull((s) => s.id == _selectedSlotId) : null;
+
+  /// Kayıtlı düzen (satır başına sütun sayısı, satır sırasıyla).
+  List<int> _mobileBaseline(MobileDrawerSlot slot) => [for (final u in slot.units) u.columnCount];
+
+  /// Ekranda gösterilecek düzen: bekleyen değişiklik > kayıtlı.
+  List<int> mobileRowColumnsFor(MobileDrawerSlot slot) =>
+      _pending.mobileRowColumns?[slot.id] ?? _mobileBaseline(slot);
+
+  bool isMobileSlotChanged(int slotId) => _pending.mobileRowColumns?.containsKey(slotId) ?? false;
+
+  CabinWorkingStatus? mobileWorkingStatusOf(int slotId) => _mobileWorkingStatus[slotId];
+
+  bool get canEditMobileLayout => isMobile && !isSaving && !isTogglingStatus;
+
+  /// Seçili çekmecenin yeni düzenini işler. Kayıtlı düzene eşitse o çekmecenin
+  /// bekleyen değişikliği kalkar. Sınır dışı değerler yok sayılır.
+  void setMobileRowColumns(int slotId, List<int> rows) {
+    if (!canEditMobileLayout) return;
+    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
+    if (slot == null || !UpdateMobileCabinLayoutUseCase.isValidLayout(rows)) return;
+
+    final next = Map<int, List<int>>.of(_pending.mobileRowColumns ?? const {});
+    if (const ListEquality<int>().equals(rows, _mobileBaseline(slot))) {
+      next.remove(slotId);
+    } else {
+      next[slotId] = List.unmodifiable(rows);
+    }
+    _pending = _pending.withMobileRowColumns(next);
+    _clearInlineErrors(notify: false);
+    notifyListeners();
+  }
+
+  void setMobileRowColumnCount(int slotId, int rowIndex, int columns) {
+    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
+    if (slot == null) return;
+    final rows = List.of(mobileRowColumnsFor(slot));
+    if (rowIndex < 0 || rowIndex >= rows.length) return;
+    rows[rowIndex] = columns;
+    setMobileRowColumns(slotId, rows);
+  }
+
+  /// Sona yeni satır ekler; sütun sayısı son satırınki (sihirbazdaki gibi
+  /// yoksa 3).
+  void addMobileRow(int slotId) {
+    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
+    if (slot == null) return;
+    final rows = mobileRowColumnsFor(slot);
+    setMobileRowColumns(slotId, [...rows, rows.isNotEmpty ? rows.last : 3]);
+  }
+
+  void removeLastMobileRow(int slotId) {
+    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
+    if (slot == null) return;
+    final rows = mobileRowColumnsFor(slot);
+    if (rows.length <= 1) return;
+    setMobileRowColumns(slotId, rows.sublist(0, rows.length - 1));
+  }
+
+  /// Seçili çekmecenin bekleyen düzen değişikliğini geri alır.
+  void resetMobileLayout(int slotId) {
+    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
+    if (slot == null || isSaving) return;
+    setMobileRowColumns(slotId, _mobileBaseline(slot));
+  }
+
   /// Görselde gösterilecek yerleşim: bekleyen tarama sonucu varsa o, yoksa
   /// (bekleyen yer değiştirmeler uygulanmış) kayıtlı yerleşim.
   List<DrawerGroup> get displayedGroups => _pending.scanGroups ?? _orderedGroups;
@@ -268,7 +356,7 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
   /// çekmece değişimi (aynı adreste tip değişimi) arar. Bekleyen yer
   /// değiştirme ile birlikte yapılamaz (biri sırayı, diğeri tipi değiştirir).
   bool get canRescan =>
-      _cabin != null && !isRescanning && !isSaving && !_pending.hasOrderChange && !isSwapMode;
+      _cabin != null && !isMobile && !isRescanning && !isSaving && !_pending.hasOrderChange && !isSwapMode;
 
   /// Seçili kabin panelindeki satır içi hata (kaydet / tara / durum değiştir).
   String? get inlineError => _inlineErrorOps.where(isFailed).map(message).firstOrNull;
@@ -423,7 +511,14 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
         _replacements = const [];
         _scanFoundNoChange = false;
         _currentReturnSlotId = data.groups.firstWhereOrNull((g) => g.isReturnDrawer)?.slot.id;
-        _selectedSlotId = data.groups.firstOrNull?.slot.id;
+        _mobileSlots = data.mobileSlots;
+        _mobileWorkingStatus = {
+          for (final v in data.slots.whereType<MobileSlotVisual>())
+            if (v.workingStatus != null) v.slotId: v.workingStatus!,
+        };
+        _selectedSlotId = cabin.type == CabinType.mobile
+            ? data.mobileSlots.firstOrNull?.id
+            : data.groups.firstOrNull?.slot.id;
         _pending = CabinPendingChanges.none;
         _swapSourceSlotId = null;
         _selection = SelectedCabin(cabinId);
@@ -815,6 +910,14 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
       if (error != null) return _failSave(error);
     }
 
+    // ── 1c. Mobil düzen — kaldırılacak gözlerde yatak ataması olmamalı ──
+    // Kalan gözler id'lerini korur (atamaları da); kaldırılan gözün ataması
+    // kopacağı için kayıt engellenir.
+    if (pending.hasMobileLayoutChange) {
+      final error = await _checkMobileLayoutBlockers(cabin, pending.mobileRowColumns!);
+      if (error != null) return _failSave(error);
+    }
+
     // Bu noktadan sonra adımlar tek tek backend'e yazılır; ortada hata olsa
     // bile önceki adımlar kalıcıdır — dashboard'un yenilenmesi için işaretlenir.
     _markPersisted();
@@ -833,6 +936,16 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
       // API güncellenmiş kaydı döndürmüyor — yerelde inşa edilen doğru kabul edilir.
       updatedCabin = candidate;
       _applyCabinLocally(updatedCabin);
+    }
+
+    // ── 2a. Mobil kabin satır/sütun düzeni (#408) ─────────────────────
+    if (pending.hasMobileLayoutChange) {
+      final r = await _updateMobileLayout.call(
+        cabinId: updatedCabin.id!,
+        slots: _mobileSlots,
+        rowColumnsBySlotId: pending.mobileRowColumns!,
+      );
+      if (r.isError) return _failSave(_errorOf(r));
     }
 
     // ── 3. Master portu değiştiyse — hat paylaşıldığı için TÜM kabinler ──
@@ -884,6 +997,36 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
     await _loadCabin(updatedCabin, fullScreen: false);
     setSuccess(_saveOp);
     return true;
+  }
+
+  /// Yeni düzende kaldırılacak mobil gözlerde yatak ataması varsa
+  /// kaydı engelleyen hata; yoksa null.
+  Future<AppException?> _checkMobileLayoutBlockers(Cabin cabin, Map<int, List<int>> rowColumnsBySlotId) async {
+    final assignments = await _getBedAssignments.call();
+    if (assignments.isError) return _errorOf(assignments);
+
+    final blocked = UpdateMobileCabinLayoutUseCase.blockedSlots(
+      cabinId: cabin.id!,
+      slots: _mobileSlots,
+      rowColumnsBySlotId: rowColumnsBySlotId,
+      assignments: assignments.data!,
+    );
+    if (blocked.isEmpty) return null;
+
+    final addressById = {for (final s in _mobileSlots) s.id: s.address};
+    final details = [
+      for (final e in blocked.entries) '${addressById[e.key] ?? '—'}: ${e.value.join(', ')}',
+    ].join(' · ');
+    MedLogger.warn(
+      unit: _unit,
+      swreq: _swreq,
+      message: 'Mobil düzen kaydı yatak ataması nedeniyle engellendi',
+      context: {'cabinId': cabin.id, 'blocked': details},
+    );
+    return BusinessRuleException(
+      message: contextlessL10n().cabinDesign_mobile_blockedSaveError(details),
+      ruleCode: 'MOBILE_LAYOUT_BLOCKED',
+    );
   }
 
   bool _failSave(AppException e) {
@@ -1319,6 +1462,8 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
     _selection = null;
     _cabin = null;
     _groups = const [];
+    _mobileSlots = const [];
+    _mobileWorkingStatus = const {};
     _positionAddresses = const [];
     _replacements = const [];
     _scanFoundNoChange = false;

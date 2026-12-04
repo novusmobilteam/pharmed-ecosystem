@@ -188,13 +188,25 @@ class CabinRemoteDataSource extends BaseRemoteDataSource {
     );
   }
 
-  Future<Result<void>> updateMobileDrawerSlots(List<MobileDrawerRequestDTO> drawers) {
+  /// [#408] Master'daki PUT /CabinDesign/bulk mantığı: mevcut kayıtlar
+  /// id'leriyle, yeni satır/gözler id 0 ile gönderilir.
+  /// Null alanlar (yeni satır/gözlerin createdDate'i vb.) gönderilmez.
+  Future<Result<void>> updateMobileDrawerSlots(List<MobileDrawerSlotDTO> drawers) {
     return putBulkRequest(
       path: '/CabinDesign/mobile/bulk',
-      body: drawers.map((d) => d.toJson()).toList(),
+      body: drawers.map((d) => _withoutNulls(d.toJson())!).toList(),
       parser: null,
     );
   }
+
+  static Object? _withoutNulls(Object? value) => switch (value) {
+    Map<String, dynamic> m => {
+      for (final e in m.entries)
+        if (e.value != null) e.key: _withoutNulls(e.value),
+    },
+    List<dynamic> l => [for (final v in l) _withoutNulls(v)],
+    _ => value,
+  };
 
   Future<Result<List<DrawerUnitDTO>>> getDrawerUnits(int slotId) async {
     final res = await fetchRequest<List<DrawerUnitDTO>>(

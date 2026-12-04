@@ -30,6 +30,7 @@ part 'cabin_list_panel.dart';
 part 'new_cabin_panel.dart';
 part 'cabin_settings_view.dart';
 part 'camera_form_panel.dart';
+part 'mobile_layout_panel.dart';
 
 class CabinDesignDialog extends ConsumerStatefulWidget {
   const CabinDesignDialog({super.key, this.onPersisted});
@@ -225,15 +226,19 @@ class _Body extends StatelessWidget {
                   child: Center(
                     child: SingleChildScrollView(
                       padding: MedSpacing.insetXl * 3,
-                      child: MasterCabinDeviceVisual(
-                        groups: notifier.displayedGroups,
-                        selectedSlotId: notifier.selectedSlotId,
-                        isMaster: notifier.isMaster,
-                        onSlotTap: (g) {
-                          final id = g.slot.id;
-                          if (id != null) notifier.selectSlot(id);
-                        },
-                      ),
+                      // [#408] Mobil kabinde çekmece grubu yok; düzen mobil
+                      // çekmecelerden çizilir.
+                      child: notifier.isMobile
+                          ? _MobileCabinDeviceVisual(notifier: notifier)
+                          : MasterCabinDeviceVisual(
+                              groups: notifier.displayedGroups,
+                              selectedSlotId: notifier.selectedSlotId,
+                              isMaster: notifier.isMaster,
+                              onSlotTap: (g) {
+                                final id = g.slot.id;
+                                if (id != null) notifier.selectSlot(id);
+                              },
+                            ),
                     ),
                   ),
                 ),

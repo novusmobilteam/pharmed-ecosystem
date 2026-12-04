@@ -44,6 +44,7 @@ export 'domain/usecase/save_cabin_design_usecase.dart';
 export 'domain/usecase/add_serum_lids_usecase.dart';
 export 'domain/usecase/remove_serum_lid_usecase.dart';
 export 'domain/usecase/save_mobile_cabin_design_usecase.dart';
+export 'domain/usecase/update_mobile_cabin_layout_usecase.dart';
 export 'domain/usecase/save_serum_layout_usecase.dart';
 export 'domain/usecase/scan_cabin_usecase.dart';
 export 'domain/usecase/get_cabins_usecase.dart';

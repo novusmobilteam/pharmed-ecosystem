@@ -25,17 +25,20 @@ class _BasicSettingsPanel extends StatelessWidget {
             ),
             const Spacer(),
             // Bağlantı değişikliği varsa yeni bağlantıyı, yoksa çekmece
-            // değişimini (aynı adreste tip değişimi) tarar.
-            MedButton(
-              label: notifier.pending.hasConnectionChange
-                  ? context.l10n.cabinDesign_basicSettings_rescanButton
-                  : context.l10n.cabinDesign_replace_scanButton,
-              onPressed: notifier.canRescan ? notifier.rescanCabin : null,
-              isLoading: isRescanning,
-              size: MedButtonSize.sm,
-              variant: MedButtonVariant.secondary,
-            ),
-            const SizedBox(width: 4.0),
+            // değişimini (aynı adreste tip değişimi) tarar. Mobil kabinde
+            // kart taraması yok (#408).
+            if (!notifier.isMobile) ...[
+              MedButton(
+                label: notifier.pending.hasConnectionChange
+                    ? context.l10n.cabinDesign_basicSettings_rescanButton
+                    : context.l10n.cabinDesign_replace_scanButton,
+                onPressed: notifier.canRescan ? notifier.rescanCabin : null,
+                isLoading: isRescanning,
+                size: MedButtonSize.sm,
+                variant: MedButtonVariant.secondary,
+              ),
+              const SizedBox(width: 4.0),
+            ],
             if (!isMaster)
               MedButton(
                 label: cabin.status == Status.passive
