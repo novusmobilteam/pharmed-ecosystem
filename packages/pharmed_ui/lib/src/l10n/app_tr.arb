@@ -8130,21 +8130,43 @@
   "@cabinDesign_mobile_resetButton": {
     "description": "Button that discards the selected mobile drawer's unsaved layout changes"
   },
-  "cabinDesign_mobile_layoutInfo": "Kalan gözler mevcut yatak atamalarını korur. Kaldırılacak bir gözde yatak ataması varsa kayıt yapılmaz; önce o atamayı kaldırın.",
+  "cabinDesign_mobile_layoutInfo": "Düzeni değişen ya da kaldırılan bir çekmecenin gözlerinde yatak ataması varsa kayıt yapılmaz; önce o atamaları kaldırın.",
   "@cabinDesign_mobile_layoutInfo": {
     "description": "Info text under the mobile layout editor explaining how bed assignments are affected"
   },
-  "cabinDesign_mobile_invalidLayoutError": "Geçersiz çekmece düzeni: her çekmecede 1–8 satır, her satırda 1–8 göz olmalı.",
+  "cabinDesign_mobile_invalidLayoutError": "Geçersiz kabin düzeni: 1–5 çekmece, her çekmecede 1–8 satır, her satırda 1–8 göz olmalı.",
   "@cabinDesign_mobile_invalidLayoutError": {
     "description": "Save error when a mobile drawer layout is outside the allowed row/cell limits"
   },
-  "cabinDesign_mobile_blockedSaveError": "Kaldırılacak gözlerde yatak ataması var ({details}). Önce bu atamaları kaldırın, sonra tekrar kaydedin.",
+  "cabinDesign_mobile_blockedSaveError": "Düzeni değişen veya kaldırılan çekmecelerde yatak ataması var ({details}). Önce bu atamaları kaldırın, sonra tekrar kaydedin.",
   "@cabinDesign_mobile_blockedSaveError": {
     "description": "Save error when cells to be removed from a mobile drawer still have bed assignments",
     "placeholders": {
       "details": {
         "type": "String",
         "description": "Affected drawers and bed names, e.g. '2: Yatak 3, Yatak 4'"
+      }
+    }
+  },
+  "cabinDesign_mobile_drawerCountLabel": "Çekmece Sayısı",
+  "@cabinDesign_mobile_drawerCountLabel": {
+    "description": "Section header for the mobile cabinet drawer count control (#410)"
+  },
+  "cabinDesign_mobile_drawerCountHint": "En fazla 5 çekmece. Çekmeceler sondan eklenir ve kaldırılır.",
+  "@cabinDesign_mobile_drawerCountHint": {
+    "description": "Hint next to the mobile drawer count control"
+  },
+  "cabinDesign_mobile_newBadge": "YENİ",
+  "@cabinDesign_mobile_newBadge": {
+    "description": "Badge on a mobile drawer that was added and not saved yet"
+  },
+  "cabinDesign_mobile_removedInfo": "Kaydedince son {count} çekmece kaldırılacak.",
+  "@cabinDesign_mobile_removedInfo": {
+    "description": "Warning shown when saved drawers will be removed on save",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "description": "Number of saved drawers that will be removed"
       }
     }
   },

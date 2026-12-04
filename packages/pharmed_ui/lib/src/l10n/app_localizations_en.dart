@@ -6846,15 +6846,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cabinDesign_mobile_layoutInfo =>
-      'Remaining cells keep their bed assignments. If a cell to be removed has a bed assignment, the layout cannot be saved; remove that assignment first.';
+      'If a drawer whose layout changes or that is removed has bed assignments, the layout cannot be saved; remove those assignments first.';
 
   @override
   String get cabinDesign_mobile_invalidLayoutError =>
-      'Invalid drawer layout: each drawer must have 1–8 rows and each row 1–8 cells.';
+      'Invalid cabinet layout: 1–5 drawers, each drawer with 1–8 rows and each row with 1–8 cells.';
 
   @override
   String cabinDesign_mobile_blockedSaveError(String details) {
-    return 'Cells to be removed have bed assignments ($details). Remove these assignments first, then save again.';
+    return 'Drawers whose layout changes or that are removed have bed assignments ($details). Remove these assignments first, then save again.';
+  }
+
+  @override
+  String get cabinDesign_mobile_drawerCountLabel => 'Drawer Count';
+
+  @override
+  String get cabinDesign_mobile_drawerCountHint =>
+      'Up to 5 drawers. Drawers are added and removed at the bottom.';
+
+  @override
+  String get cabinDesign_mobile_newBadge => 'NEW';
+
+  @override
+  String cabinDesign_mobile_removedInfo(int count) {
+    return 'The last $count drawer(s) will be removed when you save.';
   }
 
   @override

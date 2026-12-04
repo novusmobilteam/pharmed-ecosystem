@@ -1,6 +1,6 @@
-// [SWREQ-CABIN-UC-008] [#408]
-// Mobil kabin düzen güncellemesi: PUT body'si (id koruma / yeni kayıt id 0)
-// ve kaldırılacak gözlerdeki yatak ataması engeli.
+// [SWREQ-CABIN-UC-008] [#408, #410]
+// Mobil kabin düzen güncellemesi: PUT /CabinDesign/mobileBulk body'si
+// (oluşturmadaki gibi id'siz), çekmece ekle/çıkar ve yatak ataması engeli.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmed_core/pharmed_core.dart';
@@ -27,78 +27,124 @@ MobileDrawerSlot _slot(int slotId, int orderNumber, List<int> rowColumns) {
   );
 }
 
+BedAssignment _assigned(int cellId, String bed) => BedAssignment(cabinId: 116, cellId: cellId, bed: Bed(name: bed));
+
 void main() {
-  final a = _slot(1, 1, [3, 3]);
-  final b = _slot(2, 2, [3, 3]);
+  // Kayıtlı sıra ters verilir: orderNumber'a göre sıralandığı da doğrulanır.
+  final slots = [_slot(2, 2, [3, 3]), _slot(1, 1, [3, 3])];
 
   group('buildRequest', () {
-    test('değişmeyen çekmece aynen, id\'leriyle gönderilir', () {
+    test('tüm çekmeceler orderNumber sırasıyla, satırlar columnsCount ile gider', () {
       final body = UpdateMobileCabinLayoutUseCase.buildRequest(
         cabinId: 116,
-        slots: [a, b],
-        rowColumnsBySlotId: {
-          1: [3, 2, 4],
-        },
+        slots: slots,
+        layout: [
+          [3, 2, 4],
+          [3, 3],
+        ],
       );
-      expect(body.map((d) => d.id), [1, 2]);
-      final untouched = body[1];
-      expect(untouched.cabinDrawrs.map((r) => r.id), [201, 202]);
-      expect(untouched.cabinDrawrs.first.details.map((c) => c.id), [2011, 2012, 2013]);
+      expect(body.map((d) => d.orderNumber), [1, 2]);
+      expect(body.map((d) => d.address), ['1', '2']);
+      expect(body.every((d) => d.cabinId == 116), isTrue);
+      expect(body.first.details.map((r) => r.orderNumber), [1, 2, 3]);
+      expect(body.first.details.map((r) => r.columnsCount), [3, 2, 4]);
+      expect(body.first.toJson().keys, containsAll(['cabinId', 'orderNumber', 'address', 'details']));
     });
 
-    test('kalan göz id korur, yeni satır/göz id 0, kaldırılan göz gönderilmez', () {
+    test('yeni çekmece son sıranın arkasına eklenir, adresi sıra no', () {
       final body = UpdateMobileCabinLayoutUseCase.buildRequest(
         cabinId: 116,
-        slots: [a, b],
-        rowColumnsBySlotId: {
-          1: [3, 2, 4],
-        },
+        slots: slots,
+        layout: [
+          [3, 3],
+          [3, 3],
+          [4, 4, 4],
+        ],
       );
-      final rows = body.first.cabinDrawrs;
-      expect(rows.map((r) => r.id), [101, 102, 0]);
-      expect(rows.map((r) => r.compartmentNo), [3, 2, 4]);
-      expect(rows[1].details.map((c) => c.id), [1021, 1022]);
-      expect(rows[2].details.map((c) => c.id), [0, 0, 0, 0]);
-      expect(rows[2].details.map((c) => c.stepNo), [1, 2, 3, 4]);
+      expect(body.map((d) => d.orderNumber), [1, 2, 3]);
+      expect(body.last.address, '3');
+      expect(body.last.details.map((r) => r.columnsCount), [4, 4, 4]);
+    });
+
+    test('kaldırılan çekmece body\'de yer almaz', () {
+      final body = UpdateMobileCabinLayoutUseCase.buildRequest(
+        cabinId: 116,
+        slots: slots,
+        layout: [
+          [3, 3],
+        ],
+      );
+      expect(body.map((d) => d.orderNumber), [1]);
     });
   });
 
   group('blockedSlots', () {
-    BedAssignment assigned(int cellId, String bed) =>
-        BedAssignment(cabinId: 116, cellId: cellId, bed: Bed(name: bed));
-
-    test('kaldırılan gözde atama varsa engeller', () {
+    test('düzeni değişen çekmecede atama varsa engeller', () {
       final blocked = UpdateMobileCabinLayoutUseCase.blockedSlots(
         cabinId: 116,
-        slots: [a, b],
-        rowColumnsBySlotId: {
-          1: [3, 2],
-        },
-        assignments: [assigned(1023, 'Yatak 3')],
+        slots: slots,
+        layout: [
+          [3, 3, 3],
+          [3, 3],
+        ],
+        assignments: [_assigned(1011, 'Yatak 1')],
       );
       expect(blocked, {
-        1: ['Yatak 3'],
+        1: ['Yatak 1'],
       });
     });
 
-    test('kalan gözdeki ve başka çekmecedeki atama engel değildir', () {
+    test('kaldırılan çekmecede atama varsa engeller', () {
       final blocked = UpdateMobileCabinLayoutUseCase.blockedSlots(
         cabinId: 116,
-        slots: [a, b],
-        rowColumnsBySlotId: {
-          1: [3, 2, 3],
-        },
-        assignments: [assigned(1021, 'Yatak 1'), assigned(2023, 'Yatak 5')],
+        slots: slots,
+        layout: [
+          [3, 3],
+        ],
+        assignments: [_assigned(2023, 'Yatak 5')],
+      );
+      expect(blocked, {
+        2: ['Yatak 5'],
+      });
+    });
+
+    test('değişmeyen çekmecedeki atama engel değildir', () {
+      final blocked = UpdateMobileCabinLayoutUseCase.blockedSlots(
+        cabinId: 116,
+        slots: slots,
+        layout: [
+          [3, 3],
+          [3, 3],
+          [3],
+        ],
+        assignments: [_assigned(1011, 'Yatak 1'), _assigned(2023, 'Yatak 5')],
       );
       expect(blocked, isEmpty);
     });
   });
 
-  test('sınırlar: 1–8 satır, satır başına 1–8 göz', () {
-    expect(UpdateMobileCabinLayoutUseCase.isValidLayout([1, 8]), isTrue);
-    expect(UpdateMobileCabinLayoutUseCase.isValidLayout([]), isFalse);
-    expect(UpdateMobileCabinLayoutUseCase.isValidLayout([0]), isFalse);
-    expect(UpdateMobileCabinLayoutUseCase.isValidLayout([9]), isFalse);
-    expect(UpdateMobileCabinLayoutUseCase.isValidLayout(List.filled(9, 3)), isFalse);
+  test('sınırlar: 1–5 çekmece, 1–8 satır, satır başına 1–8 göz', () {
+    expect(UpdateMobileCabinLayoutUseCase.isValidDrawerLayout([1, 8]), isTrue);
+    expect(UpdateMobileCabinLayoutUseCase.isValidDrawerLayout([]), isFalse);
+    expect(UpdateMobileCabinLayoutUseCase.isValidDrawerLayout([0]), isFalse);
+    expect(UpdateMobileCabinLayoutUseCase.isValidDrawerLayout([9]), isFalse);
+    expect(UpdateMobileCabinLayoutUseCase.isValidDrawerLayout(List.filled(9, 3)), isFalse);
+    expect(UpdateMobileCabinLayoutUseCase.isValidCabinLayout(const []), isFalse);
+    expect(UpdateMobileCabinLayoutUseCase.isValidCabinLayout(List.filled(5, const [3])), isTrue);
+    expect(UpdateMobileCabinLayoutUseCase.isValidCabinLayout(List.filled(6, const [3])), isFalse);
+  });
+
+  test('baselineOf kayıtlı düzeni orderNumber sırasıyla verir', () {
+    expect(UpdateMobileCabinLayoutUseCase.baselineOf(slots), [
+      [3, 3],
+      [3, 3],
+    ]);
+    expect(
+      UpdateMobileCabinLayoutUseCase.sameLayout(UpdateMobileCabinLayoutUseCase.baselineOf(slots), [
+        [3, 3],
+        [3, 3],
+      ]),
+      isTrue,
+    );
   });
 }

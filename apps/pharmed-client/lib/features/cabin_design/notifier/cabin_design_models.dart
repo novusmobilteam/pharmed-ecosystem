@@ -139,7 +139,7 @@ class CabinPendingChanges {
     this.serumSlotId,
     this.serumShelves,
     this.slotOrder,
-    this.mobileRowColumns,
+    this.mobileLayout,
   });
 
   static const none = CabinPendingChanges();
@@ -173,10 +173,10 @@ class CabinPendingChanges {
   /// `/CabinDesign/changePosition` ile tek tek uygulanır.
   final List<int>? slotOrder;
 
-  /// [#408] Mobil kabin: düzeni değişen çekmeceler (slotId → satır başına
-  /// sütun sayıları). Kayıtlı düzene dönen çekmece haritadan çıkarılır; harita
-  /// boşalırsa null.
-  final Map<int, List<int>>? mobileRowColumns;
+  /// [#408, #410] Mobil kabinin hedef düzeni: i. eleman i. çekmecenin satır
+  /// başına göz sayıları. Çekmece sayısı da buradan okunur. Kayıtlı düzene
+  /// eşitse null.
+  final List<List<int>>? mobileLayout;
 
   bool get hasNameChange => name != null;
   bool get hasConnectionChange => comPort != null || addressChar != null || type != null;
@@ -184,7 +184,7 @@ class CabinPendingChanges {
   bool get hasDesignChange => scanGroups != null;
   bool get hasSerumLayoutChange => serumSlotId != null && serumShelves != null;
   bool get hasOrderChange => slotOrder != null;
-  bool get hasMobileLayoutChange => mobileRowColumns != null && mobileRowColumns!.isNotEmpty;
+  bool get hasMobileLayoutChange => mobileLayout != null;
   bool get hasAny =>
       hasNameChange ||
       hasConnectionChange ||
@@ -201,8 +201,9 @@ class CabinPendingChanges {
   CabinPendingChanges withReturn(int slotId, bool value) => _copy(returnSlotId: () => slotId, returnValue: () => value);
   CabinPendingChanges withScanGroups(List<DrawerGroup>? v) => _copy(scanGroups: () => v);
   CabinPendingChanges withSlotOrder(List<int>? v) => _copy(slotOrder: () => v);
-  CabinPendingChanges withMobileRowColumns(Map<int, List<int>>? v) =>
-      _copy(mobileRowColumns: () => (v == null || v.isEmpty) ? null : Map.unmodifiable(v));
+  CabinPendingChanges withMobileLayout(List<List<int>>? v) => _copy(
+    mobileLayout: () => v == null ? null : List.unmodifiable([for (final rows in v) List<int>.unmodifiable(rows)]),
+  );
 
   /// [shelves] null ise serum değişikliği temizlenir.
   CabinPendingChanges withSerumLayout(int slotId, List<SerumShelfLayout>? shelves) =>
@@ -219,7 +220,7 @@ class CabinPendingChanges {
     int? Function()? serumSlotId,
     List<SerumShelfLayout>? Function()? serumShelves,
     List<int>? Function()? slotOrder,
-    Map<int, List<int>>? Function()? mobileRowColumns,
+    List<List<int>>? Function()? mobileLayout,
   }) => CabinPendingChanges(
     name: name != null ? name() : this.name,
     comPort: comPort != null ? comPort() : this.comPort,
@@ -231,7 +232,7 @@ class CabinPendingChanges {
     serumSlotId: serumSlotId != null ? serumSlotId() : this.serumSlotId,
     serumShelves: serumShelves != null ? serumShelves() : this.serumShelves,
     slotOrder: slotOrder != null ? slotOrder() : this.slotOrder,
-    mobileRowColumns: mobileRowColumns != null ? mobileRowColumns() : this.mobileRowColumns,
+    mobileLayout: mobileLayout != null ? mobileLayout() : this.mobileLayout,
   );
 }
 
