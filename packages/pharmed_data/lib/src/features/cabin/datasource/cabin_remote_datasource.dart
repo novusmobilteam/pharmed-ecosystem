@@ -200,11 +200,11 @@ class CabinRemoteDataSource extends BaseRemoteDataSource {
   }
 
   static Object? _withoutNulls(Object? value) => switch (value) {
-    Map<String, dynamic> m => {
+    final Map<String, dynamic> m => {
       for (final e in m.entries)
         if (e.value != null) e.key: _withoutNulls(e.value),
     },
-    List<dynamic> l => [for (final v in l) _withoutNulls(v)],
+    final List<dynamic> l => [for (final v in l) _withoutNulls(v)],
     _ => value,
   };
 
