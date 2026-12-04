@@ -112,7 +112,7 @@ class StationTransactionDto {
 
   /// RFID etiket no — olası alan adları sırayla denenir.
   static String? _rfidTagOf(Map<String, dynamic> json) {
-    final value = json['rfidTagNo'] ?? json['rfidTag'] ?? json['epc'];
+    final value = json['rfidTagNo'] ?? json['rfidTag'] ?? json['epc'] ?? json['rfidCardTag'];
     return value?.toString();
   }
 
@@ -133,7 +133,7 @@ class StationTransactionDto {
       if (compartment != null) 'compartment': compartment,
       if (witness != null) 'witness': witness,
       if (beforeQuantity != null) 'beforeQuantity': beforeQuantity,
-      if (rfidTagNo != null) 'rfidTagNo': rfidTagNo,
+      if (rfidTagNo != null) 'rfidCardTag': rfidTagNo,
       if (hasSteps != null) 'hasSteps': hasSteps,
       if (stationId != null) 'stationId': stationId,
       if (cabinId != null) 'cabinId': cabinId,
