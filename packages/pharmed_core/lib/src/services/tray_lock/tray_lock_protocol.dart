@@ -3,8 +3,14 @@
 // ve yanıt ayrıştırma. Eski `:Y`/`:T` protokolünden (CommandBuilder) TAMAMEN
 // ayrıdır; checksum yoktur.
 //
-//   Komut  (PC → kart):  <iXX:YZ>   XX = cihaz ID (01-99), Y = port (1-8), Z = komut
-//   Yanıt  (kart → PC):  /xxxxx\
+//   Komut  (PC → kart):  <iSS:PHHX>   SS = cihaz ID (01-99), P = port (1-8;
+//                        k/x'te 0), HH = Al-Ver göz maskesi (hex; yalnızca
+//                        `o`'da anlamlı, diğerlerinde 00), X = komut
+//   Yanıt  (kart → PC):  /xxxx\
+//
+// Protokol v1.r1 (Aralık 2026, #403). Eski `<iXX:YZ>` çerçevesi artık
+// kullanılmaz. Kart açılışta çerçevesiz `master_on id:XX` satırı gönderir;
+// [parse] yalnızca `/…\` çerçevesine baktığı için bu satır yok sayılır.
 //
 // Protokol dokümanı: docs/hardware/tray-lock-protokol.md
 //
@@ -20,7 +26,8 @@ import 'package:pharmed_core/pharmed_core.dart';
 /// Kilit kartı komut karakterleri.
 enum TrayLockAction {
   /// Seçilen portun kilidini açar, DİĞER tüm portları kilitler.
-  /// Yalnızca IDLE'da çalışır → STATE_UNLOCKED.
+  /// Yalnızca IDLE'da çalışır → STATE_UNLOCKED. Maskedeki Al-Ver gözleri
+  /// yanıp söner; avadanlık çekilince sabit yanar ve ortak sayaç sayar.
   open('o'),
 
   /// CLOSE: UNLOCKED'da (henüz çekilmemişken) açmayı iptal eder; yeni
@@ -31,7 +38,8 @@ enum TrayLockAction {
   /// Portun durumunu sorgular.
   status('s'),
 
-  /// Port önündeki +/- panelinden girilen değeri okur (00-99).
+  /// Aktif işlemin Al-Ver sayacını okur (00-99). Sayaç `o` ve çekme anında
+  /// sıfırlanır, itmede silinir.
   keypadValue('t'),
 
   /// Tüm kilitleri enerjiler (hepsini sabitler). STATE_OPEN'da çalışmaz → IDLE.
@@ -97,12 +105,32 @@ abstract final class TrayLockProtocol {
   /// Kart geneli komutlarda (k/x) port alanına yazılan değer.
   static const int cardWidePort = 0;
 
+  /// Al-Ver göz maskesi sınırları (bit0 = göz 1 … bit7 = göz 8).
+  static const int minMask = 0x00;
+  static const int maxMask = 0xFF;
+
+  /// Avadanlığın kapladığı alanların Al-Ver maskesi: [port]'tan başlayıp
+  /// [areaSize] göz. Örn. port 5, 4 alan → gözler 5-8 → `0xF0`.
+  static int maskFor({required int port, required int areaSize}) {
+    if (port < minPort || port > maxPort) {
+      throw ArgumentError.value(port, 'port', 'must be $minPort-$maxPort');
+    }
+    if (areaSize < 1 || port + areaSize - 1 > maxPort) {
+      throw ArgumentError.value(areaSize, 'areaSize', 'must fit in ports $port-$maxPort');
+    }
+    return ((1 << areaSize) - 1) << (port - 1);
+  }
+
   /// Kartın yanıt bitiş karakteri. SerialCommunicationService bunu da
   /// "yanıt tamamlandı" olarak tanımalıdır.
   static const String responseTerminator = r'\';
 
-  /// `<iXX:YZ>` komutunu üretir. Geçersiz parametrede [ArgumentError].
-  static String build({required int deviceId, required TrayLockAction action, int? port}) {
+  /// `<iSS:PHHX>` komutunu üretir. Geçersiz parametrede [ArgumentError].
+  ///
+  /// [mask] yalnızca [TrayLockAction.open] için zorunludur ve 0'dan büyük
+  /// olmalıdır (Al-Ver kartı 00 maskeyi reddeder). Diğer komutlarda yok
+  /// sayılır ve `00` yazılır.
+  static String build({required int deviceId, required TrayLockAction action, int? port, int? mask}) {
     if (deviceId < minDeviceId || deviceId > maxDeviceId) {
       throw ArgumentError.value(deviceId, 'deviceId', 'must be $minDeviceId-$maxDeviceId');
     }
@@ -111,8 +139,19 @@ abstract final class TrayLockProtocol {
     if (!action.isCardWide && (p < minPort || p > maxPort)) {
       throw ArgumentError.value(p, 'port', 'must be $minPort-$maxPort');
     }
+    final int hh;
+    if (action == TrayLockAction.open) {
+      if (mask == null) throw ArgumentError.notNull('mask');
+      if (mask <= minMask || mask > maxMask) {
+        throw ArgumentError.value(mask, 'mask', 'must be 0x01-0xFF');
+      }
+      hh = mask;
+    } else {
+      hh = minMask;
+    }
     final id = deviceId.toString().padLeft(2, '0');
-    return '<i$id:$p${action.code}>';
+    final hex = hh.toRadixString(16).toUpperCase().padLeft(2, '0');
+    return '<i$id:$p$hex${action.code}>';
   }
 
   /// Ham yanıtı ayrıştırır. Yanıt yoksa [TrayLockFailure.noResponse],
@@ -142,6 +181,8 @@ abstract final class TrayLockProtocol {
         return const TrayLockErrorResponse(TrayLockFailure.alreadyPulled);
       case 'noo6':
         return const TrayLockErrorResponse(TrayLockFailure.unknownCommand);
+      case 'noo7':
+        return const TrayLockErrorResponse(TrayLockFailure.invalidMask);
       case 's:01':
         return const TrayLockStatusResponse(TrayLockStatus.unlocked);
       case 's:02':

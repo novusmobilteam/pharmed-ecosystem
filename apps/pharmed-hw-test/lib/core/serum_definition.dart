@@ -122,6 +122,23 @@ abstract final class SerumRules {
     ];
   }
 
+  /// Raftaki avadanlıkların Al-Ver göz maskeleri (v1.r1, #403), [trayPorts]
+  /// ile aynı sırada: her avadanlık kapladığı tüm alanları seçer.
+  static List<int> trayMasks(SerumShelfLayout shelf) {
+    if (shelf.isOpenShelf) return const [];
+    final numbered = shelf.copyWith(
+      lockType: SerumShelfLockType.locked,
+      trays: [for (var i = 0; i < shelf.trays.length; i++) SerumTray(id: i + 1, size: shelf.trays[i].size)],
+    );
+    return [
+      for (var i = 0; i < shelf.trays.length; i++)
+        SerumTrayAddress.resolve(shelves: [numbered], cellId: i + 1)?.alverMask ?? 0,
+    ];
+  }
+
+  /// Maskenin iki haneli hex yazımı (`0F`).
+  static String maskHex(int mask) => mask.toRadixString(16).toUpperCase().padLeft(2, '0');
+
   /// Rafın kilit kartı ID'si (client kuralı: raf sırası).
   static int lockCardId(SerumShelfLayout shelf) => shelf.orderNo;
 

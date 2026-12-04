@@ -63,6 +63,7 @@ class TestScenario {
     this.lidPort,
     this.lockCardId,
     this.trayPort,
+    this.trayMask,
     this.unit,
   });
 
@@ -86,6 +87,9 @@ class TestScenario {
   final int? lidPort;
   final int? lockCardId;
   final int? trayPort;
+
+  /// Avadanlığın Al-Ver göz maskesi (v1.r1).
+  final int? trayMask;
 
   /// Çekmece senaryolarında tanımdaki birim (çekmece tanımı + gözler).
   final CabinUnit? unit;
@@ -281,6 +285,7 @@ List<TestScenario> buildScenarios({
           ),
         );
         final ports = SerumRules.trayPorts(shelf);
+        final masks = SerumRules.trayMasks(shelf);
         for (var i = 0; i < shelf.trays.length; i++) {
           list.add(
             TestScenario(
@@ -295,6 +300,7 @@ List<TestScenario> buildScenarios({
               lidPort: lid.port,
               lockCardId: card,
               trayPort: ports[i],
+              trayMask: masks[i],
             ),
           );
         }

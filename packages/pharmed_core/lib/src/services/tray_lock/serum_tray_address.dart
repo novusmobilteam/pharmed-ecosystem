@@ -10,6 +10,7 @@ final class SerumTrayAddress {
     required this.deviceId,
     required this.port,
     required this.cellId,
+    required this.alverMask,
     this.isTakeGiveEnabled = false,
   });
 
@@ -21,6 +22,11 @@ final class SerumTrayAddress {
 
   /// Aranan hücre (avadanlık ya da gözü) id'si — log ve eşleştirme için.
   final int cellId;
+
+  /// Açmada (`o`) gönderilen Al-Ver göz maskesi (v1.r1, #403): avadanlığın
+  /// kapladığı TÜM alanlar. Al-Ver rafta kapalı olsa da gönderilir — LED'ler
+  /// kullanıcıya avadanlığı gösterir, sayı yok sayılır.
+  final int alverMask;
 
   /// Rafta Al-Ver tuşlarıyla miktar doğrulaması açık mı (raf ayarı).
   /// İlacın ayarıyla birlikte değerlendirilir — bkz. CabinOperationTarget.
@@ -36,6 +42,8 @@ final class SerumTrayAddress {
   ///   - port     = avadanlığın kapladığı EN SAĞDAKİ alanın numarası;
   ///                alanlar sağdan sola 1..8 numaralanır.
   ///     Örn. sağdan sola [büyük, orta, küçük] → portlar 1, 5, 7.
+  ///   - alverMask = port'tan başlayıp avadanlığın alan sayısı kadar göz;
+  ///     yukarıdaki örnekte 0x0F, 0x30, 0x40.
   static SerumTrayAddress? resolve({required List<SerumShelfLayout> shelves, required int cellId}) {
     for (final shelf in shelves) {
       var areaOffset = 0;
@@ -47,6 +55,7 @@ final class SerumTrayAddress {
             deviceId: shelf.orderNo,
             port: areaOffset + 1,
             cellId: cellId,
+            alverMask: TrayLockProtocol.maskFor(port: areaOffset + 1, areaSize: tray.size.areaSize),
             isTakeGiveEnabled: shelf.isTakeGiveVerified,
           );
         }
@@ -78,12 +87,13 @@ final class SerumTrayAddress {
           other.deviceId == deviceId &&
           other.port == port &&
           other.cellId == cellId &&
+          other.alverMask == alverMask &&
           other.isTakeGiveEnabled == isTakeGiveEnabled;
 
   @override
-  int get hashCode => Object.hash(deviceId, port, cellId, isTakeGiveEnabled);
+  int get hashCode => Object.hash(deviceId, port, cellId, alverMask, isTakeGiveEnabled);
 
   @override
   String toString() =>
-      'SerumTrayAddress(device: $deviceId, port: $port, cell: $cellId${isTakeGiveEnabled ? ', takeGive' : ''})';
+      'SerumTrayAddress(device: $deviceId, port: $port, mask: 0x${alverMask.toRadixString(16).toUpperCase().padLeft(2, '0')}, cell: $cellId${isTakeGiveEnabled ? ', takeGive' : ''})';
 }

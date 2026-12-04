@@ -9,6 +9,10 @@
 //   Kart kendi `<iXX:…>` adresini dinler; yönetim kartında satır seçimi
 //   GEREKMEZ (saha testinde satır seçmeden yanıt verdiği doğrulandı).
 //
+// PROTOKOL v1.r1 (#403): `o` Al-Ver göz maskesi taşır. Kart, başka porta ya
+// da işlem yokken giden `c`'ye de `/okkk\` döndüğü için kapanış (`c`) her
+// zaman `s` ile doğrulanır — bkz. [_closeAndVerify].
+//
 // Sınıf: Class B
 
 import 'dart:async';
@@ -32,6 +36,11 @@ class TrayLockService implements ITrayLockService {
   static const _commandTimeout = Duration(milliseconds: 1000);
   static const _defaultPollInterval = Duration(milliseconds: 400);
 
+  /// `c` sonrası portun boşa döndüğünü doğrulama denemeleri. Kart `c`'yi
+  /// ~600 ms'de onaylar; `s` hemen ardından eski durumu dönebilir.
+  static const _closeVerifyAttempts = 3;
+  static const _closeVerifyDelay = Duration(milliseconds: 150);
+
   @override
   Future<void> lockAll({required int deviceId}) => _expectOk(deviceId, TrayLockAction.lockAll);
 
@@ -39,16 +48,14 @@ class TrayLockService implements ITrayLockService {
   Future<void> unlockAll({required int deviceId}) => _expectOk(deviceId, TrayLockAction.unlockAll);
 
   @override
-  Future<void> cancelUnlock({required int deviceId, required int port}) =>
-      _expectOk(deviceId, TrayLockAction.cancel, port: port);
+  Future<void> cancelUnlock({required int deviceId, required int port}) => _closeAndVerify(deviceId, port);
 
   @override
-  Future<void> closePort({required int deviceId, required int port}) =>
-      _expectOk(deviceId, TrayLockAction.cancel, port: port);
+  Future<void> closePort({required int deviceId, required int port}) => _closeAndVerify(deviceId, port);
 
   @override
-  Future<void> unlock({required int deviceId, required int port}) async {
-    var response = await _send(deviceId, TrayLockAction.open, port: port);
+  Future<void> unlock({required int deviceId, required int port, required int alverMask}) async {
+    var response = await _send(deviceId, TrayLockAction.open, port: port, mask: alverMask);
     if (response is TrayLockOk) return;
 
     // #279: yeni firmware'de itilip kapatılmamış port (s:03) kartı meşgul
@@ -63,7 +70,7 @@ class TrayLockService implements ITrayLockService {
           context: {'deviceId': deviceId, 'port': port},
         );
         await closePort(deviceId: deviceId, port: port);
-        response = await _send(deviceId, TrayLockAction.open, port: port);
+        response = await _send(deviceId, TrayLockAction.open, port: port, mask: alverMask);
         if (response is TrayLockOk) return;
       }
     }
@@ -84,7 +91,7 @@ class TrayLockService implements ITrayLockService {
         return;
       }
     }
-    throw TrayLockException(failure, detail: 'open deviceId=$deviceId port=$port');
+    throw TrayLockException(failure, detail: 'open deviceId=$deviceId port=$port mask=$alverMask');
   }
 
   @override
@@ -142,6 +149,33 @@ class TrayLockService implements ITrayLockService {
     }
   }
 
+  /// `c` gönderir ve portun boşa (`s:00`) döndüğünü `s` ile doğrular.
+  ///
+  /// v1.r1'de kart, başka porta ya da işlem yokken giden `c`'ye donanıma
+  /// dokunmadan `/okkk\` döner (#404). Bu yüzden onay tek başına kapanış
+  /// sayılmaz: port `s:00`'a dönmediyse [TrayLockFailure.closeNotConfirmed].
+  Future<void> _closeAndVerify(int deviceId, int port) async {
+    await _expectOk(deviceId, TrayLockAction.cancel, port: port);
+
+    TrayLockStatus? last;
+    for (var attempt = 1; attempt <= _closeVerifyAttempts; attempt++) {
+      last = await _tryGetStatus(deviceId, port);
+      if (last == TrayLockStatus.idle) return;
+      if (attempt < _closeVerifyAttempts) await Future<void>.delayed(_closeVerifyDelay);
+    }
+
+    MedLogger.warn(
+      unit: _unit,
+      swreq: _swreq,
+      message: 'c kabul edildi ama port boşa dönmedi',
+      context: {'deviceId': deviceId, 'port': port, 'status': last?.name},
+    );
+    throw TrayLockException(
+      TrayLockFailure.closeNotConfirmed,
+      detail: 'close deviceId=$deviceId port=$port status=${last?.name}',
+    );
+  }
+
   Future<TrayLockStatus?> _tryGetStatus(int deviceId, int port) async {
     try {
       return await getStatus(deviceId: deviceId, port: port);
@@ -152,8 +186,8 @@ class TrayLockService implements ITrayLockService {
 
   /// Komutu gönderir ve yanıtı ayrıştırır. Yalnızca bağlantı hatasında
   /// fırlatır; kartın hata yanıtları [TrayLockErrorResponse] olarak döner.
-  Future<TrayLockResponse> _send(int deviceId, TrayLockAction action, {int? port}) async {
-    final command = TrayLockProtocol.build(deviceId: deviceId, action: action, port: port);
+  Future<TrayLockResponse> _send(int deviceId, TrayLockAction action, {int? port, int? mask}) async {
+    final command = TrayLockProtocol.build(deviceId: deviceId, action: action, port: port, mask: mask);
     await _ensureConnected();
 
     String? raw;

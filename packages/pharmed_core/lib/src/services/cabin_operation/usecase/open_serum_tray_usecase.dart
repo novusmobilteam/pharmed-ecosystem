@@ -31,7 +31,7 @@ class OpenSerumTrayUseCase {
     for (var attempt = 0; ; attempt++) {
       try {
         await _trayLock.lockAll(deviceId: address.deviceId);
-        await _trayLock.unlock(deviceId: address.deviceId, port: address.port);
+        await _trayLock.unlock(deviceId: address.deviceId, port: address.port, alverMask: address.alverMask);
         return;
       } on TrayLockException catch (e) {
         final mapped = _map(e.failure);
@@ -47,6 +47,7 @@ class OpenSerumTrayUseCase {
             'attempt': attempt + 1,
             'deviceId': address.deviceId,
             'port': address.port,
+            'alverMask': address.alverMask,
             'cellId': address.cellId,
           },
         );

@@ -1,143 +1,180 @@
-# Avadanlık kilit kartı RS485 protokolü
+# Avadanlık kilit kartı ve Al-Ver kartı protokolü (v1.r1)
 
-Serum bölmesindeki avadanlık (tepsi) rafları için elektromanyetik kilit kartının seri port (RS485) protokolü. Kodda karşılığı `packages/pharmed_core/lib/src/services/tray_lock/tray_lock_protocol.dart` (`TrayLockProtocol`: komut üretimi ve cevap ayrıştırma) dosyasıdır. Sahada hw-test'in **Gelişmiş araçlar → Avadanlık kilit kartı** bölümüyle test edilir.
+Serum kabinindeki elektromanyetik kilitli avadanlık raflarının kilit kartı (PC ile RS485 üzerinden konuşur) ve ona bağlı Al-Ver (`+`/`−` buton) kartının protokolü. Kodda karşılığı `packages/pharmed_core/lib/src/services/tray_lock/tray_lock_protocol.dart` (`TrayLockProtocol`: komut üretimi ve cevap ayrıştırma) dosyasıdır. Sahada hw-test'in **Serum** sayfası ve **Gelişmiş araçlar → Avadanlık kilit kartı** bölümüyle test edilir.
 
-> Bu doküman, üreticiden gelen ham protokol notunun (`protokol.txt`) düzenlenmiş halidir. **"Uygulamada"** ve **"Sahada"** ile işaretli bölümler orijinal notta yoktur; kodun davranışını ve sahada görülenleri anlatır. Kabin kartlarının (`Y`/`T`/`Z`) protokolü ayrıdır: [rs485-protokol.md](rs485-protokol.md).
+> Bu doküman, üreticiden gelen ham protokol notlarının (`protokol_r1.txt`, `Alver_Protokol_v1_r1.txt`) düzenlenmiş halidir. **"Uygulamada"** ve **"Sahada"** ile işaretli bölümler orijinal notlarda yoktur; kodun davranışını ve sahada görülenleri anlatır. Kabin kartlarının (`Y`/`T`/`Z`) protokolü ayrıdır: [rs485-protokol.md](rs485-protokol.md).
+>
+> **v1.r1 (12.2026, #403):** Komut çerçevesi `<iXX:YZ>` yerine `<iSS:PHHX>` oldu; `o` komutu Al-Ver göz maskesi taşıyor. Eski çerçeve artık kullanılmıyor. Protokolün açık maddeleri #404'te toplanıyor.
 
-- [Sistem yapısı](#sistem-yapısı)
+- [Kapsam ve sistem yapısı](#kapsam-ve-sistem-yapısı)
 - [Komut ve cevap formatı](#komut-ve-cevap-formatı)
 - [Durum makinesi](#durum-makinesi)
 - [Komutlar](#komutlar)
+- [Al-Ver kartı](#al-ver-kartı)
 - [ID değişikliği](#id-değişikliği)
 - [Uygulamada](#uygulamada)
 - [Sahada görülenler](#sahada-görülenler)
 - [Açık noktalar](#açık-noktalar)
 
-## Sistem yapısı
+## Kapsam ve sistem yapısı
+
+Bu yapı yalnızca **master kabinin serum kabininde** bulunur; mobil kabinde yoktur. Master kabin kartları, birim doz ve kübik çekmeceler bu protokolden etkilenmez. Rafta elektromanyetik kilit yoksa kilit kartı da yoktur.
 
 | Kart | Görevi |
 | --- | --- |
-| **Master kart** | Manyetik kilit kontrolü: 8 switch (avadanlığın çekildiğini algılar), 8 mosfet (kilitleri sürer). PC ile konuşan karttır. |
-| **Slave kart** | Buton paneli: 16 tuş (4×4 matris; 8 port × `+`/`−`), 8 LED. Master'a bağlıdır, PC ile doğrudan konuşmaz. |
+| **Kilit kartı** (üretici notunda "Master") | Manyetik kilit kontrolü: 8 switch (avadanlığın çekildiğini algılar), 8 mosfet (kilitleri sürer). PC ile RS485 üzerinden konuşan karttır. Al-Ver kartını kendi UART'ından yönetir. |
+| **Al-Ver kartı** (slave) | Buton paneli: 8 göz × `+`/`−` (16 tuş), 8 LED. Kilit kartına UART ile bağlıdır, PC ile doğrudan konuşmaz. |
 
 - Bağlantı: RS485, 9600 baud, 8N1. Kabin kartlarıyla **aynı hat** kullanılır.
 - Kilit mantığı: **mosfet enerjili = kilitli**, enerjisiz = serbest. Elektrik kesilince bütün avadanlıklar serbest kalır (fail-open).
-- Bir kart bir rafa karşılık gelir; port `1`–`8` raftaki avadanlık konumudur.
+- Bir kilit kartı bir rafa karşılık gelir; port `1`–`8` raftaki avadanlık konumudur. Al-Ver gözleri de raftaki alanlarla aynı sırada `1`–`8`'dir.
+- Al-Ver kartı artık kabine tek başına da bağlanabiliyor. Bu senaryo şimdilik desteklenmiyor (#404).
 
 ## Komut ve cevap formatı
 
-**PC → Master:** `<iXX:YZ>`
+**PC → kilit kartı:** `<iSS:PHHX>`. Çalışma komutlarının hepsi aynı uzunluktadır.
 
 | Alan | Anlam |
 | --- | --- |
-| `<` | Başlangıç karakteri. |
-| `i` | Sabit. |
-| `XX` | Cihaz ID (`01`–`99`, iki hane). |
+| `<` `i` | Başlangıç. |
+| `SS` | Kart ID, ondalık `01`–`99`. |
 | `:` | Ayırıcı. |
-| `Y` | Port numarası (`1`–`8`). |
-| `Z` | Komut karakteri: `o`, `c`, `s`, `t`, `k`, `x`. |
-| `>` | Bitiş karakteri. |
+| `P` | Port `1`–`8`. `k` ve `x` komutlarında `0`. |
+| `HH` | Hex `00`–`FF` (büyük ya da küçük harf). **Yalnızca `o`'da** Al-Ver göz maskesidir; `c`, `s`, `t`, `k`, `x`'te yalnızca çerçeve uzunluğu içindir (`00` yazılır). |
+| `X` | Komut harfi: `o`, `c`, `s`, `t`, `k`, `x`. |
+| `>` | Bitiş. |
 
-**Master → PC:** `/xxxxx\` (`/` başlangıç, `\` bitiş). Checksum yoktur; cevapta cihaz ID'si ve port geçmez.
+Örnekler: `<i01:203o>` (port 2, gözler 1 ve 2, aç), `<i01:200s>` (port 2 durumu), `<i01:000k>` (tüm kilitler enerjili).
+
+**Kilit kartı → PC:** `/xxxx\`. Checksum yoktur; cevapta kart ID'si ve port geçmez. Kimliği uymayan komuta cevap verilmez.
 
 | Cevap | Anlam |
 | --- | --- |
-| `/okkk\` | İşlem başarılı. |
-| `/noo1\` | Geçersiz ID değeri (ID değişikliğinde `1`–`99` dışı). |
-| `/noo2\` | Çekmece açık, işlem yapılamaz (`k`/`x` çekmece çekilmişken). |
-| `/noo3\` | Geçersiz port numarası (`1`–`8` dışı). |
-| `/noo4\` | Sistem müsait değil, başka çekmece işlemi devam ediyor. |
-| `/noo5\` | Çekmece çekilmiş, iptal (`c`) yapılamaz. |
-| `/noo6\` | Bilinmeyen komut karakteri. |
-| `/s:01\` | Durum: kilit açıldı, çekmece henüz çekilmedi (`STATE_UNLOCKED`). |
-| `/s:02\` | Durum: çekmece çekildi, göz aktif, `+`/`−` yapılıyor (`STATE_OPEN`). |
-| `/s:03\` | Durum: çekmece yerine itildi, port kapatma (`c`) bekleniyor (yeni firmware, #277). |
-| `/s:00\` | Durum: işlem yok / close tamam (`STATE_IDLE`, yeni firmware). |
-| `/t:xx\` | Tuş değeri (`00`–`99`). |
+| `/okkk\` | Komut uygulandı. |
+| `/noo1\` | Geçersiz ID (hangi durumda döndüğü belirsiz — #404). |
+| `/noo2\` | Avadanlık dışarıda, `k` / `x` yapılamaz. |
+| `/noo3\` | Port `1`–`8` dışında. |
+| `/noo4\` | Sistem meşgul, yeni `o` kabul edilmez. |
+| `/noo5\` | Avadanlık çekilmiş, `c` yapılamaz. |
+| `/noo6\` | Bilinmeyen komut. |
+| `/noo7\` | `HH` hex değil (v1.r1). |
+| `/s:00\` | İşlem yok ya da close tamam. İlk enerjide de bu döner. |
+| `/s:01\` | Açıldı, henüz çekilmedi. |
+| `/s:02\` | Avadanlık çekildi. |
+| `/s:03\` | Avadanlık itildi, close (`c`) henüz gelmedi. |
+| `/t:00\` … `/t:99\` | Bu porttaki Al-Ver sayısı. |
 
-> Orijinal notta "çekmece" kelimesi avadanlık için kullanılmıştır.
-
-> **Firmware güncellemesi (#277, 11.2026):** Üreticinin AlverTest v1.0 test uygulamasındaki anlamlar esas alınmıştır: `s:00` "işlem yok, close tamam", `s:01` kilit açık, `s:02` çekildi / göz aktif, `s:03` "çekmece itildi, close bekleniyor". Eski firmware'de `s:03` boşta anlamına geliyordu; yeni firmware'de boşta `s:00`'dır ve itilen avadanlık, port `c` ile kapatılana kadar `s:03`'te kalır (diğer kartlardaki komut temizleme ile aynı mantık).
+**Açılış satırı:** Kart açılışta bir kez `master_on id:01` satırını gönderir. Bu satır `/ \` çerçevesinde değildir; `TrayLockProtocol.parse` yalnızca `/…\` çerçevesine baktığı için yok sayılır.
 
 ## Durum makinesi
 
-Kart tek durumludur: aynı anda yalnızca bir portta açma işlemi yürür.
+Kart tek durumludur: aynı anda yalnızca bir portta işlem yürür.
 
 ```
-            o (port N)                 çekme (switch)            itme (switch)              c (close)
-STATE_IDLE ───────────► STATE_UNLOCKED ──────────────► STATE_OPEN ─────────────► PUSHED ──────────► STATE_IDLE
-  s:00                    s:01                           s:02                       s:03                s:00
-     ▲                       │ c (iptal)
-     └───────────────────────┘
+            o (port N, maske HH)       çekme (≥50 ms)            itme                       c (close)
+STATE_IDLE ──────────────────► UNLOCKED ──────────────► PULLED ─────────────► PUSHED ──────────► STATE_IDLE
+  s:00                         s:01  [GHHfl]           s:02  [GHHon]          s:03  [GHHof]       s:00
+     ▲                           │ c (iptal) → [GHHof]
+     └───────────────────────────┘
 ```
+
+Köşeli parantezdeki komutlar kilit kartının Al-Ver kartına gönderdikleridir.
 
 - Yerine itme switch ile algılanır; kart bunu kendiliğinden bildirmez, durum `s` ile sorgulanır.
-- **Yeni firmware (#277):** itilen port `s:03`'te kalır. PC `s:03`'ü görünce `c` gönderir (`/okkk\`), kart `s:00`'a döner. Port kapatılmadan yeni bir `o` gönderilmemelidir.
-- **Uygulama:** hw-test (#278) ve client (#279) `s:03`'ü görünce `c`'yi otomatik gönderir; kullanıcıdan işlem beklenmez. Client'ta `ITrayLockService.closePort` bu komuttur; `unlock` hedef port `s:03`'te kaldığı için `/noo4\` alırsa portu kapatıp `o`'yu bir kez daha dener.
+- İtilen port `s:03`'te kalır; port `c` ile kapatılana kadar yeni `o` kabul edilmez (`/noo4\`). İtmede kilit enerjisi kesilmez.
+- Üretici notuna göre avadanlık yeniden çekilirse yine `[GHHon]` gider ve durum `s:02` olur. **Uygulama bu senaryoyu varsaymaz** (aşağıya bakın, #404).
 
 ## Komutlar
 
 ### `o` — kilidi aç
 
-Örnek: `<i01:3o>` (ID 01, port 3).
+Örnek: `<i01:203o>` (ID 01, port 2, gözler 1–2).
 
-- Sistem `IDLE` olmalıdır; değilse hata döner (sahada `/noo4\`).
-- Seçilen port dışındaki bütün mosfetler enerjilenir (kilitlenir).
-- Seçilen portun mosfeti enerjisiz yapılır (kilit açılır, avadanlık çekilebilir).
-- Sistem `STATE_UNLOCKED` durumuna geçer.
+- Sistem boşsa kabul edilir, değilse `/noo4\`.
+- Diğer bütün kilitler enerjilenir, seçilen port serbest kalır.
+- Al-Ver'e `[GHHfl]`: maskedeki LED'ler yanıp söner, butonlar kilitli, sayaç 0. → `s:01`
+- Avadanlık 50 ms kesintisiz çekilirse Al-Ver'e `[GHHon]`: maskedeki LED'ler sabit yanar, maskedeki `+`/`−` tuşları tek ortak sayacı değiştirir, sayaç 0'dan başlar. Kilit 2 sn sonra enerjilenir. → `s:02`
+- Avadanlık itilirse Al-Ver'e `[GHHof]` (maskedeki gözler kapanır, sayaç silinir). Kilit enerjisi kesilmez. → `s:03`
 
-### `c` — iptal / portu kapat (CLOSE)
+### `c` — iptal / portu kapat (close)
 
-Örnek: `<i01:3c>`.
+Örnek: `<i01:200c>`.
 
-- `STATE_UNLOCKED` (`s:01`) durumunda açmayı iptal eder (avadanlık henüz çekilmemişken).
-- Yeni firmware'de itildi (`s:03`) durumunda portu kapatır (#277). Üreticinin "00 gönder" diye tarif ettiği komut temizleme budur: `c` sonrası kart `s:00`'a döner.
-- Avadanlık çekiliyken (`STATE_OPEN`, `s:02`) çalışmaz (`/noo5\`).
-- Sistem `STATE_IDLE` (`s:00`) durumuna döner.
+- Avadanlık henüz çekilmemişse (`s:01`): Al-Ver'e `[GHHof]`, bu portun kilidi de enerjilenir, diğer kilitler enerjili kalır. → `s:00`
+- Avadanlık itilmişse (`s:03`): kilitlere dokunulmaz, işlem kapanır. → `s:00`
+- Avadanlık dışarıdaysa (`s:02`): `/noo5\`. Önce itilmesi gerekir.
+- **Başka port ya da işlem yokken gelen `c` donanıma dokunmaz ve `/okkk\` döner.** Bu yüzden uygulama `c` onayını tek başına kapanış saymaz (aşağıya bakın).
 
 ### `s` — durum sorgula
 
-Örnek: `<i01:3s>`. İlgili portun durumunu döner: `/s:00\`, `/s:01\`, `/s:02\` ya da `/s:03\`.
+Örnek: `<i01:200s>`. İlgili portun durumunu döner: `/s:00\` … `/s:03\`. Aktif işlem olmayan bir port için boşta döner (sahada doğrulanacak — #403).
 
-### `t` — tuş değeri
+### `t` — Al-Ver sayısı
 
-Örnek: `<i01:5t>` → `/t:05\`. İlgili gözün `+`/`−` butonlarıyla girilen sayıyı döner (`00`–`99`).
+Örnek: `<i01:200t>` → `/t:04\`. Aktif işlemin portundaki son Al-Ver sayısını döner (`00`–`99`).
 
 ### `k` — bütün kilitler enerjili
 
-Örnek: `<i01:0k>` (port herhangi).
+Örnek: `<i01:000k>`.
 
-- Avadanlık çekilmişse (`STATE_OPEN`) çalışmaz (`/noo2\`).
-- Bütün mosfetler enerjilenir (bütün avadanlıklar kilitlenir).
-- Sistem `STATE_IDLE` durumuna döner.
+- Avadanlık dışarıdaysa `/noo2\`.
+- Değilse sekiz kilit enerjilenir, Al-Ver'e `[G00of]`, işlem kapanır.
 
 ### `x` — bütün kilitler enerjisiz
 
-Örnek: `<i01:0x>` (port herhangi).
+Örnek: `<i01:000x>`.
 
-- Avadanlık çekilmişse (`STATE_OPEN`) çalışmaz (`/noo2\`).
-- Bütün mosfetler enerjisiz yapılır (bütün avadanlıklar serbest).
-- Sistem `STATE_IDLE` durumuna döner.
+- Avadanlık dışarıdaysa `/noo2\`.
+- Değilse sekiz kilidin enerjisi kesilir, Al-Ver'e `[G00of]`, işlem kapanır.
+
+## Al-Ver kartı
+
+Kilit kartı ile Al-Ver kartı arasındaki UART protokolü (9600 8N1). PC bu kartla doğrudan konuşmaz; bilgi amaçlı.
+
+**Kilit kartı → Al-Ver:** `[GHHxx]` · **Al-Ver → kilit kartı:** `(ok)`, `(no)` ya da `(00)`…`(99)`.
+
+| Maske biti | Göz | LED | Butonlar |
+| --- | --- | --- | --- |
+| bit0 `0x01` | 1 | LED1 | T1 (+) T2 (−) |
+| bit1 `0x02` | 2 | LED2 | T3 (+) T4 (−) |
+| bit2 `0x04` | 3 | LED3 | T5 (+) T6 (−) |
+| bit3 `0x08` | 4 | LED4 | T7 (+) T8 (−) |
+| bit4 `0x10` | 5 | LED5 | T9 (+) T10 (−) |
+| bit5 `0x20` | 6 | LED6 | T11 (+) T12 (−) |
+| bit6 `0x40` | 7 | LED7 | T13 (+) T14 (−) |
+| bit7 `0x80` | 8 | LED8 | T15 (+) T16 (−) |
+
+| Komut | Davranış |
+| --- | --- |
+| `[GHHon]` | Maskedeki LED'ler sabit yanar, diğerleri söner. Maskedeki `+`/`−` tuşları tek sayacı ortak değiştirir. Sayaç 0, flash kapanır. |
+| `[GHHfl]` | Maskedeki LED'ler 200 ms aralıkla birlikte yanıp söner. Butonlar kilitli, sayaç 0. |
+| `[GHHof]` | Maskedeki gözler kapanır, kalanlar olduğu gibi sürer. Maske sıfırlanırsa sayaç da silinir. |
+| `[G00of]` | Bütün gözler kapanır, sayaç silinir. |
+
+- `00` maskesi `on` ve `fl` komutlarında `(no)` döner.
+- Yeni `on` ya da `fl`, önceki seçimin yerine geçer.
+- **Ortak sayaç:** seçili herhangi bir `+` 1 artırır (99'da durur), `−` 1 azaltır (0'da durur). Her değişimde güncel sayı gönderilir (`(03)`). Seçili olmayan tuşlar ve flash sırasında basılan tuşlar sayılmaz.
 
 ## ID değişikliği
 
-`<i00;XX>` — örnek `<i00;07>` (ID'yi 07 yap).
+`<i00;XX>` — örnek `<i00;07>` (ID'yi 07 yap). Geçerli aralık `01`–`99`.
 
-- `i00` özel adrestir, hattaki bütün cihazlar dinler.
-- Ayırıcı `:` yerine `;`.
-- Yeni ID EEPROM'a kaydedilir.
-- **Hatta tek cihaz varken yapılmalıdır.** Birden fazla cihaz varsa hepsi aynı ID'yi alır ve cevaplar çakışır.
-
-Cevap: `/okkk\` ya da geçersiz ID için `/noo1\`.
+- `i00` özel adrestir; ayırıcı `:` yerine `;`.
+- **Hatta tek kart varken yapılmalıdır.** Birden fazla kart varsa hepsi aynı ID'yi alır.
+- Uygulamada ID değiştirilmiyor; cevabı ve kalıcılığı #404'te açık.
 
 ## Uygulamada
 
-- **Kod:** `TrayLockProtocol.build` komutu üretir, `TrayLockProtocol.parse` cevabı `TrayLockOk` / `TrayLockStatusResponse` / `TrayLockKeypadResponse` / `TrayLockErrorResponse` olarak ayrıştırır.
-- **Hat paylaşımı:** Kabin kartlarıyla aynı `SerialCommunicationService` ve aynı kilit (mutex) kullanılır; ayrı port açılmaz.
-- **Kart geneli komutlar:** `k` ve `x` port olarak `0` ile gönderilir (`<i01:0k>`). Sahada `/okkk\` dönüyor.
-- **`s` kilidin fiziksel durumunu göstermez.** Kartın o porttaki işlem durumunu gösterir. `k` ya da `x` sonrası her zaman boşta döner (yeni firmware'de `s:00`); kilitlerin enerjili mi serbest mi olduğu `s` ile okunamaz. hw-test bu yüzden son kart geneli komutu (`k`/`x`) ayrıca gösterir.
-- **Serum akışı (olması gereken):** kilitler normalde serbest → serum kapağı açılır → `k` → `o` (hedef port) → çekme (`s:02`) → `+`/`−` ile sayım (`t`) → yerine itme (`s:03`) → `c` ile port kapatma (`s:00`) → kapak kapanır → `x`.
-- **hw-test araçları:** elle komut, kart ID taraması (1–16), bütün portları sorgula, canlı durum, tek port teşhisi (`k` → `s` → `o` → durum ×6 + fiziksel gözlem), çek / say / it testi (`k` → `o` → canlı `s` + `t` → LED sorusu).
+- **Kod:** `TrayLockProtocol.build` komutu üretir (`o` için maske zorunlu, `01`–`FF`; diğer komutlarda `00` yazılır), `TrayLockProtocol.parse` cevabı `TrayLockOk` / `TrayLockStatusResponse` / `TrayLockKeypadResponse` / `TrayLockErrorResponse` olarak ayrıştırır.
+- **Hat paylaşımı:** Kabin kartlarıyla aynı `SerialCommunicationService` ve aynı kuyruk kullanılır; ayrı port açılmaz. `SerialResponseMatcher`, `<` ile başlayan komutlara yalnızca `/…\` çerçevesini kabul eder.
+- **Adres ve maske (`SerumTrayAddress`):** kart ID = raf sırası (Raf 1 en üst → `01`); port = avadanlığın kapladığı **en sağdaki** alan (alanlar sağdan sola `1`–`8`); maske = porttan başlayıp avadanlığın kapladığı **bütün** alanlar. Örnek: sağdan sola [büyük, orta, küçük] → portlar 1, 5, 7; maskeler `0F`, `30`, `40`. Rafta Al-Ver kapalı olsa da maske gönderilir: LED'ler kullanıcıya avadanlığı gösterir, sayı yok sayılır.
+- **Serum akışı:** kilitler serbest → serum kapağı açılır → `k` → `o` (hedef port + maske) → çekme (`s:02`) → `+`/`−` ile sayım (`t`) → yerine itme (`s:03`) → `c` ile port kapatma (`s:00`) → sonraki avadanlık ya da kapak kapanır → `x`.
+- **Tek avadanlık, tek işlem:** Aynı anda yalnızca bir avadanlık açılır. Avadanlık itildiğinde işlemi tamamlanır; uygulama aynı avadanlığın tekrar çekilmeyeceğini varsayar. Bu yüzden Al-Ver sayısı aktif avadanlığa aittir ve göz başına ayrı sayı tutulmaz.
+- **Al-Ver sayısının okunması:** Sayaç açmada ve çekmede sıfırlanır, itmede silinir. Client, `t`'yi **yalnızca avadanlık çekiliyken (`s:02`)** okur. İtme sonrasında okunan `00` son değeri ezmez. Sıfırdan farklı bir değerden `00`'a düşüş, avadanlık hâlâ çekiliyken bir sonraki okumada teyit edilmeden uygulanmaz (itme ile durum okuması arasındaki pencere). Doğrulamada referans her açılışta 0'dır (`TrayKeypadReading.fresh`).
+- **Close doğrulaması:** Kart başka porta giden `c`'ye de `/okkk\` döndüğü için `closePort` / `cancelUnlock`, `c` sonrası portu `s` ile sorgular. `s:00` görülmezse `TrayLockFailure.closeNotConfirmed` döner.
+- **Yarım kalan işlem:** Kart aktif portu döndürmez; gerekirse portlar `1`–`8` tek tek `s` ile sorgulanarak bulunur.
+- **`s` kilidin fiziksel durumunu göstermez.** Kartın o porttaki işlem durumunu gösterir. `k` ya da `x` sonrası her zaman `s:00` döner.
+- **hw-test araçları:** elle komut (Al-Ver maskesi alanıyla; port değişince o portun tek gözüne döner), kart ID taraması (1–16), bütün portları sorgula, canlı durum, tek port teşhisi, çek / say / it testi. Serum sayfasındaki raf tanımlı testler maskeyi avadanlık boyutundan hesaplar.
 
 ## Sahada görülenler
 
@@ -149,15 +186,20 @@ Cevap: `/okkk\` ya da geçersiz ID için `/noo1\`.
 | 17.11.2026 | Kilit kablolaması düzeltildi; tek port açma çalışıyor. **Cevap süreleri:** `o` / `k` / `x` / `c` ≈ 600 ms, `s` / `t` ≈ 100 ms; `o`'dan hemen sonraki `s` bazen 0,6–1,1 sn. **`s:01` davranışı tutarsız:** bazı denemelerde 30 sn'den uzun sabit kaldı, bazılarında 2–4 sn sonra (≈ 0,8–1 sn süren bir cevapla) `s:03`'e döndü, bazılarında `o`'dan hemen sonra `s:03` geldi. Avadanlık çekildiği hâlde **`s:02` hiç görülmedi**. `t` her zaman `00` döndü, port LED'i yanmadı (#263). |
 | 23.11.2026 | Üretici firmware'i güncelledi ve AlverTest v1.0 test uygulamasını gönderdi: itilen avadanlık `s:03`'te kalıyor, port `c` ile kapatılıyor (`s:00`). hw-test bu akışa göre güncellendi (#277); saha doğrulaması bekleniyor. |
 | 24.11.2026 | Saha: `o` → `s:01` → `s:02` → itme → `s:03`'te kalıyor; `s:03`'teyken yeni `o` → `/noo4\`. `c` → `/okkk\` → `s:00`, ardından `o` tekrar çalışıyor. Port kapatma kullanıcıya bırakılmamalı: `s:03` görülünce PC `c`'yi otomatik gönderir. Otomatik kapatmalı hw-test sahada sorunsuz çalıştı (#278). |
+| 04.12.2026 | Üretici protokolü v1.r1'e güncelledi (`<iSS:PHHX>`, Al-Ver göz maskesi, `noo7`, açılış satırı). Client ve hw-test v1.r1'e geçirildi (#403); saha doğrulaması bekleniyor. |
+
 
 ## Açık noktalar
 
-- **Hata kodları:** Komut açıklamalarında `/nooo\`, hata tablosunda `/noo1\`–`/noo6\` geçiyor. Sahada `o` meşgulken `/noo4\` görüldü; `/nooo\` ayrı bir kod olarak hiç görülmedi.
-- **`STATE_UNLOCKED` zaman aşımı:** Notta yok. Sahada kart bazen `s:01`'den kendiliğinden `s:03`'e dönüyor, bazen dönmüyor; kuralı üreticiden öğrenilmeli.
-- **Çekme algılama:** `s:02`'ye geçiş master karttaki switch'e bağlı. 17.11'de hiç görülmedi; switch kablolaması / port eşlemesi kontrol edilmeli.
-- **LED:** Notta LED'in ne zaman yandığı yazmıyor (16.10'da `o` ile yandı).
-- **`t` değeri:** Mutlak sayı mı, delta mı; yeni `o`'da sıfırlanıyor mu; yalnızca `STATE_OPEN`'da mı değişiyor? Notta yok.
-- **Bütünlük:** Cevaplarda checksum, cihaz ID'si ve port yok. Bozulmuş bir `/t:05\` fark edilemez; aynı hatta gecikmiş bir cevap sonraki komutun cevabıyla karışabilir.
-- **Aktif port sorgusu:** "Şu an hangi port açık" sorusunu soracak komut yok; uygulama yeniden başladığında kurtarma için bütün portlar tek tek sorgulanmalı.
-- **Güç kesintisi:** Açılışta durumun hep `IDLE` mı başladığı ve o sırada dışarıda olan avadanlığın ne olacağı tanımlı değil.
-- **Yazma komutu yok:** PC'den slave panele değer ya da LED yazan komut yok; panel → PC tek yönlü.
+Donanım ekibine iletilecek eksikler ve sonra konuşulacak maddeler #404'te takip edilir. Özet:
+
+- **Yanlış porta giden `c`** `/okkk\` dönüyor; yazılım `s` ile doğruluyor.
+- **Aktif port sorgusu ve işlem zaman aşımı yok.** Uygulama çökerse yarım işlem ancak portlar tek tek sorgulanarak bulunur.
+- **`/noo1\`** ile "kimliği uymayan komuta cevap verilmez" ifadesi çelişiyor.
+- **Al-Ver hataları** (cevap yok, `(no)`) PC'ye bildirilmiyor.
+- **İtme sonrası tekrar çekme:** kilit enerjisi kesilmiyor ama notta "yeniden çekilirse" senaryosu var; uygulama tekrar çekmeyi varsaymıyor.
+- **Maske `00` ile `o`** gönderilirse kilit kartının davranışı tanımlı değil; uygulama `00` göndermez.
+- **Bütünlük:** cevaplarda checksum, kart ID'si ve port yok. Bozulmuş bir `/t:05\` fark edilemez.
+- **Güç kesintisi:** açılışta `s:00` dönüyor; o sırada dışarıda olan avadanlığın ne olacağı tanımlı değil.
+
+**Sahada doğrulanacaklar (#403):** `s:03` sonrasında `t` ne dönüyor; aktif olmayan porta `s` ne dönüyor; `/noo1\` hangi durumda geliyor; avadanlık itildikten sonra tekrar çekilebiliyor mu.

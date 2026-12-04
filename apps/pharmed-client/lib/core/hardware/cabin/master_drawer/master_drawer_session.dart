@@ -195,6 +195,9 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
 
   Timer? _keypadTimer;
   bool _keypadReadInFlight = false;
+
+  /// Sıfırdan farklı değerden 00'a düşüş teyit bekliyor — bkz. [_startKeypadWatch].
+  bool _keypadZeroPending = false;
   bool _lastWatchKeypad = false;
 
   TrayKeypadReading? _trayKeypad;
@@ -455,10 +458,20 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
     await openSerumTray(address, watchKeypad: _lastWatchKeypad);
   }
 
-  /// Kilit açıldıktan sonra Al-Ver tuş değerini periyodik okur. İlk okuma
-  /// referanstır (kart değeri sıfırlamaz — bkz. TrayKeypadReading).
+  /// Kilit açıldıktan sonra Al-Ver sayacını periyodik okur.
+  ///
+  /// v1.r1 (#403): kart sayacı açmada ve çekmede sıfırlar, avadanlık
+  /// itilince SİLER. Bu yüzden:
+  ///   - Sayaç yalnızca avadanlık çekiliyken (`s:02`) okunur; itildikten
+  ///     sonra okunan 00 kullanıcının girdiği değeri ezmesin.
+  ///   - Referans her açılışta 0'dır ([TrayKeypadReading.fresh]).
+  ///   - Sıfırdan farklı bir değerden 00'a düşüş hemen uygulanmaz: itme ile
+  ///     durum okuması arasındaki pencerede gelen 00 silinmiş sayaç olabilir.
+  ///     Avadanlık hâlâ çekiliyken bir sonraki okuma da 00 ise uygulanır
+  ///     (kullanıcı gerçekten 0'a indirdi).
   void _startKeypadWatch(SerumTrayAddress address) {
     _trayKeypad = null;
+    _keypadZeroPending = false;
     _keypadTimer = Timer.periodic(_keypadPollInterval, (_) => unawaited(_readKeypad(address)));
     unawaited(_readKeypad(address));
   }
@@ -472,14 +485,20 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
 
   Future<void> _readKeypad(SerumTrayAddress address, {bool force = false}) async {
     if (_keypadReadInFlight && !force) return;
+    // Sayaç yalnızca avadanlık çekiliyken anlamlı (itmede silinir).
+    if (_lastTrayStatus != TrayLockStatus.pulled) return;
     _keypadReadInFlight = true;
     try {
       final value = await _trayLock.getKeypadValue(deviceId: address.deviceId, port: address.port);
       if (_keypadTimer == null || _lastTrayAddress != address) return; // izleme bu arada bitti
+      if (_lastTrayStatus != TrayLockStatus.pulled) return; // bu arada itildi — değer silinmiş olabilir
       final previous = _trayKeypad;
-      final next = previous == null
-          ? TrayKeypadReading(value: value, baseline: value, hasChanged: false)
-          : previous.withValue(value);
+      if (previous != null && previous.value != 0 && value == 0 && !_keypadZeroPending) {
+        _keypadZeroPending = true; // bir sonraki okumada teyit edilir
+        return;
+      }
+      _keypadZeroPending = false;
+      final next = previous == null ? TrayKeypadReading.fresh(value) : previous.withValue(value);
       if (next != previous) {
         _trayKeypad = next;
         notifyListeners();

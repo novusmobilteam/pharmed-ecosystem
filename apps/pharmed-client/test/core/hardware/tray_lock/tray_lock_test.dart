@@ -2,7 +2,30 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmed_client/core/services/tray_lock/mock_tray_lock_service.dart';
+import 'package:pharmed_client/core/services/tray_lock/tray_lock_service.dart';
 import 'package:pharmed_core/pharmed_core.dart';
+
+/// Gönderilen komutları kaydeder, yanıtları sırayla [replies]'dan verir.
+class _ScriptedSerial extends Fake implements ISerialCommunicationService {
+  _ScriptedSerial(this.replies);
+
+  final List<String?> replies;
+  final List<String> sent = [];
+
+  @override
+  bool get isConnected => true;
+
+  @override
+  Future<String?> sendAndReceive(String command, {Duration? timeout}) async {
+    sent.add(command);
+    return replies.isEmpty ? null : replies.removeAt(0);
+  }
+}
+
+class _UnusedCabinOps extends Fake implements ICabinOperationService {}
+
+TrayLockService _service(_ScriptedSerial serial) =>
+    TrayLockService(serialService: serial, cabinOperationService: _UnusedCabinOps());
 
 TrayLockFailure? _failureOf(TrayLockResponse r) => r is TrayLockErrorResponse ? r.failure : null;
 
@@ -17,21 +40,52 @@ Future<TrayLockFailure?> _thrown(Future<void> Function() f) async {
 
 void main() {
   group('TrayLockProtocol.build', () {
-    test('port komutu', () {
-      expect(TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open, port: 3), '<i01:3o>');
-      expect(TrayLockProtocol.build(deviceId: 12, action: TrayLockAction.keypadValue, port: 8), '<i12:8t>');
+    // v1.r1 (#403): <iSS:PHHX>
+    test('o maskeyi büyük harf hex yazar', () {
+      expect(TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open, port: 2, mask: 0x03), '<i01:203o>');
+      expect(TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open, port: 5, mask: 0xF0), '<i01:5F0o>');
+      expect(TrayLockProtocol.build(deviceId: 7, action: TrayLockAction.open, port: 1, mask: 0xff), '<i07:1FFo>');
     });
 
-    test('kart geneli komutlarda port 0 yazılır', () {
-      expect(TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.lockAll), '<i01:0k>');
-      expect(TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.unlockAll, port: 5), '<i01:0x>');
+    test('diğer port komutlarında HH = 00, maske yok sayılır', () {
+      expect(TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.cancel, port: 2), '<i01:200c>');
+      expect(TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.status, port: 2, mask: 0x03), '<i01:200s>');
+      expect(TrayLockProtocol.build(deviceId: 12, action: TrayLockAction.keypadValue, port: 8), '<i12:800t>');
+    });
+
+    test('kart geneli komutlarda port 0, HH 00', () {
+      expect(TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.lockAll), '<i01:000k>');
+      expect(TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.unlockAll, port: 5), '<i01:000x>');
+    });
+
+    test('maskFor: avadanlığın kapladığı alanlar', () {
+      expect(TrayLockProtocol.maskFor(port: 1, areaSize: 1), 0x01);
+      expect(TrayLockProtocol.maskFor(port: 1, areaSize: 4), 0x0F);
+      expect(TrayLockProtocol.maskFor(port: 5, areaSize: 2), 0x30);
+      expect(TrayLockProtocol.maskFor(port: 5, areaSize: 4), 0xF0);
+      expect(TrayLockProtocol.maskFor(port: 8, areaSize: 1), 0x80);
+      expect(() => TrayLockProtocol.maskFor(port: 6, areaSize: 4), throwsArgumentError);
+      expect(() => TrayLockProtocol.maskFor(port: 0, areaSize: 1), throwsArgumentError);
     });
 
     test('geçersiz parametre', () {
       expect(() => TrayLockProtocol.build(deviceId: 0, action: TrayLockAction.status, port: 1), throwsArgumentError);
       expect(() => TrayLockProtocol.build(deviceId: 100, action: TrayLockAction.status, port: 1), throwsArgumentError);
-      expect(() => TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open, port: 9), throwsArgumentError);
-      expect(() => TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open), throwsArgumentError);
+      expect(
+        () => TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open, port: 9, mask: 1),
+        throwsArgumentError,
+      );
+      expect(() => TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open, mask: 1), throwsArgumentError);
+      // o maskesiz ya da 00 / 0xFF üstü maskeyle gönderilmez.
+      expect(() => TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open, port: 1), throwsArgumentError);
+      expect(
+        () => TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open, port: 1, mask: 0),
+        throwsArgumentError,
+      );
+      expect(
+        () => TrayLockProtocol.build(deviceId: 1, action: TrayLockAction.open, port: 1, mask: 0x100),
+        throwsArgumentError,
+      );
     });
   });
 
@@ -53,6 +107,12 @@ void main() {
       expect(_failureOf(TrayLockProtocol.parse(r'/noo4\')), TrayLockFailure.busy);
       expect(_failureOf(TrayLockProtocol.parse(r'/noo5\')), TrayLockFailure.alreadyPulled);
       expect(_failureOf(TrayLockProtocol.parse(r'/noo6\')), TrayLockFailure.unknownCommand);
+      expect(_failureOf(TrayLockProtocol.parse(r'/noo7\')), TrayLockFailure.invalidMask);
+    });
+
+    test('açılış satırı (master_on) çerçeve sayılmaz', () {
+      expect(_failureOf(TrayLockProtocol.parse('master_on id:01')), TrayLockFailure.protocolError);
+      expect(TrayLockProtocol.parse('master_on id:01\r\n' r'/okkk\'), isA<TrayLockOk>());
     });
 
     test('yanıt yok / tanınmayan / gürültülü', () {
@@ -70,7 +130,7 @@ void main() {
 
     test('aç → çek → geri it → c ile kapat', () async {
       await svc.lockAll(deviceId: 1);
-      await svc.unlock(deviceId: 1, port: 3);
+      await svc.unlock(deviceId: 1, port: 3, alverMask: 0x04);
       expect(await svc.getStatus(deviceId: 1, port: 3), TrayLockStatus.unlocked);
       expect(await svc.getStatus(deviceId: 1, port: 4), TrayLockStatus.idle);
 
@@ -80,21 +140,25 @@ void main() {
       svc.simulateReturn(deviceId: 1);
       expect(await svc.getStatus(deviceId: 1, port: 3), TrayLockStatus.pushed);
       // #279: kapatılmadan yeni açma reddedilir.
-      expect(await _thrown(() => svc.unlock(deviceId: 1, port: 5)), TrayLockFailure.busy);
+      expect(await _thrown(() => svc.unlock(deviceId: 1, port: 5, alverMask: 0x10)), TrayLockFailure.busy);
 
       await svc.closePort(deviceId: 1, port: 3);
       expect(await svc.getStatus(deviceId: 1, port: 3), TrayLockStatus.idle);
-      await svc.unlock(deviceId: 1, port: 5);
+      await svc.unlock(deviceId: 1, port: 5, alverMask: 0x10);
       expect(await svc.getStatus(deviceId: 1, port: 5), TrayLockStatus.unlocked);
     });
 
     test('açıkken başka port → busy', () async {
-      await svc.unlock(deviceId: 1, port: 3);
-      expect(await _thrown(() => svc.unlock(deviceId: 1, port: 5)), TrayLockFailure.busy);
+      await svc.unlock(deviceId: 1, port: 3, alverMask: 0x04);
+      expect(await _thrown(() => svc.unlock(deviceId: 1, port: 5, alverMask: 0x10)), TrayLockFailure.busy);
+    });
+
+    test('00 maske → invalidMask', () async {
+      expect(await _thrown(() => svc.unlock(deviceId: 1, port: 3, alverMask: 0)), TrayLockFailure.invalidMask);
     });
 
     test('çekiliyken k / x / c reddedilir', () async {
-      await svc.unlock(deviceId: 1, port: 3);
+      await svc.unlock(deviceId: 1, port: 3, alverMask: 0x04);
       svc.simulatePull(deviceId: 1);
       expect(await _thrown(() => svc.lockAll(deviceId: 1)), TrayLockFailure.trayOpen);
       expect(await _thrown(() => svc.unlockAll(deviceId: 1)), TrayLockFailure.trayOpen);
@@ -102,21 +166,74 @@ void main() {
     });
 
     test('çekilmeden iptal → idle', () async {
-      await svc.unlock(deviceId: 1, port: 3);
+      await svc.unlock(deviceId: 1, port: 3, alverMask: 0x04);
       await svc.cancelUnlock(deviceId: 1, port: 3);
       expect(await svc.getStatus(deviceId: 1, port: 3), TrayLockStatus.idle);
     });
 
     test('kartlar birbirinden bağımsız', () async {
-      await svc.unlock(deviceId: 1, port: 3);
-      await svc.unlock(deviceId: 2, port: 3);
+      await svc.unlock(deviceId: 1, port: 3, alverMask: 0x04);
+      await svc.unlock(deviceId: 2, port: 3, alverMask: 0x04);
       expect(await svc.getStatus(deviceId: 2, port: 3), TrayLockStatus.unlocked);
     });
 
-    test('tuş değeri', () async {
+    test('Al-Ver sayacı: yalnızca çekiliyken sayar, itmede silinir', () async {
+      await svc.unlock(deviceId: 1, port: 2, alverMask: 0x02);
+      svc.simulateKeypad(deviceId: 1, port: 2, value: 5); // flash — tuşlar kilitli
+      expect(await svc.getKeypadValue(deviceId: 1, port: 2), 0);
+
+      svc.simulatePull(deviceId: 1);
       svc.simulateKeypad(deviceId: 1, port: 2, value: 12);
       expect(await svc.getKeypadValue(deviceId: 1, port: 2), 12);
+
+      svc.simulateReturn(deviceId: 1);
+      expect(await svc.getKeypadValue(deviceId: 1, port: 2), 0);
+    });
+
+    test('Al-Ver sayacı yeni açmada sıfırlanır', () async {
+      await svc.unlock(deviceId: 1, port: 2, alverMask: 0x02);
+      svc.simulatePull(deviceId: 1);
+      svc.simulateKeypad(deviceId: 1, port: 2, value: 4);
+      svc.simulateReturn(deviceId: 1);
+      await svc.closePort(deviceId: 1, port: 2);
+      await svc.unlock(deviceId: 1, port: 3, alverMask: 0x04);
+      svc.simulatePull(deviceId: 1);
       expect(await svc.getKeypadValue(deviceId: 1, port: 3), 0);
+    });
+  });
+
+  group('TrayLockService (v1.r1)', () {
+    test('unlock maskeyi o komutuna yazar', () async {
+      final serial = _ScriptedSerial([r'/okkk\']);
+      await _service(serial).unlock(deviceId: 2, port: 5, alverMask: 0x30);
+      expect(serial.sent, ['<i02:530o>']);
+    });
+
+    test('closePort: okkk + s:00 → başarılı', () async {
+      final serial = _ScriptedSerial([r'/okkk\', r'/s:00\']);
+      await _service(serial).closePort(deviceId: 1, port: 3);
+      expect(serial.sent, ['<i01:300c>', '<i01:300s>']);
+    });
+
+    test('closePort: okkk ama port boşa dönmüyor → closeNotConfirmed', () async {
+      // Yanlış porta giden c de okkk döner (#404) — s ile doğrulanır.
+      final serial = _ScriptedSerial([r'/okkk\', r'/s:03\', r'/s:03\', r'/s:03\']);
+      expect(
+        await _thrown(() => _service(serial).closePort(deviceId: 1, port: 3)),
+        TrayLockFailure.closeNotConfirmed,
+      );
+      expect(serial.sent.where((c) => c.endsWith('s>')), hasLength(3));
+    });
+
+    test('cancelUnlock: ikinci durum okumasında boşa döndü → başarılı', () async {
+      final serial = _ScriptedSerial([r'/okkk\', r'/s:01\', r'/s:00\']);
+      await _service(serial).cancelUnlock(deviceId: 1, port: 3);
+    });
+
+    test('cancelUnlock: çekildiyse alreadyPulled, durum sorulmaz', () async {
+      final serial = _ScriptedSerial([r'/noo5\']);
+      expect(await _thrown(() => _service(serial).cancelUnlock(deviceId: 1, port: 3)), TrayLockFailure.alreadyPulled);
+      expect(serial.sent, ['<i01:300c>']);
     });
   });
 
@@ -136,10 +253,15 @@ void main() {
       const SerumShelfLayout(orderNo: 3),
     ];
 
-    test('port = en sağdaki alan, cihaz = raf sırası', () {
-      expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 20), const SerumTrayAddress(deviceId: 2, port: 1, cellId: 20));
+    test('port = en sağdaki alan, cihaz = raf sırası, maske = kapladığı alanlar', () {
+      expect(
+        SerumTrayAddress.resolve(shelves: shelves, cellId: 20),
+        const SerumTrayAddress(deviceId: 2, port: 1, cellId: 20, alverMask: 0x0F),
+      );
       expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 21)?.port, 5);
+      expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 21)?.alverMask, 0x30);
       expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 22)?.port, 7);
+      expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 22)?.alverMask, 0x40);
     });
 
     test('kilitsiz raf ya da bilinmeyen avadanlık → null', () {
@@ -149,7 +271,7 @@ void main() {
   });
 
   group('OpenSerumTrayUseCase', () {
-    const address = SerumTrayAddress(deviceId: 1, port: 3, cellId: 1);
+    const address = SerumTrayAddress(deviceId: 1, port: 3, cellId: 1, alverMask: 0x04);
 
     test('tümünü kilitler, hedefi açar', () async {
       final svc = MockTrayLockService(autoSimulate: false, commandDelay: Duration.zero);
@@ -159,7 +281,7 @@ void main() {
 
     test('rafta başka avadanlık çekiliyse trayBusy', () async {
       final svc = MockTrayLockService(autoSimulate: false, commandDelay: Duration.zero);
-      await svc.unlock(deviceId: 1, port: 5);
+      await svc.unlock(deviceId: 1, port: 5, alverMask: 0x10);
       svc.simulatePull(deviceId: 1);
 
       MasterDrawerFailure? failure;
@@ -212,7 +334,10 @@ void main() {
     final unlocked10 = trayAssignment(10, shelf1, 1);
 
     test('forAssignment yalnızca kilitli raftaki avadanlığı çözer', () {
-      expect(SerumTrayAddress.forAssignment(locked21, groups), const SerumTrayAddress(deviceId: 2, port: 5, cellId: 21));
+      expect(
+        SerumTrayAddress.forAssignment(locked21, groups),
+        const SerumTrayAddress(deviceId: 2, port: 5, cellId: 21, alverMask: 0x30),
+      );
       expect(SerumTrayAddress.forAssignment(unlocked10, groups), isNull);
       expect(SerumTrayAddress.forAssignment(MedicineAssignment(cabinDrawerId: 1701), groups), isNull);
     });
@@ -284,15 +409,17 @@ void main() {
   });
 
   group('Al-Ver doğrulaması', () {
-    test('kart değeri sıfırlamaz — ilk okuma referans, dokunulmadan eşleşmez', () {
-      var reading = const TrayKeypadReading(value: 3, baseline: 3, hasChanged: false);
-      expect(reading.matches(3), isFalse);
-
-      reading = reading.withValue(2);
+    test('v1.r1: referans 0 — ilk okuma 0 değilse değişmiş sayılır', () {
+      var reading = TrayKeypadReading.fresh(0);
+      expect(reading.baseline, 0);
+      expect(reading.matches(0), isFalse); // dokunulmadan eşleşmez
       expect(reading.matches(3), isFalse);
 
       reading = reading.withValue(3);
       expect(reading.matches(3), isTrue);
+
+      // Kullanıcı ilk okumadan önce tuşlara basmış.
+      expect(TrayKeypadReading.fresh(3).matches(3), isTrue);
     });
 
     test('beklenen adet yalnızca raf + ilaç açıkken ve alım/iadede', () {
@@ -314,7 +441,9 @@ void main() {
           cabinDrawerDetail: const [DrawerCell(id: 6836, stepNo: 2)],
         );
         return CabinOperationTarget.fromAssignment(assignment, mode)
-            .withSerumTray(SerumTrayAddress(deviceId: 1, port: 2, cellId: 6836, isTakeGiveEnabled: shelfFlag))
+            .withSerumTray(
+              SerumTrayAddress(deviceId: 1, port: 2, cellId: 6836, alverMask: 0x02, isTakeGiveEnabled: shelfFlag),
+            )
             .withCubicSecondary(3);
       }
 

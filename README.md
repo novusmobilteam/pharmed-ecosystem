@@ -417,7 +417,7 @@ client ve manager'da INFO/WARN/ERROR kayıtları diskte bir kuyruğa da yazılı
 | Doküman | İçerik |
 | --- | --- |
 | [`docs/hardware/rs485-protokol.md`](docs/hardware/rs485-protokol.md) | Kabin kartları (yönetim, çekmece, kübik) RS485 komutları, checksum, cevap kodları, çoklu kabin kuralları |
-| [`docs/hardware/tray-lock-protokol.md`](docs/hardware/tray-lock-protokol.md) | Serum avadanlık kilit kartı (`<iXX:YZ>`) komutları, durum makinesi (`s:01`/`s:02`/`s:03`), cevap kodları, sahada görülenler |
+| [`docs/hardware/tray-lock-protokol.md`](docs/hardware/tray-lock-protokol.md) | Serum avadanlık kilit kartı ve Al-Ver kartı protokolü v1.r1 (`<iSS:PHHX>`, göz maskesi), durum makinesi (`s:00`–`s:03`), cevap kodları, sahada görülenler |
 
 ## Geliştirme akışı
 

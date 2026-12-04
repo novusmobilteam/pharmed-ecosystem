@@ -4,7 +4,7 @@
 // Sınıf: Class B
 
 enum TrayLockFailure {
-  /// `/noo1\` — geçersiz cihaz ID (ID değişikliğinde 1-99 dışı).
+  /// `/noo1\` — geçersiz cihaz ID. Hangi durumda döndüğü belirsiz (#404).
   invalidDeviceId,
 
   /// `/noo2\` — bir avadanlık çekilmişken (STATE_OPEN) k/x gönderildi.
@@ -21,6 +21,14 @@ enum TrayLockFailure {
 
   /// `/noo6\` — kart komut karakterini tanımadı.
   unknownCommand,
+
+  /// `/noo7\` — HH alanı hex değil (v1.r1).
+  invalidMask,
+
+  /// `c` kabul edildi (`/okkk\`) ama port boşa (`s:00`) dönmedi. v1.r1'de
+  /// başka porta ya da işlem yokken giden `c` da `/okkk\` döndüğü için
+  /// kapanış ayrıca `s` ile doğrulanır (#403, #404).
+  closeNotConfirmed,
 
   /// Yanıt yok (timeout) ya da seri port bağlı değil.
   noResponse,
