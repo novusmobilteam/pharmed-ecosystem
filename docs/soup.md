@@ -67,7 +67,7 @@ Bu dosyanın "Dart/Flutter paketleri" tablosu `tool/compliance/soup_report.py` i
 | `path_provider` | 2.1.5 | hosted | client, hw-test, manager |
 | `pdf` | 3.12.0 | hosted | hw-test, manager |
 | `phosphor_flutter` | 2.1.0 | hosted | client, manager, ui |
-| `pointycastle` | ? | ? | hardware |
+| `pointycastle` | 3.9.1 | hosted | hardware |
 | `printing` | 5.14.3 | hosted | manager |
 | `provider` | 6.1.5+1 | hosted | manager |
 | `share_plus` | 12.0.1 | hosted | manager |
