@@ -13,23 +13,19 @@
 // Satır sırası korunur: i. satır kayıtlı i. satırdır; bir satırda ilk N göz
 // (stepNo sırasıyla) kalır, fazlası eklenir/kaldırılır.
 //
+// Katman kuralı: core yalnız utils'e bağlıdır — loglama ve kullanıcı mesajı
+// çağıran tarafta (CabinDesignNotifier), mobil cache temizliği repository'de.
+//
 // Sınıf: Class B
 
 import 'package:pharmed_core/pharmed_core.dart';
-import 'package:pharmed_data/pharmed_data.dart';
-import 'package:pharmed_ui/pharmed_ui.dart';
 
 class UpdateMobileCabinLayoutUseCase {
-  const UpdateMobileCabinLayoutUseCase({
-    required ICabinRepository cabinRepository,
-    required ICabinLocalDataSource localDataSource,
-  }) : _cabinRepository = cabinRepository,
-       _localDataSource = localDataSource;
+  const UpdateMobileCabinLayoutUseCase(this._cabinRepository);
 
   final ICabinRepository _cabinRepository;
-  final ICabinLocalDataSource _localDataSource;
 
-  static const _swreq = 'SWREQ-CABIN-UC-008';
+  static const String invalidLayoutRuleCode = 'MOBILE_LAYOUT_INVALID';
 
   /// Mobil sihirbazla aynı sınırlar.
   static const int maxRows = 8;
@@ -51,36 +47,15 @@ class UpdateMobileCabinLayoutUseCase {
     final invalid =
         rowColumnsBySlotId.keys.any((id) => !known.contains(id)) || !rowColumnsBySlotId.values.every(isValidLayout);
     if (invalid) {
-      return Result.error(
-        BusinessRuleException(
-          message: contextlessL10n().cabinDesign_mobile_invalidLayoutError,
-          ruleCode: 'MOBILE_LAYOUT_INVALID',
-        ),
+      // Notifier yalnız geçerli düzeni kabul ettiği için normalde ulaşılmaz;
+      // kullanıcı mesajı çağıran tarafta ruleCode'a göre verilir.
+      return const Result.error(
+        BusinessRuleException(message: 'Invalid mobile drawer layout', ruleCode: invalidLayoutRuleCode),
       );
     }
 
     final dtos = buildRequest(cabinId: cabinId, slots: slots, rowColumnsBySlotId: rowColumnsBySlotId);
-
-    final result = await _cabinRepository.updateMobileDrawerSlots(dtos);
-    return result.when(
-      error: Result.error,
-      ok: (_) async {
-        await _localDataSource.clearMobileDrawers(cabinId);
-        MedLogger.info(
-          unit: LogUnit.data,
-          swreq: _swreq,
-          message: 'Mobil kabin düzeni güncellendi',
-          context: {
-            'cabinId': cabinId,
-            'changed': [
-              for (final s in slots)
-                if (rowColumnsBySlotId.containsKey(s.id)) '${s.address}:${rowColumnsBySlotId[s.id]!.join('-')}',
-            ],
-          },
-        );
-        return const Result.ok(null);
-      },
-    );
+    return _cabinRepository.updateMobileDrawerSlots(dtos);
   }
 
   static bool isValidLayout(List<int> rows) =>

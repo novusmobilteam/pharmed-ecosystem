@@ -940,12 +940,29 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
 
     // ── 2a. Mobil kabin satır/sütun düzeni (#408) ─────────────────────
     if (pending.hasMobileLayoutChange) {
+      final layout = pending.mobileRowColumns!;
       final r = await _updateMobileLayout.call(
         cabinId: updatedCabin.id!,
         slots: _mobileSlots,
-        rowColumnsBySlotId: pending.mobileRowColumns!,
+        rowColumnsBySlotId: layout,
       );
-      if (r.isError) return _failSave(_errorOf(r));
+      if (r.isError) {
+        return _failSave(switch (_errorOf(r)) {
+          BusinessRuleException(:final ruleCode) when ruleCode == UpdateMobileCabinLayoutUseCase.invalidLayoutRuleCode =>
+            BusinessRuleException(message: contextlessL10n().cabinDesign_mobile_invalidLayoutError, ruleCode: ruleCode),
+          final e => e,
+        });
+      }
+      final addressById = {for (final s in _mobileSlots) s.id: s.address};
+      MedLogger.info(
+        unit: _unit,
+        swreq: _swreq,
+        message: 'Mobil kabin düzeni güncellendi',
+        context: {
+          'cabinId': updatedCabin.id,
+          'changed': [for (final e in layout.entries) '${addressById[e.key]}:${e.value.join('-')}'],
+        },
+      );
     }
 
     // ── 3. Master portu değiştiyse — hat paylaşıldığı için TÜM kabinler ──

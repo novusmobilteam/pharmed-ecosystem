@@ -319,6 +319,9 @@ class CabinRepositoryImpl implements ICabinRepository {
       ok: (_) async {
         final cabinIds = drawers.map((d) => d.cabinId).toSet();
         await Future.wait(cabinIds.map(_local.clearSlots));
+        // [#408] Mobil düzen ayrı kutuda tutulur; diğer mobil ekranlar eski
+        // düzeni okumasın.
+        await Future.wait(cabinIds.map(_local.clearMobileDrawers));
         cabinIds.forEach(_slotsCache.remove);
         cabinIds.forEach(_mobileSlotsCache.remove);
         return const Result.ok(null);

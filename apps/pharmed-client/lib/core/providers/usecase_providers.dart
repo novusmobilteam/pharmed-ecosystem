@@ -166,10 +166,7 @@ final saveMobileCabinDesignUseCaseProvider = Provider((ref) {
 
 /// [#408] Kabin Dizayn: kayıtlı mobil kabinin satır/sütun düzeni.
 final updateMobileCabinLayoutUseCaseProvider = Provider((ref) {
-  return UpdateMobileCabinLayoutUseCase(
-    cabinRepository: ref.read(cabinRepositoryProvider),
-    localDataSource: ref.read(cabinLocaleDataSourceProvider),
-  );
+  return UpdateMobileCabinLayoutUseCase(ref.read(cabinRepositoryProvider));
 });
 
 /// [#203] Bağımsız serum kabininden kapak silme (son kapakta kabin de silinir).
