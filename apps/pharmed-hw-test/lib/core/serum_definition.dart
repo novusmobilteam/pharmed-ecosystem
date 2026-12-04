@@ -108,7 +108,7 @@ abstract final class SerumRules {
   };
 
   /// Raftaki avadanlıkların kilit portları, [shelf.trays] sırasıyla
-  /// (sağdan sola). Client'taki [SerumTrayAddress.resolve] kuralı kullanılır:
+  /// (sağdan sola; port = sıra, boşluksuz 1..n). Client'taki [SerumTrayAddress.resolve] kuralı kullanılır:
   /// kayıtsız avadanlıklara geçici numara verilip adres çözülür.
   static List<int> trayPorts(SerumShelfLayout shelf) {
     if (shelf.isOpenShelf) return const [];

@@ -59,13 +59,13 @@ void main() {
     });
 
     test('maskFor: avadanlığın kapladığı alanlar', () {
-      expect(TrayLockProtocol.maskFor(port: 1, areaSize: 1), 0x01);
-      expect(TrayLockProtocol.maskFor(port: 1, areaSize: 4), 0x0F);
-      expect(TrayLockProtocol.maskFor(port: 5, areaSize: 2), 0x30);
-      expect(TrayLockProtocol.maskFor(port: 5, areaSize: 4), 0xF0);
-      expect(TrayLockProtocol.maskFor(port: 8, areaSize: 1), 0x80);
-      expect(() => TrayLockProtocol.maskFor(port: 6, areaSize: 4), throwsArgumentError);
-      expect(() => TrayLockProtocol.maskFor(port: 0, areaSize: 1), throwsArgumentError);
+      expect(TrayLockProtocol.maskFor(firstArea: 1, areaSize: 1), 0x01);
+      expect(TrayLockProtocol.maskFor(firstArea: 1, areaSize: 4), 0x0F);
+      expect(TrayLockProtocol.maskFor(firstArea: 5, areaSize: 2), 0x30);
+      expect(TrayLockProtocol.maskFor(firstArea: 5, areaSize: 4), 0xF0);
+      expect(TrayLockProtocol.maskFor(firstArea: 8, areaSize: 1), 0x80);
+      expect(() => TrayLockProtocol.maskFor(firstArea: 6, areaSize: 4), throwsArgumentError);
+      expect(() => TrayLockProtocol.maskFor(firstArea: 0, areaSize: 1), throwsArgumentError);
     });
 
     test('geçersiz parametre', () {
@@ -253,15 +253,41 @@ void main() {
       const SerumShelfLayout(orderNo: 3),
     ];
 
-    test('port = en sağdaki alan, cihaz = raf sırası, maske = kapladığı alanlar', () {
+    test('port = avadanlık sırası, cihaz = raf sırası, maske = kapladığı alanlar', () {
       expect(
         SerumTrayAddress.resolve(shelves: shelves, cellId: 20),
         const SerumTrayAddress(deviceId: 2, port: 1, cellId: 20, alverMask: 0x0F),
       );
-      expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 21)?.port, 5);
+      expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 21)?.port, 2);
       expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 21)?.alverMask, 0x30);
-      expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 22)?.port, 7);
+      expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 22)?.port, 3);
       expect(SerumTrayAddress.resolve(shelves: shelves, cellId: 22)?.alverMask, 0x40);
+    });
+
+    test('portlar boyuttan bağımsız sıralı: 2 orta + 4 küçük → 1-6', () {
+      final shelf = SerumShelfLayout(
+        orderNo: 1,
+        lockType: SerumShelfLockType.locked,
+        trays: [
+          const SerumTray(id: 1, size: SerumTraySize.medium),
+          const SerumTray(id: 2, size: SerumTraySize.medium),
+          for (var id = 3; id <= 6; id++) SerumTray(id: id, size: SerumTraySize.small),
+        ],
+      );
+      final addresses = [for (var id = 1; id <= 6; id++) SerumTrayAddress.resolve(shelves: [shelf], cellId: id)!];
+      expect(addresses.map((a) => a.port), [1, 2, 3, 4, 5, 6]);
+      expect(addresses.map((a) => a.alverMask), [0x03, 0x0C, 0x10, 0x20, 0x40, 0x80]);
+    });
+
+    test('4 orta → portlar 1-4', () {
+      final shelf = SerumShelfLayout(
+        orderNo: 1,
+        lockType: SerumShelfLockType.locked,
+        trays: [for (var id = 1; id <= 4; id++) SerumTray(id: id, size: SerumTraySize.medium)],
+      );
+      final addresses = [for (var id = 1; id <= 4; id++) SerumTrayAddress.resolve(shelves: [shelf], cellId: id)!];
+      expect(addresses.map((a) => a.port), [1, 2, 3, 4]);
+      expect(addresses.map((a) => a.alverMask), [0x03, 0x0C, 0x30, 0xC0]);
     });
 
     test('kilitsiz raf ya da bilinmeyen avadanlık → null', () {
@@ -336,7 +362,7 @@ void main() {
     test('forAssignment yalnızca kilitli raftaki avadanlığı çözer', () {
       expect(
         SerumTrayAddress.forAssignment(locked21, groups),
-        const SerumTrayAddress(deviceId: 2, port: 5, cellId: 21, alverMask: 0x30),
+        const SerumTrayAddress(deviceId: 2, port: 2, cellId: 21, alverMask: 0x30),
       );
       expect(SerumTrayAddress.forAssignment(unlocked10, groups), isNull);
       expect(SerumTrayAddress.forAssignment(MedicineAssignment(cabinDrawerId: 1701), groups), isNull);

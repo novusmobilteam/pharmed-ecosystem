@@ -39,23 +39,29 @@ final class SerumTrayAddress {
   ///
   /// EŞLEME KURALLARI (backend port dönmediği sürece yerleşimden hesaplanır):
   ///   - deviceId = raf sırası (orderNo; Raf 1 en üst → kart 01)
-  ///   - port     = avadanlığın kapladığı EN SAĞDAKİ alanın numarası;
-  ///                alanlar sağdan sola 1..8 numaralanır.
-  ///     Örn. sağdan sola [büyük, orta, küçük] → portlar 1, 5, 7.
-  ///   - alverMask = port'tan başlayıp avadanlığın alan sayısı kadar göz;
-  ///     yukarıdaki örnekte 0x0F, 0x30, 0x40.
+  ///   - port     = avadanlığın raftaki SIRASI (sağdan sola 1'den başlar).
+  ///                Avadanlıklar portlara boşluksuz, yan yana bağlıdır;
+  ///                avadanlık boyutu port atlatmaz.
+  ///     Örn. sağdan sola [büyük, orta, küçük] → portlar 1, 2, 3;
+  ///          [orta, orta, küçük ×4] → portlar 1-6.
+  ///   - alverMask = avadanlığın kapladığı FİZİKSEL alanların gözleri
+  ///                 (alanlar sağdan sola 1..8). Port ile göz artık aynı
+  ///                 numara değildir.
+  ///     Örn. [büyük, orta, küçük] → 0x0F, 0x30, 0x40;
+  ///          [orta, orta, küçük ×4] → 0x03, 0x0C, 0x10, 0x20, 0x40, 0x80.
   static SerumTrayAddress? resolve({required List<SerumShelfLayout> shelves, required int cellId}) {
     for (final shelf in shelves) {
       var areaOffset = 0;
-      for (final tray in shelf.trays) {
+      for (var index = 0; index < shelf.trays.length; index++) {
+        final tray = shelf.trays[index];
         if (tray.ownsCell(cellId)) {
           // Açık rafta kilit kartı kullanılmaz.
           if (!shelf.isLocked || shelf.isOpenShelf) return null;
           return SerumTrayAddress(
             deviceId: shelf.orderNo,
-            port: areaOffset + 1,
+            port: index + 1,
             cellId: cellId,
-            alverMask: TrayLockProtocol.maskFor(port: areaOffset + 1, areaSize: tray.size.areaSize),
+            alverMask: TrayLockProtocol.maskFor(firstArea: areaOffset + 1, areaSize: tray.size.areaSize),
             isTakeGiveEnabled: shelf.isTakeGiveVerified,
           );
         }

@@ -109,16 +109,18 @@ abstract final class TrayLockProtocol {
   static const int minMask = 0x00;
   static const int maxMask = 0xFF;
 
-  /// Avadanlığın kapladığı alanların Al-Ver maskesi: [port]'tan başlayıp
-  /// [areaSize] göz. Örn. port 5, 4 alan → gözler 5-8 → `0xF0`.
-  static int maskFor({required int port, required int areaSize}) {
-    if (port < minPort || port > maxPort) {
-      throw ArgumentError.value(port, 'port', 'must be $minPort-$maxPort');
+  /// Avadanlığın kapladığı alanların Al-Ver maskesi: [firstArea]'dan
+  /// başlayıp [areaSize] göz. Göz numarası FİZİKSEL alan numarasıdır (sağdan
+  /// sola 1-8), port numarası DEĞİL. Örn. 5. alandan başlayan 4 alanlık
+  /// avadanlık → gözler 5-8 → `0xF0`.
+  static int maskFor({required int firstArea, required int areaSize}) {
+    if (firstArea < minPort || firstArea > maxPort) {
+      throw ArgumentError.value(firstArea, 'firstArea', 'must be $minPort-$maxPort');
     }
-    if (areaSize < 1 || port + areaSize - 1 > maxPort) {
-      throw ArgumentError.value(areaSize, 'areaSize', 'must fit in ports $port-$maxPort');
+    if (areaSize < 1 || firstArea + areaSize - 1 > maxPort) {
+      throw ArgumentError.value(areaSize, 'areaSize', 'must fit in areas $firstArea-$maxPort');
     }
-    return ((1 << areaSize) - 1) << (port - 1);
+    return ((1 << areaSize) - 1) << (firstArea - 1);
   }
 
   /// Kartın yanıt bitiş karakteri. SerialCommunicationService bunu da

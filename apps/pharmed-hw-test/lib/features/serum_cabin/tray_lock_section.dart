@@ -217,8 +217,10 @@ class _TrayLockSectionState extends ConsumerState<TrayLockSection> {
   final _deviceCtrl = TextEditingController(text: '1');
   int _port = 1;
 
-  /// `o` için Al-Ver göz maskesi (hex). Port değişince o portun tek gözüne
-  /// döner; büyük avadanlık için elle genişletilebilir (ör. port 5 → F0).
+  /// `o` için Al-Ver göz maskesi (hex). Gözler FİZİKSEL alanlardır, port
+  /// numarası değil (portlar avadanlık sırası). Port değişince varsayılan
+  /// olarak aynı numaralı tek göze döner; avadanlığın kapladığı alanlara
+  /// göre elle düzenlenmelidir (ör. 2 orta → port 2 maske 0C).
   final _maskCtrl = TextEditingController(text: '01');
 
   bool _busy = false;
