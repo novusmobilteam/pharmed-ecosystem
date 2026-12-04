@@ -19,7 +19,7 @@ PharMed'e hasta gönderen dış sistemi (HBYS) taklit eden küçük masaüstü u
 | **Yatış aç** — fiziksel/yatan servis, oda, yatak, doktor (PharMed tanımlarından), yatış tarihi, bebek; rastgele 9 haneli yatış kodu | demo yatış ucu (aşağıda) |
 | **Reçete yaz** — yalnızca yatışı olan hastaya; doktor + kalemler (ilaç, doz, istem tipi, 1–6 uygulama saati, ilk doz acil / doktora sor / gerektiğinde, açıklama); rastgele 9 haneli reçete kodu. Normal akıştaki gibi başlık → kalemler; adet bazlı kalemler `CreatePrescriptionUseCase` kuralıyla bölünür | demo reçete uçları (aşağıda) |
 | **Aktarım** — "Hepsini PharMed'e aktar" (hasta + yatışlar + reçeteler) ya da tek tek (hasta / yatış / reçete). Eksik üst kayıt önce aktarılır; PharMed'de olan atlanır | `POST /Patient`, `POST /Patient/hospitalization`, `POST /Prescription` + `POST /Prescription/detail/bulk` |
-| **PharMed hastaları** — salt okunur liste + detay; aktarımı doğrulamak için | `GET /Patient` |
+| **PharMed hastaları** — salt okunur liste + detay; aktarımı doğrulamak için. Detayda **Yatışlar ve reçeteler** sekmesi: hastanın PharMed yatışları (servis/oda/yatak/doktor, taburcu), reçeteleri ve kalemleri (saatler, birimli doz) | `GET /Patient`, `GET /Patient/hospitalization/all` (`patientId =`), `GET /Prescription/prescription/{yatışId}`, `GET /Prescription/prescriptionByPatientId/{hastaId}` |
 
 DemoPatient uçlarının request/response modeli `/Patient` ile aynıdır (`PatientDto`, `PatientMapper`).
 

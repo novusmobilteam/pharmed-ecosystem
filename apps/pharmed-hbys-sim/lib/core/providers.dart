@@ -101,7 +101,35 @@ final medicineRepositoryProvider = Provider<IMedicineRepository>((ref) {
 final demoClinicalRepositoryProvider = Provider<DemoClinicalRepository>((ref) {
   return DemoClinicalRepository(
     DemoClinicalRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
-    ref.read(medicineRepositoryProvider),
+    ref.read(medicineResolverProvider),
+  );
+});
+
+/// İlaç id → ilaç (oturum boyunca önbellekte).
+final medicineResolverProvider = Provider<MedicineResolver>((ref) {
+  ref.watch(sessionProvider);
+  return MedicineResolver(ref.read(medicineRepositoryProvider));
+});
+
+final pharmedPrescriptionRepositoryProvider = Provider<IPrescriptionRepository>((ref) {
+  return PrescriptionRepositoryImpl(
+    dataSource: PrescriptionRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
+    prescriptionMapper: PrescriptionMapper(),
+    prescriptionItemMapper: PrescriptionItemMapper(),
+    prescriptionItemMovementMapper: PrescriptionItemMovementMapper(),
+  );
+});
+
+final pharmedClinicalLookupProvider = Provider<PharmedClinicalLookupDataSource>((ref) {
+  return PharmedClinicalLookupDataSource(apiManager: ref.read(apiManagerProvider));
+});
+
+/// PharMed'deki yatış / reçete / kalemler (PharMed hastaları sekmesi).
+final pharmedClinicalRepositoryProvider = Provider<PharmedClinicalRepository>((ref) {
+  return PharmedClinicalRepository(
+    lookup: ref.read(pharmedClinicalLookupProvider),
+    prescriptions: ref.read(pharmedPrescriptionRepositoryProvider),
+    medicines: ref.read(medicineResolverProvider),
   );
 });
 
@@ -120,13 +148,8 @@ final pharmedTransferProvider = Provider<PharmedTransferService>((ref) {
       dataSource: HospitalizationRemoteDataSource(apiManager: api),
       mapper: HospitalizationMapper(),
     ),
-    prescriptions: PrescriptionRepositoryImpl(
-      dataSource: PrescriptionRemoteDataSource(apiManager: api),
-      prescriptionMapper: PrescriptionMapper(),
-      prescriptionItemMapper: PrescriptionItemMapper(),
-      prescriptionItemMovementMapper: PrescriptionItemMovementMapper(),
-    ),
-    lookup: PharmedClinicalLookupDataSource(apiManager: api),
+    prescriptions: ref.read(pharmedPrescriptionRepositoryProvider),
+    lookup: ref.read(pharmedClinicalLookupProvider),
   );
 });
 
