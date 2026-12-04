@@ -6992,6 +6992,35 @@ class AppLocalizationsFr extends AppLocalizations {
       'Des affectations ou du stock ont été trouvés dans le tiroir remplacé. Videz le tiroir et supprimez ses affectations, puis scannez à nouveau.';
 
   @override
+  String get cabinDesign_mobile_layoutSectionTitle =>
+      'Disposition des rangées / cases';
+
+  @override
+  String get cabinDesign_mobile_rowCountLabel => 'Nombre de rangées';
+
+  @override
+  String get cabinDesign_mobile_statusLabel => 'État';
+
+  @override
+  String get cabinDesign_mobile_changedBadge => 'MODIFIÉ';
+
+  @override
+  String get cabinDesign_mobile_resetButton => 'Annuler';
+
+  @override
+  String get cabinDesign_mobile_layoutInfo =>
+      'Les cases conservées gardent leurs affectations de lit. Si une case à supprimer a une affectation de lit, la disposition ne peut pas être enregistrée ; supprimez d\'abord cette affectation.';
+
+  @override
+  String get cabinDesign_mobile_invalidLayoutError =>
+      'Disposition de tiroir invalide : chaque tiroir doit avoir 1 à 8 rangées et chaque rangée 1 à 8 cases.';
+
+  @override
+  String cabinDesign_mobile_blockedSaveError(String details) {
+    return 'Des cases à supprimer ont des affectations de lit ($details). Supprimez d\'abord ces affectations, puis enregistrez à nouveau.';
+  }
+
+  @override
   String get cabinDesign_serum_sectionTitle => 'Disposition interne';
 
   @override

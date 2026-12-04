@@ -4905,6 +4905,21 @@
   "cabinDesign_replace_serumError": "The serum cabinet can't be replaced; drawer replacement is only for unit-dose and cubic drawers.",
   "cabinDesign_replace_scanChangedError": "The scan before saving differs from the previous scan result. Please scan the cabinet again.",
   "cabinDesign_replace_blockedSaveError": "Assignments or stock were found in the replaced drawer. Unload the drawer and delete its assignments, then scan again.",
+  "cabinDesign_mobile_layoutSectionTitle": "Row / Cell Layout",
+  "cabinDesign_mobile_rowCountLabel": "Row Count",
+  "cabinDesign_mobile_statusLabel": "Status",
+  "cabinDesign_mobile_changedBadge": "CHANGED",
+  "cabinDesign_mobile_resetButton": "Undo",
+  "cabinDesign_mobile_layoutInfo": "Remaining cells keep their bed assignments. If a cell to be removed has a bed assignment, the layout cannot be saved; remove that assignment first.",
+  "cabinDesign_mobile_invalidLayoutError": "Invalid drawer layout: each drawer must have 1–8 rows and each row 1–8 cells.",
+  "cabinDesign_mobile_blockedSaveError": "Cells to be removed have bed assignments ({details}). Remove these assignments first, then save again.",
+  "@cabinDesign_mobile_blockedSaveError": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
   "cabinDesign_serum_sectionTitle": "Internal Layout",
   "cabinDesign_serum_manualBadge": "MANUAL SETUP",
   "cabinDesign_serum_infoBanner": "The internal layout of a serum cabinet is not read from the card; define its drawers and equipment placement here.",

@@ -6769,6 +6769,34 @@ class AppLocalizationsTr extends AppLocalizations {
       'Değiştirilen çekmecede atama veya stok bulundu. Çekmeceyi boşaltıp atamaları sildikten sonra tekrar tarayın.';
 
   @override
+  String get cabinDesign_mobile_layoutSectionTitle => 'Satır / Göz Düzeni';
+
+  @override
+  String get cabinDesign_mobile_rowCountLabel => 'Satır Sayısı';
+
+  @override
+  String get cabinDesign_mobile_statusLabel => 'Durum';
+
+  @override
+  String get cabinDesign_mobile_changedBadge => 'DEĞİŞTİ';
+
+  @override
+  String get cabinDesign_mobile_resetButton => 'Geri Al';
+
+  @override
+  String get cabinDesign_mobile_layoutInfo =>
+      'Kalan gözler mevcut yatak atamalarını korur. Kaldırılacak bir gözde yatak ataması varsa kayıt yapılmaz; önce o atamayı kaldırın.';
+
+  @override
+  String get cabinDesign_mobile_invalidLayoutError =>
+      'Geçersiz çekmece düzeni: her çekmecede 1–8 satır, her satırda 1–8 göz olmalı.';
+
+  @override
+  String cabinDesign_mobile_blockedSaveError(String details) {
+    return 'Kaldırılacak gözlerde yatak ataması var ($details). Önce bu atamaları kaldırın, sonra tekrar kaydedin.';
+  }
+
+  @override
   String get cabinDesign_serum_sectionTitle => 'İç Dizayn';
 
   @override

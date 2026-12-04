@@ -6830,6 +6830,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Assignments or stock were found in the replaced drawer. Unload the drawer and delete its assignments, then scan again.';
 
   @override
+  String get cabinDesign_mobile_layoutSectionTitle => 'Row / Cell Layout';
+
+  @override
+  String get cabinDesign_mobile_rowCountLabel => 'Row Count';
+
+  @override
+  String get cabinDesign_mobile_statusLabel => 'Status';
+
+  @override
+  String get cabinDesign_mobile_changedBadge => 'CHANGED';
+
+  @override
+  String get cabinDesign_mobile_resetButton => 'Undo';
+
+  @override
+  String get cabinDesign_mobile_layoutInfo =>
+      'Remaining cells keep their bed assignments. If a cell to be removed has a bed assignment, the layout cannot be saved; remove that assignment first.';
+
+  @override
+  String get cabinDesign_mobile_invalidLayoutError =>
+      'Invalid drawer layout: each drawer must have 1–8 rows and each row 1–8 cells.';
+
+  @override
+  String cabinDesign_mobile_blockedSaveError(String details) {
+    return 'Cells to be removed have bed assignments ($details). Remove these assignments first, then save again.';
+  }
+
+  @override
   String get cabinDesign_serum_sectionTitle => 'Internal Layout';
 
   @override
