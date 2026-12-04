@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/core.dart';
+import '../../menu_auth_tree.dart';
 
 class RoleMenuAuthNotifier extends ChangeNotifier with ApiRequestMixin {
   final GetRoleMenuAuthorizationUseCase _getAuthUseCase;
@@ -57,7 +58,10 @@ class RoleMenuAuthNotifier extends ChangeNotifier with ApiRequestMixin {
         if (menus != null) _menuTree = menus.tree;
 
         if (authRes case Ok(value: final auth)) {
-          _roleAuth = auth;
+          // Eski kayıtlarda grup menü ID'leri olabilir (SWREQ-MGR-AUTHZ-001).
+          // Yalnızca pending'den çıkarılır: kayıt "değişiklik var" olur ve
+          // Kaydet ile servisteki yetki de düzelir.
+          _roleAuth = auth.withPending(auth.menuIdsPending.difference(_menuTree.groupMenuIds));
         }
 
         return const Result.ok(null);
@@ -76,7 +80,7 @@ class RoleMenuAuthNotifier extends ChangeNotifier with ApiRequestMixin {
   void toggleCategorySelection(MenuItem category) {
     if (_roleAuth == null) return;
 
-    final categoryMenuIds = _getAllMenuIdsFromCategory(category);
+    final categoryMenuIds = category.leafMenuIds;
     final currentIds = _roleAuth!.menuIdsPending;
 
     final bool shouldSelectAll = !categoryMenuIds.every(currentIds.contains);
@@ -93,44 +97,19 @@ class RoleMenuAuthNotifier extends ChangeNotifier with ApiRequestMixin {
   Future<void> submit({Function(String? msg)? onSuccess, Function(String? msg)? onFailed}) async {
     if (_roleAuth == null || !_roleAuth!.isDirty) return;
 
-    final withParents = _roleAuth!.withPending(_expandWithParents(_roleAuth!.menuIdsPending));
+    // Grup menü ID'leri gönderilmez (SWREQ-MGR-AUTHZ-001).
+    final toSave = _roleAuth!.withPending(_roleAuth!.menuIdsPending.difference(_menuTree.groupMenuIds));
 
     await execute(
       submitOp,
-      operation: () => _saveAuthUseCase.call(withParents),
+      operation: () => _saveAuthUseCase.call(toSave),
       onData: (_) {
-        _roleAuth = withParents.commit();
+        _roleAuth = toSave.commit();
         notifyListeners();
         onSuccess?.call(null);
       },
       onFailed: (error) => onFailed?.call(error.message),
     );
-  }
-
-  /// Seçili menülerin tüm parent zincirini ekler
-  Set<int> _expandWithParents(Set<int> selectedIds) {
-    final result = <int>{...selectedIds};
-    final parentMap = _buildParentMap(_menuTree, null);
-
-    for (final id in selectedIds) {
-      int? current = parentMap[id];
-      while (current != null && result.add(current)) {
-        current = parentMap[current];
-      }
-    }
-    return result;
-  }
-
-  /// childId -> parentId haritası
-  Map<int, int?> _buildParentMap(List<MenuItem> nodes, int? parentId) {
-    final map = <int, int?>{};
-    for (final node in nodes) {
-      if (node.id != null) {
-        map[node.id!] = parentId;
-        map.addAll(_buildParentMap(node.children, node.id));
-      }
-    }
-    return map;
   }
 
   /// Değişiklikleri iptal et
@@ -146,28 +125,18 @@ class RoleMenuAuthNotifier extends ChangeNotifier with ApiRequestMixin {
   bool isCategoryFullySelected(MenuItem category) {
     if (_roleAuth == null) return false;
 
-    final categoryMenuIds = _getAllMenuIdsFromCategory(category);
+    final categoryMenuIds = category.leafMenuIds;
     return categoryMenuIds.every(_roleAuth!.menuIdsPending.contains);
   }
 
   /// Kategorideki en az bir menünün seçili olup olmadığını kontrol et
   bool isCategoryPartiallySelected(MenuItem category) {
-    final ids = _getAllMenuIdsFromCategory(category);
+    final ids = category.leafMenuIds;
 
     final hasAny = ids.any(isMenuSelected);
     final hasAll = ids.every(isMenuSelected);
 
     return hasAny && !hasAll;
-  }
-
-  /// Kategorideki tüm menü ID'lerini getir
-  Set<int> _getAllMenuIdsFromCategory(MenuItem category) {
-    final ids = <int>{};
-    if (category.id != null) ids.add(category.id!);
-    for (final child in category.children) {
-      ids.addAll(_getAllMenuIdsFromCategory(child));
-    }
-    return ids;
   }
 
   List<MenuItem> _findSelectedItemsInTree(List<MenuItem> nodes, Set<int> selectedIds) {
