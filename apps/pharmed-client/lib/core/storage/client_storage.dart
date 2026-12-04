@@ -20,6 +20,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:pharmed_utils/pharmed_utils.dart';
 
 import '../dev_identity/dev_device_identity.dart';
 
@@ -46,6 +47,7 @@ abstract final class ClientStorage {
 
 Future<void> initClientStorage() async {
   final devHiveDir = await DevDeviceIdentity.bootstrap();
+  if (!DeviceInfo.hasIdentityOverride) await _initDeviceIdentity();
 
   String? legacy;
   if (devHiveDir == null) {
@@ -91,5 +93,49 @@ Future<void> initClientStorage() async {
     );
   } else if (key.created) {
     MedLogger.info(unit: LogUnit.data, swreq: 'SWREQ-DATA-STORE-002', message: 'Oturum deposu için yeni anahtar üretildi');
+  }
+}
+
+/// [SWREQ-CORE-ID-001] Kalıcı cihaz kimliğini çözer ve sonucu loglar (#401).
+/// Test cihazı seçiliyken çağrılmaz (kimlik test cihazınındır).
+Future<void> _initDeviceIdentity() async {
+  const swreq = 'SWREQ-CORE-ID-001';
+  final result = await DeviceInfo.initialize();
+  final context = {...result.toLogContext(), 'systemId': await DeviceInfo.getSystemId()};
+  switch (result.source) {
+    case DeviceIdentitySource.loaded:
+      MedLogger.info(unit: LogUnit.setup, swreq: swreq, message: 'Cihaz kimliği okundu', context: context);
+    case DeviceIdentitySource.created:
+      MedLogger.info(
+        unit: LogUnit.setup,
+        swreq: swreq,
+        message: 'Yeni cihaz kimliği üretildi',
+        event: 'device_identity.created',
+        context: context,
+      );
+    case DeviceIdentitySource.regeneratedHostChanged:
+      MedLogger.warn(
+        unit: LogUnit.setup,
+        swreq: swreq,
+        message: 'Kimlik dosyası başka bir bilgisayardan gelmiş (imaj kopyası) — yeni kimlik üretildi',
+        event: 'device_identity.host_changed',
+        context: context,
+      );
+    case DeviceIdentitySource.regeneratedInvalid:
+      MedLogger.warn(
+        unit: LogUnit.setup,
+        swreq: swreq,
+        message: 'Kimlik dosyası geçersizdi — yeni kimlik üretildi',
+        event: 'device_identity.invalid',
+        context: context,
+      );
+    case DeviceIdentitySource.volatile:
+      MedLogger.error(
+        unit: LogUnit.setup,
+        swreq: swreq,
+        message: 'Cihaz kimliği kaydedilemedi — kimlik yalnızca bu oturumda geçerli, istasyon eşleşmeyecek',
+        event: 'device_identity.not_persisted',
+        context: context,
+      );
   }
 }
