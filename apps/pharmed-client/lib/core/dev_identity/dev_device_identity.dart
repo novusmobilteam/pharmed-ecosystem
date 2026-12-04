@@ -9,7 +9,8 @@
 //
 // Kural (değiştirilemez):
 //   • Yalnızca HARDWARE=mock ve flavor != prod iken çalışır. Gerçek kabin
-//     sürümünde (dev-kabin) ve prod'da kimlik HER ZAMAN donanımdan okunur;
+//     sürümünde (dev-kabin) ve prod'da HER ZAMAN bilgisayarın kalıcı kimliği
+//     kullanılır (DeviceIdentityStore, #401);
 //     testçi sahadaki kabinin tipini/kimliğini buradan değiştiremez.
 //   • Kimlik açılışta, Hive'dan önce bir kez belirlenir; çalışırken değişmez.
 //     Seçim değişince uygulama kapanır, yeniden açılışta yeni kimlik geçerlidir.

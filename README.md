@@ -11,6 +11,7 @@ Hastane ilaç kabini yönetim sistemi. Kabinlerin yanındaki dokunmatik kiosk uy
 - [İlk kurulum](#ilk-kurulum)
 - [Flavor'lar](#flavorlar)
 - [Test sürümleri: bilgisayar ve kabin](#test-sürümleri-bilgisayar-ve-kabin)
+- [Cihaz kimliği](#cihaz-kimliği)
 - [Bilgisayarda birden çok kabin (test cihazı)](#bilgisayarda-birden-çok-kabin-test-cihazı)
 - [Windows'ta çalıştırma ve derleme](#windowsta-çalıştırma-ve-derleme)
 - [macOS'ta çalıştırma ve derleme](#macosta-çalıştırma-ve-derleme)
@@ -115,15 +116,32 @@ Testçilere iki client paketi gider; ikisi de gerçek API'ye (`dev`) bağlanır,
 - Bilgisayar sürümünde kabin taraması master (A) için kübik + birim doz + serum kartları döner. A dışındaki bir adrese tipi **Serum Kabini** olan kabin eklenirse tarama sahadaki gibi yalnızca satır 26'daki serum kartını bulur (bağımsız serum kabini). Kapak sayısı seçimi ve **Kapak Ekle** cihazsız test edilebilir.
 - Kabin sürümünde tek bir cihaz eksikse yalnızca onu sahtelemek için `FINGERPRINT_MOCK=true` / `PRINTER_MOCK=true` kullanılabilir.
 
+## Cihaz kimliği
+
+Backend istasyonu client'ın gönderdiği cihaz kimliğiyle eşleştirir (login, `Station/byMac`, kurulum, dashboard). Bu kimlik bir MAC adresi değildir. Uygulama ilk açılışta bir UUID üretir ve dosyaya yazar, sonraki açılışlarda aynısını okur (#401):
+
+| Sistem | Dosya |
+| --- | --- |
+| Windows | `%ProgramData%\PharMed\device-identity.json`; ProgramData'ya yazılamazsa `%LOCALAPPDATA%\PharMed\device-identity.json` |
+| macOS | `~/Library/Application Support/PharMed/device-identity.json` (sandbox'ta uygulamanın container'ı) |
+
+- Eskiden Windows'un kendi kimliği okunuyordu (`HKLM\SOFTWARE\Microsoft\SQMClient\MachineId`). Bu değer klonlanmış imajlarda bütün PC'lerde aynı olduğu için kabinler birbirinin istasyonuna yönlendiriliyordu. Bu değer artık yalnızca açılış logunda `systemId` olarak görünür.
+- Windows'ta dosyaya bilgisayar adı da yazılır. Dosya farklı adlı bir bilgisayarda bulunursa (imajla taşınmış demektir) yeni kimlik üretilir ve `device_identity.host_changed` uyarısı loglanır. macOS'ta bilgisayar adı ağa göre değişebildiği için bu kontrol yapılmaz.
+- Dosya hiçbir yere yazılamazsa kimlik yalnızca o oturumda geçerli olur ve `device_identity.not_persisted` hatası loglanır. İstasyon eşleşmez, kurulum sihirbazı açılır.
+- Yeni kimlikle açılan kabin backend'de eşleşme bulamaz ve kurulum sihirbazı açılır. İstasyon seçilince istasyonun MAC alanı yeni kimlikle güncellenir. #401'den önce kurulmuş kabinler güncellemeden sonra bu adımdan bir kez geçer.
+- **İmaj hazırlarken:** İmajı almadan önce `device-identity.json` dosyasını silin. Klonlanan PC'lere farklı bilgisayar adları verin; aynı ad kalırsa kopyalanan kimlik fark edilmez.
+- Bir kabinin kimliğini sıfırlamak için dosyayı silip uygulamayı yeniden açın. Kabin kurulum sihirbazıyla istasyona yeniden bağlanır.
+- [Test cihazı](#bilgisayarda-birden-çok-kabin-test-cihazı) seçiliyken bu kimlik kullanılmaz, test cihazının kimliği gönderilir.
+
 ## Bilgisayarda birden çok kabin (test cihazı)
 
 Backend istasyonu cihaz kimliğiyle eşleştirir ve bir kimliğe tek kabin kurulur. Bilgisayar sürümünde (`HARDWARE=mock`, `prod` dışı) aynı makinede birden çok kabin denemek için **test cihazı** kullanılır:
 
 - Giriş ekranının sağ üstündeki **Test cihazı** düğmesi (ya da Ayarlar › Debug) ile cihaz eklenir ve seçilir. Seçimden sonra uygulama kapanır; yeniden açıldığında seçilen cihaz olarak başlar.
 - Her test cihazının kendi kimliği (`PCTEST-…`, ya da eklerken elle girilen) ve **kendi yerel verisi** vardır (kurulum durumu, kabin cache'i, oturum…). Yeni cihaza ilk girişte kabin kurulum sihirbazı açılır.
-- **Bu bilgisayar** seçeneği eski davranıştır: gerçek cihaz kimliği ve mevcut kurulum.
+- **Bu bilgisayar** seçeneği eski davranıştır: bilgisayarın kalıcı [cihaz kimliği](#cihaz-kimliği) ve mevcut kurulum.
 - Sol alt köşedeki etiket aktif cihazı gösterir: **DEV · PC — Mobil kabin**.
-- Kabin sürümünde (`HARDWARE=real`) ve `prod`'da düğme görünmez, kimlik her zaman donanımdan okunur; sahadaki kabinin tipi buradan değiştirilemez.
+- Kabin sürümünde (`HARDWARE=real`) ve `prod`'da düğme görünmez, her zaman bilgisayarın kalıcı [cihaz kimliği](#cihaz-kimliği) kullanılır; sahadaki kabinin tipi buradan değiştirilemez.
 - Veriler: `<veri kökü>/dev-devices/` (`registry.json` + cihaz başına `hive/` klasörü). Veri kökü Windows'ta `%LOCALAPPDATA%\PharMed`, macOS'ta `~/Library/Application Support/PharMed`.
 
 IDE'de cihazı sabitlemek için `PHARMED_DEVICE_ID` (ve isteğe bağlı `PHARMED_DEVICE_NAME`) verilir; bu durumda ekrandan değiştirilemez. Aynı kimlik sonra ekrandan (kimlik alanına yazılarak) eklenirse aynı yerel veriyi kullanır, yani komutsuz da o cihaz olarak açılabilir:
