@@ -183,6 +183,7 @@ class _TestsPageState extends ConsumerState<TestsPage> {
             lidPort: s.lidPort!,
             deviceId: s.lockCardId!,
             trayPort: s.trayPort!,
+            trayMask: s.trayMask!,
             isCancelled: () => _cancel || !mounted,
             onStep: (step, status, detail) {
               if (status == TestStatus.running) {

@@ -9,6 +9,10 @@
 //   o      : IDLE değilse `busy`
 //   c      : UNLOCKED/PUSHED → IDLE; PULLED'da `alreadyPulled`, IDLE'da başarılı (no-op)
 //
+// Al-Ver sayacı (v1.r1, #403): kart başına TEK ortak sayaç. `o` ve çekme
+// anında 0'a çekilir, itmede silinir (0). [simulateKeypad] yalnızca
+// avadanlık çekiliyken sayar — flash sırasında tuşlar kilitlidir.
+//
 // Fiziksel çekme/geri itme otomatik simüle edilir: açıldıktan [pullDelay]
 // sonra PULLED, ondan [returnDelay] sonra IDLE. Test/elle kontrol için
 // [simulatePull] ve [simulateReturn] de kullanılabilir.
@@ -64,16 +68,20 @@ class MockTrayLockService implements ITrayLockService {
   }
 
   @override
-  Future<void> unlock({required int deviceId, required int port}) async {
+  Future<void> unlock({required int deviceId, required int port, required int alverMask}) async {
     await _delay();
     _checkPort(port);
+    if (alverMask <= TrayLockProtocol.minMask || alverMask > TrayLockProtocol.maxMask) {
+      throw const TrayLockException(TrayLockFailure.invalidMask);
+    }
     final card = _card(deviceId);
     if (card.state != TrayLockStatus.idle) throw const TrayLockException(TrayLockFailure.busy);
 
     card
       ..state = TrayLockStatus.unlocked
-      ..activePort = port;
-    debugPrint('MOCK TRAY[$deviceId]: port $port açıldı');
+      ..activePort = port
+      ..counter = 0;
+    debugPrint('MOCK TRAY[$deviceId]: port $port açıldı (mask 0x${alverMask.toRadixString(16)})');
 
     if (autoSimulate) {
       card.timer?.cancel();
@@ -120,7 +128,7 @@ class MockTrayLockService implements ITrayLockService {
   Future<int> getKeypadValue({required int deviceId, required int port}) async {
     await _delay();
     _checkPort(port);
-    return _card(deviceId).keypad[port] ?? 0;
+    return _card(deviceId).counter;
   }
 
   @override
@@ -143,7 +151,9 @@ class MockTrayLockService implements ITrayLockService {
   void simulatePull({required int deviceId}) {
     final card = _card(deviceId);
     if (card.state != TrayLockStatus.unlocked) return;
-    card.state = TrayLockStatus.pulled;
+    card
+      ..state = TrayLockStatus.pulled
+      ..counter = 0;
     debugPrint('MOCK TRAY[$deviceId]: port ${card.activePort} çekildi');
   }
 
@@ -155,12 +165,17 @@ class MockTrayLockService implements ITrayLockService {
     debugPrint('MOCK TRAY[$deviceId]: port ${card.activePort} geri itildi (s:03)');
     card.timer?.cancel();
     card.timer = null;
-    card.state = TrayLockStatus.pushed;
+    card
+      ..state = TrayLockStatus.pushed
+      ..counter = 0;
   }
 
-  /// Panelden +/- ile girilen değeri simüle eder.
+  /// Panelden +/- ile girilen değeri simüle eder. Yalnızca [port] çekiliyken
+  /// sayılır (v1.r1: flash'ta tuşlar kilitli, sayaç aktif porta aittir).
   void simulateKeypad({required int deviceId, required int port, required int value}) {
-    _card(deviceId).keypad[port] = value.clamp(0, 99);
+    final card = _card(deviceId);
+    if (card.activePort != port || card.state != TrayLockStatus.pulled) return;
+    card.counter = value.clamp(0, 99);
   }
 
   Future<void> _delay() => Future<void>.delayed(commandDelay);
@@ -177,13 +192,16 @@ class _MockCard {
   int? activePort;
   bool locked = false;
   Timer? timer;
-  final Map<int, int> keypad = {};
+
+  /// Al-Ver ortak sayacı (00-99).
+  int counter = 0;
 
   void reset({required bool locked}) {
     timer?.cancel();
     timer = null;
     state = TrayLockStatus.idle;
     activePort = null;
+    counter = 0;
     this.locked = locked;
   }
 }

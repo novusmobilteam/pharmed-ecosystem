@@ -218,8 +218,9 @@ class _SerumPageState extends ConsumerState<SerumPage> {
     final key = _trayKey(t, l, s, index);
     final card = SerumRules.lockCardId(s);
     final port = SerumRules.trayPorts(s)[index];
+    final mask = SerumRules.trayMasks(s)[index];
     setState(() => _busy = key);
-    final (raw, res) = await _hw.tray(card, action, port: port);
+    final (raw, res) = await _hw.tray(card, action, port: port, mask: mask);
     final reading = TrayReading.of(res);
     _report.add(
       'Avadanlık ${SerumRules.sizeLabel(s.trays[index].size).toLowerCase()} · raf ${s.orderNo} · kart $card port $port · '
@@ -282,9 +283,10 @@ class _SerumPageState extends ConsumerState<SerumPage> {
     final key = _trayKey(t, l, s, index);
     final card = SerumRules.lockCardId(s);
     final port = SerumRules.trayPorts(s)[index];
+    final mask = SerumRules.trayMasks(s)[index];
     final what =
         '${_where(t, l)} · raf ${s.orderNo} · ${SerumRules.sizeLabel(s.trays[index].size).toLowerCase()} avadanlık '
-        '(kart $card, port $port)';
+        '(kart $card, port $port, maske ${SerumRules.maskHex(mask)})';
     setState(() {
       _busy = key;
       _flowKey = key;
@@ -299,6 +301,7 @@ class _SerumPageState extends ConsumerState<SerumPage> {
       lidPort: l.port,
       deviceId: card,
       trayPort: port,
+      trayMask: mask,
       isCancelled: () => _flowCancel || !mounted,
       onLive: (r) {
         if (mounted) setState(() => _flowLive = r);

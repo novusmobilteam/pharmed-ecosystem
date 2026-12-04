@@ -12,10 +12,14 @@ import '../../widgets/common.dart';
 // Serum avadanlık elektromanyetik kilitleri — #217, #221.
 //
 // Kilit kartı aynı RS485 hattında, kendi protokolüyle konuşur:
-//   komut <iXX:YZ>  (XX kart ID 01-99, Y port 1-8, Z komut)  →  yanıt /xxxx\
+//   komut <iSS:PHHX>  (SS kart ID 01-99, P port 1-8, HH Al-Ver göz maskesi,
+//                      X komut — v1.r1, #403)  →  yanıt /xxxx\
+//   HH yalnızca `o`'da maskedir (o portta çekilen avadanlığın Al-Ver gözleri);
+//   diğer komutlarda 00 gönderilir.
 //   k: tüm kilitleri enerjile (sabitle)    x: tümünü serbest bırak
 //   o: portu aç (diğerlerini kart kilitler) c: açmayı iptal et
-//   s: portun İŞLEM durumu   t: Al-Ver tuş değeri
+//   s: portun İŞLEM durumu   t: aktif işlemin Al-Ver sayacı (açmada ve
+//      çekmede sıfırlanır, itmede silinir)
 //
 // ÖNEMLİ (#221 saha): `s` kilidin FİZİKSEL durumunu değil kartın o porttaki
 // işlem durumunu döner. k/x sonrası kart her zaman "boşta" (s:00) döner —
@@ -92,7 +96,7 @@ class _Reading {
               'kilitlerin enerjili mi serbest mi olduğu için "Kart geneli" satırına bakın.',
         ),
       },
-      TrayLockKeypadResponse(:final value) => _Reading(MedTone.info, '${p}Al-Ver tuş değeri: $value'),
+      TrayLockKeypadResponse(:final value) => _Reading(MedTone.info, '${p}Al-Ver sayacı: $value'),
       TrayLockErrorResponse(:final failure) => _Reading(MedTone.error, '$p${_failureText(failure)}'),
     };
   }
@@ -104,6 +108,8 @@ class _Reading {
     TrayLockFailure.busy => 'Kart meşgul — başka port açık (noo4)',
     TrayLockFailure.alreadyPulled => 'Avadanlık zaten çekildi, iptal edilemez (noo5)',
     TrayLockFailure.unknownCommand => 'Kart komutu tanımadı (noo6)',
+    TrayLockFailure.invalidMask => 'Maske hex değil (noo7)',
+    TrayLockFailure.closeNotConfirmed => 'Port kapatıldı denildi ama boşa dönmedi',
     TrayLockFailure.noResponse => 'Kart cevap vermedi',
     TrayLockFailure.protocolError => 'Tanınmayan yanıt',
   };
@@ -211,6 +217,12 @@ class _TrayLockSectionState extends ConsumerState<TrayLockSection> {
   final _deviceCtrl = TextEditingController(text: '1');
   int _port = 1;
 
+  /// `o` için Al-Ver göz maskesi (hex). Gözler FİZİKSEL alanlardır, port
+  /// numarası değil (portlar avadanlık sırası). Port değişince varsayılan
+  /// olarak aynı numaralı tek göze döner; avadanlığın kapladığı alanlara
+  /// göre elle düzenlenmelidir (ör. 2 orta → port 2 maske 0C).
+  final _maskCtrl = TextEditingController(text: '01');
+
   bool _busy = false;
 
   // Son komut
@@ -275,6 +287,17 @@ class _TrayLockSectionState extends ConsumerState<TrayLockSection> {
   _Reading? _liveReading;
   int? _liveKeypad;
 
+  /// Geçerli maske (0x01-0xFF) ya da null.
+  int? get _mask {
+    final v = int.tryParse(_maskCtrl.text.trim(), radix: 16);
+    return v != null && v > TrayLockProtocol.minMask && v <= TrayLockProtocol.maxMask ? v : null;
+  }
+
+  void _setPort(int port) {
+    _port = port;
+    _maskCtrl.text = (1 << (port - 1)).toRadixString(16).toUpperCase().padLeft(2, '0');
+  }
+
   int? get _deviceId {
     final v = int.tryParse(_deviceCtrl.text.trim());
     return v != null && v >= TrayLockProtocol.minDeviceId && v <= TrayLockProtocol.maxDeviceId ? v : null;
@@ -287,13 +310,24 @@ class _TrayLockSectionState extends ConsumerState<TrayLockSection> {
     _cycleTimer?.cancel();
     _watch?.cancel();
     _deviceCtrl.dispose();
+    _maskCtrl.dispose();
     super.dispose();
   }
 
   // ── Kilit kartı komutları ──────────────────────────────────────
 
   Future<(String?, TrayLockResponse)> _tray(int deviceId, TrayLockAction action, {int? port, Duration? timeout}) async {
-    final cmd = TrayLockProtocol.build(deviceId: deviceId, action: action, port: port);
+    // Geçersiz maskeyle `o` gönderilmez (build ArgumentError fırlatırdı).
+    if (action == TrayLockAction.open && _mask == null) {
+      if (mounted) showMessage(context, 'Al-Ver maskesi 01–FF arası hex olmalı.', error: true);
+      return (null, const TrayLockErrorResponse(TrayLockFailure.invalidMask));
+    }
+    final cmd = TrayLockProtocol.build(
+      deviceId: deviceId,
+      action: action,
+      port: port,
+      mask: action == TrayLockAction.open ? _mask : null,
+    );
     String? raw;
     try {
       raw = await _serial.sendAndReceive(cmd, timeout: timeout ?? const Duration(milliseconds: 1000));
@@ -967,8 +1001,9 @@ class _TrayLockSectionState extends ConsumerState<TrayLockSection> {
               DropdownButton<int>(
                 value: _port,
                 items: [for (var p = 1; p <= 8; p++) DropdownMenuItem(value: p, child: Text('$p'))],
-                onChanged: free ? (v) => setState(() => _port = v ?? _port) : null,
+                onChanged: free ? (v) => setState(() => _setPort(v ?? _port)) : null,
               ),
+              NumberField(label: 'Al-Ver maskesi (hex)', controller: _maskCtrl, width: 150),
               BusyButton(
                 label: 'Kart ID bul (1–16)',
                 icon: Icons.search,

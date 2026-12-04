@@ -108,7 +108,7 @@ abstract final class SerumRules {
   };
 
   /// Raftaki avadanlıkların kilit portları, [shelf.trays] sırasıyla
-  /// (sağdan sola). Client'taki [SerumTrayAddress.resolve] kuralı kullanılır:
+  /// (sağdan sola; port = sıra, boşluksuz 1..n). Client'taki [SerumTrayAddress.resolve] kuralı kullanılır:
   /// kayıtsız avadanlıklara geçici numara verilip adres çözülür.
   static List<int> trayPorts(SerumShelfLayout shelf) {
     if (shelf.isOpenShelf) return const [];
@@ -121,6 +121,23 @@ abstract final class SerumRules {
         SerumTrayAddress.resolve(shelves: [numbered], cellId: i + 1)?.port ?? 0,
     ];
   }
+
+  /// Raftaki avadanlıkların Al-Ver göz maskeleri (v1.r1, #403), [trayPorts]
+  /// ile aynı sırada: her avadanlık kapladığı tüm alanları seçer.
+  static List<int> trayMasks(SerumShelfLayout shelf) {
+    if (shelf.isOpenShelf) return const [];
+    final numbered = shelf.copyWith(
+      lockType: SerumShelfLockType.locked,
+      trays: [for (var i = 0; i < shelf.trays.length; i++) SerumTray(id: i + 1, size: shelf.trays[i].size)],
+    );
+    return [
+      for (var i = 0; i < shelf.trays.length; i++)
+        SerumTrayAddress.resolve(shelves: [numbered], cellId: i + 1)?.alverMask ?? 0,
+    ];
+  }
+
+  /// Maskenin iki haneli hex yazımı (`0F`).
+  static String maskHex(int mask) => mask.toRadixString(16).toUpperCase().padLeft(2, '0');
 
   /// Rafın kilit kartı ID'si (client kuralı: raf sırası).
   static int lockCardId(SerumShelfLayout shelf) => shelf.orderNo;

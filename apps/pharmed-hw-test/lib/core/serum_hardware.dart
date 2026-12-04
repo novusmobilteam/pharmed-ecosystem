@@ -3,9 +3,10 @@
 //   • Serum kapağı: `T` protokolü, önce yönetim kartında satır seçilir.
 //     Master içindeki serum bölmesi port 1'de, serum kabininde kapak N → port N.
 //     Açma client ile aynı servis metoduyla yapılır (openMasterSerumDrawer).
-//   • Avadanlık kilit kartı: `<iXX:YZ>` protokolü (TrayLockProtocol), satır
-//     seçimi gerekmez. Kart ID = raf sırası, port = avadanlığın en sağdaki
-//     alanı (SerumTrayAddress kuralı).
+//   • Avadanlık kilit kartı: `<iSS:PHHX>` protokolü v1.r1 (TrayLockProtocol,
+//     #403), satır seçimi gerekmez. Kart ID = raf sırası, port = avadanlığın
+//     sağdan sola sırası (portlar boşluksuz), HH = avadanlığın kapladığı
+//     fiziksel alanların Al-Ver maskesi (SerumTrayAddress kuralı).
 
 import 'package:pharmed_core/pharmed_core.dart';
 
@@ -26,7 +27,7 @@ class TrayReading {
       TrayLockStatus.pushed => const TrayReading(TestStatus.warning, 'Yerine itildi, close (c) bekleniyor (s:03)'),
       TrayLockStatus.idle => const TrayReading(TestStatus.pending, 'Boşta (s:00)'),
     },
-    TrayLockKeypadResponse(:final value) => TrayReading(TestStatus.info, 'Al-Ver tuş değeri: $value'),
+    TrayLockKeypadResponse(:final value) => TrayReading(TestStatus.info, 'Al-Ver sayacı: $value'),
     TrayLockErrorResponse(:final failure) => TrayReading(TestStatus.failed, failureText(failure)),
   };
 
@@ -37,6 +38,8 @@ class TrayReading {
     TrayLockFailure.busy => 'Kart meşgul — başka port açık (noo4)',
     TrayLockFailure.alreadyPulled => 'Avadanlık zaten çekildi (noo5)',
     TrayLockFailure.unknownCommand => 'Kart komutu tanımadı (noo6)',
+    TrayLockFailure.invalidMask => 'Maske hex değil (noo7)',
+    TrayLockFailure.closeNotConfirmed => 'Port kapatıldı denildi ama boşa dönmedi',
     TrayLockFailure.noResponse => 'Kilit kartı cevap vermedi',
     TrayLockFailure.protocolError => 'Tanınmayan cevap',
   };
@@ -70,9 +73,10 @@ class SerumHardware {
     int deviceId,
     TrayLockAction action, {
     int? port,
+    int? mask,
     Duration timeout = const Duration(milliseconds: 1000),
   }) async {
-    final cmd = TrayLockProtocol.build(deviceId: deviceId, action: action, port: port);
+    final cmd = TrayLockProtocol.build(deviceId: deviceId, action: action, port: port, mask: mask);
     String? raw;
     try {
       raw = await serial.sendAndReceive(cmd, timeout: timeout);
@@ -144,6 +148,7 @@ class SerumHardware {
     required int lidPort,
     required int deviceId,
     required int trayPort,
+    required int trayMask,
     required void Function(TrayFlowStep step, TestStatus status, String detail) onStep,
     required bool Function() isCancelled,
     void Function(TrayReading reading)? onLive,
@@ -156,8 +161,8 @@ class SerumHardware {
       return ok;
     }
 
-    Future<(bool, String)> trayCmd(TrayLockAction a, {int? p}) async {
-      final (raw, res) = await tray(deviceId, a, port: p);
+    Future<(bool, String)> trayCmd(TrayLockAction a, {int? p, int? m}) async {
+      final (raw, res) = await tray(deviceId, a, port: p, mask: m);
       return (res is TrayLockOk, '${raw ?? '(cevap yok)'} → ${TrayReading.of(res).text}');
     }
 
@@ -194,7 +199,7 @@ class SerumHardware {
           return (opened, 'Son kapak durumu: ${lidStatusText(last)}');
         }) &&
         await step(TrayFlowStep.lockAll, () => trayCmd(TrayLockAction.lockAll)) &&
-        await step(TrayFlowStep.openTray, () => trayCmd(TrayLockAction.open, p: trayPort)) &&
+        await step(TrayFlowStep.openTray, () => trayCmd(TrayLockAction.open, p: trayPort, m: trayMask)) &&
         await step(TrayFlowStep.waitTrayReturn, () async {
           var seenActive = false;
           var seenPulled = false;
