@@ -208,7 +208,7 @@ class DeviceIdentityStore {
   Future<String> _write(String dir, _Record record) async {
     await Directory(dir).create(recursive: true);
     final file = File('$dir${Platform.pathSeparator}$fileName');
-    // Önce geçici dosyaya yaz, sonra taşı: yarım yazılmış kimlik kalmasın.
+    // Önce .tmp dosyasına yaz, sonra taşı: yarım yazılmış kimlik kalmasın.
     final tmp = File('${file.path}.tmp');
     await tmp.writeAsString(const JsonEncoder.withIndent('  ').convert(record.toJson()), flush: true);
     if (await file.exists()) await file.delete();
