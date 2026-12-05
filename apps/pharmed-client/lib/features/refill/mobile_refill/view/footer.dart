@@ -15,7 +15,9 @@ FooterContent _refillFooter(
     MobileRefillSaving() => l10n.common_action_saving,
     MobileRefillSuccess() => l10n.cabinOperation_hint_completed,
     MobileRefillError() => l10n.cabinOperation_hint_error,
-    MobileRefillWaitingClose() => l10n.cabinOperation_hint_waitingCloseGeneric,
+    MobileRefillWaitingClose() => l10n.cabinOperation_hint_closeToVerify,
+    MobileRefillVerifying() => l10n.cabinOperation_hint_verifying,
+    MobileRefillUnverified() => l10n.cabinOperation_hint_unverified,
     MobileRefillClosedEarly() => l10n.cabinOperation_hint_closedEarlyGeneric,
     _ => switch (stage) {
       MobileDrawerOpening() => l10n.refill_status_drawerOpening,
@@ -33,6 +35,12 @@ FooterContent _refillFooter(
     MobileRefillSaving() => [FooterActions.saving()],
     MobileRefillError() => [FooterActions.retry(notifier.retryComplete)],
     MobileRefillWaitingClose() => const [], // buton yok, kapanış bekleniyor
+    MobileRefillVerifying() => const [], // kapanış doğrulaması sürüyor
+    MobileRefillUnverified() => [
+      FooterActions.secondary(l10n.cabinOperation_action_finishWithVerified, notifier.finishWithVerified),
+      SizedBox(width: 10),
+      FooterActions.primary(l10n.cabinOperation_action_openDrawerToCheck, notifier.reopenUnverified),
+    ],
     MobileRefillClosedEarly() => [
       FooterActions.secondary(l10n.common_cancelButton, notifier.cancelEarlyClose),
       SizedBox(width: 10),

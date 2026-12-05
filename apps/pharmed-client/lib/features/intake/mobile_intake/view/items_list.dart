@@ -14,9 +14,15 @@ enum _ItemStatus {
   nonRfid,
 
   pending,
+
+  /// Çekmece kapandı, alındığı kapanış doğrulamasıyla kontrol ediliyor (#414)
+  verifying,
+
+  /// Kapanış doğrulamasında alındığı kesinleşmedi — kayda girmez (#414)
+  unverified,
 }
 
-_ItemStatus _itemStatusFor(PrescriptionItem item, MobileIntakeReady ready) {
+_ItemStatus _itemStatusFor(PrescriptionItem item, MobileIntakeState state, MobileIntakeReady ready) {
   final isRfid = item.medicine is Drug && (item.medicine as Drug).isRfidEnable && item.rfidTag != null;
   if (!isRfid) return _ItemStatus.nonRfid;
 
@@ -26,8 +32,12 @@ _ItemStatus _itemStatusFor(PrescriptionItem item, MobileIntakeReady ready) {
 
   final epc = item.rfidTag!;
 
+  if (state case MobileIntakeUnverified(:final unverifiedEpcs) when unverifiedEpcs.contains(epc)) {
+    return _ItemStatus.unverified;
+  }
   if (ready.takenEpcs.contains(epc)) return _ItemStatus.taken;
   if (ready.notFoundEpcs.contains(epc)) return _ItemStatus.notFound;
+  if (state is MobileIntakeVerifying) return _ItemStatus.verifying;
   // Baseline'da var ve çıkmadı → hâlâ kabinde
   return _ItemStatus.inCabinet;
 }
@@ -57,6 +67,18 @@ MedChip _intakeItemBadge(BuildContext context, _ItemStatus status) {
       MedColors.text3,
       PhosphorIcons.circleNotch(PhosphorIconsStyle.bold),
       context.l10n.rfidStatus_scanning,
+    ),
+    _ItemStatus.verifying => (
+      MedColors.blueLight,
+      MedColors.blue,
+      PhosphorIcons.circleNotch(PhosphorIconsStyle.bold),
+      context.l10n.operationStatus_verifyingLabel,
+    ),
+    _ItemStatus.unverified => (
+      MedColors.amber,
+      MedColors.amberLight,
+      PhosphorIcons.question(PhosphorIconsStyle.bold),
+      context.l10n.rfidStatus_unverified,
     ),
     _ItemStatus.nonRfid => (
       MedColors.surface3,
@@ -94,7 +116,7 @@ class _ItemsList extends ConsumerWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, i) {
         final item = selectedItems[i];
-        final status = _itemStatusFor(item, ready);
+        final status = _itemStatusFor(item, state, ready);
         return _ItemCard(item: item, status: status);
       },
     );
@@ -125,6 +147,8 @@ class _ItemCard extends ConsumerWidget {
             _ItemStatus.notFound => ItemCardColors.amber,
             _ItemStatus.nonRfid => ItemCardColors.green,
             _ItemStatus.pending => ItemCardColors.neutral,
+            _ItemStatus.verifying => ItemCardColors.blue,
+            _ItemStatus.unverified => ItemCardColors.amber,
           };
 
     return OperationItemCard(

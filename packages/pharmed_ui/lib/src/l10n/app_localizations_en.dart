@@ -3984,6 +3984,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recorded. Close the drawer to finish the operation';
 
   @override
+  String get operationStatus_verifyingLabel => 'Verifying';
+
+  @override
+  String get rfidStatus_unverified => 'Not verified';
+
+  @override
+  String get cabinOperation_hint_closeToVerify => 'Close the drawer to verify. The record is saved after it closes';
+
+  @override
+  String get cabinOperation_hint_verifying => 'Drawer closed. Verifying medicines, please wait';
+
+  @override
+  String get cabinOperation_hint_unverified => 'Some medicines could not be verified. Open the drawer to check, or finish with the verified ones';
+
+  @override
+  String get operationBanner_unverifiedTitle => 'Unverified medicine';
+
+  @override
+  String operationBanner_unverifiedMessage(int count) {
+    return '$count medicine(s) could not be verified and will not be recorded.';
+  }
+
+  @override
+  String get cabinOperation_action_openDrawerToCheck => 'Open Drawer';
+
+  @override
+  String get cabinOperation_action_finishWithVerified => 'Finish with Verified';
+
+  @override
   String get cabinOperation_hint_closedEarlyGeneric =>
       'The drawer was closed. You can cancel or continue where you left off';
 

@@ -227,9 +227,17 @@ final class MobileIntakeReady extends MobileIntakeState {
 
   int get totalMissingCount => notFoundEpcs.length + markedMissingItemIds.length;
 
-  /// Tamamla kuralı: seçili RFID'li ilaçların hepsi ya alındı ya bulunamadı.
-  /// RFID'li ilaç yoksa (hepsi RFID'siz) direkt true.
-  bool get canComplete {
+  /// Tamamla kuralı (#414): baseline taraması bittiyse Tamamla açıktır.
+  ///
+  /// Çekmece açıkken "alındı" kesin değildir: ilaç elde tutulup kabinin
+  /// yanında kalırsa etiketi okunmaya devam eder. Bu yüzden kayıt çekmece
+  /// kapandıktan sonra, kapanış doğrulamasıyla yapılır; doğrulanamayan ilaç
+  /// kayda girmez. Açıkken tüm ilaçların "alındı" görünmesi şart değildir.
+  bool get canComplete => baselineCompleted;
+
+  /// Seçili RFID'li ilaçların hepsi çekmece açıkken ya alındı ya bulunamadı
+  /// görünüyor mu? Yalnızca footer ipucu için kullanılır.
+  bool get allResolved {
     if (!baselineCompleted) return false;
     final rfidItems = _selectedRfidItems;
     if (rfidItems.isEmpty) return true;
@@ -288,14 +296,34 @@ final class MobileIntakeSaving extends MobileIntakeState {
   final MobileIntakeReady ready;
 }
 
-/// Kayıt başarıyla gitti; çekmece hâlâ açık, kullanıcının kapatması bekleniyor.
-/// Butonlar kalkar. RFID canlı dinlenir — kullanıcı bu sırada tag alır/geri
-/// koyarsa ready.baselineLostEpcs güncellenir, banner anlık gösterilir.
-/// Çekmece kapandığı an _reportUnplannedMovements bu kümeleri okuyup bildirir.
+/// Tamamla basıldı; çekmece hâlâ açık, kullanıcının kapatması bekleniyor.
+/// Kayıt HENÜZ YAPILMADI (#414): kapanıştan sonra doğrulama ([MobileIntakeVerifying])
+/// ve ardından kayıt yapılır. RFID canlı dinlenir — kullanıcı bu sırada tag
+/// alır/geri koyarsa ready.baselineLostEpcs güncellenir.
 final class MobileIntakeWaitingClose extends MobileIntakeState {
   const MobileIntakeWaitingClose({required this.ready});
 
   final MobileIntakeReady ready;
+}
+
+/// Çekmece kapandı; RFID kapanış doğrulaması sürüyor (#414).
+/// Seçili ilaçların etiketlerinin kaybolması (kullanıcı götürdü) beklenir.
+final class MobileIntakeVerifying extends MobileIntakeState {
+  const MobileIntakeVerifying({required this.ready});
+
+  final MobileIntakeReady ready;
+}
+
+/// Doğrulama bitti ama bazı seçili ilaçların alındığı kesinleşmedi (#414).
+/// Kayıt YOK. Kullanıcı çekmeceyi açıp kontrol eder (aynı işleme devam)
+/// ya da yalnızca doğrulananlarla bitirir.
+final class MobileIntakeUnverified extends MobileIntakeState {
+  const MobileIntakeUnverified({required this.ready, required this.unverifiedEpcs});
+
+  final MobileIntakeReady ready;
+
+  /// Alındığı kesinleşmeyen seçili ilaçların etiketleri. Kayda girmez.
+  final Set<String> unverifiedEpcs;
 }
 
 /// Kullanıcı "Tamamla" demeden çekmeceyi kapattı. Kayıt YOK.
@@ -349,6 +377,8 @@ extension MobileIntakeStateX on MobileIntakeState {
     MobileIntakeDrawerOpening(:final ready) => ready.slots,
     MobileIntakeSaving(:final ready) => ready.slots,
     MobileIntakeWaitingClose(:final ready) => ready.slots,
+    MobileIntakeVerifying(:final ready) => ready.slots,
+    MobileIntakeUnverified(:final ready) => ready.slots,
     MobileIntakeClosedEarly(:final ready) => ready.slots,
     MobileIntakeSuccess(:final ready) => ready.slots,
     MobileIntakeError(:final previousState) => previousState.slots,
@@ -366,6 +396,8 @@ extension MobileIntakeStateX on MobileIntakeState {
     MobileIntakeDrawerOpening(:final ready) => ready.mobileSlots,
     MobileIntakeSaving(:final ready) => ready.mobileSlots,
     MobileIntakeWaitingClose(:final ready) => ready.mobileSlots,
+    MobileIntakeVerifying(:final ready) => ready.mobileSlots,
+    MobileIntakeUnverified(:final ready) => ready.mobileSlots,
     MobileIntakeClosedEarly(:final ready) => ready.mobileSlots,
     MobileIntakeSuccess(:final ready) => ready.mobileSlots,
     MobileIntakeError(:final previousState) => previousState.mobileSlots,
@@ -382,6 +414,8 @@ extension MobileIntakeStateX on MobileIntakeState {
     MobileIntakeDrawerOpening(:final ready) => ready.assignments,
     MobileIntakeSaving(:final ready) => ready.assignments,
     MobileIntakeWaitingClose(:final ready) => ready.assignments,
+    MobileIntakeVerifying(:final ready) => ready.assignments,
+    MobileIntakeUnverified(:final ready) => ready.assignments,
     MobileIntakeClosedEarly(:final ready) => ready.assignments,
     MobileIntakeSuccess(:final ready) => ready.assignments,
     MobileIntakeError(:final previousState) => previousState.assignments,
@@ -396,6 +430,8 @@ extension MobileIntakeStateX on MobileIntakeState {
     MobileIntakeDrawerOpening(:final ready) => ready.selectedSlotId,
     MobileIntakeSaving(:final ready) => ready.selectedSlotId,
     MobileIntakeWaitingClose(:final ready) => ready.selectedSlotId,
+    MobileIntakeVerifying(:final ready) => ready.selectedSlotId,
+    MobileIntakeUnverified(:final ready) => ready.selectedSlotId,
     MobileIntakeClosedEarly(:final ready) => ready.selectedSlotId,
     MobileIntakeSuccess(:final ready) => ready.selectedSlotId,
     MobileIntakeError(:final previousState) => previousState.selectedSlotId,
@@ -411,6 +447,8 @@ extension MobileIntakeStateX on MobileIntakeState {
     MobileIntakeDrawerOpening(:final ready) => ready.selectedSlot,
     MobileIntakeSaving(:final ready) => ready.selectedSlot,
     MobileIntakeWaitingClose(:final ready) => ready.selectedSlot,
+    MobileIntakeVerifying(:final ready) => ready.selectedSlot,
+    MobileIntakeUnverified(:final ready) => ready.selectedSlot,
     MobileIntakeClosedEarly(:final ready) => ready.selectedSlot,
     MobileIntakeSuccess(:final ready) => ready.selectedSlot,
     MobileIntakeError(:final previousState) => previousState.selectedSlot,
@@ -424,6 +462,8 @@ extension MobileIntakeStateX on MobileIntakeState {
     MobileIntakeDrawerOpening(:final ready) => ready.selectedCell,
     MobileIntakeSaving(:final ready) => ready.selectedCell,
     MobileIntakeWaitingClose(:final ready) => ready.selectedCell,
+    MobileIntakeVerifying(:final ready) => ready.selectedCell,
+    MobileIntakeUnverified(:final ready) => ready.selectedCell,
     MobileIntakeClosedEarly(:final ready) => ready.selectedCell,
     MobileIntakeSuccess(:final ready) => ready.selectedCell,
     MobileIntakeError(:final previousState) => previousState.selectedCell,
@@ -440,6 +480,8 @@ extension MobileIntakeStateX on MobileIntakeState {
     MobileIntakeDrawerOpening(:final ready) => ready.cabinId,
     MobileIntakeSaving(:final ready) => ready.cabinId,
     MobileIntakeWaitingClose(:final ready) => ready.cabinId,
+    MobileIntakeVerifying(:final ready) => ready.cabinId,
+    MobileIntakeUnverified(:final ready) => ready.cabinId,
     MobileIntakeClosedEarly(:final ready) => ready.cabinId,
     MobileIntakeSuccess(:final ready) => ready.cabinId,
     MobileIntakeError(:final previousState) => previousState.cabinId,
@@ -481,6 +523,8 @@ extension MobileIntakeStateX on MobileIntakeState {
     MobileIntakeDrawerOpening(:final ready) => ready,
     MobileIntakeSaving(:final ready) => ready,
     MobileIntakeWaitingClose(:final ready) => ready,
+    MobileIntakeVerifying(:final ready) => ready,
+    MobileIntakeUnverified(:final ready) => ready,
     MobileIntakeClosedEarly(:final ready) => ready,
     MobileIntakeSuccess(:final ready) => ready,
     MobileIntakeError(:final previousState) => previousState.readyContext,
@@ -496,6 +540,9 @@ extension MobileIntakeStateX on MobileIntakeState {
       MobileIntakeClosedEarly() => true,
       MobileIntakeWaitingClose() => true,
       MobileIntakeSaving() => true,
+      // Kapanış doğrulaması ve sonrası çekmece kapalıyken de dialogda kalır (#414).
+      MobileIntakeVerifying() || MobileIntakeUnverified() => true,
+      MobileIntakeError(previousState: MobileIntakeSaving()) => true,
       // Hata yalnız çekmece açıkken dialogda gösterilir (Tekrar Dene). Çekmece
       // açılmadan gelen hata (ör. backend kontrolü) snackbar ile gösterilir.
       _ => readyContext != null && (stage is MobileDrawerOpening || stage is MobileDrawerOpened),

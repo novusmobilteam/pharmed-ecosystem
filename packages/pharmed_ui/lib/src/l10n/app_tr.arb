@@ -4933,6 +4933,24 @@
   "@cabinOperation_hint_waitingCloseGeneric": {
     "description": "Footer hint shown after intake/refill data is recorded, prompting the drawer to be closed"
   },
+  "operationStatus_verifyingLabel": "Doğrulanıyor",
+  "@operationStatus_verifyingLabel": {"description": "Durum rozeti: çekmece kapandıktan sonra RFID ile ilaçlar doğrulanıyor (#414)"},
+  "rfidStatus_unverified": "Doğrulanamadı",
+  "@rfidStatus_unverified": {"description": "İlaç kartı rozeti: kapanıştaki RFID doğrulamasında alındığı/yerleştirildiği kesinleşmedi (#414)"},
+  "cabinOperation_hint_closeToVerify": "Doğrulama için çekmeceyi kapatın. Kayıt kapanıştan sonra yapılacak",
+  "@cabinOperation_hint_closeToVerify": {"description": "Footer: Tamamla basıldı, kayıt çekmece kapanıp RFID doğrulaması bittikten sonra yapılacak (#414)"},
+  "cabinOperation_hint_verifying": "Çekmece kapandı. İlaçlar doğrulanıyor, lütfen bekleyin",
+  "@cabinOperation_hint_verifying": {"description": "Footer: kapanış sonrası RFID doğrulama süresi işliyor (#414)"},
+  "cabinOperation_hint_unverified": "Bazı ilaçlar doğrulanamadı. Çekmeceyi açıp kontrol edin ya da doğrulananlarla bitirin",
+  "@cabinOperation_hint_unverified": {"description": "Footer: doğrulama sonunda kesinleşmeyen ilaç var; kullanıcı seçim yapacak (#414)"},
+  "operationBanner_unverifiedTitle": "Doğrulanamayan ilaç",
+  "@operationBanner_unverifiedTitle": {"description": "Banner başlığı: kapanış doğrulamasında kesinleşmeyen ilaçlar (#414)"},
+  "operationBanner_unverifiedMessage": "{count} ilaç doğrulanamadı ve kayda alınmayacak.",
+  "@operationBanner_unverifiedMessage": {"description": "Banner mesajı: doğrulanamayan ilaç sayısı; bu ilaçlar kayda girmez (#414)", "placeholders": {"count": {"type": "int"}}},
+  "cabinOperation_action_openDrawerToCheck": "Çekmeceyi Aç",
+  "@cabinOperation_action_openDrawerToCheck": {"description": "Buton: doğrulanamayan ilaçları kontrol etmek için çekmeceyi yeniden açar, aynı işleme devam edilir (#414)"},
+  "cabinOperation_action_finishWithVerified": "Doğrulananlarla Bitir",
+  "@cabinOperation_action_finishWithVerified": {"description": "Buton: yalnızca doğrulanan ilaçları kaydedip işlemi bitirir (#414)"},
   "cabinOperation_hint_closedEarlyGeneric": "Çekmece kapatıldı. İptal edebilir veya kaldığınız yerden devam edebilirsiniz",
   "@cabinOperation_hint_closedEarlyGeneric": {
     "description": "Footer hint shown when the intake/refill drawer closes before the operation completes"

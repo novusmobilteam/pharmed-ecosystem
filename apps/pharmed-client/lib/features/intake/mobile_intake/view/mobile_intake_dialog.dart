@@ -51,7 +51,7 @@ class MobileIntakeDialog extends ConsumerWidget {
         phase: _intakePhase(state),
         drawerStage: drawerStage,
         baselineCompleted: ready.baselineCompleted,
-        canComplete: ready.canComplete,
+        canComplete: ready.canComplete && state is! MobileIntakeUnverified,
       ),
       stats: [
         StatCellData(
@@ -73,6 +73,7 @@ class MobileIntakeDialog extends ConsumerWidget {
         if (errorMessage != null) OperationErrorBanner(message: context.l10n.intake_error_retryOrFinish),
         if (ready.hasExtraPlacement) UnexpectedTagBanner(epcs: ready.placedEpcs),
         if (ready.hasUnplannedMovement) UnplannedMovementBanner(epcs: ready.unplannedMovements),
+        if (state case MobileIntakeUnverified(:final unverifiedEpcs)) UnverifiedItemsBanner(epcs: unverifiedEpcs),
       ],
       footerContent: _intakeFooter(context, state, drawerStage, ready, notifier),
       child: _ItemsList(),
@@ -83,6 +84,7 @@ class MobileIntakeDialog extends ConsumerWidget {
 OperationPhase _intakePhase(MobileIntakeState s) {
   if (s is MobileIntakeFatalError) return OperationPhase.fatal;
   if (s is MobileIntakeSaving) return OperationPhase.saving;
+  if (s is MobileIntakeVerifying) return OperationPhase.verifying;
   if (s is MobileIntakeError) return OperationPhase.error;
   return OperationPhase.normal;
 }

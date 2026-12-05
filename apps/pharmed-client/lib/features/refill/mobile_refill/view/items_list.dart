@@ -11,9 +11,15 @@ enum _ItemStatus {
   nonRfid,
 
   pending,
+
+  /// Çekmece kapandı, kabinde kaldığı kapanış doğrulamasıyla kontrol ediliyor (#414)
+  verifying,
+
+  /// Kapanış doğrulamasında kabinde kaldığı kesinleşmedi — kayda girmez (#414)
+  unverified,
 }
 
-_ItemStatus _itemStatusFor(PrescriptionItem item, MobileRefillReady ready) {
+_ItemStatus _itemStatusFor(PrescriptionItem item, MobileRefillState state, MobileRefillReady ready) {
   if (!ready.baselineCompleted) {
     return _ItemStatus.pending;
   }
@@ -23,6 +29,10 @@ _ItemStatus _itemStatusFor(PrescriptionItem item, MobileRefillReady ready) {
 
   final epc = item.rfidTag!;
 
+  if (state case MobileRefillUnverified(:final unverifiedEpcs) when unverifiedEpcs.contains(epc)) {
+    return _ItemStatus.unverified;
+  }
+  if (state is MobileRefillVerifying && ready.placedEpcs.contains(epc)) return _ItemStatus.verifying;
   if (ready.placedEpcs.contains(epc)) return _ItemStatus.placed;
   return _ItemStatus.awaiting;
 }
@@ -48,6 +58,18 @@ MedChip _refillItemBadge(BuildContext context, _ItemStatus status) {
       context.l10n.rfidStatus_scanning,
     ),
 
+    _ItemStatus.verifying => (
+      MedColors.blueLight,
+      MedColors.blue,
+      PhosphorIcons.circleNotch(PhosphorIconsStyle.bold),
+      context.l10n.operationStatus_verifyingLabel,
+    ),
+    _ItemStatus.unverified => (
+      MedColors.amber,
+      MedColors.amberLight,
+      PhosphorIcons.question(PhosphorIconsStyle.bold),
+      context.l10n.rfidStatus_unverified,
+    ),
     _ItemStatus.nonRfid => (Colors.transparent, Colors.transparent, PhosphorIcons.minusCircle(), ''),
   };
   return MedChip(background: bg, foreground: fg, icon: icon, label: label);
@@ -79,7 +101,7 @@ class _ItemsList extends ConsumerWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, i) {
         final item = selectedItems[i];
-        final status = _itemStatusFor(item, ready);
+        final status = _itemStatusFor(item, state, ready);
         return _ItemCard(item: item, status: status);
       },
     );
@@ -99,6 +121,8 @@ class _ItemCard extends StatelessWidget {
       _ItemStatus.awaiting => ItemCardColors.blue,
       _ItemStatus.nonRfid => ItemCardColors.green,
       _ItemStatus.pending => ItemCardColors.neutral,
+      _ItemStatus.verifying => ItemCardColors.blue,
+      _ItemStatus.unverified => ItemCardColors.amber,
     };
 
     return OperationItemCard(

@@ -55,6 +55,13 @@ class MobileDrawerOrchestrator {
   bool _initialized = false;
   bool _isConnecting = false;
 
+  /// true iken çekmece kapanınca RFID durdurulmaz; feature [listenAfterClose]
+  /// ile kapanış doğrulamasını yapar ve RFID'yi o kapatır (#414).
+  bool _holdRfidOnClose = false;
+
+  /// dispose sonrası kapanış doğrulama döngüsünün ref'e dokunmaması için.
+  bool _disposed = false;
+
   /// Log'daki işlem akışının adı (init'te verilir, ör. `mobileRefill`).
   String _flowName = 'mobileDrawer';
 
@@ -84,6 +91,7 @@ class MobileDrawerOrchestrator {
       return;
     }
     _initialized = true;
+    _disposed = false;
     _flowName = flowName;
 
     _onStage = onStageChange;
@@ -101,6 +109,8 @@ class MobileDrawerOrchestrator {
 
   /// Tüm subscription'ları kapatır. Feature notifier ref.onDispose'da çağırmalı.
   Future<void> dispose() async {
+    _disposed = true;
+    _holdRfidOnClose = false;
     final flowId = _flowId;
     _flowId = null;
     if (flowId != null && MedLogger.currentFlowId == flowId) MedLogger.endFlow('screenClosed');
@@ -167,6 +177,7 @@ class MobileDrawerOrchestrator {
 
   /// Çekmece ve RFID oturumlarını sıfırlar. Banner kaybolur.
   Future<void> stop() async {
+    _holdRfidOnClose = false;
     ref.read(rfidScanSessionProvider.notifier).stop();
     await Future.delayed(const Duration(milliseconds: 150));
     if (_rfid.isConnected) {
@@ -185,6 +196,64 @@ class MobileDrawerOrchestrator {
     return ref.read(rfidScanSessionProvider.notifier).snapshot();
   }
 
+  /// Bir sonraki kapanışta RFID'yi açık tutar. Feature, Tamamla anında (çekmece
+  /// açıkken) çağırır; kapanış event'inde [listenAfterClose] ile doğrulama yapar.
+  ///
+  /// SWREQ-CLI-RFID-SCAN-005
+  void holdRfidOnClose() => _holdRfidOnClose = true;
+
+  /// Şu an kapsama alanındaki etiketler.
+  Set<String> get presentEpcs => ref.read(rfidScanSessionProvider.notifier).presentEpcs;
+
+  /// Kapsama alanındaki etiketlerin medyan RSSI'ları (dBm).
+  Map<String, int> get rssiMedians => ref.read(rfidScanSessionProvider.notifier).rssiMedians;
+
+  /// Çekmece kapandıktan sonra RFID'yi dinlemeye devam eder, sonra durdurur.
+  ///
+  /// En az [minWindow] beklenir; sonra [until] true dönerse ya da [maxWindow]
+  /// dolarsa biter. Bu sürede epcRead/epcLost callback'leri çalışmaya devam
+  /// eder (feature kümeleri canlı güncellenir). Bitince, RFID durdurulmadan
+  /// hemen önceki okunan etiketler ve medyan RSSI'ları döner.
+  ///
+  /// SWREQ-CLI-RFID-SCAN-005
+  Future<({Set<String> present, Map<String, int> rssi})> listenAfterClose({
+    required Duration minWindow,
+    required Duration maxWindow,
+    bool Function()? until,
+  }) async {
+    final start = DateTime.now();
+    var present = const <String>{};
+    var rssi = const <String, int>{};
+    MedLogger.info(
+      unit: LogUnit.cabin,
+      swreq: 'SWREQ-CLI-RFID-SCAN-005',
+      message: 'Kapanış sonrası RFID doğrulaması başladı',
+      context: {'minMs': minWindow.inMilliseconds, 'maxMs': maxWindow.inMilliseconds},
+    );
+    try {
+      while (!_disposed) {
+        final elapsed = DateTime.now().difference(start);
+        if (elapsed >= maxWindow) break;
+        if (elapsed >= minWindow && (until?.call() ?? false)) break;
+        await Future.delayed(const Duration(milliseconds: 250));
+      }
+    } finally {
+      _holdRfidOnClose = false;
+      if (!_disposed) {
+        present = presentEpcs;
+        rssi = rssiMedians;
+        MedLogger.info(
+          unit: LogUnit.cabin,
+          swreq: 'SWREQ-CLI-RFID-SCAN-005',
+          message: 'Kapanış sonrası RFID doğrulaması bitti',
+          context: {'elapsedMs': DateTime.now().difference(start).inMilliseconds},
+        );
+        await ref.read(rfidScanSessionProvider.notifier).stop();
+      }
+    }
+    return (present: present, rssi: rssi);
+  }
+
   void _handleStageChange(MobileDrawerStage? prev, MobileDrawerStage next) {
     final rfidNotifier = ref.read(rfidScanSessionProvider.notifier);
 
@@ -200,7 +269,10 @@ class MobileDrawerOrchestrator {
         );
       }
       return; // Opened için _onStage'i aşağıda TEKRAR çağırma
+    } else if (next is MobileDrawerClosed && _holdRfidOnClose) {
+      // Kapanış doğrulaması: RFID açık kalır, feature listenAfterClose ile kapatır.
     } else if (next is MobileDrawerClosed || next is MobileDrawerFailed) {
+      _holdRfidOnClose = false;
       _onDrawerClosed(rfidNotifier);
     }
 

@@ -61,9 +61,6 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   // ihtiyaç duyulmaz. cancel/error/success akışlarında temizlenir.
   Map<String, CabinExpectedEpc> _expectedMap = const <String, CabinExpectedEpc>{};
 
-  /// Saving sırasında çekmece kapandıysa true. Kayıt sonucu gelince
-  /// (_completeRefill) değerlendirilir: OK → doğrudan Success, hata → Error.
-  bool _closedDuringSaving = false;
 
   /// "Tekrar Dene" ile çekmece yeniden açıldıysa true. [_scanCabin] bu durumda
   /// baseline'ı yeniden kurmaz, korur (#412).
@@ -357,7 +354,6 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     // Önceki işlemden (ör. dismissError sonrası) kalan RFID kümeleri temizlenir;
     // her dolum kendi baseline'ı ile başlar (#412).
     _resetExpectedMap();
-    _closedDuringSaving = false;
     _reopenPending = false;
     state = MobileRefillDrawerOpening(ready: current.clearedRfidState);
 
@@ -465,7 +461,6 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
 
     await _drawer.stop();
     _resetExpectedMap();
-    _closedDuringSaving = false;
     _reopenPending = false;
 
     if (ready == null) {
@@ -492,7 +487,6 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     final ready = current.readyContext;
     if (ready == null) return;
 
-    _closedDuringSaving = false;
     _reopenPending = true;
 
     // ready olduğu gibi taşınır (baseline + placedEpcs + baselineLostEpcs dahil).
@@ -504,22 +498,16 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     await ref.read(mobileDrawerSessionProvider.notifier).reopen();
   }
 
-  /// Dolumu tamamla — drawer Closed durumunda çağrılır.
+  /// Dolumu tamamla — çekmece açıkken çağrılır.
   ///
-  /// Sıralama (rfid-stock-notifications §7 — KAYIT ÖNCE, BİLDİRİM SONRA):
+  /// Kayıt HEMEN YAPILMAZ (#414). Çekmece açıkken "yerleştirildi" kesin
+  /// değildir: kabinin önünde elde tutulan ilaç da okunur. Akış:
+  ///   1. RFID kapanışta açık tutulur, state = WaitingClose
+  ///   2. Çekmece kapanınca [_verifyAfterClose]: süre boyunca yerleştirilen
+  ///      ilaçların okunmaya devam etmesi beklenir
+  ///   3. Hepsi doğrulandıysa [_saveRefill]; doğrulanamayan varsa Unverified
   ///
-  ///   1. state = Saving
-  ///   2. refillMobileCabin API → kayıt çağrısı
-  ///   3a. Kayıt FAIL → Error state, RFID state KORUNUR (retry için),
-  ///                    drawer state değiştirilmez
-  ///   3b. Kayıt OK → drawer.stop() + state = Success
-  ///   4. Arka planda fire-and-forget bildirim akışı (sıralı):
-  ///        - UNPLANNED EPC'leri → Eksik Stok Bildirimi (her biri tek tek)
-  ///        - RFID'siz manuel bildirimler
-  ///      UNEXPECTED_LOST için bildirim üretilmez (§5.1 Dolum matris)
-  ///   5. Bildirim hatası kullanıcıyı durdurmaz, log + snackbar
-  ///
-  /// canComplete (state'te tanımlı) zaten UI'da butonu disabled tutar:
+  /// canComplete (state'te tanımlı) UI'da butonu disabled tutar:
   ///   - baselineCompleted true
   ///   - unexpectedEpcs.isEmpty (Dolum blokajı)
   ///   - allSelectedRfidRead
@@ -531,39 +519,122 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     if (current.selectedItemIds.isEmpty) return;
     if (!current.canComplete) return;
 
-    // YENİ akış: çekmece AÇIKKEN tamamlanır (kapalı değil)
+    // Tamamla çekmece AÇIKKEN basılır; kayıt kapanış doğrulamasından sonra.
     if (_drawerStage is! MobileDrawerOpened) return;
 
-    state = MobileRefillSaving(ready: current);
+    _drawer.holdRfidOnClose();
+    state = MobileRefillWaitingClose(ready: current);
+    closeMockMobileDrawerAfterSave(ref);
+  }
 
-    final params = current.prescriptionItems
-        .where((i) => i.id != null && current.selectedItemIds.contains(i.id))
+  /// Çekmece kapandıktan sonra RFID kapanış doğrulamasını yapar (#414).
+  ///
+  /// Süre boyunca epcLost callback'i elde götürülen ilacı placedEpcs'ten
+  /// düşürür; karar [resolveRefillCloseVerification] ile verilir.
+  ///
+  /// SWREQ-CLI-REFILL-013
+  Future<void> _verifyAfterClose(MobileRefillReady atClose) async {
+    state = MobileRefillVerifying(ready: atClose);
+
+    final hasTargets = atClose.expectedEpcs.isNotEmpty;
+    final window = hasTargets ? RfidCloseVerificationConfig.refillWindow : Duration.zero;
+    final after = await _drawer.listenAfterClose(minWindow: window, maxWindow: window);
+
+    final current = state;
+    if (current is! MobileRefillVerifying) return; // dispose / fatal araya girdi
+
+    final result = resolveRefillCloseVerification(
+      expectedEpcs: atClose.expectedEpcs,
+      baselineEpcs: atClose.baselineEpcs,
+      placedAtClose: atClose.placedEpcs,
+      lostAtClose: atClose.baselineLostEpcs,
+      lostNow: current.ready.baselineLostEpcs,
+      presentNow: after.present,
+    );
+
+    MedLogger.info(
+      unit: LogUnit.refill,
+      swreq: 'SWREQ-CLI-REFILL-013',
+      message: 'Kapanış doğrulaması tamamlandı',
+      context: {
+        'targets': atClose.expectedEpcs.length,
+        'placed': result.placedEpcs.intersection(atClose.expectedEpcs).length,
+        'unverified': result.unverifiedEpcs.length,
+        'drawerVisible': result.drawerVisible,
+      },
+    );
+
+    final finalReady = current.ready.copyWith(
+      placedEpcs: result.placedEpcs,
+      baselineLostEpcs: result.baselineLostEpcs,
+    );
+    if (result.unverifiedEpcs.isNotEmpty) {
+      state = MobileRefillUnverified(ready: finalReady, unverifiedEpcs: result.unverifiedEpcs);
+      return;
+    }
+    await _saveRefill(finalReady);
+  }
+
+  /// Unverified → "Çekmeceyi Aç". Aynı işlem sürer: çekmece yeniden açılır,
+  /// baseline korunur; kullanıcı ilacı yerleştirip yeniden Tamamla der (#414).
+  ///
+  /// SWREQ-CLI-REFILL-013
+  Future<void> reopenUnverified() async {
+    final current = state;
+    if (current is! MobileRefillUnverified) return;
+
+    _reopenPending = true;
+    state = MobileRefillDrawerOpening(ready: current.ready.copyWith(baselineCompleted: false));
+    await ref.read(mobileDrawerSessionProvider.notifier).reopen();
+  }
+
+  /// Unverified → "Doğrulananlarla Bitir". Yerleştirildiği kesinleşmeyen
+  /// hedefler kayda girmez (#414).
+  ///
+  /// SWREQ-CLI-REFILL-013
+  Future<void> finishWithVerified() async {
+    final current = state;
+    if (current is! MobileRefillUnverified) return;
+    await _saveRefill(current.ready);
+  }
+
+  /// Dolum kaydı + ardından bildirimler (KAYIT ÖNCE, BİLDİRİM SONRA —
+  /// rfid-stock-notifications §7). Çekmece kapalıyken, kapanış
+  /// doğrulamasından sonra çağrılır.
+  ///
+  /// Payload: seçili RFID'li hedeflerden yalnızca yerleştirildiği
+  /// kesinleşenler (placedEpcs) + RFID'siz seçili item'lar.
+  /// UNEXPECTED_LOST için bildirim üretilmez (§5.1 Dolum matris).
+  ///
+  /// SWREQ-CLI-REFILL-010
+  Future<void> _saveRefill(MobileRefillReady ready) async {
+    state = MobileRefillSaving(ready: ready);
+
+    final params = ready.prescriptionItems
+        .where((i) {
+          if (i.id == null || !ready.selectedItemIds.contains(i.id)) return false;
+          final isRfid = i.medicine is Drug && (i.medicine as Drug).isRfidEnable && i.rfidTag != null;
+          if (isRfid) return ready.placedEpcs.contains(i.rfidTag);
+          return true;
+        })
         .map((i) => RefillMobileCabinParams(prescriptionDetailId: i.id!, epc: i.rfidTag))
         .toList();
+
+    if (params.isEmpty) {
+      unawaited(_reportUnplannedMovements(ready));
+      state = MobileRefillSuccess(ready: ready);
+      return;
+    }
 
     final result = await _refillMobileCabin(params);
 
     result.when(
       ok: (_) {
-        // Kayıt başarılı. Çekmece HÂLÂ AÇIK — kullanıcının kapatması beklenir.
-        // _expectedMap ve runtime kümeleri KORUNUR (kapanışta rapor için lazım).
-        if (_closedDuringSaving) {
-          // Kayıt uçarken kullanıcı çekmeceyi çoktan kapatmış → doğrudan kapanış akışı
-          _closedDuringSaving = false;
-          unawaited(_reportUnplannedMovements(current));
-          state = MobileRefillSuccess(ready: current);
-        } else {
-          // Normal: kapanışı bekle. RFID canlı dinlenmeye devam eder.
-          state = MobileRefillWaitingClose(ready: current);
-          closeMockMobileDrawerAfterSave(ref);
-        }
+        unawaited(_reportUnplannedMovements(ready));
+        state = MobileRefillSuccess(ready: ready);
       },
-      error: (e) {
-        // Kayıt başarısız → Error (kurtarılabilir, "Tekrar Dene").
-        // RFID state + baseline KORUNUR; drawer'a dokunma (çekmece hâlâ açık).
-        _closedDuringSaving = false;
-        state = MobileRefillError(message: e.message, previousState: current);
-      },
+      // Kayıt başarısız → Error; "Tekrar Dene" yalnızca kaydı yeniden dener.
+      error: (e) => state = MobileRefillError(message: e.message, previousState: MobileRefillSaving(ready: ready)),
     );
   }
 
@@ -577,6 +648,11 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   Future<void> retryComplete() async {
     final current = state;
     if (current is! MobileRefillError) return;
+    // Kapanış sonrası kayıt hatası → yalnızca kaydı yeniden dene (#414).
+    if (current.previousState case MobileRefillSaving(:final ready)) {
+      await _saveRefill(ready);
+      return;
+    }
 
     final ready = current.previousState.readyContext;
     if (ready == null) return;
@@ -715,14 +791,9 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     if (next is MobileDrawerClosed) {
       final current = state;
       switch (current) {
-        // Normal akış: kayıt gitti, kapanış bekleniyordu → bildir + Success
+        // Tamamla basılmıştı → kapanış doğrulaması, ardından kayıt (#414)
         case MobileRefillWaitingClose(:final ready):
-          unawaited(_reportUnplannedMovements(ready));
-          state = MobileRefillSuccess(ready: ready);
-
-        // Kayıt uçuşta kapandı → hemen işleme, flag'le; Saving çözülünce bak
-        case MobileRefillSaving():
-          _closedDuringSaving = true;
+          unawaited(_verifyAfterClose(ready));
 
         // Tamamla denmeden kapandı → kullanıcıya karar sor
         case MobileRefillReady r:
@@ -741,6 +812,8 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
         MobileRefillReady r => r.clearedRfidState.copyWith(selectedItemIds: const {}),
         MobileRefillDrawerOpening(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
         MobileRefillWaitingClose(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
+        MobileRefillVerifying(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
+        MobileRefillUnverified(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
         MobileRefillSaving(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
         _ => current,
       };
@@ -799,6 +872,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     MobileRefillDrawerOpening _ => MobileRefillDrawerOpening(ready: ready),
     MobileRefillSaving _ => MobileRefillSaving(ready: ready),
     MobileRefillWaitingClose _ => MobileRefillWaitingClose(ready: ready),
+    MobileRefillVerifying _ => MobileRefillVerifying(ready: ready),
     MobileRefillClosedEarly _ => MobileRefillClosedEarly(ready: ready),
     _ => s,
   };
