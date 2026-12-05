@@ -31,6 +31,7 @@ class CabinTemperatureValueMapper {
   CabinTemperatureValueDto toDto(CabinTemperatureValue entity) {
     return CabinTemperatureValueDto(
       id: entity.id,
+      createdDate: entity.createdDate,
       stationId: entity.stationId,
       stationName: entity.stationName,
       cabinId: entity.cabinId,
@@ -45,6 +46,9 @@ class CabinTemperatureValueMapper {
       isOutsideTemperatureOutOfRange: entity.isOutsideTemperatureOutOfRange,
       isHumidityOutOfRange: entity.isHumidityOutOfRange,
       isOutOfRange: entity.isOutOfRange,
+      humidity: entity.humidity,
+      insideTemperature: entity.insideTemperature,
+      outsideTemperature: entity.outsideTemperature,
     );
   }
 

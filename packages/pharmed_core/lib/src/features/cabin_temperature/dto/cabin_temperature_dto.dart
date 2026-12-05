@@ -25,17 +25,17 @@ class CabinTemperatureDto {
 
   factory CabinTemperatureDto.fromJson(Map<String, dynamic> json) {
     return CabinTemperatureDto(
-      id: json["id"],
+      id: (json["id"] as num?)?.toInt(),
       station: json['cabinTemperatureControlStation'] != null
           ? StationDTO.fromJson(json['cabinTemperatureControlStation'])
           : null,
       cabin: json['cabin'] != null ? CabinDTO.fromJson(json['cabin']) : null,
-      bottomTemperatureInside: json["bottomTemperatureInside"],
-      topTemperatureInside: json["topTemperatureInside"],
-      bottomTemperatureOutside: json["bottomTemperatureOutside"],
-      topTemperatureOutside: json["topTemperatureOutside"],
-      bottomLimitHumidity: json["bottomLimitHumidity"],
-      topLimitHumidity: json["topLimitHumidity"],
+      bottomTemperatureInside: (json["bottomTemperatureInside"] as num?)?.toInt(),
+      topTemperatureInside: (json["topTemperatureInside"] as num?)?.toInt(),
+      bottomTemperatureOutside: (json["bottomTemperatureOutside"] as num?)?.toInt(),
+      topTemperatureOutside: (json["topTemperatureOutside"] as num?)?.toInt(),
+      bottomLimitHumidity: (json["bottomLimitHumidity"] as num?)?.toInt(),
+      topLimitHumidity: (json["topLimitHumidity"] as num?)?.toInt(),
     );
   }
 
