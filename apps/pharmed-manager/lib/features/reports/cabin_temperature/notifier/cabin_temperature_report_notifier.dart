@@ -32,6 +32,7 @@ class CabinTemperatureReportNotifier extends ChangeNotifier
   bool get showOutOfRange => _showOutOfRange;
 
   bool get isFetching => isLoading(fetchReportsOp);
+  bool get isFetchFailed => isFailed(fetchReportsOp);
   String? get statusMessage => message(fetchReportsOp);
 
   Future<void> getStations() async {
@@ -50,6 +51,8 @@ class CabinTemperatureReportNotifier extends ChangeNotifier
 
   void selectStation(Station station) {
     _selectedStation = station;
+    // Önceki istasyonun sayfa numarası yeni istasyonda boş sayfa getirmesin. [#416]
+    resetPage();
     fetch();
     notifyListeners();
   }

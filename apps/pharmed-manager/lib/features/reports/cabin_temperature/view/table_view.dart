@@ -10,6 +10,17 @@ class TableView extends StatelessWidget {
         return MedTable(
           data: notifier.items,
           isLoading: notifier.isFetching,
+          // Servis/parse hatası boş tablo gibi görünmesin. [#416]
+          emptyWidget: notifier.isFetchFailed
+              ? EmptyStateWidget(
+                  variant: EmptyStateVariant.custom,
+                  icon: PhosphorIcons.warningCircle(),
+                  title: context.l10n.emptyState_errorTitle,
+                  description: notifier.statusMessage ?? context.l10n.emptyState_errorDescription,
+                  onRetry: notifier.fetch,
+                  retryLabel: context.l10n.common_retryButton,
+                )
+              : null,
           enableExcel: true,
           enableSearch: true,
           enablePDF: true,
@@ -59,14 +70,17 @@ List<TableColumnDef<CabinTemperatureValue>> _buildColumnDefs(BuildContext contex
   TableColumnDef(title: context.l10n.cabinTemperature_table_cabinColumn, displayValue: (item) => item.cabinName),
   TableColumnDef(
     title: context.l10n.cabinTemperature_table_insideTempColumn,
-    displayValue: (item) => '${item.insideTemperature?.toStringAsFixed(2)}°C',
+    displayValue: (item) => _formatMeasure(item.insideTemperature, '°C'),
   ),
   TableColumnDef(
     title: context.l10n.cabinTemperature_table_outsideTempColumn,
-    displayValue: (item) => '${item.outsideTemperature?.toStringAsFixed(2)}°C',
+    displayValue: (item) => _formatMeasure(item.outsideTemperature, '°C'),
   ),
   TableColumnDef(
     title: context.l10n.cabinTemperature_table_humidityColumn,
-    displayValue: (item) => '${item.humidity?.toStringAsFixed(2)}%',
+    displayValue: (item) => _formatMeasure(item.humidity, '%'),
   ),
 ];
+
+/// Değer yoksa `null°C` yerine `-` gösterir. [#416]
+String _formatMeasure(double? value, String unit) => value == null ? '-' : '${value.toStringAsFixed(2)}$unit';

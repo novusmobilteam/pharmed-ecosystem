@@ -1,3 +1,9 @@
+/// `/Report/stationTemperatureList` satırı.
+///
+/// Backend sayısal alanları `decimal` olarak tutar; JSON'da aynı alan bazen
+/// `26.0000000000` (double), bazen `15` (int) gelebilir. Doğrudan atama
+/// runtime'da `TypeError` fırlatıp tüm listeyi düşürdüğü için sayısal alanlar
+/// her zaman `num` üzerinden okunur. [#416]
 class CabinTemperatureValueDto {
   final int? id;
   final DateTime? createdDate;
@@ -6,7 +12,7 @@ class CabinTemperatureValueDto {
   final int? cabinId;
   final String? cabinName;
   final double? insideTemperature;
-  final int? outsideTemperature;
+  final double? outsideTemperature;
   final double? humidity;
   final int? bottomTemperatureInside;
   final int? topTemperatureInside;
@@ -43,21 +49,21 @@ class CabinTemperatureValueDto {
 
   factory CabinTemperatureValueDto.fromJson(Map<String, dynamic> json) {
     return CabinTemperatureValueDto(
-      id: json["id"],
-      createdDate: json['dateTime'] != null ? DateTime.tryParse(json['dateTime']) : null,
-      stationId: json["stationId"],
+      id: (json["id"] as num?)?.toInt(),
+      createdDate: json['dateTime'] is String ? DateTime.tryParse(json['dateTime'] as String) : null,
+      stationId: (json["stationId"] as num?)?.toInt(),
       stationName: json["stationName"],
-      cabinId: json["cabinId"],
+      cabinId: (json["cabinId"] as num?)?.toInt(),
       cabinName: json["cabinName"],
-      insideTemperature: json["insideTemperature"],
-      outsideTemperature: json["outsideTemperature"],
-      humidity: json["humidity"],
-      bottomTemperatureInside: json["bottomTemperatureInside"],
-      topTemperatureInside: json["topTemperatureInside"],
-      bottomTemperatureOutside: json["bottomTemperatureOutside"],
-      topTemperatureOutside: json["topTemperatureOutside"],
-      bottomLimitHumidity: json["bottomLimitHumidity"],
-      topLimitHumidity: json["topLimitHumidity"],
+      insideTemperature: (json["insideTemperature"] as num?)?.toDouble(),
+      outsideTemperature: (json["outsideTemperature"] as num?)?.toDouble(),
+      humidity: (json["humidity"] as num?)?.toDouble(),
+      bottomTemperatureInside: (json["bottomTemperatureInside"] as num?)?.toInt(),
+      topTemperatureInside: (json["topTemperatureInside"] as num?)?.toInt(),
+      bottomTemperatureOutside: (json["bottomTemperatureOutside"] as num?)?.toInt(),
+      topTemperatureOutside: (json["topTemperatureOutside"] as num?)?.toInt(),
+      bottomLimitHumidity: (json["bottomLimitHumidity"] as num?)?.toInt(),
+      topLimitHumidity: (json["topLimitHumidity"] as num?)?.toInt(),
       isInsideTemperatureOutOfRange: json["isInsideTemperatureOutOfRange"],
       isOutsideTemperatureOutOfRange: json["isOutsideTemperatureOutOfRange"],
       isHumidityOutOfRange: json["isHumidityOutOfRange"],

@@ -6,7 +6,7 @@ class CabinTemperatureValue {
   final int? cabinId;
   final String? cabinName;
   final double? insideTemperature;
-  final int? outsideTemperature;
+  final double? outsideTemperature;
   final double? humidity;
   final int? bottomTemperatureInside;
   final int? topTemperatureInside;
