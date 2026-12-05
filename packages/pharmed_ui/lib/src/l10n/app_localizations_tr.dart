@@ -3946,6 +3946,35 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kayıt alındı. İşlemi bitirmek için çekmeceyi kapatın';
 
   @override
+  String get operationStatus_verifyingLabel => 'Doğrulanıyor';
+
+  @override
+  String get rfidStatus_unverified => 'Doğrulanamadı';
+
+  @override
+  String get cabinOperation_hint_closeToVerify => 'Doğrulama için çekmeceyi kapatın. Kayıt kapanıştan sonra yapılacak';
+
+  @override
+  String get cabinOperation_hint_verifying => 'Çekmece kapandı. İlaçlar doğrulanıyor, lütfen bekleyin';
+
+  @override
+  String get cabinOperation_hint_unverified => 'Bazı ilaçlar doğrulanamadı. Çekmeceyi açıp kontrol edin ya da doğrulananlarla bitirin';
+
+  @override
+  String get operationBanner_unverifiedTitle => 'Doğrulanamayan ilaç';
+
+  @override
+  String operationBanner_unverifiedMessage(int count) {
+    return '$count ilaç doğrulanamadı ve kayda alınmayacak.';
+  }
+
+  @override
+  String get cabinOperation_action_openDrawerToCheck => 'Çekmeceyi Aç';
+
+  @override
+  String get cabinOperation_action_finishWithVerified => 'Doğrulananlarla Bitir';
+
+  @override
   String get cabinOperation_hint_closedEarlyGeneric =>
       'Çekmece kapatıldı. İptal edebilir veya kaldığınız yerden devam edebilirsiniz';
 

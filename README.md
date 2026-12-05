@@ -258,6 +258,7 @@ Hepsi derleme zamanında verilir: `flutter run|build … --dart-define=AD=değer
 | `SECUGEN_DLL_PATH`, `SECUGEN_LIVENESS`, `SECUGEN_SMART_CAPTURE`, `SECUGEN_AREA_QUALITY`, `SECUGEN_FAKE_LEVEL` | — / `true` / `true` / `50` / `0` | SecuGen ayarları |
 | `BIOMINI_DLL_PATH`, `BIOMINI_CAPTURE_MODE`, `BIOMINI_LFD_LEVEL`, `BIOMINI_SECURITY_LEVEL` | — / `device` / `3` / `0` | Suprema BioMini ayarları |
 | `PRINTER_MOCK` | `false` | Fişleri yazıcı yerine PNG olarak kaydeder |
+| `RFID_RSSI_MOTION` | `true` | Mobil kabin alımında kapanış doğrulaması: kapanıştan sonra hâlâ okunan seçili ilacın sinyal gücü (RSSI) baseline'dan belirgin saptıysa "alındı" sayılır (#414, deneysel). Sahada yanlış karar verirse `false` ile kapatılır; o zaman hâlâ okunan ilaç "doğrulanamadı" olur |
 | `FFMPEG_PATH` | — | ffmpeg yolu (verilmezse paketteki `ffmpeg\ffmpeg.exe`, sonra `PATH`) |
 | `CAMERA_HOST`, `CAMERA_USER`, `CAMERA_PASSWORD`, `CAMERA_CHANNEL` | — / `admin` / — / `101` | Varsayılan kamera bağlantısı (kameralar kabin dizayn ekranından da tanımlanır) |
 

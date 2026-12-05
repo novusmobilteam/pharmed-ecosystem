@@ -70,7 +70,7 @@ class MobileRefillDialog extends ConsumerWidget {
         phase: _refillPhase(state),
         drawerStage: drawerStage,
         baselineCompleted: ready.baselineCompleted,
-        canComplete: ready.canComplete,
+        canComplete: ready.canComplete && state is! MobileRefillUnverified,
       ),
       stats: [
         StatCellData(
@@ -99,6 +99,8 @@ class MobileRefillDialog extends ConsumerWidget {
         if (ready.hasExtraPlacement) UnexpectedTagBanner(epcs: ready.unexpectedEpcs, blocking: true),
         // Plan dışı çıkış — kapanışta eksik stok bildirimi oluşacak
         if (ready.hasUnplannedMovement) UnplannedMovementBanner(epcs: ready.baselineLostEpcs),
+        // Kapanış doğrulamasında kabinde kaldığı kesinleşmeyen hedefler (#414)
+        if (state case MobileRefillUnverified(:final unverifiedEpcs)) UnverifiedItemsBanner(epcs: unverifiedEpcs),
       ],
       footerContent: _refillFooter(context, state, drawerStage, ready, notifier),
       child: _ItemsList(),
@@ -109,6 +111,7 @@ class MobileRefillDialog extends ConsumerWidget {
 OperationPhase _refillPhase(MobileRefillState s) {
   if (s is MobileRefillFatalError) return OperationPhase.fatal;
   if (s is MobileRefillSaving) return OperationPhase.saving;
+  if (s is MobileRefillVerifying) return OperationPhase.verifying;
   if (s is MobileRefillError) return OperationPhase.error;
   return OperationPhase.normal;
 }

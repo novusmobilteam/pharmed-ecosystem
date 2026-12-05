@@ -7089,6 +7089,60 @@ abstract class AppLocalizations {
   /// **'Recorded. Close the drawer to finish the operation'**
   String get cabinOperation_hint_waitingCloseGeneric;
 
+  /// No description provided for @operationStatus_verifyingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get operationStatus_verifyingLabel;
+
+  /// No description provided for @rfidStatus_unverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get rfidStatus_unverified;
+
+  /// No description provided for @cabinOperation_hint_closeToVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the drawer to verify. The record is saved after it closes'**
+  String get cabinOperation_hint_closeToVerify;
+
+  /// No description provided for @cabinOperation_hint_verifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer closed. Verifying medicines, please wait'**
+  String get cabinOperation_hint_verifying;
+
+  /// No description provided for @cabinOperation_hint_unverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Some medicines could not be verified. Open the drawer to check, or finish with the verified ones'**
+  String get cabinOperation_hint_unverified;
+
+  /// No description provided for @operationBanner_unverifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified medicine'**
+  String get operationBanner_unverifiedTitle;
+
+  /// No description provided for @operationBanner_unverifiedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} medicine(s) could not be verified and will not be recorded.'**
+  String operationBanner_unverifiedMessage(int count);
+
+  /// No description provided for @cabinOperation_action_openDrawerToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Drawer'**
+  String get cabinOperation_action_openDrawerToCheck;
+
+  /// No description provided for @cabinOperation_action_finishWithVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish with Verified'**
+  String get cabinOperation_action_finishWithVerified;
+
   /// No description provided for @cabinOperation_hint_closedEarlyGeneric.
   ///
   /// In en, this message translates to:

@@ -4089,6 +4089,35 @@ class AppLocalizationsFr extends AppLocalizations {
       'Enregistré. Fermez le tiroir pour terminer l\'opération';
 
   @override
+  String get operationStatus_verifyingLabel => 'Vérification';
+
+  @override
+  String get rfidStatus_unverified => 'Non vérifié';
+
+  @override
+  String get cabinOperation_hint_closeToVerify => 'Fermez le tiroir pour vérifier. L\'enregistrement est effectué après la fermeture';
+
+  @override
+  String get cabinOperation_hint_verifying => 'Tiroir fermé. Vérification des médicaments, veuillez patienter';
+
+  @override
+  String get cabinOperation_hint_unverified => 'Certains médicaments n\'ont pas pu être vérifiés. Ouvrez le tiroir pour vérifier ou terminez avec ceux vérifiés';
+
+  @override
+  String get operationBanner_unverifiedTitle => 'Médicament non vérifié';
+
+  @override
+  String operationBanner_unverifiedMessage(int count) {
+    return '$count médicament(s) n\'ont pas pu être vérifiés et ne seront pas enregistrés.';
+  }
+
+  @override
+  String get cabinOperation_action_openDrawerToCheck => 'Ouvrir le tiroir';
+
+  @override
+  String get cabinOperation_action_finishWithVerified => 'Terminer avec les vérifiés';
+
+  @override
   String get cabinOperation_hint_closedEarlyGeneric =>
       'Le tiroir a été fermé. Vous pouvez annuler ou continuer là où vous vous êtes arrêté';
 

@@ -110,3 +110,22 @@ class RollbackBanner extends StatelessWidget {
     );
   }
 }
+
+/// Kapanış doğrulamasında kesinleşmeyen ilaçlar — kayda alınmaz (#414).
+/// Amber tema: kullanıcı çekmeceyi açıp kontrol eder ya da doğrulananlarla bitirir.
+class UnverifiedItemsBanner extends StatelessWidget {
+  const UnverifiedItemsBanner({super.key, required this.epcs});
+
+  final Set<String> epcs;
+
+  @override
+  Widget build(BuildContext context) {
+    return OperationBanner(
+      tone: BannerTone.warning,
+      icon: PhosphorIcons.question(),
+      title: context.l10n.operationBanner_unverifiedTitle,
+      message: context.l10n.operationBanner_unverifiedMessage(epcs.length),
+      epcs: epcs,
+    );
+  }
+}

@@ -3,7 +3,16 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../core/hardware/hardware.dart';
 
-enum OperationPhase { normal, saving, error, fatal, rollback }
+enum OperationPhase {
+  normal,
+  saving,
+  error,
+  fatal,
+  rollback,
+
+  /// Çekmece kapandı, RFID ile kapanış doğrulaması sürüyor (#414).
+  verifying,
+}
 
 /// Dialog üst durum rozeti için tip-agnostik state özeti.
 class OperationStatusInput {
@@ -49,6 +58,14 @@ class OperationStatusBadge extends StatelessWidget {
     if (i.phase == OperationPhase.saving) {
       return (
         l10n.common_action_saving,
+        PhosphorIcons.circleNotch(PhosphorIconsStyle.bold),
+        MedColors.blueLight,
+        MedColors.blue,
+      );
+    }
+    if (i.phase == OperationPhase.verifying) {
+      return (
+        l10n.operationStatus_verifyingLabel,
         PhosphorIcons.circleNotch(PhosphorIconsStyle.bold),
         MedColors.blueLight,
         MedColors.blue,

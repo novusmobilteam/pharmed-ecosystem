@@ -50,13 +50,14 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   // ihtiyaç duyulmaz. cancel/error/success akışlarında temizlenir.
   Map<String, CabinExpectedEpc> _expectedMap = const <String, CabinExpectedEpc>{};
 
-  /// Saving sırasında çekmece kapandıysa true. Kayıt sonucu gelince
-  /// (_completeRefill) değerlendirilir: OK → doğrudan Success, hata → Error.
-  bool _closedDuringSaving = false;
 
   /// "Tekrar Dene" ile çekmece yeniden açıldıysa true. [_scanCabin] bu durumda
   /// baseline'ı yeniden kurmaz, korur (#412).
   bool _reopenPending = false;
+
+  /// Baseline anındaki medyan RSSI'lar (çekmece açıkken). Kapanış
+  /// doğrulamasında RSSI hareket algılaması için kullanılır (#414).
+  Map<String, int> _baselineRssi = const {};
 
   @override
   MobileIntakeState build() {
@@ -335,7 +336,6 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     // Önceki işlemden kalan RFID kümeleri burada sıfırlanır.
     _resetExpectedMap();
     _reopenPending = false;
-    _closedDuringSaving = false;
     state = MobileIntakeDrawerOpening(ready: current.clearedRfidState);
 
     await _drawer.open(slots: current.slots, slot: current.selectedSlot);
@@ -378,6 +378,9 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     _reopenPending = false;
 
     final observed = await _drawer.snapshot();
+    final rssi = _drawer.rssiMedians;
+    // Reopen'da ilk açılıştaki değerler korunur; yalnızca eksikler eklenir.
+    _baselineRssi = isReopen ? {...rssi, ..._baselineRssi} : rssi;
     final after = state;
     final afterReady = after.readyContext;
     if (afterReady == null) return;
@@ -431,7 +434,6 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     await _drawer.stop();
     _resetExpectedMap();
     _reopenPending = false;
-    _closedDuringSaving = false;
 
     if (ready == null) {
       state = const MobileIntakeIdle(slots: [], mobileSlots: [], assignments: [], cabinId: 0);
@@ -454,7 +456,6 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     final ready = current.readyContext;
     if (ready == null) return;
 
-    _closedDuringSaving = false;
 
     _reopenPending = true;
 
@@ -469,15 +470,14 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
 
   /// Alımı tamamla — çekmece açıkken çağrılır.
   ///
-  /// API başarılıysa MobileIntakeWaitingForClose'a geçer, kullanıcı çekmeceyi
-  /// kapatınca otomatik Success'e döner.
-  ///
-  /// Asıl kayıt (completeIntake) başarısızsa ROLLBACK başlar: çekmece otomatik
-  /// açılır, kullanıcı çıkardığı ilaçları geri koyar (previouslyTakenEpcs).
-  ///
-  /// canComplete koşulu:
-  ///   - RFID'li item: EPC takenEpcs'te VEYA notFoundEpcs'te olmalı
-  ///   - RFID'siz item: seçili olması yeterli
+  /// Kayıt HEMEN YAPILMAZ (#414). Çekmece açıkken "alındı" kesin değildir:
+  /// ilaç elde tutulup kabinin yanında kalırsa etiketi okunmaya devam eder.
+  /// Akış:
+  ///   1. RFID kapanışta açık tutulur, state = WaitingClose
+  ///   2. Çekmece kapanınca [_verifyAfterClose]: kısa süre dinlenir, seçili
+  ///      ilaçların etiketlerinin kaybolması (kullanıcı götürdü) beklenir
+  ///   3. Hepsi doğrulandıysa [_saveIntake]; doğrulanamayan varsa Unverified
+  ///      (kullanıcı çekmeceyi açıp kontrol eder ya da doğrulananlarla bitirir)
   ///
   /// SWREQ-CLI-INTAKE-003
   Future<void> completeIntake() async {
@@ -486,37 +486,122 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     if (current.selectedItemIds.isEmpty) return;
     if (!current.canComplete) return;
 
-    // Alım da dolum gibi: çekmece AÇIKKEN tamamlanır
+    // Tamamla çekmece AÇIKKEN basılır; kayıt kapanış doğrulamasından sonra.
     if (_drawerStage is! MobileDrawerOpened) return;
 
-    _closedDuringSaving = false;
-    state = MobileIntakeSaving(ready: current);
+    _drawer.holdRfidOnClose();
+    state = MobileIntakeWaitingClose(ready: current);
+    closeMockMobileDrawerAfterSave(ref);
+  }
 
-    // Kayıt payload'ı: yalnızca fiziksel olarak ALINAN item'lar.
-    //   - RFID'li + taken  → kayda girer
-    //   - RFID'li + notFound → GİRMEZ (kabinde yoktu, kapanışta eksik bildirilir)
-    //   - RFID'siz          → girer (eksikse kullanıcı manuel bildirir)
-    final params = current.prescriptionItems
+  /// Çekmece kapandıktan sonra RFID kapanış doğrulamasını yapar (#414).
+  ///
+  /// [atClose]: kapanış anındaki Ready (WaitingClose'un içi). Doğrulama süresi
+  /// boyunca epcLost/epcRead callback'leri state'i canlı günceller; süre
+  /// sonunda karar [resolveIntakeCloseVerification] ile verilir.
+  ///
+  /// SWREQ-CLI-INTAKE-011
+  Future<void> _verifyAfterClose(MobileIntakeReady atClose) async {
+    state = MobileIntakeVerifying(ready: atClose);
+
+    // Kapanışta kabinde olup henüz alınmamış görünen seçili ilaçlar.
+    final pending = atClose.expectedEpcs.intersection(atClose.baselineEpcs).difference(atClose.baselineLostEpcs);
+    final window = pending.isEmpty ? Duration.zero : RfidCloseVerificationConfig.intakeMaxWindow;
+
+    final after = await _drawer.listenAfterClose(
+      minWindow: pending.isEmpty ? Duration.zero : RfidCloseVerificationConfig.intakeMinWindow,
+      maxWindow: window,
+      until: () {
+        final r = state.readyContext;
+        return r != null && pending.every(r.baselineLostEpcs.contains);
+      },
+    );
+
+    final current = state;
+    if (current is! MobileIntakeVerifying) return; // dispose / fatal araya girdi
+
+    final result = resolveIntakeCloseVerification(
+      expectedEpcs: atClose.expectedEpcs,
+      baselineEpcs: atClose.baselineEpcs,
+      lostAtClose: atClose.baselineLostEpcs,
+      lostNow: current.ready.baselineLostEpcs,
+      presentNow: after.present,
+      baselineRssi: _baselineRssi,
+      currentRssi: after.rssi,
+    );
+
+    MedLogger.info(
+      unit: LogUnit.intake,
+      swreq: 'SWREQ-CLI-INTAKE-011',
+      message: 'Kapanış doğrulaması tamamlandı',
+      context: {
+        'pending': pending.length,
+        'taken': result.baselineLostEpcs.intersection(atClose.expectedEpcs).length,
+        'unverified': result.unverifiedEpcs.length,
+        'rssiMoved': result.rssiMovedEpcs.toList(),
+        'drawerVisible': result.drawerVisible,
+        'rssiMotion': RfidCloseVerificationConfig.rssiMotionEnabled,
+      },
+    );
+
+    final finalReady = current.ready.copyWith(baselineLostEpcs: result.baselineLostEpcs);
+    if (result.unverifiedEpcs.isNotEmpty) {
+      state = MobileIntakeUnverified(ready: finalReady, unverifiedEpcs: result.unverifiedEpcs);
+      return;
+    }
+    await _saveIntake(finalReady);
+  }
+
+  /// Unverified → "Çekmeceyi Aç". Aynı işlem sürer: çekmece yeniden açılır,
+  /// baseline korunur; kullanıcı kontrol edip yeniden Tamamla der (#414).
+  ///
+  /// SWREQ-CLI-INTAKE-011
+  Future<void> reopenUnverified() async {
+    final current = state;
+    if (current is! MobileIntakeUnverified) return;
+
+    _reopenPending = true;
+    state = MobileIntakeDrawerOpening(ready: current.ready.copyWith(baselineCompleted: false));
+    await ref.read(mobileDrawerSessionProvider.notifier).reopen();
+  }
+
+  /// Unverified → "Doğrulananlarla Bitir". Doğrulanamayan ilaçlar kayda
+  /// girmez ve eksik olarak da bildirilmez (kabinde olabilirler) (#414).
+  ///
+  /// SWREQ-CLI-INTAKE-011
+  Future<void> finishWithVerified() async {
+    final current = state;
+    if (current is! MobileIntakeUnverified) return;
+    await _saveIntake(current.ready);
+  }
+
+  /// Alım kaydı + ardından bildirimler (KAYIT ÖNCE, BİLDİRİM SONRA).
+  /// Çekmece kapalıyken, kapanış doğrulamasından sonra çağrılır.
+  ///
+  /// Kayıt payload'ı: yalnızca ALINDIĞI kesinleşen item'lar.
+  ///   - RFID'li + taken            → kayda girer
+  ///   - RFID'li + notFound         → GİRMEZ (kabinde yoktu, eksik bildirilir)
+  ///   - RFID'li + doğrulanamadı    → GİRMEZ (bildirim de yok)
+  ///   - RFID'siz                   → girer (eksikse kullanıcı manuel bildirir)
+  ///
+  /// SWREQ-CLI-INTAKE-003
+  Future<void> _saveIntake(MobileIntakeReady ready) async {
+    state = MobileIntakeSaving(ready: ready);
+
+    final params = ready.prescriptionItems
         .where((i) {
-          if (i.id == null || !current.selectedItemIds.contains(i.id)) return false;
+          if (i.id == null || !ready.selectedItemIds.contains(i.id)) return false;
           final isRfid = i.medicine is Drug && (i.medicine as Drug).isRfidEnable && i.rfidTag != null;
-          if (isRfid) return current.takenEpcs.contains(i.rfidTag);
+          if (isRfid) return ready.takenEpcs.contains(i.rfidTag);
           return true;
         })
         .map((i) => MobileIntakeParams(prescriptionDetailId: i.id!, dosePiece: i.dosePiece?.toDouble(), epc: i.rfidTag))
         .toList();
 
-    // Alınan hiçbir şey yoksa (hepsi notFound, RFID'siz de yok) → kayıt atlanır,
-    // doğrudan kapanış akışına geç. Eksik bildirimler kapanışta yine gider.
+    // Alınan hiçbir şey yoksa kayıt atlanır; eksik bildirimleri yine gider.
     if (params.isEmpty) {
-      if (_closedDuringSaving) {
-        _closedDuringSaving = false;
-        unawaited(_reportUnplannedMovements(current));
-        state = MobileIntakeSuccess(ready: current);
-      } else {
-        state = MobileIntakeWaitingClose(ready: current);
-        closeMockMobileDrawerAfterSave(ref);
-      }
+      unawaited(_reportUnplannedMovements(ready));
+      state = MobileIntakeSuccess(ready: ready);
       return;
     }
 
@@ -524,30 +609,23 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
 
     result.when(
       ok: (_) {
-        // Kayıt başarılı. Çekmece HÂLÂ AÇIK — kapanış beklenir.
-        // _expectedMap + runtime kümeleri KORUNUR (kapanışta rapor için).
-        if (_closedDuringSaving) {
-          _closedDuringSaving = false;
-          unawaited(_reportUnplannedMovements(current));
-          state = MobileIntakeSuccess(ready: current);
-        } else {
-          state = MobileIntakeWaitingClose(ready: current);
-          closeMockMobileDrawerAfterSave(ref);
-        }
+        unawaited(_reportUnplannedMovements(ready));
+        state = MobileIntakeSuccess(ready: ready);
       },
-      error: (e) {
-        // Kayıt başarısız → Error (kurtarılabilir, "Tekrar Dene").
-        // Çekmece açık; drawer'a dokunma.
-        _closedDuringSaving = false;
-        state = MobileIntakeError(message: e.message, previousState: current);
-      },
+      // Kayıt başarısız → Error; "Tekrar Dene" yalnızca kaydı yeniden dener.
+      error: (e) => state = MobileIntakeError(message: e.message, previousState: MobileIntakeSaving(ready: ready)),
     );
   }
 
-  /// Error → "Tekrar Dene". Çekmece açık; kaydı yeniden dener (reopen YOK).
+  /// Error → "Tekrar Dene". Kayıt hatasıysa (kapanış sonrası) yalnızca kaydı
+  /// yeniden dener; değilse Ready'e dönüp Tamamla akışını tekrarlar.
   Future<void> retryComplete() async {
     final current = state;
     if (current is! MobileIntakeError) return;
+    if (current.previousState case MobileIntakeSaving(:final ready)) {
+      await _saveIntake(ready);
+      return;
+    }
     final ready = current.previousState.readyContext;
     if (ready == null) return;
 
@@ -626,14 +704,9 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     if (next is MobileDrawerClosed) {
       final current = state;
       switch (current) {
-        // Normal: kayıt gitti, kapanış bekleniyordu → bildir + Success
+        // Tamamla basılmıştı → kapanış doğrulaması, ardından kayıt (#414)
         case MobileIntakeWaitingClose(:final ready):
-          unawaited(_reportUnplannedMovements(ready));
-          state = MobileIntakeSuccess(ready: ready);
-
-        // Kayıt uçuşta kapandı → flag'le; Saving çözülünce değerlendir
-        case MobileIntakeSaving():
-          _closedDuringSaving = true;
+          unawaited(_verifyAfterClose(ready));
 
         // Tamamla denmeden kapandı → kullanıcıya karar sor
         case MobileIntakeReady r:
@@ -655,6 +728,8 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
         MobileIntakeDrawerOpening(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
         MobileIntakeSaving(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
         MobileIntakeWaitingClose(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
+        MobileIntakeVerifying(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
+        MobileIntakeUnverified(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
         MobileIntakeClosedEarly(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
         _ => current,
       };
@@ -783,6 +858,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   /// Cancel, success, reopen, drawer failed akışlarında çağrılır.
   void _resetExpectedMap() {
     _expectedMap = const <String, CabinExpectedEpc>{};
+    _baselineRssi = const {}; // baseline'ın diğer yan ürünü (#414)
   }
 
   /// Sarmalayıcı state'in [ready] alanını günceller; sarmalanmamış Ready'i
@@ -793,6 +869,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     MobileIntakeDrawerOpening _ => MobileIntakeDrawerOpening(ready: ready),
     MobileIntakeSaving _ => MobileIntakeSaving(ready: ready),
     MobileIntakeWaitingClose _ => MobileIntakeWaitingClose(ready: ready),
+    MobileIntakeVerifying _ => MobileIntakeVerifying(ready: ready),
     MobileIntakeClosedEarly _ => MobileIntakeClosedEarly(ready: ready),
     MobileIntakeSuccess _ => MobileIntakeSuccess(ready: ready),
     _ => s,
