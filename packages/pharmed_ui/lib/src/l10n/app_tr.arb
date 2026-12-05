@@ -11113,6 +11113,39 @@
 "@stationStock_maxColumn": {
   "description": "Station stock table column header for the maximum quantity threshold"
 },
+"stationStock_locationColumn": "Göz",
+"@stationStock_locationColumn": {
+  "description": "Station stock table column header for the mobile cabin compartment (drawer \u00b7 row \u00b7 column) a patient is assigned to"
+},
+"stationStock_patientColumn": "Hasta",
+"@stationStock_patientColumn": {
+  "description": "Station stock table column header for the patient assigned to a mobile cabin compartment"
+},
+"stationStock_protocolNoColumn": "Protokol No",
+"@stationStock_protocolNoColumn": {
+  "description": "Station stock table column header for the patient's protocol number (mobile cabin)"
+},
+"stationStock_bedColumn": "Oda / Yatak",
+"@stationStock_bedColumn": {
+  "description": "Station stock table column header for the patient's room and bed (mobile cabin)"
+},
+"stationStock_serviceColumn": "Servis",
+"@stationStock_serviceColumn": {
+  "description": "Station stock table column header for the hospital service of the patient's room (mobile cabin)"
+},
+"stationStock_medicinesColumn": "İlaçlar",
+"@stationStock_medicinesColumn": {
+  "description": "Station stock table column header listing the medicines filled into the patient's compartment (mobile cabin)"
+},
+"stationStock_mobileCellLabel": "Ç{drawer} · S{row} · G{column}",
+"@stationStock_mobileCellLabel": {
+  "description": "Short location label of a mobile cabin compartment in the station stock table: drawer number, row number and column number (1-based)",
+  "placeholders": {
+    "drawer": { "type": "int" },
+    "row": { "type": "int" },
+    "column": { "type": "int" }
+  }
+},
 "cabinDesign_load_stationNotFoundError": "İstasyon bilgisi alınamadı.",
 "cabinDesign_load_noCabinsError": "Bu istasyona tanımlı kabin yok.",
 "cabinDesign_load_cabinIdMissingError": "Seçilen kabinin kimliği yok.",

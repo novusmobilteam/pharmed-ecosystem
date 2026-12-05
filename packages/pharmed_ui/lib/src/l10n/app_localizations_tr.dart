@@ -8795,6 +8795,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationStock_maxColumn => 'Maks';
 
   @override
+  String get stationStock_locationColumn => 'Göz';
+
+  @override
+  String get stationStock_patientColumn => 'Hasta';
+
+  @override
+  String get stationStock_protocolNoColumn => 'Protokol No';
+
+  @override
+  String get stationStock_bedColumn => 'Oda / Yatak';
+
+  @override
+  String get stationStock_serviceColumn => 'Servis';
+
+  @override
+  String get stationStock_medicinesColumn => 'İlaçlar';
+
+  @override
+  String stationStock_mobileCellLabel(int drawer, int row, int column) {
+    return 'Ç$drawer · S$row · G$column';
+  }
+
+  @override
   String get cabinDesign_load_stationNotFoundError =>
       'İstasyon bilgisi alınamadı.';
 

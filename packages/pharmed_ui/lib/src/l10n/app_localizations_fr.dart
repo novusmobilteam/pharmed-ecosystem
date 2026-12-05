@@ -9087,6 +9087,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationStock_maxColumn => 'Max';
 
   @override
+  String get stationStock_locationColumn => 'Compartiment';
+
+  @override
+  String get stationStock_patientColumn => 'Patient';
+
+  @override
+  String get stationStock_protocolNoColumn => 'N° de protocole';
+
+  @override
+  String get stationStock_bedColumn => 'Chambre / Lit';
+
+  @override
+  String get stationStock_serviceColumn => 'Service';
+
+  @override
+  String get stationStock_medicinesColumn => 'Médicaments';
+
+  @override
+  String stationStock_mobileCellLabel(int drawer, int row, int column) {
+    return 'T$drawer · R$row · C$column';
+  }
+
+  @override
   String get cabinDesign_load_stationNotFoundError =>
       'Impossible de récupérer les informations de la station.';
 

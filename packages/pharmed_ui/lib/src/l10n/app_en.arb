@@ -6250,6 +6250,20 @@
 "stationStock_minColumn": "Min",
 "stationStock_criticalColumn": "Critical",
 "stationStock_maxColumn": "Max",
+"stationStock_locationColumn": "Compartment",
+"stationStock_patientColumn": "Patient",
+"stationStock_protocolNoColumn": "Protocol No",
+"stationStock_bedColumn": "Room / Bed",
+"stationStock_serviceColumn": "Service",
+"stationStock_medicinesColumn": "Medicines",
+"stationStock_mobileCellLabel": "D{drawer} · R{row} · C{column}",
+"@stationStock_mobileCellLabel": {
+  "placeholders": {
+    "drawer": { "type": "int" },
+    "row": { "type": "int" },
+    "column": { "type": "int" }
+  }
+},
 "cabinDesign_load_stationNotFoundError": "Station information could not be retrieved.",
 "@cabinDesign_load_stationNotFoundError": {
   "description": "Cabin design dialog: shown when the current station cannot be loaded on open"

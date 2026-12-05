@@ -237,6 +237,7 @@ class UsecaseProviders {
 
       /// Assignment
       Provider(create: (context) => GetBedAssignmentsUseCase(context.read())),
+      Provider(create: (context) => GetCabinBedAssignmentsUseCase(context.read())),
       Provider(create: (context) => CreateBedAssignmentUseCase(context.read())),
       Provider(create: (context) => DeleteBedAssignmentUseCase(context.read())),
       Provider(create: (context) => UpdateBedAssignmentUseCase(context.read())),
