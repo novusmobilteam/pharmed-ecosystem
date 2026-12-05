@@ -56,6 +56,10 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   // ignore: unused_field
   bool _closedDuringSaving = false;
 
+  /// "Tekrar Dene" ile çekmece yeniden açıldıysa true. [_scanCabin] bu durumda
+  /// baseline'ı yeniden kurmaz, korur (#412).
+  bool _reopenPending = false;
+
   @override
   MobileCensusState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
@@ -323,7 +327,12 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     final current = state;
     if (current is! MobileCensusReady) return;
 
-    state = MobileCensusDrawerOpening(ready: current.copyWith(baselineCompleted: false));
+    // Önceki işlemden kalan RFID kümeleri temizlenir; her işlem kendi
+    // baseline'ı ile başlar (#412).
+    _resetExpectedMap();
+    _reopenPending = false;
+    _closedDuringSaving = false;
+    state = MobileCensusDrawerOpening(ready: current.clearedRfidState);
 
     await _drawer.open(slots: current.slots, slot: current.selectedSlot);
   }
@@ -363,13 +372,57 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
       return;
     }
 
-    // Snapshot → baseline (bölünmez, hepsi eşit)
+    // Snapshot → kümeler (#412): baseline yalnızca kabine ait / kapsamdaki
+    // tag'lerden kurulur; okuma alanındaki yabancı tag'ler (elde tutulan,
+    // arabadaki ilaçlar) baseline'a girmez. Reopen'da baseline korunur.
+    final isReopen = _reopenPending;
+    _reopenPending = false;
+
     final observed = await _drawer.snapshot();
     final after = state;
     final afterReady = after.readyContext;
     if (afterReady == null) return;
-    state = _withReady(after, afterReady.copyWith(baselineCompleted: true, baselineEpcs: observed));
+
+    final partition = partitionRfidSnapshot(
+      observed: observed,
+      cabinEpcs: _cabinEpcs,
+      trackedEpcs: afterReady.expectedEpcs,
+      previous: isReopen
+          ? RfidBaselinePartition(
+              baselineEpcs: afterReady.baselineEpcs,
+              baselineLostEpcs: afterReady.baselineLostEpcs,
+              placedEpcs: afterReady.placedEpcs,
+              ignoredEpcs: const {},
+            )
+          : null,
+    );
+
+    MedLogger.info(
+      unit: LogUnit.census,
+      swreq: 'SWREQ-CLI-CENSUS-009',
+      message: isReopen ? 'Reopen snapshot uzlaştırıldı' : 'Baseline snapshot kümelere ayrıldı',
+      context: {
+        'observed': observed.length,
+        'baseline': partition.baselineEpcs.length,
+        'lost': partition.baselineLostEpcs.length,
+        'placed': partition.placedEpcs.length,
+        'ignored': partition.ignoredEpcs.length,
+      },
+    );
+
+    state = _withReady(
+      after,
+      afterReady.copyWith(
+        baselineCompleted: true,
+        baselineEpcs: partition.baselineEpcs,
+        baselineLostEpcs: partition.baselineLostEpcs,
+        placedEpcs: partition.placedEpcs,
+      ),
+    );
   }
+
+  /// Backend'e göre bu kabinde olması gereken tag'ler (EXPECTED_MAP anahtarları).
+  Set<String> get _cabinEpcs => _expectedMap.keys.where((e) => e.isNotEmpty).toSet();
 
   /// ClosedEarly / Error → "İptal". Kayıt YOK. İşlemi bitirir, Idle'a döner.
   Future<void> cancelEarlyClose() async {
@@ -378,6 +431,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
 
     await _drawer.stop();
     _resetExpectedMap();
+    _reopenPending = false;
     _closedDuringSaving = false;
 
     if (ready == null) {
@@ -402,6 +456,8 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     if (ready == null) return;
 
     _closedDuringSaving = false;
+
+    _reopenPending = true;
 
     // ready olduğu gibi taşınır (baseline + placedEpcs + baselineLostEpcs dahil).
     // Sadece baselineCompleted false → UI "Tarama yapılıyor" gösterir,
@@ -602,6 +658,13 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
 
     // Baseline'da yok → sonradan konan tag.
     if (ready.placedEpcs.contains(epc)) return;
+    // Snapshot'ın kaçırdığı kabin tag'i geç okundu → baseline'a ekle.
+    // "Sonradan konan" sayılırsa yanlış uyarı/blokaj üretirdi (#412).
+    if (isLateCabinRead(epc, cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs)) {
+      state = _withReady(current, ready.copyWith(baselineEpcs: {...ready.baselineEpcs, epc}));
+      return;
+    }
+
     state = _withReady(current, ready.copyWith(placedEpcs: {...ready.placedEpcs, epc}));
   }
 
@@ -667,6 +730,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
           unawaited(_drawer.stop());
           state = MobileCensusSuccess(ready: ready.clearedRfidState);
           _resetExpectedMap();
+          _reopenPending = false;
 
         // Kayıt uçuşta kapandı → flag'le; Saving çözülünce değerlendir
         case MobileCensusSaving():
@@ -684,6 +748,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     // ── Çekmece donanım hatası → kurtarılamaz, FatalError ────────────────
     if (next is MobileDrawerFailed) {
       _resetExpectedMap();
+      _reopenPending = false;
       final current = state;
       final cleaned = switch (current) {
         MobileCensusReady r => r.clearedRfidState.copyWith(selectedItemIds: const {}),
@@ -711,6 +776,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
 
     unawaited(_drawer.stop());
     _resetExpectedMap();
+    _reopenPending = false;
 
     // previousState'ten gerçek Ready'yi çıkar — wrapper/NoPatient olabilir.
     final ready = previous.readyContext;

@@ -53,6 +53,10 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
   // ignore: unused_field
   bool _closedDuringSaving = false;
 
+  /// "Tekrar Dene" ile çekmece yeniden açıldıysa true. [_scanCabin] bu durumda
+  /// baseline'ı yeniden kurmaz, korur (#412).
+  bool _reopenPending = false;
+
   @override
   MobileUnloadState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
@@ -299,7 +303,12 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
     final current = state;
     if (current is! MobileUnloadReady) return;
 
-    state = MobileUnloadDrawerOpening(ready: current.copyWith(baselineCompleted: false));
+    // Önceki işlemden kalan RFID kümeleri temizlenir; her işlem kendi
+    // baseline'ı ile başlar (#412).
+    _resetExpectedMap();
+    _reopenPending = false;
+    _closedDuringSaving = false;
+    state = MobileUnloadDrawerOpening(ready: current.clearedRfidState);
 
     await _drawer.open(slots: current.slots, slot: current.selectedSlot);
   }
@@ -338,13 +347,57 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
       return;
     }
 
-    // Snapshot → baseline (bölünmez, hepsi eşit)
+    // Snapshot → kümeler (#412): baseline yalnızca kabine ait / kapsamdaki
+    // tag'lerden kurulur; okuma alanındaki yabancı tag'ler (elde tutulan,
+    // arabadaki ilaçlar) baseline'a girmez. Reopen'da baseline korunur.
+    final isReopen = _reopenPending;
+    _reopenPending = false;
+
     final observed = await _drawer.snapshot();
     final after = state;
     final afterReady = after.readyContext;
     if (afterReady == null) return;
-    state = _withReady(after, afterReady.copyWith(baselineCompleted: true, baselineEpcs: observed));
+
+    final partition = partitionRfidSnapshot(
+      observed: observed,
+      cabinEpcs: _cabinEpcs,
+      trackedEpcs: afterReady.expectedEpcs,
+      previous: isReopen
+          ? RfidBaselinePartition(
+              baselineEpcs: afterReady.baselineEpcs,
+              baselineLostEpcs: afterReady.baselineLostEpcs,
+              placedEpcs: afterReady.placedEpcs,
+              ignoredEpcs: const {},
+            )
+          : null,
+    );
+
+    MedLogger.info(
+      unit: LogUnit.unload,
+      swreq: 'SWREQ-CLI-UNLOAD-009',
+      message: isReopen ? 'Reopen snapshot uzlaştırıldı' : 'Baseline snapshot kümelere ayrıldı',
+      context: {
+        'observed': observed.length,
+        'baseline': partition.baselineEpcs.length,
+        'lost': partition.baselineLostEpcs.length,
+        'placed': partition.placedEpcs.length,
+        'ignored': partition.ignoredEpcs.length,
+      },
+    );
+
+    state = _withReady(
+      after,
+      afterReady.copyWith(
+        baselineCompleted: true,
+        baselineEpcs: partition.baselineEpcs,
+        baselineLostEpcs: partition.baselineLostEpcs,
+        placedEpcs: partition.placedEpcs,
+      ),
+    );
   }
+
+  /// Backend'e göre bu kabinde olması gereken tag'ler (EXPECTED_MAP anahtarları).
+  Set<String> get _cabinEpcs => _expectedMap.keys.where((e) => e.isNotEmpty).toSet();
 
   /// ClosedEarly / Error → "İptal". Kayıt YOK. İşlemi bitirir, Idle'a döner.
   Future<void> cancelEarlyClose() async {
@@ -353,6 +406,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
 
     await _drawer.stop();
     _resetExpectedMap();
+    _reopenPending = false;
     _closedDuringSaving = false;
 
     if (ready == null) {
@@ -377,6 +431,8 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
     if (ready == null) return;
 
     _closedDuringSaving = false;
+
+    _reopenPending = true;
 
     // ready olduğu gibi taşınır (baseline + placedEpcs + baselineLostEpcs dahil).
     // Sadece baselineCompleted false → UI "Tarama yapılıyor" gösterir,
@@ -556,6 +612,13 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
 
     // Baseline'da yok → sonradan konan tag.
     if (ready.placedEpcs.contains(epc)) return;
+    // Snapshot'ın kaçırdığı kabin tag'i geç okundu → baseline'a ekle.
+    // "Sonradan konan" sayılırsa yanlış uyarı/blokaj üretirdi (#412).
+    if (isLateCabinRead(epc, cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs)) {
+      state = _withReady(current, ready.copyWith(baselineEpcs: {...ready.baselineEpcs, epc}));
+      return;
+    }
+
     state = _withReady(current, ready.copyWith(placedEpcs: {...ready.placedEpcs, epc}));
   }
 
@@ -628,6 +691,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
             ready: ready.clearedRfidState,
           );
           _resetExpectedMap();
+          _reopenPending = false;
 
         // Kayıt uçuşta kapandı → flag'le; Saving çözülünce değerlendir
         case MobileUnloadSaving():
@@ -645,6 +709,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
     // ── Çekmece donanım hatası → kurtarılamaz, FatalError ────────────────
     if (next is MobileDrawerFailed) {
       _resetExpectedMap();
+      _reopenPending = false;
       final current = state;
       final cleaned = switch (current) {
         MobileUnloadReady r => r.clearedRfidState.copyWith(selectedItemIds: const {}),
@@ -672,6 +737,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
 
     unawaited(_drawer.stop());
     _resetExpectedMap();
+    _reopenPending = false;
 
     // previousState'ten gerçek Ready'yi çıkar — wrapper/NoPatient olabilir.
     final ready = current.readyContext;

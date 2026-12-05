@@ -65,6 +65,10 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   /// (_completeRefill) değerlendirilir: OK → doğrudan Success, hata → Error.
   bool _closedDuringSaving = false;
 
+  /// "Tekrar Dene" ile çekmece yeniden açıldıysa true. [_scanCabin] bu durumda
+  /// baseline'ı yeniden kurmaz, korur (#412).
+  bool _reopenPending = false;
+
   @override
   MobileRefillState build() {
     // Drawer + RFID composition. Callback'ler operasyon semantiğine göre
@@ -350,7 +354,12 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     if (current is! MobileRefillReady) return;
     if (current.selectedItemIds.isEmpty) return;
 
-    state = MobileRefillDrawerOpening(ready: current);
+    // Önceki işlemden (ör. dismissError sonrası) kalan RFID kümeleri temizlenir;
+    // her dolum kendi baseline'ı ile başlar (#412).
+    _resetExpectedMap();
+    _closedDuringSaving = false;
+    _reopenPending = false;
+    state = MobileRefillDrawerOpening(ready: current.clearedRfidState);
 
     await _drawer.open(slots: current.slots, slot: current.selectedSlot);
   }
@@ -359,17 +368,21 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   ///
   /// Akış (rfid-stock-notifications §3 + §5.1 Dolum):
   ///   1. GetCabinExpectedEpcsUseCase → EXPECTED listesi + EXPECTED_MAP
-  ///   2. _drawer.snapshot(1.5s) → OBSERVED (anlık kabin tag'leri)
-  ///   3. Reconciliation:
-  ///        passive    = OBSERVED ∩ EXPECTED   (kabin stoğu, dolum hedefi değil)
-  ///        unexpected = OBSERVED ∖ EXPECTED   (kabine ait olmayan tag → blokaj)
-  ///      Dolum'da MATCHED/NOT_FOUND kümeleri YOKTUR çünkü dolum hedefi
-  ///      ilaçların EPC'si henüz kabine yerleştirilmedi (yeni yerleştirme).
-  ///      Baseline sonrası yerleştirilen yeni tag'ler [_onEpcRead] tarafından
-  ///      rfidReadEpcs'e eklenecek.
-  ///   4. baselineCompleted = true ile state güncellenir
+  ///   2. _drawer.snapshot() → OBSERVED (okuma alanındaki tag'ler)
+  ///   3. [partitionRfidSnapshot] ile kümelere ayrılır (#412):
+  ///        baseline = OBSERVED ∩ EXPECTED (kabin stoğu), dolum hedefleri HARİÇ
+  ///        placed   = OBSERVED ∩ dolum hedefleri
+  ///      Dolum hedefi kullanıcının elinde, kabinin okuma alanında olabilir.
+  ///      Baseline'a girerse "zaten kabinde" sayılır ve bir daha placed'e
+  ///      düşmez → dolum tamamlanamaz. Bu yüzden hedefler baseline'a girmez;
+  ///      okunuyorsa yerleştirildi sayılır. Kapanış anına kadar çıkarılırsa
+  ///      [_onEpcLost] placed'den düşürür (canlı izleme sürer).
+  ///      Kabine ait olmayan diğer tag'ler yok sayılır.
+  ///   4. Reopen ("Tekrar Dene"): baseline korunur, yalnızca lost/placed
+  ///      yeni snapshot'a göre güncellenir.
+  ///   5. baselineCompleted = true ile state güncellenir
   ///
-  /// Race condition: snapshot async (1.5s); tamamlandığında state hâlâ Ready
+  /// Race condition: snapshot async; tamamlandığında state hâlâ Ready
   /// (veya sarmalayıcısı) olup olmadığı kontrol edilir — değilse atlanır.
   ///
   /// SWREQ-CLI-REFILL-006
@@ -393,14 +406,54 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
       return;
     }
 
-    // İlk snapshot → baseline (bir kez, sabit)
+    final isReopen = _reopenPending;
+    _reopenPending = false;
+
     final observed = await _drawer.snapshot();
     final after = state;
-    final afterReady = current.readyContext;
+    final afterReady = after.readyContext;
     if (afterReady == null) return;
 
-    state = _withReady(after, afterReady.copyWith(baselineCompleted: true, baselineEpcs: observed));
+    final partition = partitionRfidSnapshot(
+      observed: observed,
+      cabinEpcs: _cabinEpcs,
+      incomingEpcs: afterReady.expectedEpcs,
+      previous: isReopen
+          ? RfidBaselinePartition(
+              baselineEpcs: afterReady.baselineEpcs,
+              baselineLostEpcs: afterReady.baselineLostEpcs,
+              placedEpcs: afterReady.placedEpcs,
+              ignoredEpcs: const {},
+            )
+          : null,
+    );
+
+    MedLogger.info(
+      unit: LogUnit.refill,
+      swreq: 'SWREQ-CLI-REFILL-006',
+      message: isReopen ? 'Reopen snapshot uzlaştırıldı' : 'Baseline snapshot kümelere ayrıldı',
+      context: {
+        'observed': observed.length,
+        'baseline': partition.baselineEpcs.length,
+        'lost': partition.baselineLostEpcs.length,
+        'placed': partition.placedEpcs.length,
+        'ignored': partition.ignoredEpcs.length,
+      },
+    );
+
+    state = _withReady(
+      after,
+      afterReady.copyWith(
+        baselineCompleted: true,
+        baselineEpcs: partition.baselineEpcs,
+        baselineLostEpcs: partition.baselineLostEpcs,
+        placedEpcs: partition.placedEpcs,
+      ),
+    );
   }
+
+  /// Backend'e göre bu kabinde olması gereken tag'ler (EXPECTED_MAP anahtarları).
+  Set<String> get _cabinEpcs => _expectedMap.keys.where((e) => e.isNotEmpty).toSet();
 
   /// ClosedEarly / Error → "İptal". Kayıt YOK. İşlemi bitirir, dialog kapanır.
   /// Not: çekmece fiziksel olarak açık kalmış olabilir — UI kullanıcıya
@@ -413,6 +466,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     await _drawer.stop();
     _resetExpectedMap();
     _closedDuringSaving = false;
+    _reopenPending = false;
 
     if (ready == null) {
       // sahne yoksa gerçekten boşa dön
@@ -439,6 +493,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     if (ready == null) return;
 
     _closedDuringSaving = false;
+    _reopenPending = true;
 
     // ready olduğu gibi taşınır (baseline + placedEpcs + baselineLostEpcs dahil).
     // Sadece baselineCompleted false → UI "Tarama yapılıyor" gösterir,
@@ -567,8 +622,9 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   ///        UNPLANNED      → PASSIVE        (kullanıcı geri koydu)
   ///        UNEXPECTED_LOST→ UNEXPECTED     (kullanıcı tekrar koydu → tekrar blokaj)
   ///   3. Hiç bilinmiyorsa (ilk kez):
-  ///        EXPECTED'da var → PASSIVE       (geç gelen kabin stoğu)
-  ///        EXPECTED'da yok → rfidReadEpcs  (yerleştirilen yeni dolum tag'i)
+  ///        Kabin stoğu (EXPECTED_MAP'te, dolum hedefi değil) → baseline'a
+  ///          eklenir (snapshot'ın kaçırdığı, geç okunan stok — #412)
+  ///        Diğerleri → placedEpcs (dolum hedefi ya da yabancı → blokaj)
   ///   4. Zaten bilinen bir kümede → dedup, hiçbir şey yapma
   ///
   /// SWREQ-CLI-REFILL-007
@@ -594,6 +650,14 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
 
     // Baseline'da olmayan yeni tag → yerleştirme (dedup: set zaten idempotent)
     if (ready.placedEpcs.contains(epc)) return;
+
+    // Snapshot'ın kaçırdığı kabin stoğu geç okundu → baseline'a ekle (PASSIVE).
+    // Yabancı sayılırsa dolumu haksız yere bloke ederdi (#412).
+    if (isLateCabinRead(epc, cabinEpcs: _cabinEpcs, incomingEpcs: ready.expectedEpcs)) {
+      state = _withReady(current, ready.copyWith(baselineEpcs: {...ready.baselineEpcs, epc}));
+      return;
+    }
+
     state = _withReady(current, ready.copyWith(placedEpcs: {...ready.placedEpcs, epc}));
   }
 
@@ -703,6 +767,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
 
     unawaited(_drawer.stop());
     _resetExpectedMap();
+    _reopenPending = false;
 
     // previousState'ten gerçek Ready'yi çıkar — wrapper/NoPatient olabilir.
     final ready = current.readyContext;
