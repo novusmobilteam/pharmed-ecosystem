@@ -54,6 +54,10 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   /// (_completeRefill) değerlendirilir: OK → doğrudan Success, hata → Error.
   bool _closedDuringSaving = false;
 
+  /// "Tekrar Dene" ile çekmece yeniden açıldıysa true. [_scanCabin] bu durumda
+  /// baseline'ı yeniden kurmaz, korur (#412).
+  bool _reopenPending = false;
+
   @override
   MobileIntakeState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
@@ -330,6 +334,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     // bağlandıktan sonra açılıyordu; çekmece çekilmezse hiç açılmıyordu.
     // Önceki işlemden kalan RFID kümeleri burada sıfırlanır.
     _resetExpectedMap();
+    _reopenPending = false;
     _closedDuringSaving = false;
     state = MobileIntakeDrawerOpening(ready: current.clearedRfidState);
 
@@ -366,14 +371,57 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
       return;
     }
 
-    // Snapshot → baseline (bölünmez, hepsi eşit)
+    // Snapshot → kümeler (#412): baseline yalnızca kabine ait / kapsamdaki
+    // tag'lerden kurulur; okuma alanındaki yabancı tag'ler (elde tutulan,
+    // arabadaki ilaçlar) baseline'a girmez. Reopen'da baseline korunur.
+    final isReopen = _reopenPending;
+    _reopenPending = false;
+
     final observed = await _drawer.snapshot();
     final after = state;
     final afterReady = after.readyContext;
     if (afterReady == null) return;
 
-    state = _withReady(after, afterReady.copyWith(baselineCompleted: true, baselineEpcs: observed));
+    final partition = partitionRfidSnapshot(
+      observed: observed,
+      cabinEpcs: _cabinEpcs,
+      trackedEpcs: afterReady.expectedEpcs,
+      previous: isReopen
+          ? RfidBaselinePartition(
+              baselineEpcs: afterReady.baselineEpcs,
+              baselineLostEpcs: afterReady.baselineLostEpcs,
+              placedEpcs: afterReady.placedEpcs,
+              ignoredEpcs: const {},
+            )
+          : null,
+    );
+
+    MedLogger.info(
+      unit: LogUnit.intake,
+      swreq: 'SWREQ-CLI-INTAKE-009',
+      message: isReopen ? 'Reopen snapshot uzlaştırıldı' : 'Baseline snapshot kümelere ayrıldı',
+      context: {
+        'observed': observed.length,
+        'baseline': partition.baselineEpcs.length,
+        'lost': partition.baselineLostEpcs.length,
+        'placed': partition.placedEpcs.length,
+        'ignored': partition.ignoredEpcs.length,
+      },
+    );
+
+    state = _withReady(
+      after,
+      afterReady.copyWith(
+        baselineCompleted: true,
+        baselineEpcs: partition.baselineEpcs,
+        baselineLostEpcs: partition.baselineLostEpcs,
+        placedEpcs: partition.placedEpcs,
+      ),
+    );
   }
+
+  /// Backend'e göre bu kabinde olması gereken tag'ler (EXPECTED_MAP anahtarları).
+  Set<String> get _cabinEpcs => _expectedMap.keys.where((e) => e.isNotEmpty).toSet();
 
   /// ClosedEarly / Error → "İptal". Kayıt YOK. İşlemi bitirir, Idle'a döner.
   Future<void> cancelEarlyClose() async {
@@ -382,6 +430,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
 
     await _drawer.stop();
     _resetExpectedMap();
+    _reopenPending = false;
     _closedDuringSaving = false;
 
     if (ready == null) {
@@ -406,6 +455,8 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     if (ready == null) return;
 
     _closedDuringSaving = false;
+
+    _reopenPending = true;
 
     // ready olduğu gibi taşınır (baseline + placedEpcs + baselineLostEpcs dahil).
     // Sadece baselineCompleted false → UI "Tarama yapılıyor" gösterir,
@@ -596,6 +647,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     // ── Çekmece donanım hatası → kurtarılamaz, FatalError ────────────────
     if (next is MobileDrawerFailed) {
       _resetExpectedMap();
+      _reopenPending = false;
       final current = state;
       final cleaned = switch (current) {
         MobileIntakeReady r => r.clearedRfidState.copyWith(selectedItemIds: const {}),
@@ -648,6 +700,13 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
 
     // Baseline'da yok → yabancı tag kabine girdi
     if (ready.placedEpcs.contains(epc)) return; // dedup
+    // Snapshot'ın kaçırdığı kabin tag'i geç okundu → baseline'a ekle.
+    // "Sonradan konan" sayılırsa yanlış uyarı/blokaj üretirdi (#412).
+    if (isLateCabinRead(epc, cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs)) {
+      state = _withReady(current, ready.copyWith(baselineEpcs: {...ready.baselineEpcs, epc}));
+      return;
+    }
+
     state = _withReady(current, ready.copyWith(placedEpcs: {...ready.placedEpcs, epc}));
   }
 
@@ -697,6 +756,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
 
     unawaited(_drawer.stop());
     _resetExpectedMap();
+    _reopenPending = false;
 
     // previousState'ten gerçek Ready'yi çıkar — wrapper/NoPatient olabilir.
     // RFID kümeleri temizlenir: eski baseline/alınanlar aynı hastanın bir
