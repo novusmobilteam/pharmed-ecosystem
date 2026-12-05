@@ -1,5 +1,8 @@
 part of 'station_stock_data_screen.dart';
 
+/// Panelde seçilen göze ait tablo satırlarının zemini. [#418]
+const _selectedRowColor = MedColors.blueLight;
+
 class TableView extends StatelessWidget {
   const TableView({super.key, required this.notifier});
 
@@ -7,29 +10,53 @@ class TableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = notifier.isMobileCabin;
+
     return Row(
       spacing: 12.0,
       children: [
         Expanded(
           flex: 6,
-          child: MedTable<MedicineAssignment>(
-            data: notifier.assignments,
-            //isLoading: notifier.isFetching,
-            columnDefs: _buildColumnDefs(context),
-            categories: notifier.sideCategories,
-            selectedCategoryId: notifier.selectedCategoryId,
-            onCategoryChanged: notifier.selectCategory,
-          ),
+          // Tablo tipi kabin tipine göre değişir; key ile state'in diğer
+          // tipe taşınması engellenir.
+          child: isMobile
+              ? MedTable<BedAssignment>(
+                  key: const ValueKey('station-stock-mobile'),
+                  data: notifier.tableBedAssignments,
+                  columnDefs: _buildMobileColumnDefs(context, notifier),
+                  rowColor: (item) => notifier.isBedAssignmentSelected(item) ? _selectedRowColor : null,
+                  categories: notifier.sideCategories,
+                  selectedCategoryId: notifier.selectedCategoryId,
+                  onCategoryChanged: notifier.selectCategory,
+                )
+              : MedTable<MedicineAssignment>(
+                  key: const ValueKey('station-stock-master'),
+                  data: notifier.tableAssignments,
+                  //isLoading: notifier.isFetching,
+                  columnDefs: _buildColumnDefs(context),
+                  rowColor: (item) => notifier.isAssignmentSelected(item) ? _selectedRowColor : null,
+                  categories: notifier.sideCategories,
+                  selectedCategoryId: notifier.selectedCategoryId,
+                  onCategoryChanged: notifier.selectCategory,
+                ),
         ),
         Expanded(
           flex: 2,
-          // Salt-okunur: hücre seçimi ve tıklama aksiyonu yok.
-          child: CabinAssignmentMiniPanel(
-            groups: notifier.groups,
-            assignments: notifier.assignments,
-            selectedUnitId: null,
-            onCellTap: (unit, {required isEmpty}) {},
-          ),
+          // Salt-okunur: göz seçimi yalnızca tablodaki kaydı vurgular.
+          child: isMobile
+              ? MobileCabinMiniPanel(
+                  slots: notifier.mobileSlots,
+                  assignments: notifier.bedAssignments,
+                  slotStatus: notifier.mobileSlotStatus,
+                  selectedCellId: notifier.selectedCellId,
+                  onCellTap: notifier.selectMobileCell,
+                )
+              : CabinAssignmentMiniPanel(
+                  groups: notifier.groups,
+                  assignments: notifier.assignments,
+                  selectedUnitId: notifier.selectedUnitId,
+                  onCellTap: notifier.selectMasterUnit,
+                ),
         ),
       ],
     );
@@ -57,5 +84,55 @@ List<TableColumnDef<MedicineAssignment>> _buildColumnDefs(BuildContext context) 
       displayValue: (item) => item.quantityLabel(item.criticalQuantity),
     ),
     TableColumnDef(title: l10n.stationStock_maxColumn, displayValue: (item) => item.quantityLabel(item.maxQuantity)),
+  ];
+}
+
+/// [#418] Mobil kabin: göz → hasta ve gözdeki ilaçlar.
+List<TableColumnDef<BedAssignment>> _buildMobileColumnDefs(BuildContext context, StationStockDataNotifier notifier) {
+  final l10n = context.l10n;
+
+  String? orDash(String? v) => (v == null || v.trim().isEmpty) ? '-' : v;
+
+  return [
+    TableColumnDef(
+      title: l10n.stationStock_locationColumn,
+      flex: 0.8,
+      displayValue: (item) {
+        final loc = notifier.cellLocationOf(item.cellId);
+        return loc == null ? '-' : l10n.stationStock_mobileCellLabel(loc.drawer, loc.row, loc.column);
+      },
+      // Konum sıralaması metne göre değil sayısal sıraya göre (Ç1·S10 < Ç2·S1).
+      sortValue: (item) {
+        final loc = notifier.cellLocationOf(item.cellId);
+        return loc == null ? 1 << 30 : loc.drawer * 10000 + loc.row * 100 + loc.column;
+      },
+    ),
+    TableColumnDef(
+      title: l10n.stationStock_patientColumn,
+      flex: 1.4,
+      displayValue: (item) => orDash(item.hospitalization?.patient?.fullName),
+    ),
+    TableColumnDef(
+      title: l10n.stationStock_protocolNoColumn,
+      displayValue: (item) => orDash(item.hospitalization?.patient?.protocolNo),
+    ),
+    TableColumnDef(
+      title: l10n.stationStock_bedColumn,
+      displayValue: (item) {
+        final room = item.bed?.room?.name;
+        final bed = item.bed?.name;
+        if (room == null && bed == null) return '-';
+        return [?room, ?bed].join(' / ');
+      },
+    ),
+    TableColumnDef(
+      title: l10n.stationStock_serviceColumn,
+      displayValue: (item) => orDash(item.bed?.room?.service?.name ?? item.hospitalization?.inpatientService?.name),
+    ),
+    TableColumnDef(
+      title: l10n.stationStock_medicinesColumn,
+      flex: 2,
+      displayValue: (item) => orDash(item.filledMedicines.map((m) => m.name).nonNulls.join(', ')),
+    ),
   ];
 }

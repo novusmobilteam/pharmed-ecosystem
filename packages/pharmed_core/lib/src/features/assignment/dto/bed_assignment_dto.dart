@@ -14,6 +14,7 @@ class BedAssignmentDto extends Equatable {
     this.bedId,
     this.bed,
     this.hospitalization,
+    this.filledMaterials = const [],
   });
 
   final int? id;
@@ -23,6 +24,10 @@ class BedAssignmentDto extends Equatable {
   final int? bedId;
   final BedDto? bed;
   final HospitalizationDto? hospitalization;
+
+  /// Göze dolumu yapılmış ilaçlar — yalnızca `GET /CabinMobileDrawrQuantity/cabin/{id}`
+  /// yanıtında gelir; diğer servislerde boş liste. [#418]
+  final List<MedicineDto> filledMaterials;
 
   factory BedAssignmentDto.fromJson(Map<String, dynamic> json) {
     return BedAssignmentDto(
@@ -37,6 +42,7 @@ class BedAssignmentDto extends Equatable {
       hospitalization: json['patientHospitalization'] != null
           ? HospitalizationDto.fromJson(json['patientHospitalization'] as Map<String, dynamic>)
           : null,
+      filledMaterials: MedicineDto.listFromJson(json['filledMaterials'] as List<dynamic>?),
     );
   }
 

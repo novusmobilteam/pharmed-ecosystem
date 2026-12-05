@@ -116,6 +116,15 @@ class AssignmentRepositoryImpl implements IAssignmentRepository {
   }
 
   @override
+  Future<Result<List<BedAssignment>>> getCabinBedAssignments(int cabinId) async {
+    final result = await _dataSource.getCabinBedAssignments(cabinId);
+    return result.when(
+      ok: (data) => Result.ok(_patientAssignmentMapper.toEntityList(data)),
+      error: (e) => Result.error(e),
+    );
+  }
+
+  @override
   Future<Result<void>> createBedAssignment(BedAssignment entity) async {
     final dto = _patientAssignmentMapper.toDto(entity);
     final result = await _dataSource.createBedAssignment(dto);

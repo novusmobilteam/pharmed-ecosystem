@@ -15448,6 +15448,48 @@ abstract class AppLocalizations {
   /// **'Max'**
   String get stationStock_maxColumn;
 
+  /// No description provided for @stationStock_locationColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Compartment'**
+  String get stationStock_locationColumn;
+
+  /// No description provided for @stationStock_patientColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient'**
+  String get stationStock_patientColumn;
+
+  /// No description provided for @stationStock_protocolNoColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol No'**
+  String get stationStock_protocolNoColumn;
+
+  /// No description provided for @stationStock_bedColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Room / Bed'**
+  String get stationStock_bedColumn;
+
+  /// No description provided for @stationStock_serviceColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get stationStock_serviceColumn;
+
+  /// No description provided for @stationStock_medicinesColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines'**
+  String get stationStock_medicinesColumn;
+
+  /// No description provided for @stationStock_mobileCellLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'D{drawer} · R{row} · C{column}'**
+  String stationStock_mobileCellLabel(int drawer, int row, int column);
+
   /// Cabin design dialog: shown when the current station cannot be loaded on open
   ///
   /// In en, this message translates to:

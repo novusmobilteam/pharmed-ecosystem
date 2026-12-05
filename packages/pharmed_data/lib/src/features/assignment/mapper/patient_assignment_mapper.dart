@@ -10,11 +10,13 @@ class PatientAssignmentMapper {
     this.bedMapper = const BedMapper(),
     this.hospitalizationMapper = const HospitalizationMapper(),
     this.slotMapper = const MobileDrawerSlotMapper(),
+    this.medicineMapper = const MedicineMapper(),
   });
 
   final BedMapper bedMapper;
   final HospitalizationMapper hospitalizationMapper;
   final MobileDrawerSlotMapper slotMapper;
+  final MedicineMapper medicineMapper;
 
   BedAssignment toEntity(BedAssignmentDto dto) {
     return BedAssignment(
@@ -25,6 +27,7 @@ class PatientAssignmentMapper {
       bedId: dto.bedId,
       bed: bedMapper.toEntityOrNull(dto.bed),
       hospitalization: hospitalizationMapper.toEntityOrNull(dto.hospitalization),
+      filledMedicines: medicineMapper.toEntityList(dto.filledMaterials),
     );
   }
 

@@ -146,6 +146,20 @@ class AssignmentRemoteDataSource extends BaseRemoteDataSource {
     return res.when(ok: (list) => Result.ok(list ?? const <BedAssignmentDto>[]), error: Result.error);
   }
 
+  /// [#418] Belirtilen mobil kabindeki göz → hasta atamalarını, gözdeki
+  /// ilaçlarla (`filledMaterials`) birlikte getirir. Manager İstasyon Stok Veri.
+  Future<Result<List<BedAssignmentDto>>> getCabinBedAssignments(int cabinId) async {
+    final res = await fetchRequest<List<BedAssignmentDto>>(
+      path: '$_patientBase/cabin/$cabinId',
+      parser: BaseRemoteDataSource.listParser(BedAssignmentDto.fromJson),
+      successLog: 'Kabin hasta atamaları getirildi',
+      emptyLog: 'Kabinde hasta ataması yok',
+      envelope: ResponseEnvelope.auto,
+    );
+
+    return res.when(ok: (list) => Result.ok(list ?? const <BedAssignmentDto>[]), error: Result.error);
+  }
+
   /// Mobil kabin gözüne yatak ataması yapar.
   Future<Result<void>> createBedAssignment(BedAssignmentDto dto) {
     return postRequest(

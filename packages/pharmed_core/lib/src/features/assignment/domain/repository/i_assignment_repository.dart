@@ -39,6 +39,10 @@ abstract class IAssignmentRepository {
   /// Belirtilen kabindeki tüm yatak atamalarını getirir.
   Future<Result<List<BedAssignment>>> getBedAssignments();
 
+  /// [#418] Belirtilen mobil kabindeki göz → hasta atamalarını, gözdeki
+  /// ilaçlarla birlikte getirir.
+  Future<Result<List<BedAssignment>>> getCabinBedAssignments(int cabinId);
+
   /// Mobil kabin gözüne yatak ataması yapar.
   Future<Result<void>> createBedAssignment(BedAssignment entity);
 

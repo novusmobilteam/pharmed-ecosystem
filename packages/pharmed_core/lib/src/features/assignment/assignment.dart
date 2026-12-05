@@ -14,5 +14,6 @@ export 'domain/usecase/delete_medicine_assignment_usecase.dart';
 export 'domain/usecase/delete_bed_assignment_usecase.dart';
 export 'domain/usecase/get_medicine_assignments_usecase.dart';
 export 'domain/usecase/get_bed_assignments_usecase.dart';
+export 'domain/usecase/get_cabin_bed_assignments_usecase.dart';
 export 'domain/usecase/update_medicine_assignment_usecase.dart';
 export 'domain/usecase/update_bed_assignment_usecase.dart';

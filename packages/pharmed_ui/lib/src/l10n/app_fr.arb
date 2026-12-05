@@ -5384,6 +5384,20 @@
 "stationStock_minColumn": "Min",
 "stationStock_criticalColumn": "Critique",
 "stationStock_maxColumn": "Max",
+"stationStock_locationColumn": "Compartiment",
+"stationStock_patientColumn": "Patient",
+"stationStock_protocolNoColumn": "N° de protocole",
+"stationStock_bedColumn": "Chambre / Lit",
+"stationStock_serviceColumn": "Service",
+"stationStock_medicinesColumn": "Médicaments",
+"stationStock_mobileCellLabel": "T{drawer} · R{row} · C{column}",
+"@stationStock_mobileCellLabel": {
+  "placeholders": {
+    "drawer": { "type": "int" },
+    "row": { "type": "int" },
+    "column": { "type": "int" }
+  }
+},
 "cabinDesign_load_stationNotFoundError": "Impossible de récupérer les informations de la station.",
 "cabinDesign_load_noCabinsError": "Aucune cabine n'est définie pour cette station.",
 "cabinDesign_load_cabinIdMissingError": "La cabine sélectionnée n'a pas d'identifiant.",

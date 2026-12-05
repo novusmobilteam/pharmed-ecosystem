@@ -7,7 +7,16 @@
 import 'package:pharmed_core/pharmed_core.dart';
 
 class BedAssignment {
-  const BedAssignment({this.id, this.cabinId, this.cellId, this.cell, this.bedId, this.bed, this.hospitalization});
+  const BedAssignment({
+    this.id,
+    this.cabinId,
+    this.cellId,
+    this.cell,
+    this.bedId,
+    this.bed,
+    this.hospitalization,
+    this.filledMedicines = const [],
+  });
 
   final int? id;
   final int? cabinId;
@@ -17,6 +26,10 @@ class BedAssignment {
   final Bed? bed;
   final Hospitalization? hospitalization;
 
+  /// Gözde duran ilaçlar (mobil kabinde bir göz = bir hasta). Yalnızca kabin
+  /// bazlı sorguda dolu gelir. [#418]
+  final List<Medicine> filledMedicines;
+
   BedAssignment copyWith({
     int? id,
     int? cabinId,
@@ -25,6 +38,7 @@ class BedAssignment {
     int? bedId,
     Bed? bed,
     Hospitalization? hospitalization,
+    List<Medicine>? filledMedicines,
   }) {
     return BedAssignment(
       id: id ?? this.id,
@@ -34,6 +48,7 @@ class BedAssignment {
       bedId: bedId ?? this.bedId,
       bed: bed ?? this.bed,
       hospitalization: hospitalization ?? this.hospitalization,
+      filledMedicines: filledMedicines ?? this.filledMedicines,
     );
   }
 
