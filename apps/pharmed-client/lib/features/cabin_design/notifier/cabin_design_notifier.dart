@@ -217,73 +217,142 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
   /// Mobil kabin: kart taraması yok, düzen kullanıcı tanımlı (#408).
   bool get isMobile => _cabin?.type == CabinType.mobile;
 
-  // ── Mobil kabin düzeni (#408) ─────────────────────────────────────────────
+  // ── Mobil kabin düzeni (#408, #410) ───────────────────────────────────────
+  // Çekmeceler indeksle (0 = en üstteki) tanınır: yeni eklenen çekmecenin
+  // henüz slot id'si yoktur. Ekleme/çıkarma yalnızca sondan yapılır — fiziksel
+  // çekmece → kart portu eşlemesi sıraya bağlı.
 
-  MobileDrawerSlot? get selectedMobileSlot =>
-      isMobile ? _mobileSlots.firstWhereOrNull((s) => s.id == _selectedSlotId) : null;
+  /// Seçili mobil çekmecenin indeksi.
+  int? _selectedMobileIndex;
+  int? get selectedMobileIndex => _selectedMobileIndex;
 
-  /// Kayıtlı düzen (satır başına sütun sayısı, satır sırasıyla).
-  List<int> _mobileBaseline(MobileDrawerSlot slot) => [for (final u in slot.units) u.columnCount];
+  /// Kayıtlı çekmeceler (orderNumber sırasıyla).
+  List<MobileDrawerSlot> get _sortedMobileSlots => UpdateMobileCabinLayoutUseCase.sortedSlots(_mobileSlots);
+
+  List<List<int>> get _mobileBaseline => UpdateMobileCabinLayoutUseCase.baselineOf(_mobileSlots);
 
   /// Ekranda gösterilecek düzen: bekleyen değişiklik > kayıtlı.
-  List<int> mobileRowColumnsFor(MobileDrawerSlot slot) =>
-      _pending.mobileRowColumns?[slot.id] ?? _mobileBaseline(slot);
+  List<List<int>> get mobileLayout => _pending.mobileLayout ?? _mobileBaseline;
 
-  bool isMobileSlotChanged(int slotId) => _pending.mobileRowColumns?.containsKey(slotId) ?? false;
+  int get mobileDrawerCount => mobileLayout.length;
 
-  CabinWorkingStatus? mobileWorkingStatusOf(int slotId) => _mobileWorkingStatus[slotId];
+  /// Kayıtlı çekmecelerden kaydedince kaldırılacak olanların sayısı.
+  int get mobileRemovedDrawerCount => (_mobileSlots.length - mobileDrawerCount).clamp(0, _mobileSlots.length);
+
+  /// [index]'teki kayıtlı çekmece; yeni eklenen çekmecede null.
+  MobileDrawerSlot? mobileSlotAt(int index) {
+    final slots = _sortedMobileSlots;
+    return index >= 0 && index < slots.length ? slots[index] : null;
+  }
+
+  bool isNewMobileDrawer(int index) => index >= _mobileSlots.length;
+
+  bool isMobileDrawerChanged(int index) {
+    final baseline = _mobileBaseline;
+    final layout = mobileLayout;
+    if (index >= layout.length) return false;
+    return index >= baseline.length || !UpdateMobileCabinLayoutUseCase.sameRows(layout[index], baseline[index]);
+  }
+
+  /// Ekranda gösterilecek adres: kayıtlı çekmecenin adresi, yenide sıra no.
+  String mobileAddressAt(int index) => mobileSlotAt(index)?.address ?? '${index + 1}';
+
+  CabinWorkingStatus? mobileWorkingStatusAt(int index) {
+    final slot = mobileSlotAt(index);
+    return slot == null ? null : _mobileWorkingStatus[slot.id];
+  }
 
   bool get canEditMobileLayout => isMobile && !isSaving && !isTogglingStatus;
 
-  /// Seçili çekmecenin yeni düzenini işler. Kayıtlı düzene eşitse o çekmecenin
-  /// bekleyen değişikliği kalkar. Sınır dışı değerler yok sayılır.
-  void setMobileRowColumns(int slotId, List<int> rows) {
-    if (!canEditMobileLayout) return;
-    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
-    if (slot == null || !UpdateMobileCabinLayoutUseCase.isValidLayout(rows)) return;
+  bool get canAddMobileDrawer =>
+      canEditMobileLayout && mobileDrawerCount < UpdateMobileCabinLayoutUseCase.maxDrawers;
 
-    final next = Map<int, List<int>>.of(_pending.mobileRowColumns ?? const {});
-    if (const ListEquality<int>().equals(rows, _mobileBaseline(slot))) {
-      next.remove(slotId);
-    } else {
-      next[slotId] = List.unmodifiable(rows);
-    }
-    _pending = _pending.withMobileRowColumns(next);
+  bool get canRemoveMobileDrawer =>
+      canEditMobileLayout && mobileDrawerCount > UpdateMobileCabinLayoutUseCase.minDrawers;
+
+  void selectMobileDrawer(int index) {
+    if (index < 0 || index >= mobileDrawerCount) return;
+    _selectedMobileIndex = index;
+    notifyListeners();
+  }
+
+  /// Hedef düzeni işler; kayıtlı düzene eşitse bekleyen değişiklik kalkar.
+  /// Sınır dışı düzenler yok sayılır.
+  void _setMobileLayout(List<List<int>> layout) {
+    if (!canEditMobileLayout || !UpdateMobileCabinLayoutUseCase.isValidCabinLayout(layout)) return;
+    final same = UpdateMobileCabinLayoutUseCase.sameLayout(layout, _mobileBaseline);
+    _pending = _pending.withMobileLayout(same ? null : layout);
+    final selected = _selectedMobileIndex;
+    if (selected != null && selected >= layout.length) _selectedMobileIndex = layout.length - 1;
     _clearInlineErrors(notify: false);
     notifyListeners();
   }
 
-  void setMobileRowColumnCount(int slotId, int rowIndex, int columns) {
-    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
-    if (slot == null) return;
-    final rows = List.of(mobileRowColumnsFor(slot));
+  void _setMobileDrawerRows(int index, List<int> rows) {
+    final layout = [for (final r in mobileLayout) List.of(r)];
+    if (index < 0 || index >= layout.length || !UpdateMobileCabinLayoutUseCase.isValidDrawerLayout(rows)) return;
+    layout[index] = rows;
+    _setMobileLayout(layout);
+  }
+
+  void setMobileRowColumnCount(int index, int rowIndex, int columns) {
+    if (index < 0 || index >= mobileDrawerCount) return;
+    final rows = List.of(mobileLayout[index]);
     if (rowIndex < 0 || rowIndex >= rows.length) return;
     rows[rowIndex] = columns;
-    setMobileRowColumns(slotId, rows);
+    _setMobileDrawerRows(index, rows);
   }
 
-  /// Sona yeni satır ekler; sütun sayısı son satırınki (sihirbazdaki gibi
-  /// yoksa 3).
-  void addMobileRow(int slotId) {
-    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
-    if (slot == null) return;
-    final rows = mobileRowColumnsFor(slot);
-    setMobileRowColumns(slotId, [...rows, rows.isNotEmpty ? rows.last : 3]);
+  /// Sona yeni satır ekler; göz sayısı son satırınki.
+  void addMobileRow(int index) {
+    if (index < 0 || index >= mobileDrawerCount) return;
+    final rows = mobileLayout[index];
+    _setMobileDrawerRows(index, [...rows, rows.isNotEmpty ? rows.last : _defaultColumns]);
   }
 
-  void removeLastMobileRow(int slotId) {
-    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
-    if (slot == null) return;
-    final rows = mobileRowColumnsFor(slot);
+  void removeLastMobileRow(int index) {
+    if (index < 0 || index >= mobileDrawerCount) return;
+    final rows = mobileLayout[index];
     if (rows.length <= 1) return;
-    setMobileRowColumns(slotId, rows.sublist(0, rows.length - 1));
+    _setMobileDrawerRows(index, rows.sublist(0, rows.length - 1));
   }
 
-  /// Seçili çekmecenin bekleyen düzen değişikliğini geri alır.
-  void resetMobileLayout(int slotId) {
-    final slot = _mobileSlots.firstWhereOrNull((s) => s.id == slotId);
-    if (slot == null || isSaving) return;
-    setMobileRowColumns(slotId, _mobileBaseline(slot));
+  static const int _defaultColumns = 3;
+  static const int _defaultRows = 4;
+
+  /// Sona çekmece ekler: önce bu oturumda kaldırılan kayıtlı çekmece eski
+  /// düzeniyle geri gelir; yoksa son çekmecenin düzeni kopyalanır (sihirbaz
+  /// varsayılanı 4 × 3). Yeni çekmece seçilir.
+  void addMobileDrawer() {
+    if (!canAddMobileDrawer) return;
+    final layout = [for (final r in mobileLayout) List.of(r)];
+    final baseline = _mobileBaseline;
+    layout.add(
+      layout.length < baseline.length
+          ? List.of(baseline[layout.length])
+          : (layout.isNotEmpty ? List.of(layout.last) : List.filled(_defaultRows, _defaultColumns)),
+    );
+    _setMobileLayout(layout);
+    _selectedMobileIndex = layout.length - 1;
+    notifyListeners();
+  }
+
+  /// Son çekmeceyi kaldırır.
+  void removeLastMobileDrawer() {
+    if (!canRemoveMobileDrawer) return;
+    _setMobileLayout([for (final r in mobileLayout.take(mobileDrawerCount - 1)) List.of(r)]);
+  }
+
+  /// Mobil düzendeki tüm bekleyen değişiklikleri geri alır.
+  void resetMobileLayout() {
+    if (isSaving || !_pending.hasMobileLayoutChange) return;
+    _pending = _pending.withMobileLayout(null);
+    final selected = _selectedMobileIndex;
+    if (selected != null && selected >= _mobileSlots.length) {
+      _selectedMobileIndex = _mobileSlots.isEmpty ? null : _mobileSlots.length - 1;
+    }
+    _clearInlineErrors(notify: false);
+    notifyListeners();
   }
 
   /// Görselde gösterilecek yerleşim: bekleyen tarama sonucu varsa o, yoksa
@@ -516,9 +585,8 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
           for (final v in data.slots.whereType<MobileSlotVisual>())
             if (v.workingStatus != null) v.slotId: v.workingStatus!,
         };
-        _selectedSlotId = cabin.type == CabinType.mobile
-            ? data.mobileSlots.firstOrNull?.id
-            : data.groups.firstOrNull?.slot.id;
+        _selectedSlotId = data.groups.firstOrNull?.slot.id;
+        _selectedMobileIndex = data.mobileSlots.isEmpty ? null : 0;
         _pending = CabinPendingChanges.none;
         _swapSourceSlotId = null;
         _selection = SelectedCabin(cabinId);
@@ -910,11 +978,11 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
       if (error != null) return _failSave(error);
     }
 
-    // ── 1c. Mobil düzen — kaldırılacak gözlerde yatak ataması olmamalı ──
-    // Kalan gözler id'lerini korur (atamaları da); kaldırılan gözün ataması
-    // kopacağı için kayıt engellenir.
+    // ── 1c. Mobil düzen — değişen/kaldırılan çekmecede yatak ataması olmamalı ──
+    // Body'de id olmadığından gözlerin kimliği korunmayabilir; atama
+    // yanlış göze kayar ya da kopar.
     if (pending.hasMobileLayoutChange) {
-      final error = await _checkMobileLayoutBlockers(cabin, pending.mobileRowColumns!);
+      final error = await _checkMobileLayoutBlockers(cabin, pending.mobileLayout!);
       if (error != null) return _failSave(error);
     }
 
@@ -940,12 +1008,8 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
 
     // ── 2a. Mobil kabin satır/sütun düzeni (#408) ─────────────────────
     if (pending.hasMobileLayoutChange) {
-      final layout = pending.mobileRowColumns!;
-      final r = await _updateMobileLayout.call(
-        cabinId: updatedCabin.id!,
-        slots: _mobileSlots,
-        rowColumnsBySlotId: layout,
-      );
+      final layout = pending.mobileLayout!;
+      final r = await _updateMobileLayout.call(cabinId: updatedCabin.id!, slots: _mobileSlots, layout: layout);
       if (r.isError) {
         return _failSave(switch (_errorOf(r)) {
           BusinessRuleException(:final ruleCode) when ruleCode == UpdateMobileCabinLayoutUseCase.invalidLayoutRuleCode =>
@@ -953,14 +1017,14 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
           final e => e,
         });
       }
-      final addressById = {for (final s in _mobileSlots) s.id: s.address};
       MedLogger.info(
         unit: _unit,
         swreq: _swreq,
         message: 'Mobil kabin düzeni güncellendi',
         context: {
           'cabinId': updatedCabin.id,
-          'changed': [for (final e in layout.entries) '${addressById[e.key]}:${e.value.join('-')}'],
+          'before': [for (final rows in _mobileBaseline) rows.join('-')],
+          'after': [for (final rows in layout) rows.join('-')],
         },
       );
     }
@@ -1016,16 +1080,16 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
     return true;
   }
 
-  /// Yeni düzende kaldırılacak mobil gözlerde yatak ataması varsa
+  /// Düzeni değişen ya da kaldırılan mobil çekmecelerde yatak ataması varsa
   /// kaydı engelleyen hata; yoksa null.
-  Future<AppException?> _checkMobileLayoutBlockers(Cabin cabin, Map<int, List<int>> rowColumnsBySlotId) async {
+  Future<AppException?> _checkMobileLayoutBlockers(Cabin cabin, List<List<int>> layout) async {
     final assignments = await _getBedAssignments.call();
     if (assignments.isError) return _errorOf(assignments);
 
     final blocked = UpdateMobileCabinLayoutUseCase.blockedSlots(
       cabinId: cabin.id!,
       slots: _mobileSlots,
-      rowColumnsBySlotId: rowColumnsBySlotId,
+      layout: layout,
       assignments: assignments.data!,
     );
     if (blocked.isEmpty) return null;
@@ -1481,6 +1545,7 @@ class CabinDesignNotifier extends ChangeNotifier with ApiRequestMixin {
     _groups = const [];
     _mobileSlots = const [];
     _mobileWorkingStatus = const {};
+    _selectedMobileIndex = null;
     _positionAddresses = const [];
     _replacements = const [];
     _scanFoundNoChange = false;

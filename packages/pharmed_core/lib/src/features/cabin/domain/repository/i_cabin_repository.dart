@@ -42,10 +42,10 @@ abstract interface class ICabinRepository {
 
   Future<Result<void>> createDrawerSlots(List<DrawerSlot> slots);
   Future<Result<void>> createMobileDrawerSlots(List<MobileDrawerRequestDTO> drawers);
-  /// [#408] Kayıtlı mobil kabinin düzenini günceller. Kabinin tüm çekmeceleri
-  /// GET drawCabinMobile cevabıyla aynı yapıda, id'leriyle gönderilir; yeni
-  /// satır/gözlerin id'si 0, kaldırılanlar body'de yer almaz.
-  Future<Result<void>> updateMobileDrawerSlots(List<MobileDrawerSlotDTO> drawers);
+  /// [#408, #410] Kayıtlı mobil kabinin düzenini günceller
+  /// (PUT /CabinDesign/mobileBulk). Kabinin hedef düzenindeki tüm çekmeceler,
+  /// oluşturmadaki gibi id'siz gönderilir; kaldırılanlar listede yer almaz.
+  Future<Result<void>> updateMobileDrawerSlots(List<MobileDrawerRequestDTO> drawers);
   Future<Result<void>> updateDrawerSlots(List<DrawerSlot> slots);
 
   /// [#203] Tek çekmece kaydını siler (DELETE /CabinDesign/{id}).

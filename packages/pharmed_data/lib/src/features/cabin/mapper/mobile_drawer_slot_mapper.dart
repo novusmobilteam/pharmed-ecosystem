@@ -21,7 +21,11 @@ class MobileDrawerSlotMapper {
 
   MobileDrawerSlot? toEntityOrNull(MobileDrawerSlotDTO? dto) => dto == null ? null : toEntity(dto);
 
-  List<MobileDrawerSlot> toEntityList(List<MobileDrawerSlotDTO> dtos) => dtos.map(toEntity).toList();
+  /// Çekmeceler orderNumber'a göre sıralanır: fiziksel kart portu listedeki
+  /// sıradan çözülür (MobileSlotVisual.portOf — slots[0] → çekmece 1), servis
+  /// cevabının sırasına güvenilmez (#410; hw-test ve Kabin Dizayn da böyle).
+  List<MobileDrawerSlot> toEntityList(List<MobileDrawerSlotDTO> dtos) =>
+      dtos.map(toEntity).toList()..sort((a, b) => a.orderNumber.compareTo(b.orderNumber));
 
   MobileDrawerUnit _unitToEntity(MobileDrawerUnitDTO dto) {
     return MobileDrawerUnit(

@@ -1,6 +1,7 @@
 import 'package:pharmed_core/pharmed_core.dart';
-import 'package:pharmed_data/src/network/base_remote_datasource.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+
+import '../../../network/base_remote_datasource.dart';
 
 class CabinRemoteDataSource extends BaseRemoteDataSource {
   CabinRemoteDataSource({required super.apiManager});
@@ -188,25 +189,14 @@ class CabinRemoteDataSource extends BaseRemoteDataSource {
     );
   }
 
-  /// [#408] Master'daki PUT /CabinDesign/bulk mantığı: mevcut kayıtlar
-  /// id'leriyle, yeni satır/gözler id 0 ile gönderilir.
-  /// Null alanlar (yeni satır/gözlerin createdDate'i vb.) gönderilmez.
-  Future<Result<void>> updateMobileDrawerSlots(List<MobileDrawerSlotDTO> drawers) {
+  /// [#410] Oluşturmayla aynı yol ve body; güncelleme PUT ile.
+  Future<Result<void>> updateMobileDrawerSlots(List<MobileDrawerRequestDTO> drawers) {
     return putBulkRequest(
-      path: '/CabinDesign/mobile/bulk',
-      body: drawers.map((d) => _withoutNulls(d.toJson())!).toList(),
+      path: '/CabinDesign/mobileBulk',
+      body: drawers.map((d) => d.toJson()).toList(),
       parser: null,
     );
   }
-
-  static Object? _withoutNulls(Object? value) => switch (value) {
-    final Map<String, dynamic> m => {
-      for (final e in m.entries)
-        if (e.value != null) e.key: _withoutNulls(e.value),
-    },
-    final List<dynamic> l => [for (final v in l) _withoutNulls(v)],
-    _ => value,
-  };
 
   Future<Result<List<DrawerUnitDTO>>> getDrawerUnits(int slotId) async {
     final res = await fetchRequest<List<DrawerUnitDTO>>(

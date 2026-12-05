@@ -1,9 +1,10 @@
 part of 'cabin_design_dialog.dart';
 
 // [SWREQ-UI-CABIN-DESIGN-001] [IEC 62304 §5.5]
-// [#408] Kabin Dizayn — mobil kabin görseli ve seçili çekmecenin satır/göz
-// düzeni. Mobil kabinde kart taraması yoktur; düzen kullanıcı tanımlıdır ve
-// sihirbazdaki sınırlarla (en fazla 8 satır, satır başına 1–8 göz) düzenlenir.
+// [#408, #410] Kabin Dizayn — mobil kabin görseli, çekmece sayısı ve seçili
+// çekmecenin satır/göz düzeni. Mobil kabinde kart taraması yoktur; düzen
+// kullanıcı tanımlıdır ve sihirbazdaki sınırlarla (1–5 çekmece, en fazla 8
+// satır, satır başına 1–8 göz) düzenlenir. Çekmeceler sondan eklenir/kaldırılır.
 // Sınıf: Class B
 
 /// Mobil kabinin fiziksel görünümü: üstten alta çekmece kartları, her kartta
@@ -16,7 +17,7 @@ class _MobileCabinDeviceVisual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final slots = [...notifier.mobileSlots]..sort((a, b) => a.orderNumber.compareTo(b.orderNumber));
+    final layout = notifier.mobileLayout;
 
     return Container(
       padding: MedSpacing.insetXl,
@@ -29,16 +30,17 @@ class _MobileCabinDeviceVisual extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, slot) in slots.indexed) ...[
+          for (final (i, rows) in layout.indexed) ...[
             _MobileDrawerFaceCard(
               index: i + 1,
-              rowColumns: notifier.mobileRowColumnsFor(slot),
-              workingStatus: notifier.mobileWorkingStatusOf(slot.id),
-              isSelected: slot.id == notifier.selectedSlotId,
-              isChanged: notifier.isMobileSlotChanged(slot.id),
-              onTap: () => notifier.selectSlot(slot.id),
+              rowColumns: rows,
+              workingStatus: notifier.mobileWorkingStatusAt(i),
+              isSelected: i == notifier.selectedMobileIndex,
+              isChanged: notifier.isMobileDrawerChanged(i),
+              isNew: notifier.isNewMobileDrawer(i),
+              onTap: () => notifier.selectMobileDrawer(i),
             ),
-            if (i < slots.length - 1) const SizedBox(height: MedSpacing.md),
+            if (i < layout.length - 1) const SizedBox(height: MedSpacing.md),
           ],
         ],
       ),
@@ -53,6 +55,7 @@ class _MobileDrawerFaceCard extends StatelessWidget {
     required this.workingStatus,
     required this.isSelected,
     required this.isChanged,
+    required this.isNew,
     required this.onTap,
   });
 
@@ -61,6 +64,7 @@ class _MobileDrawerFaceCard extends StatelessWidget {
   final CabinWorkingStatus? workingStatus;
   final bool isSelected;
   final bool isChanged;
+  final bool isNew;
   final VoidCallback onTap;
 
   static const double _cellHeight = 26;
@@ -95,7 +99,9 @@ class _MobileDrawerFaceCard extends StatelessWidget {
                   style: MedTextStyles.bodyMd(color: MedColors.text3, weight: FontWeight.bold),
                 ),
                 const SizedBox(width: MedSpacing.sm),
-                if (isChanged)
+                if (isNew)
+                  _MobileChangedBadge(label: context.l10n.cabinDesign_mobile_newBadge, color: MedColors.green)
+                else if (isChanged)
                   _MobileChangedBadge(label: context.l10n.cabinDesign_mobile_changedBadge, color: MedColors.blue),
                 const Spacer(),
                 if (_hasFault) ...[
@@ -168,33 +174,105 @@ class _MobileChangedBadge extends StatelessWidget {
   }
 }
 
-/// Seçili mobil çekmecenin bilgileri + satır/göz düzeni editörü.
-class _MobileDrawerDetailPanel extends StatelessWidget {
-  const _MobileDrawerDetailPanel({required this.slot, required this.notifier});
+/// Mobil kabinin çekmece sayısı (1–5, sondan ekle/kaldır) + tüm mobil
+/// değişiklikleri geri alma.
+class _MobileDrawerCountSection extends StatelessWidget {
+  const _MobileDrawerCountSection({required this.notifier});
 
-  final MobileDrawerSlot slot;
   final CabinDesignNotifier notifier;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final rows = notifier.mobileRowColumnsFor(slot);
+    final removed = notifier.mobileRemovedDrawerCount;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(l10n.cabinDesign_mobile_drawerCountLabel, style: MedTextStyles.titleSm(color: MedColors.text3)),
+            const Spacer(),
+            if (notifier.pending.hasMobileLayoutChange)
+              MedButton(
+                label: l10n.cabinDesign_mobile_resetButton,
+                onPressed: notifier.canEditMobileLayout ? notifier.resetMobileLayout : null,
+                size: MedButtonSize.sm,
+                variant: MedButtonVariant.ghost,
+              ),
+          ],
+        ),
+        const SizedBox(height: MedSpacing.md),
+        Row(
+          children: [
+            MedCounter(
+              value: notifier.mobileDrawerCount,
+              min: notifier.canRemoveMobileDrawer ? 0 : notifier.mobileDrawerCount,
+              max: notifier.canAddMobileDrawer ? UpdateMobileCabinLayoutUseCase.maxDrawers : notifier.mobileDrawerCount,
+              onDecrement: notifier.removeLastMobileDrawer,
+              onIncrement: notifier.addMobileDrawer,
+            ),
+            const SizedBox(width: MedSpacing.lg),
+            Expanded(
+              child: Text(l10n.cabinDesign_mobile_drawerCountHint, style: MedTextStyles.bodySm(color: MedColors.text3)),
+            ),
+          ],
+        ),
+        if (removed > 0) ...[
+          const SizedBox(height: MedSpacing.sm),
+          Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, size: 14, color: MedColors.amber),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.cabinDesign_mobile_removedInfo(removed),
+                  style: MedTextStyles.bodySm(color: MedColors.amber),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Seçili mobil çekmecenin bilgileri + satır/göz düzeni editörü.
+class _MobileDrawerDetailPanel extends StatelessWidget {
+  const _MobileDrawerDetailPanel({required this.index, required this.notifier});
+
+  final int index;
+  final CabinDesignNotifier notifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final rows = notifier.mobileLayout[index];
     final totalCells = rows.fold<int>(0, (sum, c) => sum + c);
     final canEdit = notifier.canEditMobileLayout;
-    final isChanged = notifier.isMobileSlotChanged(slot.id);
-    final status = notifier.mobileWorkingStatusOf(slot.id);
+    final status = notifier.mobileWorkingStatusAt(index);
     const maxRows = UpdateMobileCabinLayoutUseCase.maxRows;
     const maxColumns = UpdateMobileCabinLayoutUseCase.maxColumns;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.cabinDesign_detail_sectionTitle, style: MedTextStyles.titleSm(color: MedColors.text3)),
+        Row(
+          children: [
+            Text(l10n.cabinDesign_detail_sectionTitle, style: MedTextStyles.titleSm(color: MedColors.text3)),
+            const SizedBox(width: MedSpacing.sm),
+            Text(l10n.wizard_summaryLabelDrawerIndexed(index + 1), style: MedTextStyles.bodySm(color: MedColors.text3)),
+            const SizedBox(width: MedSpacing.sm),
+            if (notifier.isNewMobileDrawer(index))
+              _MobileChangedBadge(label: l10n.cabinDesign_mobile_newBadge, color: MedColors.green),
+          ],
+        ),
         const SizedBox(height: MedSpacing.lg),
         Row(
           children: [
             Expanded(
-              child: _InfoField(label: l10n.cabinDesign_detail_addressLabel, value: slot.address),
+              child: _InfoField(label: l10n.cabinDesign_detail_addressLabel, value: notifier.mobileAddressAt(index)),
             ),
             const SizedBox(width: MedSpacing.sm),
             Expanded(
@@ -211,19 +289,7 @@ class _MobileDrawerDetailPanel extends StatelessWidget {
           _InfoField(label: l10n.cabinDesign_mobile_statusLabel, value: status.label),
         ],
         const SizedBox(height: MedSpacing.xl),
-        Row(
-          children: [
-            Text(l10n.cabinDesign_mobile_layoutSectionTitle, style: MedTextStyles.titleSm(color: MedColors.text3)),
-            const Spacer(),
-            if (isChanged)
-              MedButton(
-                label: l10n.cabinDesign_mobile_resetButton,
-                onPressed: canEdit ? () => notifier.resetMobileLayout(slot.id) : null,
-                size: MedButtonSize.sm,
-                variant: MedButtonVariant.ghost,
-              ),
-          ],
-        ),
+        Text(l10n.cabinDesign_mobile_layoutSectionTitle, style: MedTextStyles.titleSm(color: MedColors.text3)),
         const SizedBox(height: MedSpacing.md),
         for (final (r, columns) in rows.indexed)
           Padding(
@@ -241,8 +307,8 @@ class _MobileDrawerDetailPanel extends StatelessWidget {
                   value: columns,
                   min: 1,
                   max: maxColumns,
-                  onDecrement: () => notifier.setMobileRowColumnCount(slot.id, r, columns - 1),
-                  onIncrement: () => notifier.setMobileRowColumnCount(slot.id, r, columns + 1),
+                  onDecrement: () => notifier.setMobileRowColumnCount(index, r, columns - 1),
+                  onIncrement: () => notifier.setMobileRowColumnCount(index, r, columns + 1),
                 ),
                 const SizedBox(width: MedSpacing.lg),
                 Expanded(child: _MobileRowBar(columns: columns, maxColumns: maxColumns)),
@@ -255,7 +321,7 @@ class _MobileDrawerDetailPanel extends StatelessWidget {
             MedButton(
               label: l10n.wizard_addRowButton,
               prefixIcon: const Icon(Icons.add_rounded, size: 16),
-              onPressed: canEdit && rows.length < maxRows ? () => notifier.addMobileRow(slot.id) : null,
+              onPressed: canEdit && rows.length < maxRows ? () => notifier.addMobileRow(index) : null,
               size: MedButtonSize.sm,
               variant: MedButtonVariant.secondary,
             ),
@@ -263,7 +329,7 @@ class _MobileDrawerDetailPanel extends StatelessWidget {
             MedButton(
               label: l10n.wizard_removeLastRowButton,
               prefixIcon: const Icon(Icons.remove_rounded, size: 16),
-              onPressed: canEdit && rows.length > 1 ? () => notifier.removeLastMobileRow(slot.id) : null,
+              onPressed: canEdit && rows.length > 1 ? () => notifier.removeLastMobileRow(index) : null,
               size: MedButtonSize.sm,
               variant: MedButtonVariant.ghost,
             ),

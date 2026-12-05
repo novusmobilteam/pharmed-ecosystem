@@ -12056,20 +12056,44 @@ abstract class AppLocalizations {
   /// No description provided for @cabinDesign_mobile_layoutInfo.
   ///
   /// In en, this message translates to:
-  /// **'Remaining cells keep their bed assignments. If a cell to be removed has a bed assignment, the layout cannot be saved; remove that assignment first.'**
+  /// **'If a drawer whose layout changes or that is removed has bed assignments, the layout cannot be saved; remove those assignments first.'**
   String get cabinDesign_mobile_layoutInfo;
 
   /// No description provided for @cabinDesign_mobile_invalidLayoutError.
   ///
   /// In en, this message translates to:
-  /// **'Invalid drawer layout: each drawer must have 1–8 rows and each row 1–8 cells.'**
+  /// **'Invalid cabinet layout: 1–5 drawers, each drawer with 1–8 rows and each row with 1–8 cells.'**
   String get cabinDesign_mobile_invalidLayoutError;
 
   /// No description provided for @cabinDesign_mobile_blockedSaveError.
   ///
   /// In en, this message translates to:
-  /// **'Cells to be removed have bed assignments ({details}). Remove these assignments first, then save again.'**
+  /// **'Drawers whose layout changes or that are removed have bed assignments ({details}). Remove these assignments first, then save again.'**
   String cabinDesign_mobile_blockedSaveError(String details);
+
+  /// No description provided for @cabinDesign_mobile_drawerCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer Count'**
+  String get cabinDesign_mobile_drawerCountLabel;
+
+  /// No description provided for @cabinDesign_mobile_drawerCountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 5 drawers. Drawers are added and removed at the bottom.'**
+  String get cabinDesign_mobile_drawerCountHint;
+
+  /// No description provided for @cabinDesign_mobile_newBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get cabinDesign_mobile_newBadge;
+
+  /// No description provided for @cabinDesign_mobile_removedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The last {count} drawer(s) will be removed when you save.'**
+  String cabinDesign_mobile_removedInfo(int count);
 
   /// No description provided for @cabinDesign_serum_sectionTitle.
   ///

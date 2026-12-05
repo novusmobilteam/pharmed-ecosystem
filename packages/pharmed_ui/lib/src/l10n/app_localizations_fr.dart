@@ -7009,15 +7009,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cabinDesign_mobile_layoutInfo =>
-      'Les cases conservées gardent leurs affectations de lit. Si une case à supprimer a une affectation de lit, la disposition ne peut pas être enregistrée ; supprimez d\'abord cette affectation.';
+      'Si un tiroir modifié ou supprimé a des affectations de lit, la disposition ne peut pas être enregistrée ; supprimez d\'abord ces affectations.';
 
   @override
   String get cabinDesign_mobile_invalidLayoutError =>
-      'Disposition de tiroir invalide : chaque tiroir doit avoir 1 à 8 rangées et chaque rangée 1 à 8 cases.';
+      'Disposition invalide : 1 à 5 tiroirs, chaque tiroir avec 1 à 8 rangées et chaque rangée avec 1 à 8 cases.';
 
   @override
   String cabinDesign_mobile_blockedSaveError(String details) {
-    return 'Des cases à supprimer ont des affectations de lit ($details). Supprimez d\'abord ces affectations, puis enregistrez à nouveau.';
+    return 'Des tiroirs modifiés ou supprimés ont des affectations de lit ($details). Supprimez d\'abord ces affectations, puis enregistrez à nouveau.';
+  }
+
+  @override
+  String get cabinDesign_mobile_drawerCountLabel => 'Nombre de tiroirs';
+
+  @override
+  String get cabinDesign_mobile_drawerCountHint =>
+      '5 tiroirs au maximum. Les tiroirs sont ajoutés et supprimés en bas.';
+
+  @override
+  String get cabinDesign_mobile_newBadge => 'NOUVEAU';
+
+  @override
+  String cabinDesign_mobile_removedInfo(int count) {
+    return 'Le(s) $count dernier(s) tiroir(s) sera(ont) supprimé(s) à l\'enregistrement.';
   }
 
   @override

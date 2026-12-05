@@ -6785,15 +6785,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cabinDesign_mobile_layoutInfo =>
-      'Kalan gözler mevcut yatak atamalarını korur. Kaldırılacak bir gözde yatak ataması varsa kayıt yapılmaz; önce o atamayı kaldırın.';
+      'Düzeni değişen ya da kaldırılan bir çekmecenin gözlerinde yatak ataması varsa kayıt yapılmaz; önce o atamaları kaldırın.';
 
   @override
   String get cabinDesign_mobile_invalidLayoutError =>
-      'Geçersiz çekmece düzeni: her çekmecede 1–8 satır, her satırda 1–8 göz olmalı.';
+      'Geçersiz kabin düzeni: 1–5 çekmece, her çekmecede 1–8 satır, her satırda 1–8 göz olmalı.';
 
   @override
   String cabinDesign_mobile_blockedSaveError(String details) {
-    return 'Kaldırılacak gözlerde yatak ataması var ($details). Önce bu atamaları kaldırın, sonra tekrar kaydedin.';
+    return 'Düzeni değişen veya kaldırılan çekmecelerde yatak ataması var ($details). Önce bu atamaları kaldırın, sonra tekrar kaydedin.';
+  }
+
+  @override
+  String get cabinDesign_mobile_drawerCountLabel => 'Çekmece Sayısı';
+
+  @override
+  String get cabinDesign_mobile_drawerCountHint =>
+      'En fazla 5 çekmece. Çekmeceler sondan eklenir ve kaldırılır.';
+
+  @override
+  String get cabinDesign_mobile_newBadge => 'YENİ';
+
+  @override
+  String cabinDesign_mobile_removedInfo(int count) {
+    return 'Kaydedince son $count çekmece kaldırılacak.';
   }
 
   @override

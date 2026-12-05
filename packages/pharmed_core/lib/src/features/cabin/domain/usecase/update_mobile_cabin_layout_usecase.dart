@@ -1,17 +1,20 @@
 // pharmed_core/src/features/cabin/domain/usecase/update_mobile_cabin_layout_usecase.dart
 //
 // [SWREQ-CABIN-UC-008] [IEC 62304 §5.5]
-// Kayıtlı bir mobil kabinin çekmece satır/sütun düzenini günceller
-// (Kabin Dizayn ekranı, #408).
+// Kayıtlı bir mobil kabinin çekmece düzenini günceller — çekmece sayısı
+// (1–5) ve her çekmecenin satır/göz sayıları (Kabin Dizayn ekranı, #408, #410).
 //
-// Sözleşme (master'daki PUT /CabinDesign/bulk ile aynı mantık):
-//   - Kabinin TÜM çekmeceleri, GET drawCabinMobile cevabıyla aynı yapıda
-//     (çekmece → cabinDrawrs satırlar → details gözler) id'leriyle gönderilir.
-//   - Mevcut satır/gözler id'lerini korur → atamaları korunur.
-//   - Yeni eklenen satır/gözlerin id'si 0'dır.
-//   - Kaldırılan satır/gözler body'de yer almaz.
-// Satır sırası korunur: i. satır kayıtlı i. satırdır; bir satırda ilk N göz
-// (stepNo sırasıyla) kalır, fazlası eklenir/kaldırılır.
+// Sözleşme: PUT /CabinDesign/mobileBulk, body oluşturmadaki gibi
+// [MobileDrawerRequestDTO] listesi — kabinin hedef düzenindeki TÜM çekmeceler
+// (id yok; çekmece orderNumber/address, satır orderNumber/columnsCount).
+// Kaldırılan çekmeceler listede yer almaz.
+//
+// Çekmeceler yalnızca sondan eklenir/kaldırılır: fiziksel çekmece → kart
+// portu eşlemesi sıraya bağlıdır (bkz. MobileSlotVisual.portForDrawer).
+//
+// Body'de id olmadığı için gözlerin kimliği korunmayabilir: düzeni değişen ya
+// da kaldırılan çekmecede yatak ataması varsa kayıt engellenir
+// ([blockedSlots], çağıran tarafta).
 //
 // Katman kuralı: core yalnız utils'e bağlıdır — loglama ve kullanıcı mesajı
 // çağıran tarafta (CabinDesignNotifier), mobil cache temizliği repository'de.
@@ -28,131 +31,119 @@ class UpdateMobileCabinLayoutUseCase {
   static const String invalidLayoutRuleCode = 'MOBILE_LAYOUT_INVALID';
 
   /// Mobil sihirbazla aynı sınırlar.
+  static const int minDrawers = 1;
+  static const int maxDrawers = MobileSlotVisual.totalDrawers;
   static const int maxRows = 8;
   static const int maxColumns = 8;
 
-  /// Yeni satır/göz kayıtlarının id'si.
-  static const int newRecordId = 0;
-
-  /// [slots] kabinin kayıtlı çekmeceleri, [rowColumnsBySlotId] yalnızca düzeni
-  /// değişen çekmecelerin yeni satır listesi (her eleman o satırın sütun sayısı).
+  /// [layout] kabinin hedef düzeni: i. eleman i. çekmecenin satırları (her
+  /// eleman o satırın göz sayısı). [slots] kayıtlı çekmeceler.
   Future<Result<void>> call({
     required int cabinId,
     required List<MobileDrawerSlot> slots,
-    required Map<int, List<int>> rowColumnsBySlotId,
+    required List<List<int>> layout,
   }) async {
-    if (rowColumnsBySlotId.isEmpty) return const Result.ok(null);
-
-    final known = slots.map((s) => s.id).toSet();
-    final invalid =
-        rowColumnsBySlotId.keys.any((id) => !known.contains(id)) || !rowColumnsBySlotId.values.every(isValidLayout);
-    if (invalid) {
+    if (!isValidCabinLayout(layout)) {
       // Notifier yalnız geçerli düzeni kabul ettiği için normalde ulaşılmaz;
       // kullanıcı mesajı çağıran tarafta ruleCode'a göre verilir.
       return const Result.error(
-        BusinessRuleException(message: 'Invalid mobile drawer layout', ruleCode: invalidLayoutRuleCode),
+        BusinessRuleException(message: 'Invalid mobile cabin layout', ruleCode: invalidLayoutRuleCode),
       );
     }
-
-    final dtos = buildRequest(cabinId: cabinId, slots: slots, rowColumnsBySlotId: rowColumnsBySlotId);
-    return _cabinRepository.updateMobileDrawerSlots(dtos);
+    return _cabinRepository.updateMobileDrawerSlots(buildRequest(cabinId: cabinId, slots: slots, layout: layout));
   }
 
-  static bool isValidLayout(List<int> rows) =>
+  static bool isValidDrawerLayout(List<int> rows) =>
       rows.isNotEmpty && rows.length <= maxRows && rows.every((c) => c >= 1 && c <= maxColumns);
 
-  /// PUT body'si: tüm çekmeceler, değişenler yeni düzenle.
-  static List<MobileDrawerSlotDTO> buildRequest({
+  static bool isValidCabinLayout(List<List<int>> layout) =>
+      layout.length >= minDrawers && layout.length <= maxDrawers && layout.every(isValidDrawerLayout);
+
+  static List<MobileDrawerSlot> sortedSlots(List<MobileDrawerSlot> slots) =>
+      [...slots]..sort((a, b) => a.orderNumber.compareTo(b.orderNumber));
+
+  /// Kayıtlı düzen, [layout] ile aynı biçimde.
+  static List<List<int>> baselineOf(List<MobileDrawerSlot> slots) => [
+    for (final s in sortedSlots(slots))
+      [for (final u in [...s.units]..sort((a, b) => a.orderNo.compareTo(b.orderNo))) u.columnCount],
+  ];
+
+  /// PUT body'si. Mevcut çekmeceler orderNumber/address'lerini korur; yeni
+  /// çekmeceler son sıranın arkasına eklenir (address = orderNumber, sihirbaz gibi).
+  static List<MobileDrawerRequestDTO> buildRequest({
     required int cabinId,
     required List<MobileDrawerSlot> slots,
-    required Map<int, List<int>> rowColumnsBySlotId,
+    required List<List<int>> layout,
   }) {
-    final ordered = [...slots]..sort((a, b) => a.orderNumber.compareTo(b.orderNumber));
-    return [
-      for (final slot in ordered)
-        MobileDrawerSlotDTO(
-          id: slot.id,
-          orderNumber: slot.orderNumber,
-          address: slot.address,
+    final existing = sortedSlots(slots);
+    var nextOrder = existing.isEmpty ? 0 : existing.last.orderNumber;
+    final result = <MobileDrawerRequestDTO>[];
+    for (final (i, rows) in layout.indexed) {
+      final slot = i < existing.length ? existing[i] : null;
+      final orderNumber = slot?.orderNumber ?? ++nextOrder;
+      result.add(
+        MobileDrawerRequestDTO(
           cabinId: cabinId,
-          cabinDrawrs: _rows(slot, rowColumnsBySlotId[slot.id] ?? [for (final u in _sortedUnits(slot)) u.columnCount]),
+          orderNumber: orderNumber,
+          address: slot?.address ?? '$orderNumber',
+          details: [
+            for (final (r, columns) in rows.indexed) MobileDrawerRowDTO(orderNumber: r + 1, columnsCount: columns),
+          ],
         ),
-    ];
+      );
+    }
+    return result;
   }
 
-  static List<MobileDrawerUnitDTO> _rows(MobileDrawerSlot slot, List<int> rowColumns) {
-    final units = _sortedUnits(slot);
-    return [
-      for (var r = 0; r < rowColumns.length; r++)
-        _row(slot: slot, existing: r < units.length ? units[r] : null, orderNo: r + 1, columns: rowColumns[r]),
-    ];
-  }
-
-  static MobileDrawerUnitDTO _row({
-    required MobileDrawerSlot slot,
-    required MobileDrawerUnit? existing,
-    required int orderNo,
-    required int columns,
-  }) {
-    final rowId = existing?.id ?? newRecordId;
-    final cells = existing == null ? const <MobileDrawerCell>[] : _sortedCells(existing);
-    return MobileDrawerUnitDTO(
-      id: rowId,
-      cabinDesignId: slot.id,
-      orderNo: orderNo,
-      compartmentNo: columns,
-      isDeleted: false,
-      details: [
-        for (var c = 0; c < columns; c++)
-          MobileDrawerCellDto(
-            id: c < cells.length ? cells[c].id : newRecordId,
-            cabinDrawrId: rowId,
-            stepNo: c + 1,
-            isDeleted: false,
-          ),
-      ],
-    );
-  }
-
-  static List<MobileDrawerUnit> _sortedUnits(MobileDrawerSlot slot) =>
-      [...slot.units]..sort((a, b) => a.orderNo.compareTo(b.orderNo));
-
-  static List<MobileDrawerCell> _sortedCells(MobileDrawerUnit unit) =>
-      [...unit.cells]..sort((a, b) => a.stepNo.compareTo(b.stepNo));
-
-  /// Yeni düzende kaldırılacak gözlerin id'leri (silinen satırlar + satır
-  /// sonundan eksilen gözler).
-  static Set<int> removedCellIds(MobileDrawerSlot slot, List<int> rowColumns) {
-    final units = _sortedUnits(slot);
+  /// Düzeni değişen ya da kaldırılan kayıtlı çekmeceler.
+  static Set<int> affectedSlotIds(List<MobileDrawerSlot> slots, List<List<int>> layout) {
+    final existing = sortedSlots(slots);
+    final baseline = baselineOf(slots);
     return {
-      for (var r = 0; r < units.length; r++)
-        for (final (i, cell) in _sortedCells(units[r]).indexed)
-          if (r >= rowColumns.length || i >= rowColumns[r]) cell.id,
+      for (var i = 0; i < existing.length; i++)
+        if (i >= layout.length || !sameRows(layout[i], baseline[i])) existing[i].id,
     };
   }
 
-  /// Kaldırılacak gözlerinde yatak ataması olan çekmeceler (slotId → atanmış
-  /// yatak adları). Kalan gözler id'lerini koruduğu için onların atamaları
-  /// engel değildir. Boşsa kayıt yapılabilir.
+  /// Düzeni değişen ya da kaldırılan çekmecelerden gözlerinde yatak ataması
+  /// olanlar (slotId → atanmış yatak adları). Boşsa kayıt yapılabilir.
   static Map<int, List<String>> blockedSlots({
     required int cabinId,
     required List<MobileDrawerSlot> slots,
-    required Map<int, List<int>> rowColumnsBySlotId,
+    required List<List<int>> layout,
     required List<BedAssignment> assignments,
   }) {
-    final slotIdByRemovedCell = <int, int>{
+    final affected = affectedSlotIds(slots, layout);
+    final slotIdByCellId = {
       for (final s in slots)
-        if (rowColumnsBySlotId.containsKey(s.id))
-          for (final cellId in removedCellIds(s, rowColumnsBySlotId[s.id]!)) cellId: s.id,
+        if (affected.contains(s.id))
+          for (final u in s.units)
+            for (final c in u.cells) c.id: s.id,
     };
     final result = <int, List<String>>{};
     for (final a in assignments) {
       if (a.cabinId != null && a.cabinId != cabinId) continue;
       final cellId = a.cellId ?? a.cell?.id;
-      final slotId = cellId == null ? null : slotIdByRemovedCell[cellId];
+      final slotId = cellId == null ? null : slotIdByCellId[cellId];
       if (slotId == null) continue;
       (result[slotId] ??= []).add(a.bed?.name ?? '—');
     }
     return result;
+  }
+
+  static bool sameRows(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  static bool sameLayout(List<List<int>> a, List<List<int>> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!sameRows(a[i], b[i])) return false;
+    }
+    return true;
   }
 }

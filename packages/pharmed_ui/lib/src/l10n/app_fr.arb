@@ -4357,13 +4357,24 @@
   "cabinDesign_mobile_statusLabel": "État",
   "cabinDesign_mobile_changedBadge": "MODIFIÉ",
   "cabinDesign_mobile_resetButton": "Annuler",
-  "cabinDesign_mobile_layoutInfo": "Les cases conservées gardent leurs affectations de lit. Si une case à supprimer a une affectation de lit, la disposition ne peut pas être enregistrée ; supprimez d'abord cette affectation.",
-  "cabinDesign_mobile_invalidLayoutError": "Disposition de tiroir invalide : chaque tiroir doit avoir 1 à 8 rangées et chaque rangée 1 à 8 cases.",
-  "cabinDesign_mobile_blockedSaveError": "Des cases à supprimer ont des affectations de lit ({details}). Supprimez d'abord ces affectations, puis enregistrez à nouveau.",
+  "cabinDesign_mobile_layoutInfo": "Si un tiroir modifié ou supprimé a des affectations de lit, la disposition ne peut pas être enregistrée ; supprimez d'abord ces affectations.",
+  "cabinDesign_mobile_invalidLayoutError": "Disposition invalide : 1 à 5 tiroirs, chaque tiroir avec 1 à 8 rangées et chaque rangée avec 1 à 8 cases.",
+  "cabinDesign_mobile_blockedSaveError": "Des tiroirs modifiés ou supprimés ont des affectations de lit ({details}). Supprimez d'abord ces affectations, puis enregistrez à nouveau.",
   "@cabinDesign_mobile_blockedSaveError": {
     "placeholders": {
       "details": {
         "type": "String"
+      }
+    }
+  },
+  "cabinDesign_mobile_drawerCountLabel": "Nombre de tiroirs",
+  "cabinDesign_mobile_drawerCountHint": "5 tiroirs au maximum. Les tiroirs sont ajoutés et supprimés en bas.",
+  "cabinDesign_mobile_newBadge": "NOUVEAU",
+  "cabinDesign_mobile_removedInfo": "Le(s) {count} dernier(s) tiroir(s) sera(ont) supprimé(s) à l'enregistrement.",
+  "@cabinDesign_mobile_removedInfo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
