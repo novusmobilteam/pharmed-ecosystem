@@ -13,6 +13,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 import '../../../../core/hardware/hardware.dart';
+import '../../../../core/hardware/hardware_mode.dart';
 import '../../../../widgets/cabin_operation_dialog/cabin_operation_dialog.dart';
 import '../../intake.dart';
 
@@ -51,7 +52,7 @@ class MobileIntakeDialog extends ConsumerWidget {
         phase: _intakePhase(state),
         drawerStage: drawerStage,
         baselineCompleted: ready.baselineCompleted,
-        canComplete: ready.canComplete && state is! MobileIntakeUnverified,
+        canComplete: state is! MobileIntakeAnomaly,
       ),
       stats: [
         StatCellData(
@@ -71,9 +72,12 @@ class MobileIntakeDialog extends ConsumerWidget {
       ],
       banners: [
         if (errorMessage != null) OperationErrorBanner(message: context.l10n.intake_error_retryOrFinish),
-        if (ready.hasExtraPlacement) UnexpectedTagBanner(epcs: ready.placedEpcs),
-        if (ready.hasUnplannedMovement) UnplannedMovementBanner(epcs: ready.unplannedMovements),
-        if (state case MobileIntakeUnverified(:final unverifiedEpcs)) UnverifiedItemsBanner(epcs: unverifiedEpcs),
+        // Kapanış taramasında olağan dışı hareket (#420)
+        if (state case MobileIntakeAnomaly(:final anomalies))
+          RfidAnomalyBanners(
+            anomalies: anomalies,
+            unresolvedForeignCount: _unresolvedForeign(anomalies, ready.prescriptionItems),
+          ),
       ],
       footerContent: _intakeFooter(context, state, drawerStage, ready, notifier),
       child: _ItemsList(),
@@ -87,4 +91,10 @@ OperationPhase _intakePhase(MobileIntakeState s) {
   if (s is MobileIntakeVerifying) return OperationPhase.verifying;
   if (s is MobileIntakeError) return OperationPhase.error;
   return OperationPhase.normal;
+}
+
+/// Kabine konan yabancı etiketlerden ilaca çözülemeyenlerin sayısı (#420).
+int _unresolvedForeign(List<RfidAnomaly> anomalies, List<PrescriptionItem> items) {
+  final foreign = anomalies.where((a) => a.kind == RfidAnomalyKind.foreignTag).expand((a) => a.epcs).toSet();
+  return resolveForeignTags(foreign, items).unresolved.length;
 }

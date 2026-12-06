@@ -3984,33 +3984,68 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recorded. Close the drawer to finish the operation';
 
   @override
-  String get operationStatus_verifyingLabel => 'Verifying';
+  String get operationStatus_verifyingLabel => 'Scanning cabin';
 
   @override
-  String get rfidStatus_unverified => 'Not verified';
+  String get cabinOperation_hint_verifying => 'Drawer closed, scanning the cabin';
 
   @override
-  String get cabinOperation_hint_closeToVerify => 'Close the drawer to verify. The record is saved after it closes';
+  String get cabinOperation_hint_scanningBeforeOpen => 'Scanning the cabin, the drawer will open shortly';
 
   @override
-  String get cabinOperation_hint_verifying => 'Drawer closed. Verifying medicines, please wait';
+  String get cabinOperation_hint_doThenClose => 'Do the operation and close the drawer. The cabin is scanned when it closes';
 
   @override
-  String get cabinOperation_hint_unverified => 'Some medicines could not be verified. Open the drawer to check, or finish with the verified ones';
+  String get cabinOperation_hint_anomaly => 'Unexpected movement detected. Complete as is, or open the drawer to fix it';
 
   @override
-  String get operationBanner_unverifiedTitle => 'Unverified medicine';
+  String get cabinOperation_action_completeAsIs => 'Complete As Is';
 
   @override
-  String operationBanner_unverifiedMessage(int count) {
-    return '$count medicine(s) could not be verified and will not be recorded.';
+  String get cabinOperation_action_openAndFix => 'Open Drawer and Fix';
+
+  @override
+  String get cabinOperation_action_closeDrawerMock => 'Close Drawer (Test)';
+
+  @override
+  String get cabinOperation_error_rfidScanFailed => 'The cabin could not be scanned with RFID. Check the reader connection and try again';
+
+  @override
+  String get operationBanner_notPlacedTitle => 'Medicine not placed';
+
+  @override
+  String operationBanner_notPlacedMessage(int count) {
+    return '$count medicine(s) to refill were not placed in the cabin. If you complete as is, they will not be recorded.';
   }
 
   @override
-  String get cabinOperation_action_openDrawerToCheck => 'Open Drawer';
+  String get operationBanner_notRemovedTitle => 'Medicine not taken';
 
   @override
-  String get cabinOperation_action_finishWithVerified => 'Finish with Verified';
+  String operationBanner_notRemovedMessage(int count) {
+    return '$count medicine(s) to take were not taken from the cabin. If you complete as is, they will not be recorded and no missing-stock report is sent.';
+  }
+
+  @override
+  String get operationBanner_unplannedRemovalTitle => 'Medicine removed outside the operation';
+
+  @override
+  String operationBanner_unplannedRemovalMessage(int count) {
+    return '$count medicine(s) outside the operation were removed from the cabin. If you complete as is, a missing-stock report is sent.';
+  }
+
+  @override
+  String get operationBanner_foreignTagTitle => 'Different medicine placed';
+
+  @override
+  String operationBanner_foreignTagMessage(int count) {
+    return '$count medicine(s) outside the operation were placed in the cabin. If you complete as is, an excess-stock report is sent.';
+  }
+
+  @override
+  String operationBanner_foreignTagUnresolved(int count) {
+    return '$count tag(s) matched no medicine; no report can be sent for them.';
+  }
 
   @override
   String get cabinOperation_hint_closedEarlyGeneric =>

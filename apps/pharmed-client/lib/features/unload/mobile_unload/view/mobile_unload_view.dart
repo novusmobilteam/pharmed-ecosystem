@@ -102,7 +102,6 @@ class _MobileUnloadViewState extends ConsumerState<MobileUnloadView> {
         state: state,
         drawerStage: drawerStage,
         onStartUnload: notifier.startUnload,
-        onCompleteUnload: notifier.completeUnload,
 
         onSelectAssignment: notifier.selectAssignment,
         onChangePatient: notifier.clearPatientSelection,

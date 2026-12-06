@@ -3946,33 +3946,68 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kayıt alındı. İşlemi bitirmek için çekmeceyi kapatın';
 
   @override
-  String get operationStatus_verifyingLabel => 'Doğrulanıyor';
+  String get operationStatus_verifyingLabel => 'Kabin taranıyor';
 
   @override
-  String get rfidStatus_unverified => 'Doğrulanamadı';
+  String get cabinOperation_hint_verifying => 'Çekmece kapandı, kabin taranıyor';
 
   @override
-  String get cabinOperation_hint_closeToVerify => 'Doğrulama için çekmeceyi kapatın. Kayıt kapanıştan sonra yapılacak';
+  String get cabinOperation_hint_scanningBeforeOpen => 'Kabin taranıyor, çekmece birazdan açılacak';
 
   @override
-  String get cabinOperation_hint_verifying => 'Çekmece kapandı. İlaçlar doğrulanıyor, lütfen bekleyin';
+  String get cabinOperation_hint_doThenClose => 'İşlemi yapıp çekmeceyi kapatın. Kapanınca kabin taranacak';
 
   @override
-  String get cabinOperation_hint_unverified => 'Bazı ilaçlar doğrulanamadı. Çekmeceyi açıp kontrol edin ya da doğrulananlarla bitirin';
+  String get cabinOperation_hint_anomaly => 'Olağan dışı hareket var. Bu haliyle tamamlayabilir ya da çekmeceyi açıp düzeltebilirsiniz';
 
   @override
-  String get operationBanner_unverifiedTitle => 'Doğrulanamayan ilaç';
+  String get cabinOperation_action_completeAsIs => 'Bu Haliyle Tamamla';
 
   @override
-  String operationBanner_unverifiedMessage(int count) {
-    return '$count ilaç doğrulanamadı ve kayda alınmayacak.';
+  String get cabinOperation_action_openAndFix => 'Çekmeceyi Açıp Düzelt';
+
+  @override
+  String get cabinOperation_action_closeDrawerMock => 'Çekmeceyi Kapat (Test)';
+
+  @override
+  String get cabinOperation_error_rfidScanFailed => 'Kabin RFID ile taranamadı. Okuyucu bağlantısını kontrol edip tekrar deneyin';
+
+  @override
+  String get operationBanner_notPlacedTitle => 'Konmayan ilaç';
+
+  @override
+  String operationBanner_notPlacedMessage(int count) {
+    return 'Dolum yapılacak $count ilaç kabine konmadı. Bu haliyle tamamlarsanız kayda alınmaz.';
   }
 
   @override
-  String get cabinOperation_action_openDrawerToCheck => 'Çekmeceyi Aç';
+  String get operationBanner_notRemovedTitle => 'Alınmayan ilaç';
 
   @override
-  String get cabinOperation_action_finishWithVerified => 'Doğrulananlarla Bitir';
+  String operationBanner_notRemovedMessage(int count) {
+    return 'Alınacak $count ilaç kabinden alınmadı. Bu haliyle tamamlarsanız kayda alınmaz; eksik stok bildirimi gönderilmez.';
+  }
+
+  @override
+  String get operationBanner_unplannedRemovalTitle => 'İşlem dışı çıkarılan ilaç';
+
+  @override
+  String operationBanner_unplannedRemovalMessage(int count) {
+    return 'İşlem dışı $count ilaç kabinden çıkarıldı. Bu haliyle tamamlarsanız eksik stok bildirimi gönderilir.';
+  }
+
+  @override
+  String get operationBanner_foreignTagTitle => 'Kabine konan farklı ilaç';
+
+  @override
+  String operationBanner_foreignTagMessage(int count) {
+    return 'Kabine işlem dışı $count ilaç konuldu. Bu haliyle tamamlarsanız fazla stok bildirimi gönderilir.';
+  }
+
+  @override
+  String operationBanner_foreignTagUnresolved(int count) {
+    return '$count etiket hiçbir ilaçla eşleşmedi; bunlar için bildirim gönderilemez.';
+  }
 
   @override
   String get cabinOperation_hint_closedEarlyGeneric =>

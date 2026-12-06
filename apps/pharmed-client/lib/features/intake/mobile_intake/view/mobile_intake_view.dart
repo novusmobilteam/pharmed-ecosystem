@@ -125,7 +125,6 @@ class _MobileIntakeViewState extends ConsumerState<MobileIntakeView> {
         state: state,
         drawerStage: drawerStage,
         onStartIntake: notifier.startIntake,
-        onCompleteIntake: notifier.completeIntake,
         onSelectAssignment: notifier.selectAssignment,
         onChangePatient: notifier.clearPatientSelection,
         onToggleItem: notifier.toggleItemSelection,

@@ -13,7 +13,6 @@ class MobileUnloadPanel extends StatelessWidget {
     required this.state,
     required this.drawerStage,
     required this.onStartUnload,
-    required this.onCompleteUnload,
     required this.onSelectAssignment,
     required this.onChangePatient,
   });
@@ -22,7 +21,6 @@ class MobileUnloadPanel extends StatelessWidget {
   final MobileUnloadState state;
   final MobileDrawerStage drawerStage;
   final VoidCallback onStartUnload;
-  final VoidCallback onCompleteUnload;
   final ValueChanged<BedAssignment> onSelectAssignment;
   final VoidCallback onChangePatient;
 

@@ -290,29 +290,32 @@ final class MobileCensusReady extends MobileCensusState {
   }
 }
 
-/// Kayıt başarıyla gitti; çekmece hâlâ açık, kullanıcının kapatması bekleniyor.
-/// Butonlar kalkar. RFID canlı dinlenir — kullanıcı bu sırada tag alır/geri
-/// koyarsa ready.baselineLostEpcs güncellenir, banner anlık gösterilir.
-/// Çekmece kapandığı an _reportUnplannedMovements bu kümeleri okuyup bildirir.
-final class MobileCensusWaitingClose extends MobileCensusState {
-  const MobileCensusWaitingClose({required this.ready});
-
-  final MobileCensusReady ready;
-}
-
-/// Kullanıcı "Tamamla" demeden çekmeceyi kapattı. Kayıt YOK.
-/// İptal (çık) veya Tekrar Dene (çekmece yeniden açılır) seçenekleri sunulur.
-final class MobileCensusClosedEarly extends MobileCensusState {
-  const MobileCensusClosedEarly({required this.ready});
-
-  final MobileCensusReady ready;
-}
-
 /// Sayım tamamlama işlemi devam ediyor.
 final class MobileCensusSaving extends MobileCensusState {
   const MobileCensusSaving({required this.ready});
 
   final MobileCensusReady ready;
+}
+
+/// Çekmece kapandı; kabin RFID ile yeniden taranıyor (#420).
+/// Açılış öncesi taramayla karşılaştırılıp olağan dışı hareket aranır.
+final class MobileCensusVerifying extends MobileCensusState {
+  const MobileCensusVerifying({required this.ready});
+
+  final MobileCensusReady ready;
+}
+
+/// Kapanış taramasında olağan dışı hareket bulundu; kayıt YOK (#420).
+/// Kullanıcı "Bu haliyle tamamla" (fiziksel duruma göre kayıt + eksik/fazla
+/// stok bildirimleri) ya da "Çekmeceyi açıp düzelt" seçer.
+final class MobileCensusAnomaly extends MobileCensusState {
+  const MobileCensusAnomaly({required this.ready, required this.anomalies});
+
+  /// Kapanış taramasına göre güncellenmiş Ready (baseline/lost/placed).
+  final MobileCensusReady ready;
+
+  /// Bulunan olağan dışı hareketler (boş değil).
+  final List<RfidAnomaly> anomalies;
 }
 
 /// Sayım başarıyla tamamlandı.
@@ -356,8 +359,8 @@ extension MobileCensusStateX on MobileCensusState {
     MobileCensusNoPatient(:final slots) => slots,
     MobileCensusReady(:final slots) => slots,
     MobileCensusSaving(:final ready) => ready.slots,
-    MobileCensusWaitingClose(:final ready) => ready.slots,
-    MobileCensusClosedEarly(:final ready) => ready.slots,
+    MobileCensusVerifying(:final ready) => ready.slots,
+    MobileCensusAnomaly(:final ready) => ready.slots,
     MobileCensusSuccess(:final ready) => ready.slots,
     MobileCensusError(:final previousState) => previousState.slots,
     MobileCensusFatalError(:final previousState) => previousState.slots,
@@ -372,8 +375,8 @@ extension MobileCensusStateX on MobileCensusState {
     MobileCensusNoPatient(:final mobileSlots) => mobileSlots,
     MobileCensusReady(:final mobileSlots) => mobileSlots,
     MobileCensusSaving(:final ready) => ready.mobileSlots,
-    MobileCensusWaitingClose(:final ready) => ready.mobileSlots,
-    MobileCensusClosedEarly(:final ready) => ready.mobileSlots,
+    MobileCensusVerifying(:final ready) => ready.mobileSlots,
+    MobileCensusAnomaly(:final ready) => ready.mobileSlots,
     MobileCensusSuccess(:final ready) => ready.mobileSlots,
     MobileCensusError(:final previousState) => previousState.mobileSlots,
     MobileCensusFatalError(:final previousState) => previousState.mobileSlots,
@@ -388,8 +391,8 @@ extension MobileCensusStateX on MobileCensusState {
     MobileCensusNoPatient(:final assignments) => assignments,
     MobileCensusReady(:final assignments) => assignments,
     MobileCensusSaving(:final ready) => ready.assignments,
-    MobileCensusWaitingClose(:final ready) => ready.assignments,
-    MobileCensusClosedEarly(:final ready) => ready.assignments,
+    MobileCensusVerifying(:final ready) => ready.assignments,
+    MobileCensusAnomaly(:final ready) => ready.assignments,
     MobileCensusSuccess(:final ready) => ready.assignments,
     MobileCensusError(:final previousState) => previousState.assignments,
     MobileCensusFatalError(:final previousState) => previousState.assignments,
@@ -402,8 +405,8 @@ extension MobileCensusStateX on MobileCensusState {
     MobileCensusNoPatient(:final selectedSlotId) => selectedSlotId,
     MobileCensusReady(:final selectedSlotId) => selectedSlotId,
     MobileCensusSaving(:final ready) => ready.selectedSlotId,
-    MobileCensusWaitingClose(:final ready) => ready.selectedSlotId,
-    MobileCensusClosedEarly(:final ready) => ready.selectedSlotId,
+    MobileCensusVerifying(:final ready) => ready.selectedSlotId,
+    MobileCensusAnomaly(:final ready) => ready.selectedSlotId,
     MobileCensusSuccess(:final ready) => ready.selectedSlotId,
     MobileCensusError(:final previousState) => previousState.selectedSlotId,
     MobileCensusFatalError(:final previousState) => previousState.selectedSlotId,
@@ -417,8 +420,8 @@ extension MobileCensusStateX on MobileCensusState {
     MobileCensusNoPatient(:final selectedSlot) => selectedSlot,
     MobileCensusReady(:final selectedSlot) => selectedSlot,
     MobileCensusSaving(:final ready) => ready.selectedSlot,
-    MobileCensusWaitingClose(:final ready) => ready.selectedSlot,
-    MobileCensusClosedEarly(:final ready) => ready.selectedSlot,
+    MobileCensusVerifying(:final ready) => ready.selectedSlot,
+    MobileCensusAnomaly(:final ready) => ready.selectedSlot,
     MobileCensusSuccess(:final ready) => ready.selectedSlot,
     MobileCensusError(:final previousState) => previousState.selectedSlot,
     MobileCensusFatalError(:final previousState) => previousState.selectedSlot,
@@ -429,8 +432,6 @@ extension MobileCensusStateX on MobileCensusState {
   MobileCellCoord? get selectedCell => switch (this) {
     MobileCensusNoPatient(:final selectedCell) => selectedCell,
     MobileCensusReady(:final selectedCell) => selectedCell,
-    MobileCensusWaitingClose(:final ready) => ready.selectedCell,
-    MobileCensusClosedEarly(:final ready) => ready.selectedCell,
     MobileCensusError(:final previousState) => previousState.selectedCell,
     MobileCensusFatalError(:final previousState) => previousState.selectedCell,
     MobileCensusDrawerOpening(:final ready) => ready.selectedCell,
@@ -445,8 +446,8 @@ extension MobileCensusStateX on MobileCensusState {
     MobileCensusNoPatient(:final cabinId) => cabinId,
     MobileCensusReady(:final cabinId) => cabinId,
     MobileCensusSaving(:final ready) => ready.cabinId,
-    MobileCensusWaitingClose(:final ready) => ready.cabinId,
-    MobileCensusClosedEarly(:final ready) => ready.cabinId,
+    MobileCensusVerifying(:final ready) => ready.cabinId,
+    MobileCensusAnomaly(:final ready) => ready.cabinId,
     MobileCensusSuccess(:final ready) => ready.cabinId,
     MobileCensusError(:final previousState) => previousState.cabinId,
     MobileCensusFatalError(:final previousState) => previousState.cabinId,
@@ -485,8 +486,8 @@ extension MobileCensusStateX on MobileCensusState {
   MobileCensusReady? get readyContext => switch (this) {
     MobileCensusReady r => r,
     MobileCensusSaving(:final ready) => ready,
-    MobileCensusWaitingClose(:final ready) => ready,
-    MobileCensusClosedEarly(:final ready) => ready,
+    MobileCensusVerifying(:final ready) => ready,
+    MobileCensusAnomaly(:final ready) => ready,
     MobileCensusSuccess(:final ready) => ready,
     MobileCensusError(:final previousState) => previousState.readyContext,
     MobileCensusFatalError(:final previousState) => previousState.readyContext,
@@ -497,15 +498,15 @@ extension MobileCensusStateX on MobileCensusState {
   bool shouldKeepDialog(MobileDrawerStage stage) {
     return switch (this) {
       MobileCensusSuccess() || MobileCensusFatalError() => false,
-      MobileCensusClosedEarly() => true,
-      MobileCensusWaitingClose() => true,
-      MobileCensusSaving() => true,
-      MobileCensusError() => true,
-      _ =>
-        readyContext != null &&
-            (stage is MobileDrawerOpening ||
-                stage is MobileDrawerOpened ||
-                (stage is MobileDrawerClosed && readyContext!.baselineCompleted)),
+      // Açılış öncesi tarama + açılma, kapanış taraması, olağan dışı hareket
+      // ve kayıt çekmece durumundan bağımsız dialogda gösterilir (#420).
+      MobileCensusDrawerOpening() || MobileCensusVerifying() || MobileCensusAnomaly() || MobileCensusSaving() => true,
+      // Kayıt ya da kapanış taraması hatası → dialogda "Tekrar Dene".
+      MobileCensusError(previousState: MobileCensusSaving() || MobileCensusVerifying()) => true,
+      // Diğer hatalar yalnız çekmece açıkken dialogda gösterilir; çekmece
+      // açılmadan gelen hata (ör. backend kontrolü) snackbar ile gösterilir.
+      _ => readyContext != null && (stage is MobileDrawerOpening || stage is MobileDrawerOpened),
     };
   }
+
 }

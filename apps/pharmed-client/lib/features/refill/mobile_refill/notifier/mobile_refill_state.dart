@@ -335,6 +335,27 @@ final class MobileRefillSaving extends MobileRefillState {
   final MobileRefillReady ready;
 }
 
+/// Çekmece kapandı; kabin RFID ile yeniden taranıyor (#420).
+/// Açılış öncesi taramayla karşılaştırılıp olağan dışı hareket aranır.
+final class MobileRefillVerifying extends MobileRefillState {
+  const MobileRefillVerifying({required this.ready});
+
+  final MobileRefillReady ready;
+}
+
+/// Kapanış taramasında olağan dışı hareket bulundu; kayıt YOK (#420).
+/// Kullanıcı "Bu haliyle tamamla" (fiziksel duruma göre kayıt + eksik/fazla
+/// stok bildirimleri) ya da "Çekmeceyi açıp düzelt" seçer.
+final class MobileRefillAnomaly extends MobileRefillState {
+  const MobileRefillAnomaly({required this.ready, required this.anomalies});
+
+  /// Kapanış taramasına göre güncellenmiş Ready (baseline/lost/placed).
+  final MobileRefillReady ready;
+
+  /// Bulunan olağan dışı hareketler (boş değil).
+  final List<RfidAnomaly> anomalies;
+}
+
 /// Dolum başarıyla tamamlandı.
 ///
 /// dismissSuccess() bu state'i Idle'a çevirir veya seçili göz için reçeteleri
@@ -342,47 +363,6 @@ final class MobileRefillSaving extends MobileRefillState {
 final class MobileRefillSuccess extends MobileRefillState {
   const MobileRefillSuccess({required this.ready});
 
-  final MobileRefillReady ready;
-}
-
-/// Tamamla basıldı; çekmece hâlâ açık, kullanıcının kapatması bekleniyor.
-/// Kayıt HENÜZ YAPILMADI (#414): kapanıştan sonra doğrulama
-/// ([MobileRefillVerifying]) ve ardından kayıt yapılır. Butonlar kalkar.
-/// RFID canlı dinlenmeye devam eder — kullanıcı bu sırada tag alır/bırakırsa
-/// `ready.placedEpcs` / `ready.baselineLostEpcs` güncellenir ve banner'da
-/// anlık gösterilir.
-final class MobileRefillWaitingClose extends MobileRefillState {
-  const MobileRefillWaitingClose({required this.ready});
-
-  final MobileRefillReady ready;
-}
-
-/// Çekmece kapandı; RFID kapanış doğrulaması sürüyor (#414).
-/// Yerleştirilen ilaçların etiketlerinin kabinde okunmaya devam etmesi beklenir
-/// (elde tutulup götürülen ilaç bu sürede kaybolur).
-final class MobileRefillVerifying extends MobileRefillState {
-  const MobileRefillVerifying({required this.ready});
-
-  final MobileRefillReady ready;
-}
-
-/// Doğrulama bitti ama bazı dolum hedeflerinin kabinde kaldığı kesinleşmedi
-/// (#414). Kayıt YOK. Kullanıcı çekmeceyi açıp kontrol eder (aynı işleme
-/// devam) ya da yalnızca doğrulananlarla bitirir.
-final class MobileRefillUnverified extends MobileRefillState {
-  const MobileRefillUnverified({required this.ready, required this.unverifiedEpcs});
-
-  final MobileRefillReady ready;
-
-  /// Yerleştirildiği kesinleşmeyen dolum hedeflerinin etiketleri. Kayda girmez.
-  final Set<String> unverifiedEpcs;
-}
-
-/// Kullanıcı "Tamamla" demeden çekmeceyi kapattı. Kayıt YOK.
-/// Kullanıcıya seçenek sunulur: İptal (çık) veya Tekrar Dene (çekmece yeniden açılır).
-/// `ready` korunur ki tekrar açılışta sahne + seçim kaybolmasın.
-final class MobileRefillClosedEarly extends MobileRefillState {
-  const MobileRefillClosedEarly({required this.ready});
   final MobileRefillReady ready;
 }
 
@@ -428,14 +408,12 @@ extension MobileRefillStateX on MobileRefillState {
     MobileRefillReady(:final slots) => slots,
     MobileRefillDrawerOpening(:final ready) => ready.slots,
     MobileRefillSaving(:final ready) => ready.slots,
+    MobileRefillVerifying(:final ready) => ready.slots,
+    MobileRefillAnomaly(:final ready) => ready.slots,
     MobileRefillSuccess(:final ready) => ready.slots,
     MobileRefillError(:final previousState) => previousState.slots,
     MobileRefillUninitialized() => const [],
     MobileRefillFatalError(:final previousState) => previousState.slots,
-    MobileRefillWaitingClose(:final ready) => ready.slots,
-    MobileRefillVerifying(:final ready) => ready.slots,
-    MobileRefillUnverified(:final ready) => ready.slots,
-    MobileRefillClosedEarly(:final ready) => ready.slots,
   };
 
   List<MobileDrawerSlot> get mobileSlots => switch (this) {
@@ -446,12 +424,10 @@ extension MobileRefillStateX on MobileRefillState {
     MobileRefillReady(:final mobileSlots) => mobileSlots,
     MobileRefillDrawerOpening(:final ready) => ready.mobileSlots, // ← düzeltildi
     MobileRefillSaving(:final ready) => ready.mobileSlots, // ← düzeltildi
+    MobileRefillVerifying(:final ready) => ready.mobileSlots, // ← düzeltildi
+    MobileRefillAnomaly(:final ready) => ready.mobileSlots, // ← düzeltildi
     MobileRefillSuccess(:final ready) => ready.mobileSlots, // ← düzeltildi
     MobileRefillError(:final previousState) => previousState.mobileSlots,
-    MobileRefillWaitingClose(:final ready) => ready.mobileSlots,
-    MobileRefillVerifying(:final ready) => ready.mobileSlots,
-    MobileRefillUnverified(:final ready) => ready.mobileSlots,
-    MobileRefillClosedEarly(:final ready) => ready.mobileSlots,
     _ => const [],
   };
 
@@ -463,12 +439,10 @@ extension MobileRefillStateX on MobileRefillState {
     MobileRefillReady(:final assignments) => assignments,
     MobileRefillDrawerOpening(:final ready) => ready.assignments, // ← düzeltildi
     MobileRefillSaving(:final ready) => ready.assignments, // ← düzeltildi
+    MobileRefillVerifying(:final ready) => ready.assignments, // ← düzeltildi
+    MobileRefillAnomaly(:final ready) => ready.assignments, // ← düzeltildi
     MobileRefillSuccess(:final ready) => ready.assignments, // ← düzeltildi
     MobileRefillError(:final previousState) => previousState.assignments,
-    MobileRefillWaitingClose(:final ready) => ready.assignments,
-    MobileRefillVerifying(:final ready) => ready.assignments,
-    MobileRefillUnverified(:final ready) => ready.assignments,
-    MobileRefillClosedEarly(:final ready) => ready.assignments,
     _ => const [],
   };
 
@@ -478,12 +452,10 @@ extension MobileRefillStateX on MobileRefillState {
     MobileRefillReady(:final selectedSlotId) => selectedSlotId,
     MobileRefillDrawerOpening(:final ready) => ready.selectedSlotId, // ← düzeltildi
     MobileRefillSaving(:final ready) => ready.selectedSlotId, // ← düzeltildi
+    MobileRefillVerifying(:final ready) => ready.selectedSlotId, // ← düzeltildi
+    MobileRefillAnomaly(:final ready) => ready.selectedSlotId, // ← düzeltildi
     MobileRefillSuccess(:final ready) => ready.selectedSlotId, // ← düzeltildi
     MobileRefillError(:final previousState) => previousState.selectedSlotId,
-    MobileRefillWaitingClose(:final ready) => ready.selectedSlotId,
-    MobileRefillVerifying(:final ready) => ready.selectedSlotId,
-    MobileRefillUnverified(:final ready) => ready.selectedSlotId,
-    MobileRefillClosedEarly(:final ready) => ready.selectedSlotId,
     _ => null,
   };
 
@@ -494,12 +466,10 @@ extension MobileRefillStateX on MobileRefillState {
     MobileRefillReady(:final selectedSlot) => selectedSlot,
     MobileRefillDrawerOpening(:final ready) => ready.selectedSlot, // ← düzeltildi
     MobileRefillSaving(:final ready) => ready.selectedSlot, // ← düzeltildi
+    MobileRefillVerifying(:final ready) => ready.selectedSlot, // ← düzeltildi
+    MobileRefillAnomaly(:final ready) => ready.selectedSlot, // ← düzeltildi
     MobileRefillSuccess(:final ready) => ready.selectedSlot, // ← düzeltildi
     MobileRefillError(:final previousState) => previousState.selectedSlot,
-    MobileRefillWaitingClose(:final ready) => ready.selectedSlot,
-    MobileRefillVerifying(:final ready) => ready.selectedSlot,
-    MobileRefillUnverified(:final ready) => ready.selectedSlot,
-    MobileRefillClosedEarly(:final ready) => ready.selectedSlot,
     _ => null,
   };
 
@@ -507,12 +477,10 @@ extension MobileRefillStateX on MobileRefillState {
     MobileRefillNoPatient(:final selectedCell) => selectedCell,
     MobileRefillReady(:final selectedCell) => selectedCell,
     MobileRefillError(:final previousState) => previousState.selectedCell,
-    MobileRefillWaitingClose(:final ready) => ready.selectedCell,
-    MobileRefillVerifying(:final ready) => ready.selectedCell,
-    MobileRefillUnverified(:final ready) => ready.selectedCell,
-    MobileRefillClosedEarly(:final ready) => ready.selectedCell,
     MobileRefillDrawerOpening(:final ready) => ready.selectedCell, // ← düzeltildi
     MobileRefillSaving(:final ready) => ready.selectedCell, // ← düzeltildi
+    MobileRefillVerifying(:final ready) => ready.selectedCell, // ← düzeltildi
+    MobileRefillAnomaly(:final ready) => ready.selectedCell, // ← düzeltildi
     MobileRefillSuccess(:final ready) => ready.selectedCell, // ← düzeltildi
     _ => null,
   };
@@ -525,14 +493,12 @@ extension MobileRefillStateX on MobileRefillState {
     MobileRefillReady(:final cabinId) => cabinId,
     MobileRefillDrawerOpening(:final ready) => ready.cabinId, // ← düzeltildi
     MobileRefillSaving(:final ready) => ready.cabinId, // ← düzeltildi
+    MobileRefillVerifying(:final ready) => ready.cabinId, // ← düzeltildi
+    MobileRefillAnomaly(:final ready) => ready.cabinId, // ← düzeltildi
     MobileRefillSuccess(:final ready) => ready.cabinId, // ← düzeltildi
     MobileRefillError(:final previousState) => previousState.cabinId,
     MobileRefillUninitialized() => 0,
     MobileRefillFatalError(:final cabinId) => cabinId,
-    MobileRefillWaitingClose(:final ready) => ready.cabinId,
-    MobileRefillVerifying(:final ready) => ready.cabinId,
-    MobileRefillUnverified(:final ready) => ready.cabinId,
-    MobileRefillClosedEarly(:final ready) => ready.cabinId,
   };
 
   /// Atamaları gözle eşleştirir — panel listesi ve drawer panel hücreleri için.
@@ -578,10 +544,8 @@ extension MobileRefillStateX on MobileRefillState {
     MobileRefillReady r => r,
     MobileRefillDrawerOpening(:final ready) => ready,
     MobileRefillSaving(:final ready) => ready,
-    MobileRefillWaitingClose(:final ready) => ready,
     MobileRefillVerifying(:final ready) => ready,
-    MobileRefillUnverified(:final ready) => ready,
-    MobileRefillClosedEarly(:final ready) => ready,
+    MobileRefillAnomaly(:final ready) => ready,
     MobileRefillSuccess(:final ready) => ready,
     MobileRefillError(:final previousState) => previousState.readyContext,
     MobileRefillFatalError(:final previousState) => previousState.readyContext,
@@ -598,12 +562,15 @@ extension MobileRefillStateX on MobileRefillState {
   bool shouldKeepDialog(MobileDrawerStage stage) {
     return switch (this) {
       MobileRefillSuccess() || MobileRefillFatalError() => false,
-      MobileRefillClosedEarly() => true,
-      MobileRefillWaitingClose() => true,
-      // Kapanış doğrulaması ve sonrası çekmece kapalıyken de dialogda kalır (#414).
-      MobileRefillVerifying() || MobileRefillUnverified() => true,
-      MobileRefillError(previousState: MobileRefillSaving()) => true,
+      // Açılış öncesi tarama + açılma, kapanış taraması, olağan dışı hareket
+      // ve kayıt çekmece durumundan bağımsız dialogda gösterilir (#420).
+      MobileRefillDrawerOpening() || MobileRefillVerifying() || MobileRefillAnomaly() || MobileRefillSaving() => true,
+      // Kayıt ya da kapanış taraması hatası → dialogda "Tekrar Dene".
+      MobileRefillError(previousState: MobileRefillSaving() || MobileRefillVerifying()) => true,
+      // Diğer hatalar yalnız çekmece açıkken dialogda gösterilir; çekmece
+      // açılmadan gelen hata (ör. backend kontrolü) snackbar ile gösterilir.
       _ => readyContext != null && (stage is MobileDrawerOpening || stage is MobileDrawerOpened),
     };
   }
+
 }

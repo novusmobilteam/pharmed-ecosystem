@@ -13,7 +13,6 @@ class MobileIntakePanel extends StatelessWidget {
     required this.state,
     required this.drawerStage,
     required this.onStartIntake,
-    required this.onCompleteIntake,
     required this.onSelectAssignment,
     required this.onChangePatient,
     required this.onToggleItem,
@@ -22,7 +21,6 @@ class MobileIntakePanel extends StatelessWidget {
   final MobileIntakeState state;
   final MobileDrawerStage drawerStage;
   final VoidCallback onStartIntake;
-  final VoidCallback onCompleteIntake;
 
   final ValueChanged<BedAssignment> onSelectAssignment;
   final VoidCallback onChangePatient;

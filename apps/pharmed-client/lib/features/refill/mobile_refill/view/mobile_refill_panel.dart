@@ -29,7 +29,6 @@ class MobileRefillPanel extends StatelessWidget {
     required this.state,
     required this.drawerStage,
     required this.onStartRefill,
-    required this.onCompleteRefill,
     required this.onSelectAssignment,
     required this.onChangePatient,
     required this.onToggleItem,
@@ -39,7 +38,6 @@ class MobileRefillPanel extends StatelessWidget {
   final MobileRefillState state;
   final MobileDrawerStage drawerStage;
   final VoidCallback onStartRefill;
-  final VoidCallback onCompleteRefill;
   final ValueChanged<BedAssignment> onSelectAssignment;
   final VoidCallback onChangePatient;
   final ValueChanged<int> onToggleItem;

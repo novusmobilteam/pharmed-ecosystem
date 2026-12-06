@@ -1,5 +1,8 @@
 part of 'mobile_unload_dialog.dart';
 
+/// Dialog footer'ı. RFID yalnızca çekmece kapalıyken okunur (#420):
+/// açılış öncesi tarama → çekmece açık (işlem) → kapanış taraması →
+/// olağan dışı hareket varsa "Bu haliyle tamamla" / "Çekmeceyi açıp düzelt".
 FooterContent _unloadFooter(
   BuildContext context,
   MobileUnloadState state,
@@ -11,36 +14,35 @@ FooterContent _unloadFooter(
 
   // ── Hint ──
   final hint = switch (state) {
+    MobileUnloadFatalError(:final failure) => failure.message(context),
     MobileUnloadSaving() => l10n.common_action_saving,
-    MobileUnloadWaitingClose() => l10n.unload_hint_waitingClose,
-    MobileUnloadClosedEarly() => l10n.unload_hint_closedEarly,
+    MobileUnloadSuccess() => l10n.cabinOperation_hint_completed,
     MobileUnloadError() => l10n.cabinOperation_hint_error,
+    MobileUnloadVerifying() => l10n.cabinOperation_hint_verifying,
+    MobileUnloadAnomaly() => l10n.cabinOperation_hint_anomaly,
+    MobileUnloadDrawerOpening(:final ready) when !ready.baselineCompleted => l10n.cabinOperation_hint_scanningBeforeOpen,
     _ => switch (drawerStage) {
-      MobileDrawerOpening() => l10n.refill_status_drawerOpening,
-      MobileDrawerOpened() =>
-        !ready.baselineCompleted
-            ? l10n.cabinOperation_hint_scanning
-            : ready.placedEpcs.isNotEmpty
-            ? l10n.census_hint_unexpectedTag
-            : l10n.unload_hint_readyToComplete,
-      _ => '',
+      MobileDrawerOpened() => l10n.cabinOperation_hint_doThenClose,
+      _ => l10n.refill_status_drawerOpening,
     },
   };
 
   // ── Actions ──
-  final actions = switch (state) {
+  final List<Widget> actions = switch (state) {
+    MobileUnloadFatalError() => [FooterActions.dismiss(notifier.dismissError)],
+    MobileUnloadSuccess() => [FooterActions.dismiss(notifier.dismissSuccess)],
     MobileUnloadSaving() => [FooterActions.saving()],
-    MobileUnloadWaitingClose() => [FooterActions.primary(l10n.cabinOperation_action_closeDrawer, null)],
-    MobileUnloadClosedEarly() => [
-      FooterActions.secondary(l10n.common_cancelButton, notifier.cancelEarlyClose),
-      SizedBox(width: 10),
-      FooterActions.retry(notifier.retryEarlyClose),
-    ],
     MobileUnloadError() => [FooterActions.retry(notifier.retryComplete)],
-    _ when drawerStage is MobileDrawerOpened && ready.canComplete => [
-      FooterActions.primary(l10n.unload_action_complete, notifier.completeUnload),
+    MobileUnloadAnomaly() => [
+      FooterActions.secondary(l10n.cabinOperation_action_completeAsIs, notifier.completeAsIs),
+      const SizedBox(width: 10),
+      FooterActions.primary(l10n.cabinOperation_action_openAndFix, notifier.openToFix),
     ],
-    _ => [FooterActions.primary(l10n.unload_action_complete, null)],
+    // Sahte donanımda kapatılacak gerçek çekmece yok: kapanışı taklit et.
+    MobileUnloadReady() when HardwareConfig.isMock && drawerStage is MobileDrawerOpened => [
+      FooterActions.secondary(l10n.cabinOperation_action_closeDrawerMock, notifier.closeMockDrawer),
+    ],
+    _ => const [],
   };
 
   return FooterContent(hint: hint, actions: actions);

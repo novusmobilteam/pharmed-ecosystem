@@ -33,6 +33,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/hardware/hardware.dart';
+import '../../../../core/hardware/hardware_mode.dart';
 import '../../../../widgets/widgets.dart';
 import '../notifier/mobile_refill_notifier.dart';
 import '../notifier/mobile_refill_state.dart';
@@ -70,7 +71,7 @@ class MobileRefillDialog extends ConsumerWidget {
         phase: _refillPhase(state),
         drawerStage: drawerStage,
         baselineCompleted: ready.baselineCompleted,
-        canComplete: ready.canComplete && state is! MobileRefillUnverified,
+        canComplete: state is! MobileRefillAnomaly,
       ),
       stats: [
         StatCellData(
@@ -95,12 +96,12 @@ class MobileRefillDialog extends ConsumerWidget {
       ],
       banners: [
         if (errorMessage != null) OperationErrorBanner(message: context.l10n.refill_error_retry),
-        // Fazla/yanlış etiket — Dolum'a özel blokaj (kırmızı, blocking)
-        if (ready.hasExtraPlacement) UnexpectedTagBanner(epcs: ready.unexpectedEpcs, blocking: true),
-        // Plan dışı çıkış — kapanışta eksik stok bildirimi oluşacak
-        if (ready.hasUnplannedMovement) UnplannedMovementBanner(epcs: ready.baselineLostEpcs),
-        // Kapanış doğrulamasında kabinde kaldığı kesinleşmeyen hedefler (#414)
-        if (state case MobileRefillUnverified(:final unverifiedEpcs)) UnverifiedItemsBanner(epcs: unverifiedEpcs),
+        // Kapanış taramasında olağan dışı hareket (#420)
+        if (state case MobileRefillAnomaly(:final anomalies))
+          RfidAnomalyBanners(
+            anomalies: anomalies,
+            unresolvedForeignCount: _unresolvedForeign(anomalies, ready.prescriptionItems),
+          ),
       ],
       footerContent: _refillFooter(context, state, drawerStage, ready, notifier),
       child: _ItemsList(),
@@ -114,4 +115,10 @@ OperationPhase _refillPhase(MobileRefillState s) {
   if (s is MobileRefillVerifying) return OperationPhase.verifying;
   if (s is MobileRefillError) return OperationPhase.error;
   return OperationPhase.normal;
+}
+
+/// Kabine konan yabancı etiketlerden ilaca çözülemeyenlerin sayısı (#420).
+int _unresolvedForeign(List<RfidAnomaly> anomalies, List<PrescriptionItem> items) {
+  final foreign = anomalies.where((a) => a.kind == RfidAnomalyKind.foreignTag).expand((a) => a.epcs).toSet();
+  return resolveForeignTags(foreign, items).unresolved.length;
 }

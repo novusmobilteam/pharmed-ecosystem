@@ -276,29 +276,32 @@ final class MobileUnloadReady extends MobileUnloadState {
   }
 }
 
-/// Kayıt başarıyla gitti; çekmece hâlâ açık, kullanıcının kapatması bekleniyor.
-/// Butonlar kalkar. RFID canlı dinlenir — kullanıcı bu sırada tag alır/geri
-/// koyarsa ready.baselineLostEpcs güncellenir, banner anlık gösterilir.
-/// Çekmece kapandığı an _reportUnplannedMovements bu kümeleri okuyup bildirir.
-final class MobileUnloadWaitingClose extends MobileUnloadState {
-  const MobileUnloadWaitingClose({required this.ready});
-
-  final MobileUnloadReady ready;
-}
-
-/// Kullanıcı "Tamamla" demeden çekmeceyi kapattı. Kayıt YOK.
-/// İptal (çık) veya Tekrar Dene (çekmece yeniden açılır) seçenekleri sunulur.
-final class MobileUnloadClosedEarly extends MobileUnloadState {
-  const MobileUnloadClosedEarly({required this.ready});
-
-  final MobileUnloadReady ready;
-}
-
 /// Boşaltma tamamlama işlemi devam ediyor.
 final class MobileUnloadSaving extends MobileUnloadState {
   const MobileUnloadSaving({required this.ready});
 
   final MobileUnloadReady ready;
+}
+
+/// Çekmece kapandı; kabin RFID ile yeniden taranıyor (#420).
+/// Açılış öncesi taramayla karşılaştırılıp olağan dışı hareket aranır.
+final class MobileUnloadVerifying extends MobileUnloadState {
+  const MobileUnloadVerifying({required this.ready});
+
+  final MobileUnloadReady ready;
+}
+
+/// Kapanış taramasında olağan dışı hareket bulundu; kayıt YOK (#420).
+/// Kullanıcı "Bu haliyle tamamla" (fiziksel duruma göre kayıt + eksik/fazla
+/// stok bildirimleri) ya da "Çekmeceyi açıp düzelt" seçer.
+final class MobileUnloadAnomaly extends MobileUnloadState {
+  const MobileUnloadAnomaly({required this.ready, required this.anomalies});
+
+  /// Kapanış taramasına göre güncellenmiş Ready (baseline/lost/placed).
+  final MobileUnloadReady ready;
+
+  /// Bulunan olağan dışı hareketler (boş değil).
+  final List<RfidAnomaly> anomalies;
 }
 
 /// Boşaltma başarıyla tamamlandı.
@@ -350,8 +353,8 @@ extension MobileUnloadStateX on MobileUnloadState {
     MobileUnloadNoPatient(:final slots) => slots,
     MobileUnloadReady(:final slots) => slots,
     MobileUnloadSaving(:final ready) => ready.slots,
-    MobileUnloadWaitingClose(:final ready) => ready.slots,
-    MobileUnloadClosedEarly(:final ready) => ready.slots,
+    MobileUnloadVerifying(:final ready) => ready.slots,
+    MobileUnloadAnomaly(:final ready) => ready.slots,
     MobileUnloadSuccess(:final slots) => slots,
     MobileUnloadError(:final previousState) => previousState.slots,
     MobileUnloadFatalError(:final previousState) => previousState.slots,
@@ -366,8 +369,8 @@ extension MobileUnloadStateX on MobileUnloadState {
     MobileUnloadNoPatient(:final mobileSlots) => mobileSlots,
     MobileUnloadReady(:final mobileSlots) => mobileSlots,
     MobileUnloadSaving(:final ready) => ready.mobileSlots,
-    MobileUnloadWaitingClose(:final ready) => ready.mobileSlots,
-    MobileUnloadClosedEarly(:final ready) => ready.mobileSlots,
+    MobileUnloadVerifying(:final ready) => ready.mobileSlots,
+    MobileUnloadAnomaly(:final ready) => ready.mobileSlots,
     MobileUnloadSuccess(:final mobileSlots) => mobileSlots,
     MobileUnloadError(:final previousState) => previousState.mobileSlots,
     MobileUnloadFatalError(:final previousState) => previousState.mobileSlots,
@@ -382,8 +385,8 @@ extension MobileUnloadStateX on MobileUnloadState {
     MobileUnloadNoPatient(:final assignments) => assignments,
     MobileUnloadReady(:final assignments) => assignments,
     MobileUnloadSaving(:final ready) => ready.assignments,
-    MobileUnloadWaitingClose(:final ready) => ready.assignments,
-    MobileUnloadClosedEarly(:final ready) => ready.assignments,
+    MobileUnloadVerifying(:final ready) => ready.assignments,
+    MobileUnloadAnomaly(:final ready) => ready.assignments,
     MobileUnloadSuccess(:final assignments) => assignments,
     MobileUnloadError(:final previousState) => previousState.assignments,
     MobileUnloadFatalError(:final previousState) => previousState.assignments,
@@ -396,8 +399,8 @@ extension MobileUnloadStateX on MobileUnloadState {
     MobileUnloadNoPatient(:final selectedSlotId) => selectedSlotId,
     MobileUnloadReady(:final selectedSlotId) => selectedSlotId,
     MobileUnloadSaving(:final ready) => ready.selectedSlotId,
-    MobileUnloadWaitingClose(:final ready) => ready.selectedSlotId,
-    MobileUnloadClosedEarly(:final ready) => ready.selectedSlotId,
+    MobileUnloadVerifying(:final ready) => ready.selectedSlotId,
+    MobileUnloadAnomaly(:final ready) => ready.selectedSlotId,
     MobileUnloadSuccess(:final selectedSlot) => selectedSlot.slotId,
     MobileUnloadError(:final previousState) => previousState.selectedSlotId,
     MobileUnloadFatalError(:final previousState) => previousState.selectedSlotId,
@@ -411,8 +414,8 @@ extension MobileUnloadStateX on MobileUnloadState {
     MobileUnloadNoPatient(:final selectedSlot) => selectedSlot,
     MobileUnloadReady(:final selectedSlot) => selectedSlot,
     MobileUnloadSaving(:final ready) => ready.selectedSlot,
-    MobileUnloadWaitingClose(:final ready) => ready.selectedSlot,
-    MobileUnloadClosedEarly(:final ready) => ready.selectedSlot,
+    MobileUnloadVerifying(:final ready) => ready.selectedSlot,
+    MobileUnloadAnomaly(:final ready) => ready.selectedSlot,
     MobileUnloadSuccess(:final selectedSlot) => selectedSlot,
     MobileUnloadError(:final previousState) => previousState.selectedSlot,
     MobileUnloadFatalError(:final previousState) => previousState.selectedSlot,
@@ -423,8 +426,6 @@ extension MobileUnloadStateX on MobileUnloadState {
   MobileCellCoord? get selectedCell => switch (this) {
     MobileUnloadNoPatient(:final selectedCell) => selectedCell,
     MobileUnloadReady(:final selectedCell) => selectedCell,
-    MobileUnloadWaitingClose(:final ready) => ready.selectedCell,
-    MobileUnloadClosedEarly(:final ready) => ready.selectedCell,
     MobileUnloadError(:final previousState) => previousState.selectedCell,
     MobileUnloadFatalError(:final previousState) => previousState.selectedCell,
     MobileUnloadDrawerOpening(:final ready) => ready.selectedCell,
@@ -439,8 +440,8 @@ extension MobileUnloadStateX on MobileUnloadState {
     MobileUnloadNoPatient(:final cabinId) => cabinId,
     MobileUnloadReady(:final cabinId) => cabinId,
     MobileUnloadSaving(:final ready) => ready.cabinId,
-    MobileUnloadWaitingClose(:final ready) => ready.cabinId,
-    MobileUnloadClosedEarly(:final ready) => ready.cabinId,
+    MobileUnloadVerifying(:final ready) => ready.cabinId,
+    MobileUnloadAnomaly(:final ready) => ready.cabinId,
     MobileUnloadSuccess(:final cabinId) => cabinId,
     MobileUnloadError(:final previousState) => previousState.cabinId,
     MobileUnloadFatalError(:final previousState) => previousState.cabinId,
@@ -479,8 +480,8 @@ extension MobileUnloadStateX on MobileUnloadState {
   MobileUnloadReady? get readyContext => switch (this) {
     MobileUnloadReady r => r,
     MobileUnloadSaving(:final ready) => ready,
-    MobileUnloadWaitingClose(:final ready) => ready,
-    MobileUnloadClosedEarly(:final ready) => ready,
+    MobileUnloadVerifying(:final ready) => ready,
+    MobileUnloadAnomaly(:final ready) => ready,
     MobileUnloadSuccess(:final ready) => ready,
     MobileUnloadError(:final previousState) => previousState.readyContext,
     MobileUnloadFatalError(:final previousState) => previousState.readyContext,
@@ -491,15 +492,15 @@ extension MobileUnloadStateX on MobileUnloadState {
   bool shouldKeepDialog(MobileDrawerStage stage) {
     return switch (this) {
       MobileUnloadSuccess() || MobileUnloadFatalError() => false,
-      MobileUnloadClosedEarly() => true,
-      MobileUnloadWaitingClose() => true,
-      MobileUnloadSaving() => true,
-      MobileUnloadError() => true,
-      _ =>
-        readyContext != null &&
-            (stage is MobileDrawerOpening ||
-                stage is MobileDrawerOpened ||
-                (stage is MobileDrawerClosed && readyContext!.baselineCompleted)),
+      // Açılış öncesi tarama + açılma, kapanış taraması, olağan dışı hareket
+      // ve kayıt çekmece durumundan bağımsız dialogda gösterilir (#420).
+      MobileUnloadDrawerOpening() || MobileUnloadVerifying() || MobileUnloadAnomaly() || MobileUnloadSaving() => true,
+      // Kayıt ya da kapanış taraması hatası → dialogda "Tekrar Dene".
+      MobileUnloadError(previousState: MobileUnloadSaving() || MobileUnloadVerifying()) => true,
+      // Diğer hatalar yalnız çekmece açıkken dialogda gösterilir; çekmece
+      // açılmadan gelen hata (ör. backend kontrolü) snackbar ile gösterilir.
+      _ => readyContext != null && (stage is MobileDrawerOpening || stage is MobileDrawerOpened),
     };
   }
+
 }

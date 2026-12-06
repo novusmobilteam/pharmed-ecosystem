@@ -112,7 +112,6 @@ class _MobileRefillViewState extends ConsumerState<MobileRefillView> {
         notifier: notifier,
         drawerStage: drawerStage,
         onStartRefill: notifier.startRefill,
-        onCompleteRefill: notifier.completeRefill,
         onSelectAssignment: notifier.selectAssignment,
         onChangePatient: notifier.clearPatientSelection,
         onToggleItem: notifier.toggleItemSelection,

@@ -31,11 +31,6 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
   final _lostController = StreamController<String>.broadcast();
 
   final _lastSeen = <String, DateTime>{};
-
-  /// EPC başına son RSSI okumaları (dBm). Kapanış doğrulamasında etiketin
-  /// yerinden oynayıp oynamadığını anlamak için kullanılır (#414).
-  final _rssiSamples = <String, List<int>>{};
-  static const _rssiSampleLimit = 8;
   final _presentEpcs = <String>{};
   Timer? _presenceTimer;
   static const _presenceTimeout = Duration(seconds: 3);
@@ -54,18 +49,6 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
   /// Şu an kapsama alanındaki tüm EPC'lerin anlık snapshot'ı.
   /// Çekmece açıkken her an çağrılabilir; immutable bir kopya döner.
   Set<String> get presentEpcs => Set.unmodifiable(_presentEpcs);
-
-  /// Kapsama alanındaki her EPC'nin son okumalarının medyan RSSI'ı (dBm).
-  /// Tek tek okumalar gürültülü olduğu için medyan kullanılır (#414).
-  Map<String, int> get rssiMedians => {
-    for (final epc in _presentEpcs)
-      if (_rssiSamples[epc] case final samples? when samples.isNotEmpty) epc: _median(samples),
-  };
-
-  static int _median(List<int> values) {
-    final sorted = [...values]..sort();
-    return sorted[sorted.length ~/ 2];
-  }
 
   @override
   RfidScanSessionState build() {
@@ -97,7 +80,6 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
 
     _lastSeen.clear();
     _presentEpcs.clear();
-    _rssiSamples.clear();
     state = state.copyWith(isScanning: true, clearError: true);
 
     MedLogger.info(
@@ -207,8 +189,6 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
   void _onTagRead(RfidTag tag) {
     final now = DateTime.now();
     _lastSeen[tag.epc] = now;
-    final samples = _rssiSamples.putIfAbsent(tag.epc, () => <int>[])..add(tag.rssi);
-    if (samples.length > _rssiSampleLimit) samples.removeAt(0);
 
     // İlk kez görüldü → yayınla
     if (_presentEpcs.add(tag.epc)) {
@@ -251,7 +231,6 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
       for (final epc in lost) {
         _presentEpcs.remove(epc);
         _lastSeen.remove(epc);
-        _rssiSamples.remove(epc);
         _lostController.add(epc);
         MedLogger.info(
           unit: LogUnit.rfid,
@@ -268,7 +247,6 @@ class RfidScanSessionNotifier extends Notifier<RfidScanSessionState> {
     _presenceTimer = null;
     _presentEpcs.clear();
     _lastSeen.clear();
-    _rssiSamples.clear();
   }
 
   Future<void> _dispose() async {

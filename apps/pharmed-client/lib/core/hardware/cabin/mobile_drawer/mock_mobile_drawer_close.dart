@@ -1,12 +1,11 @@
 // [SWREQ-CORE-006] Sahte donanımda mobil çekmecenin "kapatılması".
 //
-// Mobil işlemlerde (dolum, alım, sayım, boşaltma) "İşlemi tamamla" kaydı
-// çekmece AÇIKKEN yapar, sonra ekran fiziksel kapanışı bekler (WaitingClose).
-// Bilgisayar test sürümünde (HARDWARE=mock) kapatacak gerçek bir çekmece
-// olmadığı için mock servis ~60 sn sonra kendiliğinden kapanıyordu. Kayıt
-// başarılı olup WaitingClose'a geçildiği anda bu fonksiyon çağrılır ve mock
-// servise kapanış bildirilir — akış gerçekteki gibi WaitingClose → Closed →
-// Success ilerler.
+// Mobil işlemlerde (dolum, alım, sayım, boşaltma) işlem çekmecenin
+// kapanmasıyla biter: kapanınca kabin RFID ile taranır ve değerlendirilir
+// (#420). Bilgisayar test sürümünde (HARDWARE=mock) kapatacak gerçek bir
+// çekmece olmadığı için mock servis ~60 sn sonra kendiliğinden kapanıyordu.
+// Dialogdaki "Çekmeceyi Kapat (Test)" butonu bu fonksiyonu çağırır ve mock
+// servise kapanış bildirilir — akış gerçekteki gibi Closed → tarama ilerler.
 //
 // Gerçek donanımda (HARDWARE=real) hiçbir şey yapmaz; kapanış her zaman
 // sensörden gelir.
@@ -19,12 +18,12 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import '../../../providers/providers.dart';
 import '../../hardware_mode.dart';
 
-void closeMockMobileDrawerAfterSave(Ref ref) {
+void closeMockMobileDrawer(Ref ref) {
   if (!HardwareConfig.isMock) return;
   MedLogger.info(
     unit: LogUnit.cabin,
     swreq: 'SWREQ-CORE-006',
-    message: 'Sahte donanım: kayıt sonrası mobil çekmece kapatıldı',
+    message: 'Sahte donanım: mobil çekmece kapatıldı',
   );
   ref.read(cabinOperationServiceProvider).triggerManualClose();
 }

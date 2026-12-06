@@ -34,7 +34,6 @@ final mobileCensusNotifierProvider = NotifierProvider<MobileCensusNotifier, Mobi
 
 class MobileCensusNotifier extends Notifier<MobileCensusState> {
   late final MobileDrawerOrchestrator _drawer;
-  MobileDrawerStage get _drawerStage => ref.read(mobileDrawerSessionProvider).stage;
 
   GetBedAssignmentsUseCase get _getAssignments => ref.read(getBedAssignmentsUseCaseProvider);
   GetPatientPrescriptionHistoryUseCase get _getPrescriptionHistory =>
@@ -51,19 +50,15 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   // ihtiyaç duyulmaz. cancel/error/success akışlarında temizlenir.
   Map<String, CabinExpectedEpc> _expectedMap = const <String, CabinExpectedEpc>{};
 
-  /// Saving sırasında çekmece kapandıysa true. Kayıt sonucu gelince
-  /// (_completeRefill) değerlendirilir: OK → doğrudan Success, hata → Error.
-  // ignore: unused_field
-  bool _closedDuringSaving = false;
-
-  /// "Tekrar Dene" ile çekmece yeniden açıldıysa true. [_scanCabin] bu durumda
-  /// baseline'ı yeniden kurmaz, korur (#412).
-  bool _reopenPending = false;
+  /// Açılış öncesi taramada okunan ama kabine ait olmayan etiketler (kabinin
+  /// yanındaki araba vb.). Kapanış taramasında da okunurlarsa "konuldu"
+  /// sayılmazlar (#420).
+  Set<String> _environmentEpcs = const {};
 
   @override
   MobileCensusState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
-      ..init(onStageChange: _onDrawerStageChange, onEpcRead: _onEpcRead, onEpcLost: _onEpcLost, flowName: 'mobileCensus');
+      ..init(onStageChange: _onDrawerStageChange, flowName: 'mobileCensus');
 
     ref.onDispose(() => _drawer.dispose());
 
@@ -319,8 +314,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
 
   /// Sayıma başla — check YOK, direkt çekmece aç.
   ///
-  /// [MobileDrawerOrchestrator.open] çağrılır; RFID session
-  /// orchestrator tarafından çekmece açılınca başlatılır.
+  /// Önce çekmece kapalıyken kabin taranır, sonra çekmece açılır (#420).
   ///
   /// SWREQ-CLI-CENSUS-002
   Future<void> startCensus() async {
@@ -330,143 +324,175 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     // Önceki işlemden kalan RFID kümeleri temizlenir; her işlem kendi
     // baseline'ı ile başlar (#412).
     _resetExpectedMap();
-    _reopenPending = false;
-    _closedDuringSaving = false;
-    state = MobileCensusDrawerOpening(ready: current.clearedRfidState);
-
-    await _drawer.open(slots: current.slots, slot: current.selectedSlot);
+    // Önce kabin taranır (çekmece kapalı), sonra çekmece açılır (#420).
+    await _scanThenOpen(current.clearedRfidState);
   }
 
-  /// Çekmece açıldıktan sonra baseline snapshot alır ve reconciliation yapar.
+  /// Çekmece KAPALIYKEN kabini tarar, ardından çekmeceyi açar (#420).
   ///
-  /// Sayımda seçim yoktur — tüm kabin doğrulanır:
-  ///   - matched (EXPECTED ∩ OBSERVED) → rfidReadEpcs (kabinde, beklendiği gibi)
-  ///   - missing (EXPECTED ∖ OBSERVED) → missingEpcs (olması gereken yok → eksik)
-  ///   - excess  (OBSERVED ∖ EXPECTED) → excessEpcs  (olmaması gereken var → fazla)
-  ///
-  /// Sonrasında baselineCompleted = true ile state güncellenir.
+  /// RFID anteni kabinin içinde: açık çekmecenin ucu okunamıyor, güç
+  /// artırılınca etraftaki ilgisiz etiketler okunuyor. Bu yüzden RFID yalnızca
+  /// çekmece kapalıyken okunur. Açılış öncesi tarama baseline'ı kurar
+  /// ([partitionRfidSnapshot]); kabine ait olmayan çevre etiketleri
+  /// [_environmentEpcs]'e alınır. Çekmece açıkken RFID kapalıdır.
   ///
   /// SWREQ-CLI-CENSUS-009
-  Future<void> _scanCabin() async {
-    final current = state;
-    if (current is MobileCensusError) return;
+  Future<void> _scanThenOpen(MobileCensusReady ready) async {
+    state = MobileCensusDrawerOpening(ready: ready.copyWith(baselineCompleted: false));
 
-    final ready = current.readyContext;
-    if (ready == null) return;
-
-    // Beklenen kabin tag'lerini çek — reconciliation için DEĞİL,
-    // yalnızca kapanışta EPC → prescriptionItemId çözümü için lookup.
     final expectedResult = await _getCabinExpectedEpcs.call(ready.cabinId);
     String? errorMessage;
-
     expectedResult.when(
       ok: (value) => _expectedMap = {
         for (final e in value)
-          if (e.rfidTag != null) e.rfidTag!: e,
+          if (e.rfidTag case final tag?) tag: e,
       },
       error: (e) => errorMessage = e.message,
     );
-
     if (errorMessage != null) {
       state = MobileCensusError(message: errorMessage!, previousState: ready);
       return;
     }
 
-    // Snapshot → kümeler (#412): baseline yalnızca kabine ait / kapsamdaki
-    // tag'lerden kurulur; okuma alanındaki yabancı tag'ler (elde tutulan,
-    // arabadaki ilaçlar) baseline'a girmez. Reopen'da baseline korunur.
-    final isReopen = _reopenPending;
-    _reopenPending = false;
+    final observed = await _drawer.scanClosed();
+    if (state is! MobileCensusDrawerOpening) return; // tarama sırasında iptal / hata
+    if (observed == null) {
+      state = MobileCensusError(message: contextlessL10n().cabinOperation_error_rfidScanFailed, previousState: ready);
+      return;
+    }
 
-    final observed = await _drawer.snapshot();
-    final after = state;
-    final afterReady = after.readyContext;
-    if (afterReady == null) return;
-
-    final partition = partitionRfidSnapshot(
-      observed: observed,
-      cabinEpcs: _cabinEpcs,
-      trackedEpcs: afterReady.expectedEpcs,
-      previous: isReopen
-          ? RfidBaselinePartition(
-              baselineEpcs: afterReady.baselineEpcs,
-              baselineLostEpcs: afterReady.baselineLostEpcs,
-              placedEpcs: afterReady.placedEpcs,
-              ignoredEpcs: const {},
-            )
-          : null,
-    );
+    final partition = partitionRfidSnapshot(observed: observed, cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs);
+    _environmentEpcs = partition.ignoredEpcs;
 
     MedLogger.info(
       unit: LogUnit.census,
       swreq: 'SWREQ-CLI-CENSUS-009',
-      message: isReopen ? 'Reopen snapshot uzlaştırıldı' : 'Baseline snapshot kümelere ayrıldı',
+      message: 'Açılış öncesi kabin taraması',
       context: {
         'observed': observed.length,
         'baseline': partition.baselineEpcs.length,
-        'lost': partition.baselineLostEpcs.length,
-        'placed': partition.placedEpcs.length,
-        'ignored': partition.ignoredEpcs.length,
+        'environment': partition.ignoredEpcs.length,
       },
     );
 
-    state = _withReady(
-      after,
-      afterReady.copyWith(
-        baselineCompleted: true,
-        baselineEpcs: partition.baselineEpcs,
-        baselineLostEpcs: partition.baselineLostEpcs,
-        placedEpcs: partition.placedEpcs,
-      ),
+    final scanned = ready.copyWith(
+      baselineCompleted: true,
+      baselineEpcs: partition.baselineEpcs,
+      baselineLostEpcs: const {},
+      placedEpcs: const {},
     );
+    state = MobileCensusDrawerOpening(ready: scanned);
+    await _drawer.open(slots: scanned.slots, slot: scanned.selectedSlot);
   }
 
-  /// Backend'e göre bu kabinde olması gereken tag'ler (EXPECTED_MAP anahtarları).
-  Set<String> get _cabinEpcs => _expectedMap.keys.where((e) => e.isNotEmpty).toSet();
+  /// Çekmece kapandı: kabini yeniden tarar ve açılış öncesi taramayla
+  /// karşılaştırır ([reconcileClosedScan]). Olağan dışı hareket yoksa
+  /// kaydeder; varsa [MobileCensusAnomaly] ile kullanıcıya sorar (#420).
+  ///
+  /// SWREQ-CLI-CENSUS-012
+  Future<void> _scanAfterClose(MobileCensusReady ready) async {
+    state = MobileCensusVerifying(ready: ready);
 
-  /// ClosedEarly / Error → "İptal". Kayıt YOK. İşlemi bitirir, Idle'a döner.
-  Future<void> cancelEarlyClose() async {
-    final current = state;
-    final ready = current.readyContext;
-
-    await _drawer.stop();
-    _resetExpectedMap();
-    _reopenPending = false;
-    _closedDuringSaving = false;
-
-    if (ready == null) {
-      state = const MobileCensusIdle(slots: [], mobileSlots: [], assignments: [], cabinId: 0);
+    final after = await _drawer.scanClosed();
+    if (state is! MobileCensusVerifying) return;
+    if (after == null) {
+      state = MobileCensusError(
+        message: contextlessL10n().cabinOperation_error_rfidScanFailed,
+        previousState: MobileCensusVerifying(ready: ready),
+      );
       return;
     }
 
-    // Sahne KORUNUR — slot/hasta listesi ekranda kalır
-    state = MobileCensusIdle(
-      slots: ready.slots,
-      mobileSlots: ready.mobileSlots,
-      assignments: ready.assignments,
-      cabinId: ready.cabinId,
+    final result = reconcileClosedScan(
+      baselineEpcs: ready.baselineEpcs,
+      environmentEpcs: _environmentEpcs,
+      after: after,
+      cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs,
     );
+    final scanned = ready.copyWith(
+      baselineEpcs: result.baselineEpcs,
+      baselineLostEpcs: result.baselineLostEpcs,
+      placedEpcs: result.placedEpcs,
+    );
+    final anomalies = _anomaliesOf(scanned);
+
+    MedLogger.info(
+      unit: LogUnit.census,
+      swreq: 'SWREQ-CLI-CENSUS-012',
+      message: 'Kapanış sonrası kabin taraması',
+      context: {
+        'observed': after.length,
+        'lost': result.baselineLostEpcs.length,
+        'placed': result.placedEpcs.length,
+        'anomalies': [for (final a in anomalies) '${a.kind.name}:${a.epcs.length}'],
+      },
+    );
+
+    if (anomalies.isEmpty) {
+      await _saveCensus(scanned);
+      return;
+    }
+    state = MobileCensusAnomaly(ready: scanned, anomalies: anomalies);
   }
 
-  /// ClosedEarly → "Tekrar Dene". Çekmece yeniden açılır (Sayım'da check YOK zaten).
-  /// Baseline + _expectedMap + runtime kümeleri KORUNUR.
-  Future<void> retryEarlyClose() async {
+  /// Kapanış taramasına göre olağan dışı hareketler (#420).
+  List<RfidAnomaly> _anomaliesOf(MobileCensusReady r) => buildRfidAnomalies(
+    // Sayımda hareket beklenmez: çıkan her etiket eksik, giren her etiket fazla.
+    unplannedRemoval: r.baselineLostEpcs,
+    foreignTag: r.placedEpcs,
+  );
+
+  /// Olağan dışı hareket → "Bu haliyle tamamla". Fiziksel duruma göre kaydeder;
+  /// eksik/fazla stok bildirimleri kayıttan sonra gider (#420).
+  ///
+  /// SWREQ-CLI-CENSUS-012
+  Future<void> completeAsIs() async {
     final current = state;
-    final ready = current.readyContext;
-    if (ready == null) return;
-
-    _closedDuringSaving = false;
-
-    _reopenPending = true;
-
-    // ready olduğu gibi taşınır (baseline + placedEpcs + baselineLostEpcs dahil).
-    // Sadece baselineCompleted false → UI "Tarama yapılıyor" gösterir,
-    // complete butonu reopen tamamlanana kadar disabled.
-    final reopening = ready.copyWith(baselineCompleted: false);
-    state = MobileCensusDrawerOpening(ready: reopening);
-
-    await ref.read(mobileDrawerSessionProvider.notifier).reopen();
+    if (current is! MobileCensusAnomaly) return;
+    await _saveCensus(current.ready);
   }
+
+  /// Olağan dışı hareket → "Çekmeceyi açıp düzelt". Çekmece yeniden açılır
+  /// (RFID kapalı); kapanınca kabin yeniden taranır. Açılış öncesi tarama
+  /// (baseline) değişmez (#420).
+  ///
+  /// SWREQ-CLI-CENSUS-012
+  Future<void> openToFix() async {
+    final current = state;
+    if (current is! MobileCensusAnomaly) return;
+    state = MobileCensusDrawerOpening(ready: current.ready);
+    await _drawer.reopen();
+  }
+
+  /// Hata → "Tekrar Dene": kapanış taramasını ya da kaydı yeniden dener.
+  Future<void> retryComplete() async {
+    final current = state;
+    if (current is! MobileCensusError) return;
+    switch (current.previousState) {
+      case MobileCensusVerifying(:final ready):
+        await _scanAfterClose(ready);
+      case MobileCensusSaving(:final ready):
+        await _saveCensus(ready);
+      default:
+        break;
+    }
+  }
+
+  /// Sahte donanımda çekmecenin kapanmasını taklit eder (yalnızca test sürümü).
+  void closeMockDrawer() => closeMockMobileDrawer(ref);
+
+  /// Kabine konan yabancı etiketler için fazla stok bildirimi (#420).
+  Future<void> _reportForeignTags(MobileCensusReady r) => reportForeignTagsAsExcess(
+    foreign: r.placedEpcs,
+    items: r.prescriptionItems,
+    hospitalizationId: r.assignmentByCoord[r.selectedCell]?.hospitalization?.id,
+    type: CabinInventoryType.census,
+    reportExcess: ref.read(reportExcessStockUseCaseProvider),
+    unit: LogUnit.census,
+  );
+
+  /// Backend'e göre bu kabinde olması gereken tag'ler (EXPECTED_MAP anahtarları).
+  Set<String> get _cabinEpcs => _expectedMap.keys.where((e) => e.isNotEmpty).toSet();
 
   void addExtraStock({required Medicine medicine, required double quantity}) {
     final current = state;
@@ -516,30 +542,22 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     state = _withReady(current, ready.copyWith(markedMissingItemIds: next));
   }
 
-  /// Sayımı tamamla — çekmece kapalı + [MobileCensusReady.canComplete] true olmalı.
+  /// Sayım kaydı + ardından bildirimler (KAYIT ÖNCE, BİLDİRİM SONRA).
+  /// Çekmece kapalıyken, kapanış taramasından sonra çağrılır (#420).
   ///
-  /// canComplete koşulu:
-  ///   - RFID'li item: EPC'si rfidReadEpcs'te olmalı (şu an okunuyor)
-  ///   - RFID'siz item: seçili olması yeterli
+  /// Kayıt: "alım bekliyor" tüm item'lar. RFID'li item kapanış taramasında
+  /// kabinde okunduysa (rfidReadEpcs) sayıldı → epc + dosePiece, okunmadıysa
+  /// (eksik) sayılamadı → dosePiece 0.
   ///
   /// SWREQ-CLI-CENSUS-003
-  Future<void> completeCensus() async {
-    final current = state;
-    if (current is! MobileCensusReady) return;
-    if (!current.canComplete) return;
+  Future<void> _saveCensus(MobileCensusReady ready) async {
+    state = MobileCensusSaving(ready: ready);
 
-    if (_drawerStage is! MobileDrawerOpened) return;
-
-    state = MobileCensusSaving(ready: current);
-
-    // 1) Asıl sayım kaydı — "alım bekliyor" tüm item'lar.
-    //    RFID'li item kabinde okunduysa (rfidReadEpcs) sayıldı → epc + dosePiece,
-    //    okunmadıysa (missing) sayılamadı → dosePiece 0.
-    final params = current.prescriptionItems
+    final params = ready.prescriptionItems
         .where((i) => i.id != null && i.status == PrescriptionMovementType.purchasePending)
         .map((i) {
           final epc = i.rfidTag;
-          final counted = epc != null && current.rfidReadEpcs.contains(epc);
+          final counted = epc != null && ready.rfidReadEpcs.contains(epc);
           return MobileCensusParams(
             prescriptionDetailId: i.id!,
             dosePiece: counted ? i.dosePiece?.toDouble() : 0,
@@ -550,33 +568,30 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
 
     final result = await _completeCensus(params);
 
-    await result.when(
-      ok: (_) async {
-        // WaitingClose → drawer fiziksel kapanınca _onDrawerStageChange Success yapar.
-        state = MobileCensusWaitingClose(ready: current);
-        closeMockMobileDrawerAfterSave(ref);
+    result.when(
+      ok: (_) {
+        final expectedSnapshot = Map<String, CabinExpectedEpc>.of(_expectedMap);
+        unawaited(_reportAfterSave(ready, expectedSnapshot));
+        unawaited(_drawer.stop());
+        state = MobileCensusSuccess(ready: ready.clearedRfidState);
+        _resetExpectedMap();
       },
-      error: (e) async {
-        // Kayıt FAIL — RFID state KORUNUR, drawer açık, retry edilebilir
-        state = MobileCensusError(message: e.message, previousState: current);
-      },
+      // Kayıt başarısız → Error; "Tekrar Dene" yalnızca kaydı yeniden dener.
+      error: (e) => state = MobileCensusError(message: e.message, previousState: MobileCensusSaving(ready: ready)),
     );
   }
 
-  /// Error → "Tekrar Dene". Çekmece açık; kaydı yeniden dener (reopen YOK).
-  Future<void> retryComplete() async {
-    final current = state;
-    if (current is! MobileCensusError) return;
-    final ready = current.previousState.readyContext;
-    if (ready == null) return;
-
-    state = ready;
-    await completeCensus();
+  /// Kayıt sonrası bildirimler: eksik/manuel fazla, ardından kabine konan
+  /// yabancı etiketler için fazla stok (#420).
+  Future<void> _reportAfterSave(MobileCensusReady ready, Map<String, CabinExpectedEpc> expectedMap) async {
+    await _reportUnplannedMovements(ready, expectedMap);
+    await _reportForeignTags(ready);
   }
 
   Future<void> _reportUnplannedMovements(MobileCensusReady ready, Map<String, CabinExpectedEpc> expectedMap) async {
     // a) Otomatik eksik — missingEpcs → prescriptionItemId (EXPECTED_MAP'ten)
-    for (final epc in ready.missingEpcs) {
+    // Kapanış taramasında kabinden çıkan, sayım dışı etiketler de eksiktir (#420).
+    for (final epc in {...ready.missingEpcs, ...ready.unplannedMovements}) {
       final itemId = expectedMap[epc]?.prescriptionItem?.id;
       if (itemId == null) continue;
       final r = await _reportMissingStock(prescriptionItemId: itemId, type: CabinInventoryType.census);
@@ -604,8 +619,8 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     }
 
     // c) Manuel fazla — extraStocks (hospitalizationId + medicineId + quantity)
-    //    Otomatik fazla (excessEpcs) bildirilMEZ: EPC bilinen bir ilaca ait değil,
-    //    medicineId çözülemez → yalnızca UI uyarısı.
+    //    Kabine konan yabancı etiketler için otomatik fazla bildirimi
+    //    [_reportForeignTags] ile ayrıca gönderilir (#420).
     final hospitalizationId = _resolveHospitalizationId(ready);
     for (final extra in ready.extraStocks) {
       final r = await _reportExcessStock(
@@ -627,135 +642,29 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     }
   }
 
-  /// EPC okundu — çekmecede tag göründü.
-  ///
-  /// Sayım semantiği (baseline-derived, bidirectional):
-  ///   - Baseline öncesi → ignore (snapshot çalışıyor, okunan her şey kabin malı)
-  ///   - Baseline'daki tag geri okundu → baselineLostEpcs'ten çıkar (geri kondu)
-  ///   - Baseline'da yok, yeni tag → placedEpcs'e ekle
-  ///       (getter'da: expectedMap'te varsa PASSIVE/sessiz, yoksa UNEXPECTED/blokaj)
-  ///
-  /// SWREQ-CLI-CENSUS-004
-  void _onEpcRead(String epc) {
-    final current = state;
-    final ready = current.readyContext;
-    if (ready == null) return;
-
-    // KORUMA: baseline bitmediyse okunan her etiket kabinin kendi malı;
-    // unexpected/placed sayılamaz.
-    if (!ready.baselineCompleted) return;
-
-    // Baseline'daki tag geri okundu → lost'tan kurtar (kullanıcı geri koydu).
-    if (ready.baselineEpcs.contains(epc)) {
-      if (ready.baselineLostEpcs.contains(epc)) {
-        state = _withReady(
-          current,
-          ready.copyWith(baselineLostEpcs: Set<String>.from(ready.baselineLostEpcs)..remove(epc)),
-        );
-      }
-      return;
-    }
-
-    // Baseline'da yok → sonradan konan tag.
-    if (ready.placedEpcs.contains(epc)) return;
-    // Snapshot'ın kaçırdığı kabin tag'i geç okundu → baseline'a ekle.
-    // "Sonradan konan" sayılırsa yanlış uyarı/blokaj üretirdi (#412).
-    if (isLateCabinRead(epc, cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs)) {
-      state = _withReady(current, ready.copyWith(baselineEpcs: {...ready.baselineEpcs, epc}));
-      return;
-    }
-
-    state = _withReady(current, ready.copyWith(placedEpcs: {...ready.placedEpcs, epc}));
-  }
-
-  /// EPC kayboldu — çekmeceden tag çıktı.
-  ///
-  /// Sayım semantiği (baseline-derived):
-  ///   - Baseline öncesi → ignore
-  ///   - Baseline'daki tag çıktı → baselineLostEpcs'e ekle
-  ///       (getter'da: seçiliyse missing/taken, seçili değilse unplanned)
-  ///   - placedEpcs (sonradan konan yabancı) çıktı → sil (düzeltici, bildirim YOK,
-  ///       unexpected blokajı kalkar)
-  ///   - Bilinmiyor → ignore
-  ///
-  /// SWREQ-CLI-CENSUS-005
-  void _onEpcLost(String epc) {
-    final current = state;
-    final ready = current.readyContext;
-    if (ready == null) return;
-    if (!ready.baselineCompleted) return;
-
-    // Baseline'daki tag çıktı → kabinden alındı.
-    // Seçili → missing/taken, seçili değil → unplanned (getter türetir).
-    if (ready.baselineEpcs.contains(epc)) {
-      if (ready.baselineLostEpcs.contains(epc)) return; // dedup
-      state = _withReady(current, ready.copyWith(baselineLostEpcs: {...ready.baselineLostEpcs, epc}));
-
-      return;
-    }
-
-    // Sonradan konan yabancı tag çıktı → kullanıcı geri aldı (düzeltici).
-    // placedEpcs'ten silinince unexpected uyarısı/blokajı kalkar. Bildirim YOK.
-    if (ready.placedEpcs.contains(epc)) {
-      state = _withReady(current, ready.copyWith(placedEpcs: Set<String>.from(ready.placedEpcs)..remove(epc)));
-      return;
-    }
-
-    // Ne baseline ne placed — ignore
-  }
-
   void _onDrawerStageChange(MobileDrawerStage? prev, MobileDrawerStage next) {
-    // ── Çekmece açıldı → sahneye geç, baseline tara ──────────────────────
+    // ── Çekmece açıldı → işlem ekranı. RFID kapalı (#420) ─────────────────
     if (next is MobileDrawerOpened) {
       final current = state;
-      // Sayımda check YOK: ilk açılış VE reopen ikisi de DrawerOpening → Ready.
-      final ready = switch (current) {
-        MobileCensusDrawerOpening(:final ready) => ready,
-        _ => null,
-      };
-      if (ready != null) {
-        state = ready;
-        unawaited(_scanCabin());
-      }
+      if (current is MobileCensusDrawerOpening && current.ready.baselineCompleted) state = current.ready;
     }
 
-    // ── Çekmece kapandı ──────────────────────────────────────────────────
+    // ── Çekmece kapandı → kabini tara, olağan dışı hareketi değerlendir ──
     if (next is MobileDrawerClosed) {
       final current = state;
-      switch (current) {
-        // Normal: kayıt gitti, kapanış bekleniyordu → bildir + Success
-        case MobileCensusWaitingClose(:final ready):
-          final expectedSnapshot = Map<String, CabinExpectedEpc>.of(_expectedMap);
-          unawaited(_reportUnplannedMovements(ready, expectedSnapshot));
-          unawaited(_drawer.stop());
-          state = MobileCensusSuccess(ready: ready.clearedRfidState);
-          _resetExpectedMap();
-          _reopenPending = false;
-
-        // Kayıt uçuşta kapandı → flag'le; Saving çözülünce değerlendir
-        case MobileCensusSaving():
-          _closedDuringSaving = true;
-
-        // Tamamla denmeden kapandı → kullanıcıya karar sor
-        case MobileCensusReady r:
-          state = MobileCensusClosedEarly(ready: r);
-
-        default:
-          break;
-      }
+      if (current is MobileCensusReady && current.baselineCompleted) unawaited(_scanAfterClose(current));
     }
 
     // ── Çekmece donanım hatası → kurtarılamaz, FatalError ────────────────
     if (next is MobileDrawerFailed) {
       _resetExpectedMap();
-      _reopenPending = false;
       final current = state;
       final cleaned = switch (current) {
         MobileCensusReady r => r.clearedRfidState.copyWith(selectedItemIds: const {}),
         MobileCensusDrawerOpening(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
         MobileCensusSaving(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
-        MobileCensusWaitingClose(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
-        MobileCensusClosedEarly(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
+        MobileCensusVerifying(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
+        MobileCensusAnomaly(:final ready) => ready.clearedRfidState.copyWith(selectedItemIds: const {}),
         _ => current,
       };
       state = MobileCensusFatalError(
@@ -776,7 +685,6 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
 
     unawaited(_drawer.stop());
     _resetExpectedMap();
-    _reopenPending = false;
 
     // previousState'ten gerçek Ready'yi çıkar — wrapper/NoPatient olabilir.
     final ready = previous.readyContext;
@@ -794,20 +702,6 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     );
   }
 
-  /// Sarmalayıcı state'in [ready] alanını günceller; sarmalanmamış Ready'i
-  /// doğrudan döner. Tanımsız state'ler değişmeden döner.
-  /// Sarmalayıcı state'in [ready] alanını günceller; sarmalanmamış Ready'i
-  /// doğrudan döner. RFID event'i işlenmemesi gereken state'ler değişmeden döner.
-  MobileCensusState _withReady(MobileCensusState s, MobileCensusReady ready) => switch (s) {
-    MobileCensusReady _ => ready,
-    MobileCensusDrawerOpening _ => MobileCensusDrawerOpening(ready: ready),
-    MobileCensusSaving _ => MobileCensusSaving(ready: ready),
-    MobileCensusWaitingClose _ => MobileCensusWaitingClose(ready: ready),
-    MobileCensusClosedEarly _ => MobileCensusClosedEarly(ready: ready),
-    MobileCensusSuccess _ => MobileCensusSuccess(ready: ready),
-    _ => s,
-  };
-
   /// Seçili gözün (hastanın) hospitalization id'si — manuel fazla stok bildirimi
   /// bu hasta bağlamında gönderilir.
   int? _resolveHospitalizationId(MobileCensusReady ready) {
@@ -817,5 +711,18 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
 
   void _resetExpectedMap() {
     _expectedMap = const <String, CabinExpectedEpc>{};
+    _environmentEpcs = const {};
   }
+
+  /// Sarmalayıcı state'in [ready] alanını günceller (ör. RFID'siz ilaç için
+  /// manuel işaretleme); sarmalanmamış Ready'i doğrudan döner. Diğer
+  /// state'ler değişmeden döner.
+  MobileCensusState _withReady(MobileCensusState s, MobileCensusReady ready) => switch (s) {
+    MobileCensusReady _ => ready,
+    MobileCensusDrawerOpening _ => MobileCensusDrawerOpening(ready: ready),
+    MobileCensusSaving _ => MobileCensusSaving(ready: ready),
+    MobileCensusVerifying _ => MobileCensusVerifying(ready: ready),
+    MobileCensusAnomaly(:final anomalies) => MobileCensusAnomaly(ready: ready, anomalies: anomalies),
+    _ => s,
+  };
 }
