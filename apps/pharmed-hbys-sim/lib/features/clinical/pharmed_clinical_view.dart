@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../l10n/l10n.dart';
 import 'clinical_section.dart' show EmptyState;
 import 'prescription_items_dialog.dart';
+import 'prescription_status.dart';
 
 /// PharMed hastasının yatışları ve reçeteleri (salt okunur). Aktarılan
 /// kayıtların PharMed'e doğru gittiğini görmek için.
@@ -254,10 +255,20 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
           const Icon(Icons.receipt_long_outlined, size: 18),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              '${s.common_prescriptionTitle(p.code ?? '-')} · ${formatDateTime(p.prescriptionDate)} · '
-              '${s.pharmedClinical_itemCount(lines.length)}',
-              style: theme.textTheme.bodySmall,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${s.common_prescriptionTitle(p.code ?? '-')} · ${formatDateTime(p.prescriptionDate)} · '
+                  '${s.pharmedClinical_itemCount(lines.length)}',
+                  style: theme.textTheme.bodySmall,
+                ),
+                if (hasPrescriptionStatus(rows))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 2),
+                    child: PrescriptionStatusSummary(rows: rows),
+                  ),
+              ],
             ),
           ),
           _Badge(text: 'Id ${p.id ?? '-'}', color: theme.colorScheme.outline),

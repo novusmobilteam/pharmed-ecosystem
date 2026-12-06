@@ -951,6 +951,72 @@ abstract class SimLocalizations {
   /// **'Baby'**
   String get admission_babyCheckbox;
 
+  /// No description provided for @admissionEdit_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit admission'**
+  String get admissionEdit_button;
+
+  /// No description provided for @admissionEdit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit admission'**
+  String get admissionEdit_title;
+
+  /// No description provided for @admissionEdit_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the service, room or bed. The change is saved in this system.'**
+  String get admissionEdit_info;
+
+  /// No description provided for @admissionEdit_infoInPharmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the service, room or bed. This admission is in PharMed; the change is sent to PharMed as well.'**
+  String get admissionEdit_infoInPharmed;
+
+  /// No description provided for @admissionEdit_savedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission {code} updated.'**
+  String admissionEdit_savedMessage(Object code);
+
+  /// No description provided for @admissionEdit_syncedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission {code} updated in PharMed.'**
+  String admissionEdit_syncedMessage(Object code);
+
+  /// No description provided for @admissionEdit_syncFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission {code} was updated here but not in PharMed: {message}'**
+  String admissionEdit_syncFailedError(Object code, String message);
+
+  /// No description provided for @admissionEdit_outOfSyncWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The admission in PharMed has a different service, room, bed or doctor.'**
+  String get admissionEdit_outOfSyncWarning;
+
+  /// No description provided for @admissionEdit_syncButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer update'**
+  String get admissionEdit_syncButton;
+
+  /// No description provided for @admissionEdit_noIdError.
+  ///
+  /// In en, this message translates to:
+  /// **'The admission has no id; it cannot be updated.'**
+  String get admissionEdit_noIdError;
+
+  /// No description provided for @clinical_busy_syncHospitalization.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating admission in PharMed…'**
+  String get clinical_busy_syncHospitalization;
+
   /// No description provided for @prescriptionForm_header.
   ///
   /// In en, this message translates to:

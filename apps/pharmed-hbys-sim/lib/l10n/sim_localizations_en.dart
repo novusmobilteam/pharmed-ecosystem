@@ -513,6 +513,46 @@ class SimLocalizationsEn extends SimLocalizations {
   String get admission_babyCheckbox => 'Baby';
 
   @override
+  String get admissionEdit_button => 'Edit admission';
+
+  @override
+  String get admissionEdit_title => 'Edit admission';
+
+  @override
+  String get admissionEdit_info => 'Change the service, room or bed. The change is saved in this system.';
+
+  @override
+  String get admissionEdit_infoInPharmed =>
+      'Change the service, room or bed. This admission is in PharMed; the change is sent to PharMed as well.';
+
+  @override
+  String admissionEdit_savedMessage(Object code) {
+    return 'Admission $code updated.';
+  }
+
+  @override
+  String admissionEdit_syncedMessage(Object code) {
+    return 'Admission $code updated in PharMed.';
+  }
+
+  @override
+  String admissionEdit_syncFailedError(Object code, String message) {
+    return 'Admission $code was updated here but not in PharMed: $message';
+  }
+
+  @override
+  String get admissionEdit_outOfSyncWarning => 'The admission in PharMed has a different service, room, bed or doctor.';
+
+  @override
+  String get admissionEdit_syncButton => 'Transfer update';
+
+  @override
+  String get admissionEdit_noIdError => 'The admission has no id; it cannot be updated.';
+
+  @override
+  String get clinical_busy_syncHospitalization => 'Updating admission in PharMed…';
+
+  @override
   String prescriptionForm_header(String name, Object code, String service, String date) {
     return '$name · Admission $code · $service · $date';
   }

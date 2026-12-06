@@ -8,17 +8,38 @@ import '../../core/clinical_sources.dart';
 /// Demo yatış formu (simülatör tarafı). Manager'daki yatış formuyla aynı alanlar;
 /// servis/oda/yatak/doktor PharMed tanımlarından seçilir, oda/yatak seçilen
 /// servise göre yüklenir. Yatış kodu, PharMed'e aktarımda eşleştirme anahtarıdır.
+///
+/// [existing] verilirse düzenleme modudur (servis / oda / yatak değişikliği):
+/// alanlar mevcut yatışla dolar, oda/yatak listeleri yüklenip seçim geri yüklenir
+/// (manager'daki `_loadRoomsAndRestoreBed` gibi); kaydetme `PUT` ile yapılır,
+/// yatış kodu değişmez.
 class AdmissionFormNotifier extends ChangeNotifier {
   AdmissionFormNotifier({
     required this.patient,
     required IServiceRepository serviceRepository,
     required DemoClinicalRepository demoRepository,
+    this.existing,
   }) : _services = serviceRepository,
-       _demo = demoRepository;
+       _demo = demoRepository {
+    final h = existing;
+    if (h != null) {
+      physicalService = h.physicalService ?? (h.physicalServiceId != null ? HospitalService(id: h.physicalServiceId) : null);
+      inpatientService = h.inpatientService ?? (h.inpatientServiceId != null ? HospitalService(id: h.inpatientServiceId) : null);
+      doctor = h.doctor;
+      admissionDate = h.admissionDate ?? DateTime.now();
+      description = h.description;
+      isBaby = h.isBaby ?? false;
+    }
+  }
 
   final Patient patient;
   final IServiceRepository _services;
   final DemoClinicalRepository _demo;
+
+  /// Düzenlenen yatış; null → yeni yatış.
+  final Hospitalization? existing;
+  bool get isEdit => existing != null;
+
 
   HospitalService? physicalService;
   HospitalService? inpatientService;
@@ -39,10 +60,40 @@ class AdmissionFormNotifier extends ChangeNotifier {
 
   bool _disposed = false;
 
+  /// Düzenleme modunda mevcut oda/yatak listelerini yükleyip seçimi geri yükler.
+  /// Dialog açıldıktan sonra bir kez çağrılır.
+  Future<void> restoreSelection() async {
+    final h = existing;
+    final serviceId = physicalService?.id;
+    if (h == null || serviceId == null) return;
+
+    loadingRooms = true;
+    _notify();
+    final rr = await _services.getRooms(serviceId);
+    if (_disposed || physicalService?.id != serviceId) return;
+    rr.when(ok: (r) => rooms = r ?? const [], error: (e) => error = e.message);
+    loadingRooms = false;
+    room = rooms.where((r) => r.id == (h.roomId ?? h.room?.id)).firstOrNull;
+    _notify();
+
+    final roomId = room?.id;
+    if (roomId == null) return;
+    loadingBeds = true;
+    _notify();
+    final rb = await _services.getBeds(roomId);
+    if (_disposed || room?.id != roomId) return;
+    rb.when(ok: (b) => beds = b ?? const [], error: (e) => error = e.message);
+    loadingBeds = false;
+    bed = beds.where((b) => b.id == (h.bedId ?? h.bed?.id)).firstOrNull;
+    _notify();
+  }
+
   Future<void> selectPhysicalService(HospitalService? s) async {
+    final previous = physicalService;
     physicalService = s;
-    // Yatan servis seçilmemişse fiziksel servisle aynı kabul edilir (çoğu yatışta aynıdır).
-    inpatientService ??= s;
+    // Yatan servis boşsa ya da önceki fiziksel servisle aynıysa onu da izler
+    // (çoğu yatışta ikisi aynıdır; servis değişikliğinde ikisi birlikte değişir).
+    if (inpatientService == null || inpatientService?.id == previous?.id) inpatientService = s;
     room = null;
     bed = null;
     rooms = const [];
@@ -106,6 +157,9 @@ class AdmissionFormNotifier extends ChangeNotifier {
     error = null;
     _notify();
 
+    final old = existing;
+    if (old != null) return _update(old);
+
     final hosp = Hospitalization(
       code: 100000000 + Random().nextInt(900000000),
       patient: patient,
@@ -122,6 +176,44 @@ class AdmissionFormNotifier extends ChangeNotifier {
     );
 
     final res = await _demo.createHospitalization(hosp);
+    if (_disposed) return null;
+    submitting = false;
+    final ok = res.when(
+      ok: (_) => true,
+      error: (e) {
+        error = e.message;
+        return false;
+      },
+    );
+    _notify();
+    return ok ? hosp : null;
+  }
+
+  Future<Hospitalization?> _update(Hospitalization old) async {
+    final desc = description?.trim() ?? '';
+    // copyWith servis id alanlarını taşımadığı için yatış yeniden kurulur; kod,
+    // hasta ve çıkış tarihi korunur.
+    final hosp = Hospitalization(
+      id: old.id,
+      code: old.code,
+      patient: old.patient ?? patient,
+      physicalService: physicalService,
+      physicalServiceId: physicalService?.id,
+      inpatientService: inpatientService,
+      inpatientServiceId: inpatientService?.id,
+      doctor: doctor,
+      room: room,
+      roomId: room?.id,
+      bed: bed,
+      bedId: bed?.id,
+      admissionDate: admissionDate,
+      exitDate: old.exitDate,
+      // Boş açıklama da gönderilir ki silinebilsin.
+      description: desc.isEmpty && (old.description?.isNotEmpty ?? false) ? '' : (desc.isEmpty ? null : desc),
+      isBaby: isBaby,
+    );
+
+    final res = await _demo.updateHospitalization(hosp);
     if (_disposed) return null;
     submitting = false;
     final ok = res.when(

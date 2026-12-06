@@ -16,6 +16,18 @@ import 'patient_sources.dart';
 /// Yatış listeleri servis/doktor/oda/yatağı yalnızca id olarak döndürebiliyor.
 /// HospitalizationMapper.toEntity `doctorId`'yi taşımaz, toDto da id'leri iç içe
 /// nesnelerden okur; boş kalmasınlar diye id'lerden nesne tamamlanır.
+/// Simülatördeki yatış ile PharMed'deki karşılığının yeri (servis / oda / yatak)
+/// ya da doktoru farklı mı? Fark varsa kartta "PharMed'e aktar" önerilir.
+bool hospitalizationPlacementDiffers(Hospitalization demo, Hospitalization pharmed) {
+  return (demo.physicalService?.id ?? demo.physicalServiceId) !=
+          (pharmed.physicalService?.id ?? pharmed.physicalServiceId) ||
+      (demo.inpatientService?.id ?? demo.inpatientServiceId) !=
+          (pharmed.inpatientService?.id ?? pharmed.inpatientServiceId) ||
+      (demo.roomId ?? demo.room?.id) != (pharmed.roomId ?? pharmed.room?.id) ||
+      (demo.bedId ?? demo.bed?.id) != (pharmed.bedId ?? pharmed.bed?.id) ||
+      demo.doctor?.id != pharmed.doctor?.id;
+}
+
 Hospitalization hospitalizationWithIds(HospitalizationDto d, HospitalizationMapper mapper) {
   final h = mapper.toEntity(d);
   return h.copyWith(
@@ -93,6 +105,19 @@ class DemoClinicalRemoteDataSource extends BaseRemoteDataSource {
     );
   }
 
+  /// Servis / oda / yatak / doktor değişikliği (`PUT /DemoPatientHospitalization/{id}`).
+  Future<Result<void>> updateHospitalization(HospitalizationDto dto) {
+    if (dto.id == null) {
+      return Future.value(Result.error(CustomException(message: simL10n().admissionEdit_noIdError)));
+    }
+    return putRequest(
+      path: '${DemoEndpoints.hospitalization}/${dto.id}',
+      body: dto.toJson(),
+      parser: BaseRemoteDataSource.voidParser(),
+      successLog: 'Demo hospitalization updated',
+    );
+  }
+
   Future<Result<ApiResponse<List<PrescriptionDto>>?>> getPrescriptions(int hospitalizationId) {
     return fetchRequest(
       path: DemoEndpoints.prescription,
@@ -162,6 +187,8 @@ class DemoClinicalRepository {
   }
 
   Future<Result<void>> createHospitalization(Hospitalization h) => _ds.createHospitalization(_hosp.toDto(h));
+
+  Future<Result<void>> updateHospitalization(Hospitalization h) => _ds.updateHospitalization(_hosp.toDto(h));
 
   Future<Result<List<Prescription>>> prescriptionsOf(Hospitalization h) async {
     if (h.id == null) return const Result.ok([]);
@@ -240,9 +267,13 @@ String formatAmount(num? v) {
 /// Detay görünümü için mantıksal kalem: aynı ilaç/doz/istem/bayrak/açıklamalı
 /// satırlar (sunucuda saat başına ve adet bazlı bölmede kopya başına bir satır).
 class PrescriptionLine {
-  PrescriptionLine(this.sample, this.times, this.copies);
+  PrescriptionLine(this.sample, this.times, this.copies, {this.rows = const []});
 
   final PrescriptionItem sample;
+
+  /// Bu mantıksal kalemi oluşturan sunucu satırları (saat/kopya başına; PharMed'de
+  /// her birinin kendi durumu vardır).
+  final List<PrescriptionItem> rows;
 
   /// Farklı uygulama saatleri (sıralı).
   final List<DateTime> times;
@@ -275,7 +306,7 @@ List<PrescriptionLine> groupPrescriptionItems(List<PrescriptionItem> rows) {
     final distinct = <String, DateTime>{for (final t in all) '${t.hour}:${t.minute}': t}.values.toList()
       ..sort((a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute));
     final copies = distinct.isEmpty ? g.length : (all.length / distinct.length).round().clamp(1, 1 << 20);
-    return PrescriptionLine(g.first, distinct, copies);
+    return PrescriptionLine(g.first, distinct, copies, rows: g);
   }).toList();
 }
 
@@ -371,7 +402,8 @@ class PharmedTransferService {
     final res = await _lookup.findHospitalizationsByCode(code);
     return res.when(
       ok: (r) {
-        final list = _hosp.toEntityList(r?.data ?? const []);
+        // Servis/doktor/oda/yatak id'leri nesne gelmese de korunur (fark karşılaştırması için).
+        final list = (r?.data ?? const <HospitalizationDto>[]).map((d) => hospitalizationWithIds(d, _hosp));
         final match = list.where((h) => h.code == code && (h.patient?.id == null || h.patient!.id == pharmedPatient.id));
         return Result.ok(match.firstOrNull);
       },
@@ -479,6 +511,47 @@ class PharmedTransferService {
       return Result.error(CustomException(message: simL10n().transfer_hospitalizationNotFoundError));
     }
     return Result.ok(again.data!);
+  }
+
+  /// Simülatörde güncellenen yatışı (servis / oda / yatak / doktor / yatış tarihi /
+  /// açıklama / bebek) PharMed'deki karşılığına yazar — manager'daki yatış
+  /// düzenlemeyle aynı `PUT /Patient/hospitalization/{id}`. PharMed'e özgü alanlar
+  /// (çıkış tarihi, renk, acil vb.) korunur. Karşılık yoksa dokunmaz: `false`.
+  Future<Result<bool>> syncHospitalization(Patient demoPatient, Hospitalization demo) async {
+    final rp = await findPatient(demoPatient);
+    if (rp.isError) return Result.error(_err(rp));
+    final patient = rp.data;
+    if (patient == null) return const Result.ok(false);
+
+    final found = await findHospitalization(demo, patient);
+    if (found.isError) return Result.error(_err(found));
+    final ph = found.data;
+    if (ph?.id == null) return const Result.ok(false);
+
+    final updated = await _hospitalizations.updateHospitalization(
+      Hospitalization(
+        id: ph!.id,
+        code: ph.code,
+        patient: patient,
+        physicalService: demo.physicalService,
+        physicalServiceId: demo.physicalService?.id,
+        inpatientService: demo.inpatientService,
+        inpatientServiceId: demo.inpatientService?.id,
+        doctor: demo.doctor,
+        roomId: demo.roomId ?? demo.room?.id,
+        bedId: demo.bedId ?? demo.bed?.id,
+        admissionDate: demo.admissionDate,
+        description: demo.description,
+        isBaby: demo.isBaby,
+        exitDate: ph.exitDate,
+        waitingQuantity: ph.waitingQuantity,
+        lastApproveDate: ph.lastApproveDate,
+        colorId: ph.colorId,
+        isUrgent: ph.isUrgent,
+      ),
+    );
+    if (updated.isError) return Result.error(_err(updated));
+    return const Result.ok(true);
   }
 
   /// Reçete: önce yatış (ve hasta); PharMed'de aynı kodlu reçete varsa atlar.

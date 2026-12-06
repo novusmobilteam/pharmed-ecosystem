@@ -8,7 +8,8 @@ abstract final class DemoEndpoints {
   static const patient = '/DemoPatient';
 
   // ── Yatış (karşılığı: /Patient/hospitalization) ───────────────────
-  /// GET liste (`patientId`, `isDischarged` query), POST yatış aç.
+  /// GET liste (`patientId`, `isDischarged` query), POST yatış aç; `/{id}` GET/PUT
+  /// (servis/oda/yatak değişikliği), DELETE.
   static const hospitalization = '/DemoPatientHospitalization';
   static const hospitalizationPatientIdParam = 'patientId';
 

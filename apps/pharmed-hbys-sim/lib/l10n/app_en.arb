@@ -538,6 +538,49 @@
   "@admission_dateLabel": {},
   "admission_babyCheckbox": "Baby",
   "@admission_babyCheckbox": {},
+  "admissionEdit_button": "Edit admission",
+  "@admissionEdit_button": {},
+  "admissionEdit_title": "Edit admission",
+  "@admissionEdit_title": {},
+  "admissionEdit_info": "Change the service, room or bed. The change is saved in this system.",
+  "@admissionEdit_info": {},
+  "admissionEdit_infoInPharmed": "Change the service, room or bed. This admission is in PharMed; the change is sent to PharMed as well.",
+  "@admissionEdit_infoInPharmed": {},
+  "admissionEdit_savedMessage": "Admission {code} updated.",
+  "@admissionEdit_savedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "admissionEdit_syncedMessage": "Admission {code} updated in PharMed.",
+  "@admissionEdit_syncedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "admissionEdit_syncFailedError": "Admission {code} was updated here but not in PharMed: {message}",
+  "@admissionEdit_syncFailedError": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "admissionEdit_outOfSyncWarning": "The admission in PharMed has a different service, room, bed or doctor.",
+  "@admissionEdit_outOfSyncWarning": {},
+  "admissionEdit_syncButton": "Transfer update",
+  "@admissionEdit_syncButton": {},
+  "admissionEdit_noIdError": "The admission has no id; it cannot be updated.",
+  "@admissionEdit_noIdError": {},
+  "clinical_busy_syncHospitalization": "Updating admission in PharMed…",
+  "@clinical_busy_syncHospitalization": {},
   "prescriptionForm_header": "{name} · Admission {code} · {service} · {date}",
   "@prescriptionForm_header": {
     "placeholders": {
