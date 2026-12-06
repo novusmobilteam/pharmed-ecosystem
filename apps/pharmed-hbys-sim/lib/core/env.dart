@@ -1,6 +1,6 @@
-/// Arayüzde görünen uygulama adı (pencere, giriş kartı, üst bar).
-/// Windows pencere başlığı ayrıca `windows/runner/main.cpp`'de.
-const appDisplayName = 'Hasta Kayıt';
+// Arayüzde görünen uygulama adı dile göre `app_displayName` ARB key'indedir
+// ("Hasta Kayıt" / "Patient Registry" / "Registre des patients"). Windows pencere
+// başlığı ayrıca `windows/runner/main.cpp`'de (sabit, "Hasta Kayıt").
 
 /// Derleme ortamı. `lib/main_<flavor>.dart` dosyaları [AppEnv.init] çağırır.
 class AppEnv {

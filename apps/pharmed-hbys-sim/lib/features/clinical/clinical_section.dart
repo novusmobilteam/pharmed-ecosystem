@@ -4,6 +4,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 
 import '../../core/format.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'admission_dialog.dart';
 import 'clinical_notifier.dart';
 import 'prescription_form_dialog.dart';
@@ -74,28 +75,28 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
     if (err == null) {
       _snack(success);
     } else {
-      _snack('Aktarılmadı: $err', error: true);
+      _snack(context.sim.common_transferFailedError(err), error: true);
     }
   }
 
   Future<void> _admit() async {
     final h = await AdmissionDialog.show(context, widget.patient);
     if (h == null || !mounted) return;
-    _snack('Yatış açıldı (kod ${h.code ?? '-'}).');
+    _snack(context.sim.clinical_admittedMessage(h.code ?? '-'));
     await _n.load();
   }
 
   Future<void> _prescribe(Hospitalization h) async {
     final p = await PrescriptionFormDialog.show(context, _n, h);
     if (p == null || !mounted) return;
-    _snack('Reçete kaydedildi (kod ${p.code ?? '-'}).');
+    _snack(context.sim.clinical_prescriptionSavedMessage(p.code ?? '-'));
     await _n.load();
   }
 
   Future<void> _showItems(Hospitalization h, Prescription p) async {
     await showDialog<void>(
       context: context,
-      builder: (_) => PrescriptionItemsDialog(title: 'Reçete ${p.code ?? '-'}', load: () => _n.itemsOf(p)),
+      builder: (_) => PrescriptionItemsDialog(title: context.sim.common_prescriptionTitle(p.code ?? '-'), load: () => _n.itemsOf(p)),
     );
   }
 
@@ -107,6 +108,7 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
       builder: (context, _) {
         final n = _n;
         final busy = n.busy != null;
+        final s = context.sim;
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -116,20 +118,20 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
                 FilledButton.icon(
                   onPressed: busy ? null : _admit,
                   icon: const Icon(Icons.local_hotel_outlined, size: 18),
-                  label: const Text('Yatış aç'),
+                  label: Text(s.clinical_admitButton),
                 ),
                 const SizedBox(width: 8),
                 if (n.tree.isNotEmpty)
                   OutlinedButton.icon(
                     onPressed: busy || n.loading || n.allTransferred
                         ? null
-                        : () => _afterTransfer(n.transferAll(), 'Hasta, yatışlar ve reçeteler PharMed\'e aktarıldı.'),
+                        : () => _afterTransfer(n.transferAll(), s.clinical_transferAllSuccess),
                     icon: Icon(n.allTransferred ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined, size: 18),
-                    label: Text(n.allTransferred ? 'Hepsi PharMed\'de' : 'Hepsini aktar'),
+                    label: Text(n.allTransferred ? s.clinical_allTransferredLabel : s.clinical_transferAllButton),
                   ),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Yenile',
+                  tooltip: s.common_refreshTooltip,
                   onPressed: n.loading || busy ? null : n.load,
                   icon: const Icon(Icons.refresh, size: 20),
                 ),
@@ -140,12 +142,12 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
             if (n.busy != null)
               Padding(padding: const EdgeInsets.only(top: 6), child: Text(n.busy!, style: theme.textTheme.bodySmall)),
             if (n.error != null) _ErrorText(n.error!),
-            if (n.linksError != null) _ErrorText('PharMed kontrolü yapılamadı: ${n.linksError}'),
+            if (n.linksError != null) _ErrorText(s.common_pharmedCheckFailedError(n.linksError!)),
             const SizedBox(height: 12),
             if (!n.loading && n.tree.isEmpty)
               EmptyState(
                 icon: Icons.local_hotel_outlined,
-                text: 'Bu kayıt için yatış yok.\nReçete yazmak için önce yatış açın.',
+                text: s.clinical_emptyText,
               ),
             for (final entry in n.tree.entries) _hospitalizationCard(context, entry.key, entry.value),
           ],
@@ -159,6 +161,7 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
     final n = _n;
     final busy = n.busy != null;
     final ph = n.pharmedHospitalization(h);
+    final s = context.sim;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -178,7 +181,7 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Yatış ${h.code ?? '-'}', style: theme.textTheme.titleSmall),
+                      Text(s.common_hospitalizationTitle(h.code ?? '-'), style: theme.textTheme.titleSmall),
                       const SizedBox(height: 2),
                       Text(n.placeOf(h), style: theme.textTheme.bodySmall),
                       Text(
@@ -195,7 +198,7 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
             if (prescriptions.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text('Reçete yok.', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+                child: Text(s.common_noPrescriptions, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
               ),
             for (final p in prescriptions) _prescriptionRow(context, h, p),
             Row(
@@ -203,15 +206,15 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
                 TextButton.icon(
                   onPressed: busy ? null : () => _prescribe(h),
                   icon: const Icon(Icons.edit_note, size: 18),
-                  label: const Text('Reçete yaz'),
+                  label: Text(s.clinical_writePrescriptionButton),
                 ),
                 const Spacer(),
                 TextButton.icon(
                   onPressed: busy || ph != null
                       ? null
-                      : () => _afterTransfer(n.transferHospitalization(h), 'Yatış ${h.code ?? ''} PharMed\'e aktarıldı.'),
+                      : () => _afterTransfer(n.transferHospitalization(h), s.clinical_hospitalizationTransferredMessage(h.code ?? '')),
                   icon: const Icon(Icons.send_outlined, size: 18),
-                  label: const Text('Yatışı aktar'),
+                  label: Text(s.clinical_transferHospitalizationButton),
                 ),
               ],
             ),
@@ -226,6 +229,7 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
     final n = _n;
     final busy = n.busy != null;
     final pp = n.pharmedPrescription(p);
+    final s = context.sim;
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -239,21 +243,21 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Reçete ${p.code ?? '-'} · ${formatDateTime(p.prescriptionDate)}',
+              '${s.common_prescriptionTitle(p.code ?? '-')} · ${formatDateTime(p.prescriptionDate)}',
               style: theme.textTheme.bodySmall,
             ),
           ),
           _PharmedChip(inPharmed: pp != null, id: pp?.id, compact: true),
           IconButton(
-            tooltip: 'Kalemler',
+            tooltip: s.common_itemsTooltip,
             onPressed: () => _showItems(h, p),
             icon: const Icon(Icons.list_alt, size: 18),
           ),
           IconButton(
-            tooltip: pp != null ? 'PharMed\'de' : 'Reçeteyi aktar',
+            tooltip: pp != null ? s.clinical_inPharmedTooltip : s.clinical_transferPrescriptionTooltip,
             onPressed: busy || pp != null
                 ? null
-                : () => _afterTransfer(n.transferPrescription(h, p), 'Reçete ${p.code ?? ''} PharMed\'e aktarıldı.'),
+                : () => _afterTransfer(n.transferPrescription(h, p), s.clinical_prescriptionTransferredMessage(p.code ?? '')),
             icon: const Icon(Icons.send_outlined, size: 18),
           ),
         ],
@@ -284,9 +288,10 @@ class _PharmedChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = inPharmed ? Colors.green.shade700 : Theme.of(context).colorScheme.outline;
-    final text = inPharmed ? (compact ? 'PharMed' : 'PharMed · Id ${id ?? '-'}') : 'Aktarılmadı';
+    final s = context.sim;
+    final text = inPharmed ? (compact ? 'PharMed' : 'PharMed · Id ${id ?? '-'}') : s.clinical_notTransferredChip;
     return Tooltip(
-      message: inPharmed ? 'PharMed\'de kayıtlı (Id ${id ?? '-'})' : 'PharMed\'de yok',
+      message: inPharmed ? s.clinical_pharmedRegisteredTooltip(id ?? '-') : s.clinical_notInPharmedTooltip,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(

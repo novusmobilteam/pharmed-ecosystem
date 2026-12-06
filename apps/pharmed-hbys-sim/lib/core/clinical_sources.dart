@@ -7,6 +7,7 @@
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 
+import '../l10n/l10n.dart';
 import 'demo_endpoints.dart';
 import 'patient_sources.dart';
 
@@ -194,7 +195,7 @@ class DemoClinicalRepository {
       ok: (dto) async {
         final id = dto?.id;
         if (id == null) {
-          return Result.error(CustomException(message: 'Reçete oluşturuldu ancak id dönmedi.'));
+          return Result.error(CustomException(message: simL10n().demoClinical_prescriptionIdMissingError));
         }
         final expanded = expandPrescriptionItems(items).map((e) => e.copyWith(prescriptionId: id)).toList();
         final rItems = await _ds.createItems(_item.toDtoList(expanded));
@@ -424,7 +425,7 @@ class PharmedTransferService {
     if (again.isError) return Result.error(_err(again));
     final p = again.data ?? created.data;
     if (p?.id == null) {
-      return Result.error(CustomException(message: 'Hasta aktarıldı ancak PharMed id\'si alınamadı.'));
+      return Result.error(CustomException(message: simL10n().transfer_patientIdMissingError));
     }
     return Result.ok(p!);
   }
@@ -432,15 +433,18 @@ class PharmedTransferService {
   /// Yatış: önce hasta; PharMed'de aynı kodlu yatış varsa onu döndürür, yoksa açar.
   Future<Result<Hospitalization>> ensureHospitalization(Patient demoPatient, Hospitalization demo) async {
     if (demo.code == null) {
-      return Result.error(const ValidationException(message: 'Yatış kodu olmayan yatış aktarılamaz.', field: 'code'));
+      return Result.error(ValidationException(message: simL10n().transfer_hospitalizationNoCodeError, field: 'code'));
     }
+    final s = simL10n();
     final missing = [
-      if (demo.physicalService?.id == null) 'fiziksel servis',
-      if (demo.inpatientService?.id == null) 'yatan servis',
-      if (demo.doctor?.id == null) 'doktor',
+      if (demo.physicalService?.id == null) s.transfer_fieldPhysicalService,
+      if (demo.inpatientService?.id == null) s.transfer_fieldInpatientService,
+      if (demo.doctor?.id == null) s.transfer_fieldDoctor,
     ];
     if (missing.isNotEmpty) {
-      return Result.error(ValidationException(message: 'Yatışta ${missing.join(', ')} eksik; aktarılamaz.', field: 'hospitalization'));
+      return Result.error(
+        ValidationException(message: s.transfer_hospitalizationMissingFieldsError(missing.join(', ')), field: 'hospitalization'),
+      );
     }
     final rp = await ensurePatient(demoPatient);
     if (rp.isError) return Result.error(_err(rp));
@@ -472,7 +476,7 @@ class PharmedTransferService {
     final again = await findHospitalization(demo, patient);
     if (again.isError) return Result.error(_err(again));
     if (again.data?.id == null) {
-      return Result.error(CustomException(message: 'Yatış aktarıldı ancak PharMed\'de bulunamadı.'));
+      return Result.error(CustomException(message: simL10n().transfer_hospitalizationNotFoundError));
     }
     return Result.ok(again.data!);
   }
@@ -487,14 +491,14 @@ class PharmedTransferService {
     List<PrescriptionItem> items,
   ) async {
     if (demo.code == null) {
-      return Result.error(const ValidationException(message: 'Reçete kodu olmayan reçete aktarılamaz.', field: 'code'));
+      return Result.error(ValidationException(message: simL10n().transfer_prescriptionNoCodeError, field: 'code'));
     }
     if (items.isEmpty) {
-      return Result.error(const ValidationException(message: 'Kalemi olmayan reçete aktarılamaz.', field: 'items'));
+      return Result.error(ValidationException(message: simL10n().transfer_prescriptionNoItemsError, field: 'items'));
     }
     if (items.any((i) => itemTimes(i).isEmpty)) {
       return Result.error(
-        const ValidationException(message: 'Uygulama saati olmayan kalem var; reçete aktarılamaz.', field: 'times'),
+        ValidationException(message: simL10n().transfer_itemWithoutTimesError, field: 'times'),
       );
     }
     final rh = await ensureHospitalization(demoPatient, demoHosp);
@@ -511,7 +515,7 @@ class PharmedTransferService {
     if (rCreate.isError) return Result.error(_err(rCreate));
     final prescId = rCreate.data?.id;
     if (prescId == null) {
-      return Result.error(CustomException(message: 'Reçete aktarıldı ancak PharMed id\'si dönmedi.'));
+      return Result.error(CustomException(message: simL10n().transfer_prescriptionIdMissingError));
     }
     final rItems = await _prescriptions.createPrescriptionDetail(
       items
@@ -539,7 +543,7 @@ class PharmedTransferService {
   }
 
   AppException _err(Result<Object?> r) => r.when<AppException>(
-    ok: (_) => CustomException(message: 'Beklenmeyen durum'),
+    ok: (_) => CustomException(message: simL10n().common_unexpectedError),
     error: (e) => e,
   );
 }
@@ -575,14 +579,21 @@ class ReferenceNames {
   String service(HospitalService? s) {
     if (s == null) return '-';
     final n = (s.name?.isNotEmpty ?? false) ? s.name! : services[s.id];
-    return (n == null || n.isEmpty) ? 'Servis #${s.id}' : n;
+    return (n == null || n.isEmpty) ? simL10n().common_serviceFallback(s.id ?? '-') : n;
   }
 
   String doctor(User? u) {
     if (u == null) return '-';
     final full = '${u.name ?? ''} ${u.surname ?? ''}'.trim();
     if (full.isNotEmpty) return full;
-    return doctors[u.id] ?? 'Doktor #${u.id}';
+    return doctors[u.id] ?? simL10n().common_doctorFallback(u.id ?? '-');
+  }
+
+  /// "Dahiliye · Oda 12 / Yatak 3" (dile göre).
+  String placeOf(Hospitalization h) {
+    final room = h.room?.name ?? (h.roomId != null ? '#${h.roomId}' : '-');
+    final bed = h.bed?.name ?? (h.bedId != null ? '#${h.bedId}' : '-');
+    return simL10n().common_placeLabel(service(h.physicalService), room, bed);
   }
 }
 

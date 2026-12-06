@@ -1,5 +1,7 @@
 import 'package:pharmed_core/pharmed_core.dart';
 
+import '../l10n/l10n.dart';
+
 String formatDate(DateTime? d) {
   if (d == null) return '-';
   String two(int v) => v.toString().padLeft(2, '0');
@@ -12,10 +14,10 @@ String formatDateTime(DateTime? d) {
   return '${formatDate(d)} ${two(d.hour)}:${two(d.minute)}';
 }
 
-String genderLabel(Gender? g) => switch (g) {
-  Gender.female => 'Kadın',
-  Gender.male => 'Erkek',
-  Gender.unknown || null => 'Belirtilmemiş',
+String genderLabel(SimLocalizations s, Gender? g) => switch (g) {
+  Gender.female => s.enumCore_genderFemale,
+  Gender.male => s.enumCore_genderMale,
+  Gender.unknown || null => s.enumCore_genderUnknown,
 };
 
 String orDash(Object? v) {

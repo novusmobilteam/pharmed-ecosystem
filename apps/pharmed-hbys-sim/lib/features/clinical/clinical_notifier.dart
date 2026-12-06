@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 
 import '../../core/clinical_sources.dart';
+import '../../l10n/l10n.dart';
 
 /// Seçili kaydın yatışları + reçeteleri (demo) ve PharMed'deki karşılıkları;
 /// hepsini ya da tek tek aktarım.
@@ -63,7 +64,7 @@ class ClinicalNotifier extends ChangeNotifier {
     final hosps = rh.when(
       ok: (l) => l,
       error: (e) {
-        _error = 'Yatışlar alınamadı: ${e.message}';
+        _error = simL10n().common_hospitalizationsLoadError(e.message);
         return <Hospitalization>[];
       },
     )..sort((a, b) => (b.admissionDate ?? DateTime(0)).compareTo(a.admissionDate ?? DateTime(0)));
@@ -74,7 +75,7 @@ class ClinicalNotifier extends ChangeNotifier {
       tree[h] = rp.when(
         ok: (l) => l..sort((a, b) => (b.prescriptionDate ?? DateTime(0)).compareTo(a.prescriptionDate ?? DateTime(0))),
         error: (e) {
-          _error ??= 'Reçeteler alınamadı: ${e.message}';
+          _error ??= simL10n().common_prescriptionsLoadError(e.message);
           return const <Prescription>[];
         },
       );
@@ -95,11 +96,7 @@ class ClinicalNotifier extends ChangeNotifier {
   }
 
   /// "Dahiliye · Oda 12 / Yatak 3"
-  String placeOf(Hospitalization h) {
-    final room = h.room?.name ?? (h.roomId != null ? '#${h.roomId}' : '-');
-    final bed = h.bed?.name ?? (h.bedId != null ? '#${h.bedId}' : '-');
-    return '${names.service(h.physicalService)} · Oda $room / Yatak $bed';
-  }
+  String placeOf(Hospitalization h) => names.placeOf(h);
 
   String doctorOf(Hospitalization h) => names.doctor(h.doctor);
 
@@ -110,33 +107,33 @@ class ClinicalNotifier extends ChangeNotifier {
 
   // ── Aktarım ───────────────────────────────────────────────────────
 
-  Future<String?> transferPatient() => _run('Hasta aktarılıyor…', () async {
+  Future<String?> transferPatient() => _run(simL10n().clinical_busy_transferPatient, () async {
     final r = await _transfer.ensurePatient(patient);
     return r.when(ok: (_) => null, error: (e) => e.message);
   });
 
-  Future<String?> transferHospitalization(Hospitalization h) => _run('Yatış aktarılıyor…', () async {
+  Future<String?> transferHospitalization(Hospitalization h) => _run(simL10n().clinical_busy_transferHospitalization, () async {
     final r = await _transfer.ensureHospitalization(patient, h);
     return r.when(ok: (_) => null, error: (e) => e.message);
   });
 
-  Future<String?> transferPrescription(Hospitalization h, Prescription p) => _run('Reçete aktarılıyor…', () async {
+  Future<String?> transferPrescription(Hospitalization h, Prescription p) => _run(simL10n().clinical_busy_transferPrescription, () async {
     return _transferPrescription(h, p);
   });
 
   /// Hasta + tüm yatışlar + tüm reçeteler. PharMed'de olanlar atlanır; ilk
   /// hatada durur (hata mesajını döndürür).
-  Future<String?> transferAll() => _run('Hepsi aktarılıyor…', () async {
+  Future<String?> transferAll() => _run(simL10n().clinical_busy_transferAll, () async {
     final rp = await _transfer.ensurePatient(patient);
     if (rp.isError) return rp.when(ok: (_) => null, error: (e) => e.message);
     for (final entry in _tree.entries) {
       final rh = await _transfer.ensureHospitalization(patient, entry.key);
       if (rh.isError) {
-        return rh.when(ok: (_) => null, error: (e) => 'Yatış ${entry.key.code ?? '-'}: ${e.message}');
+        return rh.when(ok: (_) => null, error: (e) => simL10n().clinical_hospitalizationPrefixedError(entry.key.code ?? '-', e.message));
       }
       for (final p in entry.value) {
         final err = await _transferPrescription(entry.key, p);
-        if (err != null) return 'Reçete ${p.code ?? '-'}: $err';
+        if (err != null) return simL10n().clinical_prescriptionPrefixedError(p.code ?? '-', err);
       }
     }
     return null;
@@ -144,14 +141,14 @@ class ClinicalNotifier extends ChangeNotifier {
 
   Future<String?> _transferPrescription(Hospitalization h, Prescription p) async {
     final ri = await _demo.itemsOf(p);
-    if (ri.isError) return ri.when(ok: (_) => null, error: (e) => 'Kalemler alınamadı: ${e.message}');
+    if (ri.isError) return ri.when(ok: (_) => null, error: (e) => simL10n().common_itemsLoadError(e.message));
     final r = await _transfer.transferPrescription(patient, h, p, ri.data ?? const []);
     return r.when(ok: (_) => null, error: (e) => e.message);
   }
 
   /// İşlemi çalıştırır, ardından PharMed karşılıklarını yeniler. Hata mesajı ya da null.
   Future<String?> _run(String label, Future<String?> Function() op) async {
-    if (_busy != null) return 'Başka bir işlem sürüyor.';
+    if (_busy != null) return simL10n().clinical_otherOperationError;
     _busy = label;
     _notify();
     final err = await op();

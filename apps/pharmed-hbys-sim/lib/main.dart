@@ -12,9 +12,11 @@ import 'package:pharmed_data/pharmed_data.dart' show pharmedLogDirectory;
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 import 'core/env.dart';
+import 'core/language.dart';
 import 'core/providers.dart';
 import 'features/login/login_page.dart';
 import 'features/patients/patients_page.dart';
+import 'l10n/l10n.dart';
 
 /// Doğrudan `lib/main.dart` çalıştırılırsa dev ortamı kullanılır.
 Future<void> main() async {
@@ -33,6 +35,7 @@ Future<void> run() async {
     debugPrint('Log klasörü açılamadı: $e');
   }
   await Hive.initFlutter('PharMedHbysSim');
+  await openSettingsBox();
   runApp(const ProviderScope(child: HbysSimApp()));
 }
 
@@ -42,12 +45,17 @@ class HbysSimApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final loggedIn = ref.watch(sessionProvider.select((s) => s != null));
+    final locale = ref.watch(languageProvider).locale;
+    // Context'siz çözümleyiciler (notifier/veri kaynağı mesajları, pharmed_ui) aynı dili kullansın.
+    setSimLocale(locale);
+    setCurrentLocale(locale);
     return MaterialApp(
-      title: appDisplayName,
+      onGenerateTitle: (context) => context.sim.app_displayName,
       theme: MedTheme.manager(),
       debugShowCheckedModeBanner: false,
-      locale: const Locale('tr'),
+      locale: locale,
       localizationsDelegates: const [
+        SimLocalizations.delegate,
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

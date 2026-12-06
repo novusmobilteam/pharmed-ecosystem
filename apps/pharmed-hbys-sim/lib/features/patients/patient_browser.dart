@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
+import '../../l10n/l10n.dart';
 import 'patients_notifier.dart';
 
 /// Arama + sayfalı hasta tablosu + sağda detay paneli. Sekmeler araç çubuğu
@@ -14,7 +15,7 @@ class PatientBrowser extends StatefulWidget {
     required this.detail,
     this.actions = const [],
     this.statusLabel,
-    this.searchHint = 'Hasta adına göre ara',
+    this.searchHint,
     this.detailWidth = 380,
   });
 
@@ -24,7 +25,8 @@ class PatientBrowser extends StatefulWidget {
 
   /// Satırın son sütununda gösterilecek etiket (ör. "Aktarıldı"); null → boş.
   final String? Function(PatientsNotifier n, int index)? statusLabel;
-  final String searchHint;
+  /// null → varsayılan "hasta adına göre ara" ipucu.
+  final String? searchHint;
   final double detailWidth;
 
   @override
@@ -80,14 +82,14 @@ class _PatientBrowserState extends State<PatientBrowser> {
                         onChanged: _onSearchChanged,
                         decoration: InputDecoration(
                           prefixIcon: const Icon(Icons.search),
-                          hintText: widget.searchHint,
+                          hintText: widget.searchHint ?? context.sim.patientBrowser_searchHint,
                           border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    IconButton(tooltip: 'Yenile', onPressed: n.loading ? null : n.load, icon: const Icon(Icons.refresh)),
+                    IconButton(tooltip: context.sim.common_refreshTooltip, onPressed: n.loading ? null : n.load, icon: const Icon(Icons.refresh)),
                     for (final a in widget.actions) ...[const SizedBox(width: 4), a],
                   ],
                 ),
@@ -116,6 +118,7 @@ class _PatientTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final n = notifier;
+    final s = context.sim;
 
     if (n.error != null && n.patients.isEmpty) {
       return Center(
@@ -126,7 +129,7 @@ class _PatientTable extends StatelessWidget {
             const SizedBox(height: 8),
             Text(n.error!, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            OutlinedButton(onPressed: n.load, child: const Text('Tekrar dene')),
+            OutlinedButton(onPressed: n.load, child: Text(s.common_retryButton)),
           ],
         ),
       );
@@ -135,7 +138,7 @@ class _PatientTable extends StatelessWidget {
       return Center(
         child: n.loading
             ? const CircularProgressIndicator()
-            : Text(n.search.isEmpty ? 'Hasta yok.' : '"${n.search}" için hasta bulunamadı.'),
+            : Text(n.search.isEmpty ? s.patientBrowser_noPatients : s.patientBrowser_noResults(n.search)),
       );
     }
 
@@ -153,7 +156,17 @@ class _PatientTable extends StatelessWidget {
           if (n.loading) const LinearProgressIndicator(minHeight: 2) else const SizedBox(height: 2),
           ColoredBox(
             color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            child: const _Row(header: true, cells: ['Ad Soyad', 'TC Kimlik No', 'Protokol No', 'Doğum Tarihi', 'Cinsiyet', '']),
+            child: _Row(
+              header: true,
+              cells: [
+                s.patientBrowser_nameColumn,
+                s.patientBrowser_tcNoColumn,
+                s.patientBrowser_protocolNoColumn,
+                s.patientBrowser_birthDateColumn,
+                s.patientBrowser_genderColumn,
+                '',
+              ],
+            ),
           ),
           const Divider(height: 1),
           Expanded(
@@ -176,7 +189,7 @@ class _PatientTable extends StatelessWidget {
                         orDash(p.tcNo),
                         orDash(p.protocolNo),
                         formatDate(p.birthDate),
-                        genderLabel(p.gender),
+                        genderLabel(s, p.gender),
                         statusLabel?.call(n, i) ?? '',
                       ],
                     ),
@@ -237,18 +250,19 @@ class _Pager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = notifier;
+    final s = context.sim;
     return Row(
       children: [
-        Text('Toplam ${n.totalCount} hasta', style: Theme.of(context).textTheme.bodySmall),
+        Text(s.patientBrowser_totalCount(n.totalCount), style: Theme.of(context).textTheme.bodySmall),
         const Spacer(),
         IconButton(
-          tooltip: 'Önceki sayfa',
+          tooltip: s.patientBrowser_prevPageTooltip,
           onPressed: n.hasPrev && !n.loading ? n.prevPage : null,
           icon: const Icon(Icons.chevron_left),
         ),
         Text('${n.page + 1} / ${n.pageCount}'),
         IconButton(
-          tooltip: 'Sonraki sayfa',
+          tooltip: s.patientBrowser_nextPageTooltip,
           onPressed: n.hasNext && !n.loading ? n.nextPage : null,
           icon: const Icon(Icons.chevron_right),
         ),

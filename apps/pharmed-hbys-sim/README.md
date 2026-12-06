@@ -2,7 +2,16 @@
 
 PharMed'e hasta gönderen dış sistemi (HBYS) taklit eden küçük masaüstü uygulaması. Test ve demo içindir; sahaya gitmez, tıbbi cihaz yazılımının parçası değildir.
 
-**Arayüzde "HBYS" geçmez.** Görünen ad "Hasta Kayıt" (`lib/core/env.dart` → `appDisplayName`; Windows pencere başlığı `windows/runner/main.cpp`, macOS `macos/Runner/MainFlutterWindow.swift`). Klasör, paket ve exe adı (`pharmed_hbys_sim`) değişmedi.
+**Arayüzde "HBYS" geçmez** (hiçbir dilde). Görünen ad dile göre "Hasta Kayıt" / "Patient Registry" / "Registre des patients" (ARB key `app_displayName`); Windows pencere başlığı `windows/runner/main.cpp`, macOS `macos/Runner/MainFlutterWindow.swift` içinde sabit "Hasta Kayıt". Klasör, paket ve exe adı (`pharmed_hbys_sim`) değişmedi.
+
+## Dil desteği (TR / EN / FR)
+
+- Dil giriş kartının sağ üstünden ve üst bardan (🌐 TR/EN/FR) seçilir; seçim Hive'da (`hbyssim_settings` kutusu) saklanır, açılışta geri yüklenir. Varsayılan Türkçe.
+- Metinler uygulamaya özeldir: `lib/l10n/app_{tr,en,fr}.arb` → `SimLocalizations` (`l10n.yaml`). Simülatör metinleri paylaşılan `pharmed_ui` ARB'lerine girmez; `pharmed_ui` bileşenleri (seçim alanları, birimler) kendi `AppLocalizations`'ıyla aynı dili kullanır.
+- Widget'larda `context.sim.<key>`, notifier/veri kaynağında (aktarım, mükerrer TC, doğrulama mesajları) `simL10n().<key>`. Dil değişince `main.dart` hem `setSimLocale` hem `pharmed_ui`'nin `setCurrentLocale`'ini günceller.
+- Key adları `modül_tanım` kalıbında (`patients_`, `clinical_`, `transfer_`, `enumCore_` …). `@key` açıklaması yalnızca TR dosyasında (İngilizce); parametreli key'lerin `placeholders` bloğu üç dosyada da var.
+- Yeni metin: üç ARB'ye ekle, sonra `apps/pharmed-hbys-sim` içinde `flutter gen-l10n` (ya da `flutter run`/`build`, `generate: true` olduğu için kendiliğinden üretir). `sim_localizations*.dart` üretilmiş dosyalardır, elle düzenlenmez.
+- Sunucudan gelen hata metinleri (`e.message`) sunucunun döndürdüğü dilde gösterilir.
 
 ## Ne yapar
 
@@ -56,13 +65,15 @@ Demo yatış listesi servis/doktor/oda/yatağı yalnızca id olarak döndürür;
 lib/
   main.dart, main_dev.dart, main_prod.dart   # flavor girişleri (sunucu: ApiConstants.baseUrl)
   core/
-    env.dart              # flavor, APP_VERSION, görünen ad
+    env.dart              # flavor, APP_VERSION
+    language.dart         # arayüz dili (Hive'da saklanır) + dil seçici
     providers.dart        # Riverpod DI: APIManager, auth, hasta kaynakları, oturum
     demo_endpoints.dart   # demo uç yolları (tek yer)
     clinical_sources.dart # demo yatış/reçete + PharMed eşleştirme ve aktarım (PharmedTransferService)
     patient_sources.dart  # DemoPatient datasource/repository (CRUD + TC araması), PharMed /Patient kaynağı + TC araması + aktarım
     format.dart           # tarih/cinsiyet biçimleri, TC doğrulama
     sample_patient.dart   # örnek hasta üretici
+  l10n/                   # app_{tr,en,fr}.arb → SimLocalizations; l10n.dart: context.sim / simL10n()
   features/
     login/                # giriş ekranı
     patients/             # sekmeler, ortak liste+detay (PatientBrowser), kayıt formu (yeni/düzenle)

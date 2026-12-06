@@ -6,6 +6,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'admission_form_notifier.dart';
 
 /// Seçili kayıt için demo yatış açar. Açılan yatışı döndürür.
@@ -72,16 +73,17 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
     if (hosp != null && mounted) Navigator.of(context).pop(hosp);
   }
 
-  String? _required(Object? v) => v == null ? 'Zorunlu alan' : null;
+  String? _required(Object? v) => v == null ? context.sim.common_requiredFieldError : null;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final s = context.sim;
     return ListenableBuilder(
       listenable: _n,
       builder: (context, _) {
         return AlertDialog(
-          title: const Text('Yatış aç'),
+          title: Text(s.clinical_admitButton),
           content: SizedBox(
             width: 640,
             child: Form(
@@ -97,7 +99,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                       style: theme.textTheme.titleMedium,
                     ),
                     Text(
-                      'Yatış bu sistemde açılır. PharMed\'e aktarım ayrıca yapılır.',
+                      s.admission_info,
                       style: theme.textTheme.bodySmall,
                     ),
                     Row(
@@ -105,7 +107,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                       children: [
                         Expanded(
                           child: MedSelectionField<HospitalService>(
-                            label: 'Fiziksel servis *',
+                            label: s.admission_physicalServiceLabel,
                             initialValue: _n.physicalService,
                             labelBuilder: (s) => s.name ?? '-',
                             validator: _required,
@@ -116,7 +118,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                         Expanded(
                           child: MedSelectionField<HospitalService>(
                             key: ValueKey('inpatient_${_n.inpatientService?.id}'),
-                            label: 'Yatan servis *',
+                            label: s.admission_inpatientServiceLabel,
                             initialValue: _n.inpatientService,
                             labelBuilder: (s) => s.name ?? '-',
                             validator: _required,
@@ -132,7 +134,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                         Expanded(
                           child: MedSelectionField<Room>(
                             key: ValueKey('room_${_n.physicalService?.id}_${_n.rooms.length}'),
-                            label: _n.loadingRooms ? 'Oda (yükleniyor…)' : 'Oda *',
+                            label: _n.loadingRooms ? s.admission_roomLoadingLabel : s.admission_roomLabel,
                             enabled: _n.physicalService != null && !_n.loadingRooms,
                             initialValue: _n.room,
                             labelBuilder: (r) => r.name ?? '-',
@@ -144,7 +146,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                         Expanded(
                           child: MedSelectionField<Bed>(
                             key: ValueKey('bed_${_n.room?.id}_${_n.beds.length}'),
-                            label: _n.loadingBeds ? 'Yatak (yükleniyor…)' : 'Yatak *',
+                            label: _n.loadingBeds ? s.admission_bedLoadingLabel : s.admission_bedLabel,
                             enabled: _n.room != null && !_n.loadingBeds,
                             initialValue: _n.bed,
                             labelBuilder: (b) => b.name ?? '-',
@@ -160,7 +162,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                       children: [
                         Expanded(
                           child: MedSelectionField<User>(
-                            label: 'Doktor *',
+                            label: s.admission_doctorLabel,
                             initialValue: _n.doctor,
                             labelBuilder: (u) => u.fullName,
                             validator: _required,
@@ -174,11 +176,11 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                           child: InkWell(
                             onTap: _pickDate,
                             child: InputDecorator(
-                              decoration: const InputDecoration(
-                                labelText: 'Yatış tarihi',
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                labelText: s.admission_dateLabel,
+                                border: const OutlineInputBorder(),
                                 isDense: true,
-                                suffixIcon: Icon(Icons.event_outlined, size: 18),
+                                suffixIcon: const Icon(Icons.event_outlined, size: 18),
                               ),
                               child: Text(formatDateTime(_n.admissionDate)),
                             ),
@@ -190,16 +192,16 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                       initialValue: _n.description,
                       onChanged: (v) => _n.description = v,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Açıklama',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: s.common_descriptionLabel,
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
                     CheckboxListTile(
                       value: _n.isBaby,
                       onChanged: (_) => _n.toggleBaby(),
-                      title: const Text('Bebek'),
+                      title: Text(s.admission_babyCheckbox),
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
                       dense: true,
@@ -213,14 +215,14 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
           actions: [
             TextButton(
               onPressed: _n.submitting ? null : () => Navigator.of(context).pop(),
-              child: const Text('Vazgeç'),
+              child: Text(s.common_cancelButton),
             ),
             FilledButton.icon(
               onPressed: _n.submitting ? null : _submit,
               icon: _n.submitting
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.local_hotel_outlined),
-              label: const Text('Yatış aç'),
+              label: Text(s.clinical_admitButton),
             ),
           ],
         );

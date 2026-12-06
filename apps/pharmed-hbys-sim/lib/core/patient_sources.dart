@@ -4,6 +4,7 @@
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
 
+import '../l10n/l10n.dart';
 import 'demo_endpoints.dart';
 
 /// Liste ekranının veri kaynağı.
@@ -179,7 +180,7 @@ class DemoPatientRepository implements PatientSource {
     final others = (res.data ?? const <Patient>[]).where((p) => p.id != patient.id).toList();
     if (others.isEmpty) return null;
     final o = others.first;
-    return 'Bu TC kimlik numarasıyla kayıt zaten var: ${o.fullName} (Kayıt Id ${o.id ?? '-'}).';
+    return simL10n().patientSource_duplicateTcNoError(o.fullName, o.id ?? '-');
   }
 }
 
@@ -211,7 +212,7 @@ class PharmedPatientSource implements PatientSource {
   Future<Result<Patient?>> transfer(Patient p) async {
     final tc = p.tcNo?.trim();
     if (tc == null || tc.isEmpty) {
-      return Result.error(ValidationException(message: 'TC kimlik numarası olmayan kayıt aktarılamaz.', field: 'tcNo'));
+      return Result.error(ValidationException(message: simL10n().transfer_noTcNoError, field: 'tcNo'));
     }
     final check = await findByTcNo(tc);
     final checkError = check.when<AppException?>(ok: (_) => null, error: (e) => e);
@@ -221,7 +222,7 @@ class PharmedPatientSource implements PatientSource {
       final e = existing.first;
       return Result.error(
         ValidationException(
-          message: 'PharMed\'de bu TC ile hasta zaten var: ${e.fullName} (PharMed Id ${e.id ?? '-'}).',
+          message: simL10n().transfer_patientExistsError(e.fullName, e.id ?? '-'),
           field: 'tcNo',
         ),
       );
