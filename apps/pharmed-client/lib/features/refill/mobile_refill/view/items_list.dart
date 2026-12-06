@@ -12,11 +12,8 @@ enum _ItemStatus {
 
   pending,
 
-  /// Çekmece kapandı, kabinde kaldığı kapanış doğrulamasıyla kontrol ediliyor (#414)
+  /// Çekmece kapandı, kabin taranıyor (#420)
   verifying,
-
-  /// Kapanış doğrulamasında kabinde kaldığı kesinleşmedi — kayda girmez (#414)
-  unverified,
 }
 
 _ItemStatus _itemStatusFor(PrescriptionItem item, MobileRefillState state, MobileRefillReady ready) {
@@ -29,10 +26,7 @@ _ItemStatus _itemStatusFor(PrescriptionItem item, MobileRefillState state, Mobil
 
   final epc = item.rfidTag!;
 
-  if (state case MobileRefillUnverified(:final unverifiedEpcs) when unverifiedEpcs.contains(epc)) {
-    return _ItemStatus.unverified;
-  }
-  if (state is MobileRefillVerifying && ready.placedEpcs.contains(epc)) return _ItemStatus.verifying;
+  if (state is MobileRefillVerifying) return _ItemStatus.verifying;
   if (ready.placedEpcs.contains(epc)) return _ItemStatus.placed;
   return _ItemStatus.awaiting;
 }
@@ -63,12 +57,6 @@ MedChip _refillItemBadge(BuildContext context, _ItemStatus status) {
       MedColors.blue,
       PhosphorIcons.circleNotch(PhosphorIconsStyle.bold),
       context.l10n.operationStatus_verifyingLabel,
-    ),
-    _ItemStatus.unverified => (
-      MedColors.amber,
-      MedColors.amberLight,
-      PhosphorIcons.question(PhosphorIconsStyle.bold),
-      context.l10n.rfidStatus_unverified,
     ),
     _ItemStatus.nonRfid => (Colors.transparent, Colors.transparent, PhosphorIcons.minusCircle(), ''),
   };
@@ -122,7 +110,6 @@ class _ItemCard extends StatelessWidget {
       _ItemStatus.nonRfid => ItemCardColors.green,
       _ItemStatus.pending => ItemCardColors.neutral,
       _ItemStatus.verifying => ItemCardColors.blue,
-      _ItemStatus.unverified => ItemCardColors.amber,
     };
 
     return OperationItemCard(

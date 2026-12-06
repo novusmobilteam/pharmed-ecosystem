@@ -4089,33 +4089,68 @@ class AppLocalizationsFr extends AppLocalizations {
       'Enregistré. Fermez le tiroir pour terminer l\'opération';
 
   @override
-  String get operationStatus_verifyingLabel => 'Vérification';
+  String get operationStatus_verifyingLabel => 'Analyse de l\'armoire';
 
   @override
-  String get rfidStatus_unverified => 'Non vérifié';
+  String get cabinOperation_hint_verifying => 'Tiroir fermé, analyse de l\'armoire';
 
   @override
-  String get cabinOperation_hint_closeToVerify => 'Fermez le tiroir pour vérifier. L\'enregistrement est effectué après la fermeture';
+  String get cabinOperation_hint_scanningBeforeOpen => 'Analyse de l\'armoire, le tiroir va s\'ouvrir';
 
   @override
-  String get cabinOperation_hint_verifying => 'Tiroir fermé. Vérification des médicaments, veuillez patienter';
+  String get cabinOperation_hint_doThenClose => 'Effectuez l\'opération et fermez le tiroir. L\'armoire est analysée à la fermeture';
 
   @override
-  String get cabinOperation_hint_unverified => 'Certains médicaments n\'ont pas pu être vérifiés. Ouvrez le tiroir pour vérifier ou terminez avec ceux vérifiés';
+  String get cabinOperation_hint_anomaly => 'Mouvement inattendu détecté. Terminez tel quel ou ouvrez le tiroir pour corriger';
 
   @override
-  String get operationBanner_unverifiedTitle => 'Médicament non vérifié';
+  String get cabinOperation_action_completeAsIs => 'Terminer tel quel';
 
   @override
-  String operationBanner_unverifiedMessage(int count) {
-    return '$count médicament(s) n\'ont pas pu être vérifiés et ne seront pas enregistrés.';
+  String get cabinOperation_action_openAndFix => 'Ouvrir le tiroir et corriger';
+
+  @override
+  String get cabinOperation_action_closeDrawerMock => 'Fermer le tiroir (test)';
+
+  @override
+  String get cabinOperation_error_rfidScanFailed => 'L\'armoire n\'a pas pu être analysée par RFID. Vérifiez la connexion du lecteur et réessayez';
+
+  @override
+  String get operationBanner_notPlacedTitle => 'Médicament non placé';
+
+  @override
+  String operationBanner_notPlacedMessage(int count) {
+    return '$count médicament(s) à remplir n\'ont pas été placés. Si vous terminez tel quel, ils ne seront pas enregistrés.';
   }
 
   @override
-  String get cabinOperation_action_openDrawerToCheck => 'Ouvrir le tiroir';
+  String get operationBanner_notRemovedTitle => 'Médicament non pris';
 
   @override
-  String get cabinOperation_action_finishWithVerified => 'Terminer avec les vérifiés';
+  String operationBanner_notRemovedMessage(int count) {
+    return '$count médicament(s) à prendre n\'ont pas été pris. Si vous terminez tel quel, ils ne seront pas enregistrés et aucun signalement de stock manquant n\'est envoyé.';
+  }
+
+  @override
+  String get operationBanner_unplannedRemovalTitle => 'Médicament retiré hors opération';
+
+  @override
+  String operationBanner_unplannedRemovalMessage(int count) {
+    return '$count médicament(s) hors opération ont été retirés. Si vous terminez tel quel, un signalement de stock manquant est envoyé.';
+  }
+
+  @override
+  String get operationBanner_foreignTagTitle => 'Médicament différent placé';
+
+  @override
+  String operationBanner_foreignTagMessage(int count) {
+    return '$count médicament(s) hors opération ont été placés. Si vous terminez tel quel, un signalement de stock excédentaire est envoyé.';
+  }
+
+  @override
+  String operationBanner_foreignTagUnresolved(int count) {
+    return '$count étiquette(s) ne correspondent à aucun médicament ; aucun signalement ne peut être envoyé.';
+  }
 
   @override
   String get cabinOperation_hint_closedEarlyGeneric =>

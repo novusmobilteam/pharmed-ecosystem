@@ -6,6 +6,7 @@ import 'package:pharmed_utils/pharmed_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/hardware/hardware.dart';
+import '../../../../core/hardware/hardware_mode.dart';
 import '../../../../widgets/widgets.dart';
 import '../../census.dart';
 
@@ -41,7 +42,7 @@ class MobileCensusDialog extends ConsumerWidget {
         phase: _censusPhase(state),
         drawerStage: drawerStage,
         baselineCompleted: ready.baselineCompleted,
-        canComplete: ready.canComplete,
+        canComplete: state is! MobileCensusAnomaly,
       ),
       stats: [
         StatCellData(
@@ -73,7 +74,12 @@ class MobileCensusDialog extends ConsumerWidget {
       ],
       banners: [
         if (errorMessage != null) OperationErrorBanner(message: errorMessage),
-        if (ready.placedEpcs.isNotEmpty) UnexpectedTagBanner(epcs: ready.placedEpcs, blocking: true),
+        // Kapanış taramasında olağan dışı hareket (#420)
+        if (state case MobileCensusAnomaly(:final anomalies))
+          RfidAnomalyBanners(
+            anomalies: anomalies,
+            unresolvedForeignCount: _unresolvedForeign(anomalies, ready.prescriptionItems),
+          ),
         if (ready.missingEpcs.isNotEmpty) MissingStockBanner(count: ready.missingEpcs.length),
       ],
       footerContent: _censusFooter(context, state, drawerStage, ready, notifier),
@@ -116,6 +122,7 @@ class MobileCensusDialog extends ConsumerWidget {
 
 OperationPhase _censusPhase(MobileCensusState s) {
   if (s is MobileCensusSaving) return OperationPhase.saving;
+  if (s is MobileCensusVerifying) return OperationPhase.verifying;
   if (s is MobileCensusError) return OperationPhase.error;
   return OperationPhase.normal;
 }
@@ -143,4 +150,10 @@ class _ReportExtraStockButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Kabine konan yabancı etiketlerden ilaca çözülemeyenlerin sayısı (#420).
+int _unresolvedForeign(List<RfidAnomaly> anomalies, List<PrescriptionItem> items) {
+  final foreign = anomalies.where((a) => a.kind == RfidAnomalyKind.foreignTag).expand((a) => a.epcs).toSet();
+  return resolveForeignTags(foreign, items).unresolved.length;
 }

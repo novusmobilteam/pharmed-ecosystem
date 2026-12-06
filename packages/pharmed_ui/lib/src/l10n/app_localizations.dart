@@ -7092,56 +7092,110 @@ abstract class AppLocalizations {
   /// No description provided for @operationStatus_verifyingLabel.
   ///
   /// In en, this message translates to:
-  /// **'Verifying'**
+  /// **'Scanning cabin'**
   String get operationStatus_verifyingLabel;
-
-  /// No description provided for @rfidStatus_unverified.
-  ///
-  /// In en, this message translates to:
-  /// **'Not verified'**
-  String get rfidStatus_unverified;
-
-  /// No description provided for @cabinOperation_hint_closeToVerify.
-  ///
-  /// In en, this message translates to:
-  /// **'Close the drawer to verify. The record is saved after it closes'**
-  String get cabinOperation_hint_closeToVerify;
 
   /// No description provided for @cabinOperation_hint_verifying.
   ///
   /// In en, this message translates to:
-  /// **'Drawer closed. Verifying medicines, please wait'**
+  /// **'Drawer closed, scanning the cabin'**
   String get cabinOperation_hint_verifying;
 
-  /// No description provided for @cabinOperation_hint_unverified.
+  /// No description provided for @cabinOperation_hint_scanningBeforeOpen.
   ///
   /// In en, this message translates to:
-  /// **'Some medicines could not be verified. Open the drawer to check, or finish with the verified ones'**
-  String get cabinOperation_hint_unverified;
+  /// **'Scanning the cabin, the drawer will open shortly'**
+  String get cabinOperation_hint_scanningBeforeOpen;
 
-  /// No description provided for @operationBanner_unverifiedTitle.
+  /// No description provided for @cabinOperation_hint_doThenClose.
   ///
   /// In en, this message translates to:
-  /// **'Unverified medicine'**
-  String get operationBanner_unverifiedTitle;
+  /// **'Do the operation and close the drawer. The cabin is scanned when it closes'**
+  String get cabinOperation_hint_doThenClose;
 
-  /// No description provided for @operationBanner_unverifiedMessage.
+  /// No description provided for @cabinOperation_hint_anomaly.
   ///
   /// In en, this message translates to:
-  /// **'{count} medicine(s) could not be verified and will not be recorded.'**
-  String operationBanner_unverifiedMessage(int count);
+  /// **'Unexpected movement detected. Complete as is, or open the drawer to fix it'**
+  String get cabinOperation_hint_anomaly;
 
-  /// No description provided for @cabinOperation_action_openDrawerToCheck.
+  /// No description provided for @cabinOperation_action_completeAsIs.
   ///
   /// In en, this message translates to:
-  /// **'Open Drawer'**
-  String get cabinOperation_action_openDrawerToCheck;
+  /// **'Complete As Is'**
+  String get cabinOperation_action_completeAsIs;
 
-  /// No description provided for @cabinOperation_action_finishWithVerified.
+  /// No description provided for @cabinOperation_action_openAndFix.
   ///
   /// In en, this message translates to:
-  /// **'Finish with Verified'**
-  String get cabinOperation_action_finishWithVerified;
+  /// **'Open Drawer and Fix'**
+  String get cabinOperation_action_openAndFix;
+
+  /// No description provided for @cabinOperation_action_closeDrawerMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Drawer (Test)'**
+  String get cabinOperation_action_closeDrawerMock;
+
+  /// No description provided for @cabinOperation_error_rfidScanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The cabin could not be scanned with RFID. Check the reader connection and try again'**
+  String get cabinOperation_error_rfidScanFailed;
+
+  /// No description provided for @operationBanner_notPlacedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine not placed'**
+  String get operationBanner_notPlacedTitle;
+
+  /// No description provided for @operationBanner_notPlacedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} medicine(s) to refill were not placed in the cabin. If you complete as is, they will not be recorded.'**
+  String operationBanner_notPlacedMessage(int count);
+
+  /// No description provided for @operationBanner_notRemovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine not taken'**
+  String get operationBanner_notRemovedTitle;
+
+  /// No description provided for @operationBanner_notRemovedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} medicine(s) to take were not taken from the cabin. If you complete as is, they will not be recorded and no missing-stock report is sent.'**
+  String operationBanner_notRemovedMessage(int count);
+
+  /// No description provided for @operationBanner_unplannedRemovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine removed outside the operation'**
+  String get operationBanner_unplannedRemovalTitle;
+
+  /// No description provided for @operationBanner_unplannedRemovalMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} medicine(s) outside the operation were removed from the cabin. If you complete as is, a missing-stock report is sent.'**
+  String operationBanner_unplannedRemovalMessage(int count);
+
+  /// No description provided for @operationBanner_foreignTagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Different medicine placed'**
+  String get operationBanner_foreignTagTitle;
+
+  /// No description provided for @operationBanner_foreignTagMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} medicine(s) outside the operation were placed in the cabin. If you complete as is, an excess-stock report is sent.'**
+  String operationBanner_foreignTagMessage(int count);
+
+  /// No description provided for @operationBanner_foreignTagUnresolved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tag(s) matched no medicine; no report can be sent for them.'**
+  String operationBanner_foreignTagUnresolved(int count);
 
   /// No description provided for @cabinOperation_hint_closedEarlyGeneric.
   ///

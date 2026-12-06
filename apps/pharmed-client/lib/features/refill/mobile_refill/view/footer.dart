@@ -1,5 +1,8 @@
 part of 'mobile_refill_dialog.dart';
 
+/// Dialog footer'ı. RFID yalnızca çekmece kapalıyken okunur (#420):
+/// açılış öncesi tarama → çekmece açık (işlem) → kapanış taraması →
+/// olağan dışı hareket varsa "Bu haliyle tamamla" / "Çekmeceyi açıp düzelt".
 FooterContent _refillFooter(
   BuildContext context,
   MobileRefillState state,
@@ -15,16 +18,12 @@ FooterContent _refillFooter(
     MobileRefillSaving() => l10n.common_action_saving,
     MobileRefillSuccess() => l10n.cabinOperation_hint_completed,
     MobileRefillError() => l10n.cabinOperation_hint_error,
-    MobileRefillWaitingClose() => l10n.cabinOperation_hint_closeToVerify,
     MobileRefillVerifying() => l10n.cabinOperation_hint_verifying,
-    MobileRefillUnverified() => l10n.cabinOperation_hint_unverified,
-    MobileRefillClosedEarly() => l10n.cabinOperation_hint_closedEarlyGeneric,
+    MobileRefillAnomaly() => l10n.cabinOperation_hint_anomaly,
+    MobileRefillDrawerOpening(:final ready) when !ready.baselineCompleted => l10n.cabinOperation_hint_scanningBeforeOpen,
     _ => switch (stage) {
-      MobileDrawerOpening() => l10n.refill_status_drawerOpening,
-      _ when !ready.baselineCompleted => l10n.cabinOperation_hint_scanning,
-      _ when ready.canComplete => l10n.cabinOperation_hint_ready,
-      _ when ready.hasExtraPlacement => l10n.refill_hint_extraPlacement,
-      _ => l10n.refill_hint_placeItems,
+      MobileDrawerOpened() => l10n.cabinOperation_hint_doThenClose,
+      _ => l10n.refill_status_drawerOpening,
     },
   };
 
@@ -34,22 +33,16 @@ FooterContent _refillFooter(
     MobileRefillSuccess() => [FooterActions.dismiss(notifier.dismissSuccess)],
     MobileRefillSaving() => [FooterActions.saving()],
     MobileRefillError() => [FooterActions.retry(notifier.retryComplete)],
-    MobileRefillWaitingClose() => const [], // buton yok, kapanış bekleniyor
-    MobileRefillVerifying() => const [], // kapanış doğrulaması sürüyor
-    MobileRefillUnverified() => [
-      FooterActions.secondary(l10n.cabinOperation_action_finishWithVerified, notifier.finishWithVerified),
-      SizedBox(width: 10),
-      FooterActions.primary(l10n.cabinOperation_action_openDrawerToCheck, notifier.reopenUnverified),
+    MobileRefillAnomaly() => [
+      FooterActions.secondary(l10n.cabinOperation_action_completeAsIs, notifier.completeAsIs),
+      const SizedBox(width: 10),
+      FooterActions.primary(l10n.cabinOperation_action_openAndFix, notifier.openToFix),
     ],
-    MobileRefillClosedEarly() => [
-      FooterActions.secondary(l10n.common_cancelButton, notifier.cancelEarlyClose),
-      SizedBox(width: 10),
-      FooterActions.primary(l10n.session_timeout_continueButton, notifier.retryEarlyClose),
+    // Sahte donanımda kapatılacak gerçek çekmece yok: kapanışı taklit et.
+    MobileRefillReady() when HardwareConfig.isMock && stage is MobileDrawerOpened => [
+      FooterActions.secondary(l10n.cabinOperation_action_closeDrawerMock, notifier.closeMockDrawer),
     ],
-    _ when ready.canComplete => [
-      FooterActions.primary(l10n.cabinOperation_action_completeGeneric, notifier.completeRefill),
-    ],
-    _ => [FooterActions.primary(l10n.cabinOperation_action_completeGeneric, null)], // disabled
+    _ => const [],
   };
 
   return FooterContent(hint: hint, actions: actions);

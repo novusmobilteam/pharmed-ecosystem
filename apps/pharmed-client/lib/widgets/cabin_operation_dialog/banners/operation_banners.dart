@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../../../core/hardware/rfid/rfid_closed_scan.dart';
 import 'banner_shell.dart';
 
 /// Plan dışı çıkış — kırmızı tema, "warning" ikonu. Mesaj override edilebilir.
@@ -111,21 +112,63 @@ class RollbackBanner extends StatelessWidget {
   }
 }
 
-/// Kapanış doğrulamasında kesinleşmeyen ilaçlar — kayda alınmaz (#414).
-/// Amber tema: kullanıcı çekmeceyi açıp kontrol eder ya da doğrulananlarla bitirir.
-class UnverifiedItemsBanner extends StatelessWidget {
-  const UnverifiedItemsBanner({super.key, required this.epcs});
+/// Kapanış sonrası taramada bulunan olağan dışı hareketler (#420).
+/// Her grup için ne olduğu ve "Bu haliyle tamamla" seçilirse ne olacağı
+/// (eksik/fazla stok bildirimi gidip gitmeyeceği) yazılır.
+///
+/// [unresolvedForeignCount]: kabine konan yabancı etiketlerden ilaca
+/// çözülemeyenlerin sayısı; bunlar için fazla stok bildirimi gönderilemez.
+class RfidAnomalyBanners extends StatelessWidget {
+  const RfidAnomalyBanners({super.key, required this.anomalies, this.unresolvedForeignCount = 0});
 
-  final Set<String> epcs;
+  final List<RfidAnomaly> anomalies;
+  final int unresolvedForeignCount;
 
   @override
   Widget build(BuildContext context) {
-    return OperationBanner(
-      tone: BannerTone.warning,
-      icon: PhosphorIcons.question(),
-      title: context.l10n.operationBanner_unverifiedTitle,
-      message: context.l10n.operationBanner_unverifiedMessage(epcs.length),
-      epcs: epcs,
+    final l10n = context.l10n;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final a in anomalies)
+          Padding(
+            padding: const EdgeInsets.only(bottom: MedSpacing.sm),
+            child: switch (a.kind) {
+              RfidAnomalyKind.notPlaced => OperationBanner(
+                tone: BannerTone.warning,
+                icon: PhosphorIcons.arrowDown(),
+                title: l10n.operationBanner_notPlacedTitle,
+                message: l10n.operationBanner_notPlacedMessage(a.epcs.length),
+                epcs: a.epcs,
+              ),
+              RfidAnomalyKind.notRemoved => OperationBanner(
+                tone: BannerTone.warning,
+                icon: PhosphorIcons.arrowUp(),
+                title: l10n.operationBanner_notRemovedTitle,
+                message: l10n.operationBanner_notRemovedMessage(a.epcs.length),
+                epcs: a.epcs,
+              ),
+              RfidAnomalyKind.unplannedRemoval => OperationBanner(
+                tone: BannerTone.error,
+                icon: PhosphorIcons.warning(),
+                title: l10n.operationBanner_unplannedRemovalTitle,
+                message: l10n.operationBanner_unplannedRemovalMessage(a.epcs.length),
+                epcs: a.epcs,
+              ),
+              RfidAnomalyKind.foreignTag => OperationBanner(
+                tone: BannerTone.error,
+                icon: PhosphorIcons.tag(),
+                title: l10n.operationBanner_foreignTagTitle,
+                message: [
+                  l10n.operationBanner_foreignTagMessage(a.epcs.length),
+                  if (unresolvedForeignCount > 0) l10n.operationBanner_foreignTagUnresolved(unresolvedForeignCount),
+                ].join(' '),
+                epcs: a.epcs,
+              ),
+            },
+          ),
+      ],
     );
   }
 }
