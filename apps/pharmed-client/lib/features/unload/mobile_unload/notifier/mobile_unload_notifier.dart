@@ -381,7 +381,6 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
       baselineEpcs: ready.baselineEpcs,
       environmentEpcs: _environmentEpcs,
       after: after,
-      cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs,
     );
     final scanned = ready.copyWith(
       baselineEpcs: result.baselineEpcs,

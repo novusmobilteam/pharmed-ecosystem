@@ -404,7 +404,6 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
       baselineEpcs: ready.baselineEpcs,
       environmentEpcs: _environmentEpcs,
       after: after,
-      cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs,
     );
     final scanned = ready.copyWith(
       baselineEpcs: result.baselineEpcs,

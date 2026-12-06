@@ -24,13 +24,11 @@
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
-import 'rfid_baseline_partition.dart';
-
 /// Kapanış sonrası taramanın açılış öncesine göre sonucu.
 class ClosedScanResult {
   const ClosedScanResult({required this.baselineEpcs, required this.baselineLostEpcs, required this.placedEpcs});
 
-  /// Baseline; açılış öncesi taramanın kaçırdığı kabin etiketleri eklenmiş hali.
+  /// Açılış öncesi baseline (değişmeden).
   final Set<String> baselineEpcs;
 
   /// Baseline'da olup kapanış sonrası okunmayanlar (kabinden çıkarıldı).
@@ -47,29 +45,27 @@ class ClosedScanResult {
 /// - [environmentEpcs]: açılış öncesi okunan ama kabine ait olmayan etiketler
 ///   (kabinin yanındaki araba vb.). Kapanıştan sonra da okunurlarsa "konuldu"
 ///   sayılmazlar.
-/// - [cabinEpcs] / [trackedEpcs] / [incomingEpcs]: bkz. [isLateCabinRead].
-///   Açılış öncesi okunmayan ama kabine ait bir etiket kapanıştan sonra
-///   okunursa ilk tarama kaçırmış demektir: baseline'a eklenir, "konuldu"
-///   sayılmaz. Dolum hedefleri her zaman "konuldu" sayılır.
+/// - [incomingEpcs]: dolum hedefleri. Açılış öncesi çevrede okunsalar da
+///   kapanışta okunurlarsa "konuldu" sayılırlar.
+///
+/// Açılış öncesi baseline'da olmayıp kapanışta okunan her etiket "konuldu"
+/// sayılır — kabinin kayıtlarında görünse bile (#422). İki tarama da kapalı
+/// çekmecede yapıldığı için açılış öncesi tarama güvenilirdir; "ilk tarama
+/// kaçırdı" varsayımı, kabine geri konan (ör. daha önce izinsiz çıkarılmış)
+/// bir ilacı yutuyordu.
 ///
 /// SWREQ-CLI-RFID-SCAN-006
 ClosedScanResult reconcileClosedScan({
   required Set<String> baselineEpcs,
   required Set<String> environmentEpcs,
   required Set<String> after,
-  required Set<String> cabinEpcs,
-  Set<String> trackedEpcs = const {},
   Set<String> incomingEpcs = const {},
 }) {
-  final newOnes = after.difference(baselineEpcs).difference(environmentEpcs.difference(incomingEpcs));
-  final lateCabin = newOnes
-      .where((e) => isLateCabinRead(e, cabinEpcs: cabinEpcs, trackedEpcs: trackedEpcs, incomingEpcs: incomingEpcs))
-      .toSet();
-  final baseline = <String>{...baselineEpcs, ...lateCabin};
+  final placed = after.difference(baselineEpcs).difference(environmentEpcs.difference(incomingEpcs));
   return ClosedScanResult(
-    baselineEpcs: baseline,
-    baselineLostEpcs: baseline.difference(after),
-    placedEpcs: newOnes.difference(lateCabin),
+    baselineEpcs: baselineEpcs,
+    baselineLostEpcs: baselineEpcs.difference(after),
+    placedEpcs: placed,
   );
 }
 

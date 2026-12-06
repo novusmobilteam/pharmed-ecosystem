@@ -11,7 +11,6 @@ void main() {
         baselineEpcs: {'CAB1', 'CAB2', 'SEL1'},
         environmentEpcs: const {},
         after: {'CAB1', 'CAB2', 'NEW1'},
-        cabinEpcs: {'CAB1', 'CAB2', 'SEL1'},
         incomingEpcs: {'NEW1'},
       );
       expect(r.baselineLostEpcs, {'SEL1'});
@@ -23,20 +22,15 @@ void main() {
         baselineEpcs: {'CAB1'},
         environmentEpcs: {'CART1'},
         after: {'CAB1', 'CART1', 'X1'},
-        cabinEpcs: {'CAB1'},
       );
       expect(r.placedEpcs, {'X1'});
     });
 
-    test('ilk taramanın kaçırdığı kabin etiketi baseline\'a eklenir, konuldu sayılmaz', () {
-      final r = reconcileClosedScan(
-        baselineEpcs: {'CAB1'},
-        environmentEpcs: const {},
-        after: {'CAB1', 'CAB2'},
-        cabinEpcs: {'CAB1', 'CAB2'},
-      );
-      expect(r.baselineEpcs, {'CAB1', 'CAB2'});
-      expect(r.placedEpcs, isEmpty);
+    test('kabinin kayıtlarında olsa da açılış öncesi okunmayan etiket konuldu sayılır (#422)', () {
+      // Ör. daha önce izinsiz çıkarılan ve kayıtlarda hâlâ kabinde görünen ilaç geri konuldu.
+      final r = reconcileClosedScan(baselineEpcs: {'CAB1'}, environmentEpcs: const {}, after: {'CAB1', 'CAB2'});
+      expect(r.baselineEpcs, {'CAB1'});
+      expect(r.placedEpcs, {'CAB2'});
       expect(r.baselineLostEpcs, isEmpty);
     });
 
@@ -45,7 +39,6 @@ void main() {
         baselineEpcs: {'CAB1'},
         environmentEpcs: {'NEW1'},
         after: {'CAB1', 'NEW1'},
-        cabinEpcs: {'CAB1'},
         incomingEpcs: {'NEW1'},
       );
       expect(r.placedEpcs, {'NEW1'});
