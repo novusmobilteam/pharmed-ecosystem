@@ -92,16 +92,4 @@ void main() {
       expect(p.baselineLostEpcs, {'SEL1'});
     });
   });
-
-  group('isLateCabinRead', () {
-    test('kabine ait tag geç okunursa true', () {
-      expect(isLateCabinRead('CAB9', cabinEpcs: {'CAB9'}), isTrue);
-      expect(isLateCabinRead('SEL1', cabinEpcs: const {}, trackedEpcs: {'SEL1'}), isTrue);
-    });
-
-    test('yabancı tag ve dolum hedefi false', () {
-      expect(isLateCabinRead('X', cabinEpcs: {'CAB9'}), isFalse);
-      expect(isLateCabinRead('NEW1', cabinEpcs: {'NEW1'}, incomingEpcs: {'NEW1'}), isFalse);
-    });
-  });
 }

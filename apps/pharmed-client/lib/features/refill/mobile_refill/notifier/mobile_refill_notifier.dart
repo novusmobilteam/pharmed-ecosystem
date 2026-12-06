@@ -437,7 +437,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
       baselineEpcs: ready.baselineEpcs,
       environmentEpcs: _environmentEpcs,
       after: after,
-      cabinEpcs: _cabinEpcs, incomingEpcs: ready.expectedEpcs,
+      incomingEpcs: ready.expectedEpcs,
     );
     final scanned = ready.copyWith(
       baselineEpcs: result.baselineEpcs,

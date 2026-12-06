@@ -93,19 +93,3 @@ RfidBaselinePartition partitionRfidSnapshot({
     ignoredEpcs: observed.difference(baseline).difference(placed),
   );
 }
-
-/// Baseline sonrası okunan, baseline'da olmayan bir etiketin kabine ait olup
-/// olmadığını söyler. Kabine aitse snapshot'ın kaçırıp geç okuduğu bir kabin
-/// etiketidir: baseline'a eklenmeli, "sonradan konan" sayılmamalıdır.
-/// Dolum hedefleri ([incomingEpcs]) her zaman yerleştirme sayılır.
-///
-/// SWREQ-CLI-RFID-SCAN-004
-bool isLateCabinRead(
-  String epc, {
-  required Set<String> cabinEpcs,
-  Set<String> trackedEpcs = const {},
-  Set<String> incomingEpcs = const {},
-}) {
-  if (incomingEpcs.contains(epc)) return false;
-  return cabinEpcs.contains(epc) || trackedEpcs.contains(epc);
-}
