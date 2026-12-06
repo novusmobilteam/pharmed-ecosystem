@@ -65,6 +65,11 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   /// sayılmazlar (#420).
   Set<String> _environmentEpcs = const {};
 
+  /// Açılış öncesi taramadaki RSSI'lar ve kabin içi eşiği. Kapanış
+  /// taramasında yer değiştirmeyi anlamak için kullanılır (#428).
+  Map<String, int> _preRssi = const {};
+  int? _insideThreshold;
+
   @override
   MobileRefillState build() {
     // Drawer + RFID composition. Callback'ler operasyon semantiğine göre
@@ -387,12 +392,14 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
       return;
     }
 
-    final partition = partitionRfidSnapshot(
+    final pre = classifyPreOpenScan(
       observed: observed,
       cabinEpcs: _cabinEpcs,
       incomingEpcs: ready.expectedEpcs,
     );
-    _environmentEpcs = partition.ignoredEpcs;
+    _environmentEpcs = pre.environmentEpcs;
+    _preRssi = observed;
+    _insideThreshold = pre.insideThreshold;
 
     MedLogger.info(
       unit: LogUnit.refill,
@@ -400,14 +407,15 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
       message: 'Açılış öncesi kabin taraması',
       context: {
         'observed': observed.length,
-        'baseline': partition.baselineEpcs.length,
-        'environment': partition.ignoredEpcs.length,
+        'baseline': pre.baselineEpcs.length,
+        'environment': pre.environmentEpcs.length,
+        'insideThreshold': pre.insideThreshold,
       },
     );
 
     final scanned = ready.copyWith(
       baselineCompleted: true,
-      baselineEpcs: partition.baselineEpcs,
+      baselineEpcs: pre.baselineEpcs,
       baselineLostEpcs: const {},
       placedEpcs: const {},
     );
@@ -436,7 +444,9 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     final result = reconcileClosedScan(
       baselineEpcs: ready.baselineEpcs,
       environmentEpcs: _environmentEpcs,
+      before: _preRssi,
       after: after,
+      insideThreshold: _insideThreshold,
       incomingEpcs: ready.expectedEpcs,
     );
     final scanned = ready.copyWith(
@@ -454,6 +464,11 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
         'observed': after.length,
         'lost': result.baselineLostEpcs.length,
         'placed': result.placedEpcs.length,
+        'insideThreshold': _insideThreshold,
+        // Saha ayarı için: çıkan/giren etiketlerin önce → sonra RSSI'ları.
+        'rssi': {
+          for (final epc in {...result.baselineLostEpcs, ...result.placedEpcs}) epc: '${_preRssi[epc]} → ${after[epc]}',
+        },
         'anomalies': [for (final a in anomalies) '${a.kind.name}:${a.epcs.length}'],
       },
     );
@@ -587,11 +602,15 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   ///
   /// SWREQ-CLI-REFILL-011
   Future<void> _reportUnplannedMovements(MobileRefillReady ready) async {
-    final missing = ready.missingEpcs;
+    // Yalnızca kabinden çıkarılanlar. Konmayan dolum hedefleri kayda girmez,
+    // eksik olarak da bildirilmez (#420, #428).
+    final missing = ready.baselineLostEpcs;
     if (missing.isEmpty) return;
 
     for (final epc in missing) {
-      final prescriptionItemId = _expectedMap[epc]?.prescriptionItemId;
+      // Backend kabin listesinde yoksa hastanın reçete satırlarından bulunur (#428).
+      final prescriptionItemId =
+          _expectedMap[epc]?.prescriptionItemId ?? prescriptionItemIdForTag(epc, ready.prescriptionItems);
       if (prescriptionItemId == null) {
         continue;
       }
@@ -677,5 +696,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   void _resetExpectedMap() {
     _expectedMap = const <String, CabinExpectedEpc>{};
     _environmentEpcs = const {};
+    _preRssi = const {};
+    _insideThreshold = null;
   }
 }

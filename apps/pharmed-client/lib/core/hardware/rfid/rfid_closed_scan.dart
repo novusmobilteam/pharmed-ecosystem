@@ -11,8 +11,8 @@
 //   koşulda yapılır; karşılaştırma güvenilir olur.
 //
 // Akış:
-//   1. Açılış öncesi tarama ("önce") → [partitionRfidSnapshot] ile baseline
-//      (kabine ait / kapsamdaki etiketler) ve çevre etiketleri (yok sayılan).
+//   1. Açılış öncesi tarama ("önce") → [classifyPreOpenScan] ile baseline
+//      (kabin içi) ve çevre etiketleri (kabinin yanında). RSSI ile (#428).
 //   2. Çekmece açık: RFID kapalı.
 //   3. Kapanış sonrası tarama ("sonra") → [reconcileClosedScan] ile
 //      baseline'dan çıkanlar (lost) ve kabine yeni girenler (placed).
@@ -21,8 +21,100 @@
 //
 // Sınıf: Class B
 
+import 'package:collection/collection.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+
+/// RSSI'ı okunamayan etiket için kullanılan değer (en zayıf).
+const kRfidRssiUnknown = -128;
+
+/// Kabin içi / dışı ayrımının RSSI ayarları (#428).
+///
+/// İki tarama da kapalı çekmecede ve aynı RF gücüyle yapıldığı için etiket
+/// başına RSSI karşılaştırılabilir: kabinin içindeki etiket antene yakın ve
+/// güçlü, kabinin yanında (elde, arabada) duran etiket zayıf okunur.
+abstract final class RfidRssiConfig {
+  /// RSSI ile ayrım açık mı? Kapatılırsa (`--dart-define=RFID_RSSI_CLASSIFY=false`)
+  /// kabin içi yalnızca backend listesi ve okundu/okunmadı bilgisiyle belirlenir.
+  static const enabled = bool.fromEnvironment('RFID_RSSI_CLASSIFY', defaultValue: true);
+
+  /// İçeride eşiği: backend listesindeki etiketlerin RSSI'larının bu
+  /// yüzdelik dilimi ([insidePercentile]) eksi [insideMarginDb].
+  static const insidePercentile = 0.1;
+  static const insideMarginDb = 6;
+
+  /// Eşiği hesaplamak için gereken en az kabin etiketi. Daha azsa eşik yok;
+  /// yalnızca yer değiştirme ([moveDeltaDb]) kuralı uygulanır.
+  static const minReferenceTags = 3;
+
+  /// İki tarama arasında RSSI bu kadar değişen etiket yer değiştirmiş sayılır.
+  static const moveDeltaDb = 8;
+}
+
+/// Açılış öncesi taramadan "kabin içi" RSSI eşiğini çıkarır (#428).
+///
+/// Backend'e göre kabinde olan ve okunan etiketler referanstır: eşik, bunların
+/// RSSI'larının alt yüzdelik dilimi eksi pay. Böylece kabine, RF gücüne ve
+/// antene göre her taramada kendiliğinden ayarlanır. Yeterli referans yoksa `null`.
+///
+/// SWREQ-CLI-RFID-SCAN-007
+int? insideRssiThreshold(
+  Map<String, int> observed,
+  Set<String> cabinEpcs, {
+  double percentile = RfidRssiConfig.insidePercentile,
+  int marginDb = RfidRssiConfig.insideMarginDb,
+  int minReferences = RfidRssiConfig.minReferenceTags,
+}) {
+  final values = [
+    for (final epc in cabinEpcs)
+      if (observed[epc] case final v? when v != kRfidRssiUnknown) v,
+  ]..sort();
+  if (values.length < minReferences) return null;
+  return values[(values.length * percentile).floor()] - marginDb;
+}
+
+/// Açılış öncesi taramanın sınıflandırılmış hali.
+class PreOpenScan {
+  const PreOpenScan({required this.baselineEpcs, required this.environmentEpcs, required this.insideThreshold});
+
+  /// Kabinin içinde sayılan etiketler.
+  final Set<String> baselineEpcs;
+
+  /// Okunan ama kabinin dışında (yakınında) sayılan etiketler.
+  final Set<String> environmentEpcs;
+
+  /// Kabin içi RSSI eşiği; hesaplanamadıysa ya da RSSI kapalıysa `null`.
+  final int? insideThreshold;
+}
+
+/// Açılış öncesi taramayı kabin içi / dışı olarak ayırır (#428).
+///
+/// Kabin içi (baseline): backend listesindeki ([cabinEpcs]) ya da işlem
+/// kapsamındaki ([trackedEpcs]) etiketler + RSSI'ı içeride eşiğinin üstünde
+/// olanlar (backend listesi eksik olsa da kabindeki ilacı yakalamak için).
+/// Dolum hedefleri ([incomingEpcs]) baseline'a girmez. Kalanlar çevredir.
+///
+/// SWREQ-CLI-RFID-SCAN-007
+PreOpenScan classifyPreOpenScan({
+  required Map<String, int> observed,
+  required Set<String> cabinEpcs,
+  Set<String> trackedEpcs = const {},
+  Set<String> incomingEpcs = const {},
+  bool rssiEnabled = RfidRssiConfig.enabled,
+}) {
+  final threshold = rssiEnabled ? insideRssiThreshold(observed, cabinEpcs) : null;
+  bool inside(String epc) =>
+      cabinEpcs.contains(epc) || trackedEpcs.contains(epc) || (threshold != null && observed[epc]! >= threshold);
+  final baseline = {
+    for (final epc in observed.keys)
+      if (!incomingEpcs.contains(epc) && inside(epc)) epc,
+  };
+  return PreOpenScan(
+    baselineEpcs: baseline,
+    environmentEpcs: observed.keys.toSet().difference(baseline).difference(incomingEpcs),
+    insideThreshold: threshold,
+  );
+}
 
 /// Kapanış sonrası taramanın açılış öncesine göre sonucu.
 class ClosedScanResult {
@@ -31,43 +123,80 @@ class ClosedScanResult {
   /// Açılış öncesi baseline (değişmeden).
   final Set<String> baselineEpcs;
 
-  /// Baseline'da olup kapanış sonrası okunmayanlar (kabinden çıkarıldı).
+  /// Baseline'dan kabinin dışına çıkanlar.
   final Set<String> baselineLostEpcs;
 
-  /// Baseline'da olmayıp kapanış sonrası okunanlar (kabine konuldu).
-  /// Dolum hedefleri ve yabancı etiketler buradadır.
+  /// Kabinin içine girenler. Dolum hedefleri ve yabancı etiketler buradadır.
   final Set<String> placedEpcs;
 }
 
-/// Kapanış sonrası taramayı ([after]) açılış öncesi kümelerle karşılaştırır.
+/// Kapanış sonrası taramayı ([after]) açılış öncesi taramayla ([before])
+/// karşılaştırır.
 ///
-/// - [baselineEpcs]: açılış öncesi kabinde olan (kabine ait / kapsamdaki) etiketler.
-/// - [environmentEpcs]: açılış öncesi okunan ama kabine ait olmayan etiketler
-///   (kabinin yanındaki araba vb.). Kapanıştan sonra da okunurlarsa "konuldu"
-///   sayılmazlar.
-/// - [incomingEpcs]: dolum hedefleri. Açılış öncesi çevrede okunsalar da
-///   kapanışta okunurlarsa "konuldu" sayılırlar.
+/// RSSI açıkken (#428):
+/// - Baseline etiketi **çıktı**: okunmuyor, ya da sinyali içeride eşiğinin
+///   altına inip [moveDeltaDb] kadar düştü (elde, kabinin yanında tutuluyor).
+/// - Baseline dışı etiket **girdi**: sinyali içeride eşiğinin üstünde, ya da
+///   açılıştan önce de okunuyordu ve [moveDeltaDb] kadar güçlendi. Açılıştan
+///   önce okunmayıp eşik yokken okunan etiket de girdi sayılır.
+/// - Yakında duran, yer değiştirmeyen etiketler yok sayılır.
 ///
-/// Açılış öncesi baseline'da olmayıp kapanışta okunan her etiket "konuldu"
-/// sayılır — kabinin kayıtlarında görünse bile (#422). İki tarama da kapalı
-/// çekmecede yapıldığı için açılış öncesi tarama güvenilirdir; "ilk tarama
-/// kaçırdı" varsayımı, kabine geri konan (ör. daha önce izinsiz çıkarılmış)
-/// bir ilacı yutuyordu.
+/// RSSI kapalıyken (#422 davranışı): okunmayan baseline etiketi çıktı;
+/// baseline'da olmayıp çevrede de okunmamış (dolum hedefleri hariç) etiket girdi.
 ///
 /// SWREQ-CLI-RFID-SCAN-006
 ClosedScanResult reconcileClosedScan({
   required Set<String> baselineEpcs,
   required Set<String> environmentEpcs,
-  required Set<String> after,
+  required Map<String, int> before,
+  required Map<String, int> after,
   Set<String> incomingEpcs = const {},
+  int? insideThreshold,
+  bool rssiEnabled = RfidRssiConfig.enabled,
+  int moveDeltaDb = RfidRssiConfig.moveDeltaDb,
 }) {
-  final placed = after.difference(baselineEpcs).difference(environmentEpcs.difference(incomingEpcs));
+  final afterEpcs = after.keys.toSet();
+  if (!rssiEnabled) {
+    return ClosedScanResult(
+      baselineEpcs: baselineEpcs,
+      baselineLostEpcs: baselineEpcs.difference(afterEpcs),
+      placedEpcs: afterEpcs.difference(baselineEpcs).difference(environmentEpcs.difference(incomingEpcs)),
+    );
+  }
+
+  int? delta(String epc) {
+    final b = before[epc], a = after[epc];
+    if (b == null || a == null || b == kRfidRssiUnknown || a == kRfidRssiUnknown) return null;
+    return a - b;
+  }
+
+  bool isInside(String epc) => insideThreshold != null && after[epc]! >= insideThreshold;
+
+  bool wentOut(String epc) {
+    if (!after.containsKey(epc)) return true;
+    if (insideThreshold == null || isInside(epc)) return false;
+    return (delta(epc) ?? 0) <= -moveDeltaDb;
+  }
+
+  bool cameIn(String epc) {
+    if (isInside(epc)) return true;
+    if (before.containsKey(epc)) return (delta(epc) ?? 0) >= moveDeltaDb;
+    return insideThreshold == null;
+  }
+
   return ClosedScanResult(
     baselineEpcs: baselineEpcs,
-    baselineLostEpcs: baselineEpcs.difference(after),
-    placedEpcs: placed,
+    baselineLostEpcs: {for (final epc in baselineEpcs) if (wentOut(epc)) epc},
+    placedEpcs: {for (final epc in afterEpcs.difference(baselineEpcs)) if (cameIn(epc)) epc},
   );
 }
+
+/// Bir etiketin hastanın reçete satırlarındaki karşılığı (backend kabin
+/// listesinde yoksa eksik stok bildirimi için) (#428).
+///
+/// SWREQ-CLI-RFID-SCAN-007
+int? prescriptionItemIdForTag(String epc, List<PrescriptionItem> items) =>
+    items.firstWhereOrNull((i) => i.rfidTag == epc)?.id;
 
 /// Kapanış sonrası taramada bulunan olağan dışı hareket türü.
 enum RfidAnomalyKind {
