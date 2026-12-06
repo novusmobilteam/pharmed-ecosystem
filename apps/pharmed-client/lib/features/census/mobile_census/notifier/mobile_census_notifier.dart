@@ -643,7 +643,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   }
 
   void _onDrawerStageChange(MobileDrawerStage? prev, MobileDrawerStage next) {
-    // ── Çekmece açıldı → işlem ekranı. RFID kapalı (#420) ─────────────────
+    // ── Çekmece açıldı → işlem ekranı. RFID kapalı (#420) ────────────────
     if (next is MobileDrawerOpened) {
       final current = state;
       if (current is MobileCensusDrawerOpening && current.ready.baselineCompleted) state = current.ready;

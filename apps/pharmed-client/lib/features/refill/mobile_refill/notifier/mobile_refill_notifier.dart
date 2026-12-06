@@ -390,7 +390,11 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
       return;
     }
 
-    final partition = partitionRfidSnapshot(observed: observed, cabinEpcs: _cabinEpcs, incomingEpcs: ready.expectedEpcs);
+    final partition = partitionRfidSnapshot(
+      observed: observed,
+      cabinEpcs: _cabinEpcs,
+      incomingEpcs: ready.expectedEpcs,
+    );
     _environmentEpcs = partition.ignoredEpcs;
 
     MedLogger.info(
@@ -600,7 +604,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
   }
 
   void _onDrawerStageChange(MobileDrawerStage? prev, MobileDrawerStage next) {
-    // ── Çekmece açıldı → işlem ekranı. RFID kapalı (#420) ─────────────────
+    // ── Çekmece açıldı → işlem ekranı. RFID kapalı (#420) ────────────────
     if (next is MobileDrawerOpened) {
       final current = state;
       if (current is MobileRefillDrawerOpening && current.ready.baselineCompleted) state = current.ready;

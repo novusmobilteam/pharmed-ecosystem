@@ -600,7 +600,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
   }
 
   void _onDrawerStageChange(MobileDrawerStage? prev, MobileDrawerStage next) {
-    // ── Çekmece açıldı → işlem ekranı. RFID kapalı (#420) ─────────────────
+    // ── Çekmece açıldı → işlem ekranı. RFID kapalı (#420) ────────────────
     if (next is MobileDrawerOpened) {
       final current = state;
       if (current is MobileUnloadDrawerOpening && current.ready.baselineCompleted) state = current.ready;

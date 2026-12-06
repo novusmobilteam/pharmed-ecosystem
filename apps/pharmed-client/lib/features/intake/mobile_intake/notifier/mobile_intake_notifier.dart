@@ -603,7 +603,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   }
 
   void _onDrawerStageChange(MobileDrawerStage? prev, MobileDrawerStage next) {
-    // ── Çekmece açıldı → işlem ekranı. RFID kapalı (#420) ─────────────────
+    // ── Çekmece açıldı → işlem ekranı. RFID kapalı (#420) ────────────────
     if (next is MobileDrawerOpened) {
       final current = state;
       if (current is MobileIntakeDrawerOpening && current.ready.baselineCompleted) state = current.ready;
