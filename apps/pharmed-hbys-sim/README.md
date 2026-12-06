@@ -26,9 +26,10 @@ PharMed'e hasta gönderen dış sistemi (HBYS) taklit eden küçük masaüstü u
 | PharMed durumu — kayıt seçilince TC PharMed'de aranır: "PharMed'de kayıtlı (Id …)" / "PharMed'de yok" | `GET /Patient` (`filter=["tcNo","=",…]`) |
 | **PharMed'e aktar** — yalnızca PharMed'de aynı TC yoksa etkin; onaydan sonra TC tekrar kontrol edilir, sonra kayıt PharMed'de yeni hasta olarak oluşturulur (kaynak id gönderilmez) | `GET /Patient` (TC) → `POST /Patient` |
 | **Yatış aç** — fiziksel/yatan servis, oda, yatak, doktor (PharMed tanımlarından), yatış tarihi, bebek; rastgele 9 haneli yatış kodu | demo yatış ucu (aşağıda) |
+| **Yatışı düzenle** — servis değişikliği (ör. Kardiyoloji → Dahiliye): fiziksel/yatan servis, oda, yatak, doktor, yatış tarihi, açıklama, bebek. Manager'daki yatış düzenleme formu gibi: mevcut değerlerle açılır, servis değişince oda/yatak listesi yeniden yüklenir; yatan servis fiziksel servisle aynıysa onunla birlikte değişir. Yatış kodu değişmez; taburcu yatış düzenlenmez. Yatış PharMed'deyse değişiklik oraya da yazılır (PharMed'e özgü alanlar — çıkış tarihi, renk, acil — korunur). PharMed'deki yatışın servis/oda/yatak/doktoru farklıysa kartta uyarı + **Güncellemeyi aktar** | `PUT /DemoPatientHospitalization/{id}`, PharMed'de `PUT /Patient/hospitalization/{id}` |
 | **Reçete yaz** — yalnızca yatışı olan hastaya; doktor + kalemler (ilaç, doz, istem tipi, 1–6 uygulama saati, ilk doz acil / doktora sor / gerektiğinde, açıklama); rastgele 9 haneli reçete kodu. Normal akıştaki gibi başlık → kalemler; adet bazlı kalemler `CreatePrescriptionUseCase` kuralıyla bölünür | demo reçete uçları (aşağıda) |
-| **Aktarım** — "Hepsini PharMed'e aktar" (hasta + yatışlar + reçeteler) ya da tek tek (hasta / yatış / reçete). Eksik üst kayıt önce aktarılır; PharMed'de olan atlanır | `POST /Patient`, `POST /Patient/hospitalization`, `POST /Prescription` + `POST /Prescription/detail/bulk` |
-| **PharMed hastaları** — salt okunur liste + detay; aktarımı doğrulamak için. Detayda **Yatışlar ve reçeteler** sekmesi: hastanın PharMed yatışları (servis/oda/yatak/doktor, taburcu), reçeteleri ve kalemleri (saatler, birimli doz) | `GET /Patient`, `GET /Patient/hospitalization/all` (`patientId =`), `GET /Prescription/prescription/{yatışId}`, `GET /Prescription/prescriptionByPatientId/{hastaId}` |
+| **Aktarım** — "Hepsini PharMed'e aktar" (hasta + yatışlar + reçeteler) ya da tek tek (hasta / yatış / reçete). Eksik üst kayıt önce aktarılır; PharMed'de olan atlanır. Aktarılmış reçetelerde PharMed'deki durumlar (aşağıda) gösterilir, kalemler penceresi PharMed'deki kalemleri açar | `POST /Patient`, `POST /Patient/hospitalization`, `POST /Prescription` + `POST /Prescription/detail/bulk` |
+| **PharMed hastaları** — salt okunur liste + detay; aktarımı doğrulamak için. Detayda **Yatışlar ve reçeteler** sekmesi: hastanın PharMed yatışları (servis/oda/yatak/doktor, taburcu), reçeteleri ve kalemleri (saatler, birimli doz, durumlar) | `GET /Patient`, `GET /Patient/hospitalization/all` (`patientId =`), `GET /Prescription/prescription/{yatışId}`, `GET /Prescription/prescriptionByPatientId/{hastaId}` |
 
 DemoPatient uçlarının request/response modeli `/Patient` ile aynıdır (`PatientDto`, `PatientMapper`).
 
@@ -40,12 +41,17 @@ Sözleşmeler PharMed karşılıklarıyla birebir aynı (`HospitalizationDto`, `
 | --- | --- | --- |
 | Hastanın yatışları | `GET /DemoPatientHospitalization?patientId=` | `GET /Patient/hospitalization/all` |
 | Yatış aç | `POST /DemoPatientHospitalization` | `POST /Patient/hospitalization` |
+| Yatış güncelle (servis/oda/yatak) | `PUT /DemoPatientHospitalization/{id}` | `PUT /Patient/hospitalization/{id}` |
 | Yatışın reçeteleri | `GET /DemoPrescription?patientHospitalizationId=` | `GET /Prescription/prescription/{id}` |
 | Reçete başlığı | `POST /DemoPrescription` | `POST /Prescription` |
 | Reçetenin kalemleri | `GET /DemoPrescriptionDetail?prescriptionId=` | — |
 | Kalemleri kaydet | `POST /DemoPrescriptionDetail/bulk` | `POST /Prescription/detail/bulk` |
 
-Backend'de ayrıca `/{id}` GET/PUT/DELETE, yatış için `PUT /DemoPatientHospitalization/hospitalizationExit/{id}` (taburcu) ve `PUT /DemoPrescriptionDetail/bulk` var; uygulama şimdilik kullanmıyor.
+Backend'de ayrıca `/{id}` GET/DELETE, yatış için `PUT /DemoPatientHospitalization/hospitalizationExit/{id}` (taburcu) ve `PUT /DemoPrescriptionDetail/bulk` var; uygulama şimdilik kullanmıyor.
+
+### Reçete durumları
+
+Durum PharMed'deki her kalem satırının (uygulama saati / kopya) son hareketidir (`lastMovement.type` → `PrescriptionMovementType`: Onay Bekliyor, Alım Bekliyor, Dolum Bekliyor, Uygulandı, İade Onayı Bekliyor, Eksik Bildirildi, İkmal Bekliyor …). Etiket, renk ve sıra PharMed'in tanımından gelir; görünüm client'taki `MedInfoChip` ile aynı. Reçete satırında duruma göre adet özeti (ör. "Alım Bekliyor ×2 · Uygulandı"), kalemler penceresinde her saatin durumu ("08:00 · Alım Bekliyor") gösterilir; silinmiş satırlar sayılmaz. Kaynak hastanın tüm PharMed kalemleri (`GET /Prescription/prescriptionByPatientId/{hastaId}`, tek istek). Simülatörün kendi kalemlerinde durum yoktur; durum yalnızca aktarılmış reçetelerde görünür.
 
 ### Eşleştirme (mükerrer kontrolü)
 
@@ -77,7 +83,7 @@ lib/
   features/
     login/                # giriş ekranı
     patients/             # sekmeler, ortak liste+detay (PatientBrowser), kayıt formu (yeni/düzenle)
-    clinical/             # yatışlar+reçeteler bölümü, yatış formu, reçete formu, aktarım (ClinicalNotifier)
+    clinical/             # yatışlar+reçeteler bölümü, yatış formu (aç/düzenle), reçete formu, aktarım (ClinicalNotifier), reçete durumları (prescription_status.dart)
 ```
 
 Riverpod yalnızca DI/yaşam döngüsü için; ekran durumu `ChangeNotifier`'dadır (ADR 0001).

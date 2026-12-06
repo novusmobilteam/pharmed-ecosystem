@@ -360,7 +360,8 @@ class SimLocalizationsFr extends SimLocalizations {
   String get transfer_fieldDoctor => 'médecin';
 
   @override
-  String get transfer_hospitalizationNotFoundError => 'L\'hospitalisation a été transférée mais introuvable dans PharMed.';
+  String get transfer_hospitalizationNotFoundError =>
+      'L\'hospitalisation a été transférée mais introuvable dans PharMed.';
 
   @override
   String get transfer_prescriptionNoCodeError => 'Une ordonnance sans code ne peut pas être transférée.';
@@ -369,10 +370,12 @@ class SimLocalizationsFr extends SimLocalizations {
   String get transfer_prescriptionNoItemsError => 'Une ordonnance sans lignes ne peut pas être transférée.';
 
   @override
-  String get transfer_itemWithoutTimesError => 'Une ligne n\'a pas d\'heure d\'administration ; l\'ordonnance ne peut pas être transférée.';
+  String get transfer_itemWithoutTimesError =>
+      'Une ligne n\'a pas d\'heure d\'administration ; l\'ordonnance ne peut pas être transférée.';
 
   @override
-  String get transfer_prescriptionIdMissingError => 'L\'ordonnance a été transférée mais PharMed n\'a renvoyé aucun id.';
+  String get transfer_prescriptionIdMissingError =>
+      'L\'ordonnance a été transférée mais PharMed n\'a renvoyé aucun id.';
 
   @override
   String get demoClinical_prescriptionIdMissingError => 'L\'ordonnance a été créée mais aucun id n\'a été renvoyé.';
@@ -390,7 +393,8 @@ class SimLocalizationsFr extends SimLocalizations {
   String get clinical_transferAllSuccess => 'Patient, hospitalisations et ordonnances transférés vers PharMed.';
 
   @override
-  String get clinical_emptyText => 'Aucune hospitalisation pour ce dossier.\nOuvrez une hospitalisation avant de rédiger une ordonnance.';
+  String get clinical_emptyText =>
+      'Aucune hospitalisation pour ce dossier.\nOuvrez une hospitalisation avant de rédiger une ordonnance.';
 
   @override
   String clinical_admittedMessage(Object code) {
@@ -482,7 +486,8 @@ class SimLocalizationsFr extends SimLocalizations {
   }
 
   @override
-  String get admission_info => 'L\'hospitalisation est ouverte dans ce système. Le transfert vers PharMed se fait séparément.';
+  String get admission_info =>
+      'L\'hospitalisation est ouverte dans ce système. Le transfert vers PharMed se fait séparément.';
 
   @override
   String get admission_physicalServiceLabel => 'Service physique *';
@@ -510,6 +515,48 @@ class SimLocalizationsFr extends SimLocalizations {
 
   @override
   String get admission_babyCheckbox => 'Bébé';
+
+  @override
+  String get admissionEdit_button => 'Modifier l\'hospitalisation';
+
+  @override
+  String get admissionEdit_title => 'Modifier l\'hospitalisation';
+
+  @override
+  String get admissionEdit_info =>
+      'Changez le service, la chambre ou le lit. La modification est enregistrée dans ce système.';
+
+  @override
+  String get admissionEdit_infoInPharmed =>
+      'Changez le service, la chambre ou le lit. Cette hospitalisation est dans PharMed ; la modification y est aussi transférée.';
+
+  @override
+  String admissionEdit_savedMessage(Object code) {
+    return 'Hospitalisation $code mise à jour.';
+  }
+
+  @override
+  String admissionEdit_syncedMessage(Object code) {
+    return 'Hospitalisation $code mise à jour dans PharMed.';
+  }
+
+  @override
+  String admissionEdit_syncFailedError(Object code, String message) {
+    return 'Hospitalisation $code mise à jour ici mais pas dans PharMed : $message';
+  }
+
+  @override
+  String get admissionEdit_outOfSyncWarning =>
+      'L\'hospitalisation dans PharMed a un service, une chambre, un lit ou un médecin différent.';
+
+  @override
+  String get admissionEdit_syncButton => 'Transférer la mise à jour';
+
+  @override
+  String get admissionEdit_noIdError => 'L\'hospitalisation n\'a pas d\'id ; mise à jour impossible.';
+
+  @override
+  String get clinical_busy_syncHospitalization => 'Mise à jour de l\'hospitalisation dans PharMed…';
 
   @override
   String prescriptionForm_header(String name, Object code, String service, String date) {
@@ -546,7 +593,8 @@ class SimLocalizationsFr extends SimLocalizations {
   String get prescriptionForm_addTimeChip => 'Heure';
 
   @override
-  String get prescriptionForm_itemInvalidError => 'Un médicament, une dose supérieure à 0 et au moins une heure sont requis.';
+  String get prescriptionForm_itemInvalidError =>
+      'Un médicament, une dose supérieure à 0 et au moins une heure sont requis.';
 
   @override
   String get prescription_firstDoseEmergencyFlag => 'Première dose urgente';
@@ -570,5 +618,4 @@ class SimLocalizationsFr extends SimLocalizations {
 
   @override
   String get prescriptionItems_doseCaption => 'dose';
-
 }

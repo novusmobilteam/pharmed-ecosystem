@@ -9,10 +9,12 @@ import 'admission_dialog.dart';
 import 'clinical_notifier.dart';
 import 'prescription_form_dialog.dart';
 import 'prescription_items_dialog.dart';
+import 'prescription_status.dart';
 
-/// Seçili kaydın yatışları ve reçeteleri; yatış aç / reçete yaz ve PharMed'e
-/// aktarım (hepsi ya da tek tek). [onTransferred] aktarım sonrası çağrılır
-/// (hasta durumunu ve PharMed sekmesini yenilemek için).
+/// Seçili kaydın yatışları ve reçeteleri; yatış aç / düzenle (servis, oda, yatak
+/// değişikliği) / reçete yaz ve PharMed'e aktarım (hepsi ya da tek tek).
+/// Aktarılmış reçetelerin PharMed'deki durumları gösterilir. [onTransferred]
+/// aktarım sonrası çağrılır (hasta durumunu ve PharMed sekmesini yenilemek için).
 class ClinicalSection extends ConsumerStatefulWidget {
   const ClinicalSection({super.key, required this.patient, required this.onTransferred});
 
@@ -46,6 +48,7 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
       patient: widget.patient,
       demo: ref.read(demoClinicalRepositoryProvider),
       transfer: ref.read(pharmedTransferProvider),
+      pharmed: ref.read(pharmedClinicalRepositoryProvider),
       names: ref.read(referenceNamesProvider),
     );
     // Build sırasında bildirim yapılmasın diye ilk kareden sonra yükle.
@@ -86,6 +89,29 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
     await _n.load();
   }
 
+  /// Servis / oda / yatak değişikliği. Yatış PharMed'deyse değişiklik oraya da
+  /// yazılır (manager'daki yatış düzenleme ile aynı servis).
+  Future<void> _editHospitalization(Hospitalization h) async {
+    final inPharmed = _n.pharmedHospitalization(h) != null;
+    final updated = await AdmissionDialog.show(context, widget.patient, hospitalization: h, inPharmed: inPharmed);
+    if (updated == null || !mounted) return;
+    final code = updated.code ?? '-';
+    if (!inPharmed) {
+      _snack(context.sim.admissionEdit_savedMessage(code));
+      await _n.load();
+      return;
+    }
+    final err = await _n.syncHospitalization(updated);
+    if (!mounted) return;
+    widget.onTransferred();
+    if (err == null) {
+      _snack(context.sim.admissionEdit_syncedMessage(code));
+    } else {
+      _snack(context.sim.admissionEdit_syncFailedError(code, err), error: true);
+    }
+    await _n.load();
+  }
+
   Future<void> _prescribe(Hospitalization h) async {
     final p = await PrescriptionFormDialog.show(context, _n, h);
     if (p == null || !mounted) return;
@@ -93,10 +119,19 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
     await _n.load();
   }
 
+  /// Aktarılmış reçetede PharMed'deki kalemler (saat başına durumla), değilse
+  /// simülatörün kendi kalemleri.
   Future<void> _showItems(Hospitalization h, Prescription p) async {
+    final pharmedRows = _n.pharmedItemsOf(p);
+    final s = context.sim;
     await showDialog<void>(
       context: context,
-      builder: (_) => PrescriptionItemsDialog(title: context.sim.common_prescriptionTitle(p.code ?? '-'), load: () => _n.itemsOf(p)),
+      builder: (_) => pharmedRows.isNotEmpty
+          ? PrescriptionItemsDialog(
+              title: s.pharmedClinical_itemsDialogTitle(p.code ?? '-'),
+              load: () async => Result.ok(pharmedRows),
+            )
+          : PrescriptionItemsDialog(title: s.common_prescriptionTitle(p.code ?? '-'), load: () => _n.itemsOf(p)),
     );
   }
 
@@ -194,6 +229,28 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
                 _PharmedChip(inPharmed: ph != null, id: ph?.id),
               ],
             ),
+            if (n.hospitalizationOutOfSync(h))
+              Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.fromLTRB(10, 2, 4, 2),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.sync_problem, size: 18, color: Colors.amber.shade800),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(s.admissionEdit_outOfSyncWarning, style: theme.textTheme.bodySmall)),
+                    TextButton(
+                      onPressed: busy
+                          ? null
+                          : () => _afterTransfer(n.syncHospitalization(h), s.admissionEdit_syncedMessage(h.code ?? '-')),
+                      child: Text(s.admissionEdit_syncButton),
+                    ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 10),
             if (prescriptions.isEmpty)
               Padding(
@@ -208,6 +265,13 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
                   icon: const Icon(Icons.edit_note, size: 18),
                   label: Text(s.clinical_writePrescriptionButton),
                 ),
+                // Taburcu yatış düzenlenmez.
+                if (h.exitDate == null)
+                  TextButton.icon(
+                    onPressed: busy ? null : () => _editHospitalization(h),
+                    icon: const Icon(Icons.swap_horiz, size: 18),
+                    label: Text(s.admissionEdit_button),
+                  ),
                 const Spacer(),
                 TextButton.icon(
                   onPressed: busy || ph != null
@@ -242,9 +306,20 @@ class _ClinicalSectionState extends ConsumerState<ClinicalSection> {
           const Icon(Icons.receipt_long_outlined, size: 18),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              '${s.common_prescriptionTitle(p.code ?? '-')} · ${formatDateTime(p.prescriptionDate)}',
-              style: theme.textTheme.bodySmall,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${s.common_prescriptionTitle(p.code ?? '-')} · ${formatDateTime(p.prescriptionDate)}',
+                  style: theme.textTheme.bodySmall,
+                ),
+                // PharMed'deki durumlar (yalnızca aktarılmış reçetelerde).
+                if (pp != null && hasPrescriptionStatus(n.pharmedItemsOf(p)))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 2),
+                    child: PrescriptionStatusSummary(rows: n.pharmedItemsOf(p)),
+                  ),
+              ],
             ),
           ),
           _PharmedChip(inPharmed: pp != null, id: pp?.id, compact: true),

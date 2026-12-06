@@ -432,6 +432,41 @@
   "admission_doctorLabel": "Médecin *",
   "admission_dateLabel": "Date d'hospitalisation",
   "admission_babyCheckbox": "Bébé",
+  "admissionEdit_button": "Modifier l'hospitalisation",
+  "admissionEdit_title": "Modifier l'hospitalisation",
+  "admissionEdit_info": "Changez le service, la chambre ou le lit. La modification est enregistrée dans ce système.",
+  "admissionEdit_infoInPharmed": "Changez le service, la chambre ou le lit. Cette hospitalisation est dans PharMed ; la modification y est aussi transférée.",
+  "admissionEdit_savedMessage": "Hospitalisation {code} mise à jour.",
+  "@admissionEdit_savedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "admissionEdit_syncedMessage": "Hospitalisation {code} mise à jour dans PharMed.",
+  "@admissionEdit_syncedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "admissionEdit_syncFailedError": "Hospitalisation {code} mise à jour ici mais pas dans PharMed : {message}",
+  "@admissionEdit_syncFailedError": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "admissionEdit_outOfSyncWarning": "L'hospitalisation dans PharMed a un service, une chambre, un lit ou un médecin différent.",
+  "admissionEdit_syncButton": "Transférer la mise à jour",
+  "admissionEdit_noIdError": "L'hospitalisation n'a pas d'id ; mise à jour impossible.",
+  "clinical_busy_syncHospitalization": "Mise à jour de l'hospitalisation dans PharMed…",
   "prescriptionForm_header": "{name} · Hospitalisation {code} · {service} · {date}",
   "@prescriptionForm_header": {
     "placeholders": {

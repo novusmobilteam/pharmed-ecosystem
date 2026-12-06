@@ -9,16 +9,28 @@ import '../../core/providers.dart';
 import '../../l10n/l10n.dart';
 import 'admission_form_notifier.dart';
 
-/// Seçili kayıt için demo yatış açar. Açılan yatışı döndürür.
+/// Seçili kayıt için demo yatış açar ya da [hospitalization] verilirse onu
+/// düzenler (servis / oda / yatak değişikliği). Kaydedilen yatışı döndürür.
 class AdmissionDialog extends ConsumerStatefulWidget {
-  const AdmissionDialog({super.key, required this.patient});
+  const AdmissionDialog({super.key, required this.patient, this.hospitalization, this.inPharmed = false});
 
   final Patient patient;
 
-  static Future<Hospitalization?> show(BuildContext context, Patient patient) => showDialog<Hospitalization>(
+  /// Düzenlenen yatış; null → yeni yatış.
+  final Hospitalization? hospitalization;
+
+  /// Düzenlenen yatış PharMed'e aktarılmış mı (bilgi metni için).
+  final bool inPharmed;
+
+  static Future<Hospitalization?> show(
+    BuildContext context,
+    Patient patient, {
+    Hospitalization? hospitalization,
+    bool inPharmed = false,
+  }) => showDialog<Hospitalization>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => AdmissionDialog(patient: patient),
+    builder: (_) => AdmissionDialog(patient: patient, hospitalization: hospitalization, inPharmed: inPharmed),
   );
 
   @override
@@ -36,8 +48,20 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
       patient: widget.patient,
       serviceRepository: ref.read(serviceRepositoryProvider),
       demoRepository: ref.read(demoClinicalRepositoryProvider),
+      existing: widget.hospitalization,
     );
+    if (_n.isEdit) {
+      // Build sırasında bildirim yapılmasın diye ilk kareden sonra.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _n.restoreSelection();
+      });
+    }
   }
+
+  /// Düzenlemede servis/doktor nesnesi yalnızca id ile gelebilir; ad tanımlardan.
+  String _serviceLabel(HospitalService s) => s.name ?? ref.read(referenceNamesProvider).service(s);
+
+  String _doctorLabel(User u) => u.fullName.trim().isNotEmpty ? u.fullName : ref.read(referenceNamesProvider).doctor(u);
 
   @override
   void dispose() {
@@ -83,7 +107,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
       listenable: _n,
       builder: (context, _) {
         return AlertDialog(
-          title: Text(s.clinical_admitButton),
+          title: Text(_n.isEdit ? s.admissionEdit_title : s.clinical_admitButton),
           content: SizedBox(
             width: 640,
             child: Form(
@@ -95,11 +119,14 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                   spacing: 12,
                   children: [
                     Text(
-                      '${widget.patient.fullName} · TC ${orDash(widget.patient.tcNo)}',
+                      '${widget.patient.fullName} · TC ${orDash(widget.patient.tcNo)}'
+                      '${_n.isEdit ? ' · ${s.common_hospitalizationTitle(widget.hospitalization!.code ?? '-')}' : ''}',
                       style: theme.textTheme.titleMedium,
                     ),
                     Text(
-                      s.admission_info,
+                      !_n.isEdit
+                          ? s.admission_info
+                          : (widget.inPharmed ? s.admissionEdit_infoInPharmed : s.admissionEdit_info),
                       style: theme.textTheme.bodySmall,
                     ),
                     Row(
@@ -109,7 +136,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                           child: MedSelectionField<HospitalService>(
                             label: s.admission_physicalServiceLabel,
                             initialValue: _n.physicalService,
-                            labelBuilder: (s) => s.name ?? '-',
+                            labelBuilder: _serviceLabel,
                             validator: _required,
                             dataSource: _services,
                             onSelected: _n.selectPhysicalService,
@@ -120,7 +147,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                             key: ValueKey('inpatient_${_n.inpatientService?.id}'),
                             label: s.admission_inpatientServiceLabel,
                             initialValue: _n.inpatientService,
-                            labelBuilder: (s) => s.name ?? '-',
+                            labelBuilder: _serviceLabel,
                             validator: _required,
                             dataSource: _services,
                             onSelected: _n.selectInpatientService,
@@ -164,7 +191,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                           child: MedSelectionField<User>(
                             label: s.admission_doctorLabel,
                             initialValue: _n.doctor,
-                            labelBuilder: (u) => u.fullName,
+                            labelBuilder: _doctorLabel,
                             validator: _required,
                             dataSource: (skip, take, search) => GetDoctorsUseCase(ref.read(userRepositoryProvider))(
                               GetDoctorsParams(search: search, skip: skip, take: take),
@@ -221,8 +248,8 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
               onPressed: _n.submitting ? null : _submit,
               icon: _n.submitting
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.local_hotel_outlined),
-              label: Text(s.clinical_admitButton),
+                  : Icon(_n.isEdit ? Icons.save_outlined : Icons.local_hotel_outlined),
+              label: Text(_n.isEdit ? s.common_saveButton : s.clinical_admitButton),
             ),
           ],
         );

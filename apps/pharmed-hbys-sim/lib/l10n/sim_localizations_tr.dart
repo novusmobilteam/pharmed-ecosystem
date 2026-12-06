@@ -230,7 +230,7 @@ class SimLocalizationsTr extends SimLocalizations {
 
   @override
   String patientBrowser_noResults(String query) {
-    return '"$query" için hasta bulunamadı.';
+    return '\"$query\" için hasta bulunamadı.';
   }
 
   @override
@@ -512,6 +512,46 @@ class SimLocalizationsTr extends SimLocalizations {
   String get admission_babyCheckbox => 'Bebek';
 
   @override
+  String get admissionEdit_button => 'Yatışı düzenle';
+
+  @override
+  String get admissionEdit_title => 'Yatışı düzenle';
+
+  @override
+  String get admissionEdit_info => 'Servis, oda ya da yatak değişikliği. Değişiklik bu sistemde kaydedilir.';
+
+  @override
+  String get admissionEdit_infoInPharmed =>
+      'Servis, oda ya da yatak değişikliği. Yatış PharMed\'de; değişiklik PharMed\'e de aktarılır.';
+
+  @override
+  String admissionEdit_savedMessage(Object code) {
+    return 'Yatış $code güncellendi.';
+  }
+
+  @override
+  String admissionEdit_syncedMessage(Object code) {
+    return 'Yatış $code PharMed\'de güncellendi.';
+  }
+
+  @override
+  String admissionEdit_syncFailedError(Object code, String message) {
+    return 'Yatış $code burada güncellendi ancak PharMed\'e aktarılamadı: $message';
+  }
+
+  @override
+  String get admissionEdit_outOfSyncWarning => 'PharMed\'deki yatışın servis, oda, yatak ya da doktoru farklı.';
+
+  @override
+  String get admissionEdit_syncButton => 'Güncellemeyi aktar';
+
+  @override
+  String get admissionEdit_noIdError => 'Yatışın id\'si yok; güncellenemez.';
+
+  @override
+  String get clinical_busy_syncHospitalization => 'Yatış PharMed\'de güncelleniyor…';
+
+  @override
   String prescriptionForm_header(String name, Object code, String service, String date) {
     return '$name · Yatış $code · $service · $date';
   }
@@ -570,5 +610,4 @@ class SimLocalizationsTr extends SimLocalizations {
 
   @override
   String get prescriptionItems_doseCaption => 'doz';
-
 }
