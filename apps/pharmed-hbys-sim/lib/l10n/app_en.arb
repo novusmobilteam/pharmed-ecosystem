@@ -1,0 +1,607 @@
+{
+  "@@locale": "en",
+  "app_displayName": "Patient Registry",
+  "@app_displayName": {},
+  "language_menuTooltip": "Language",
+  "@language_menuTooltip": {},
+  "common_cancelButton": "Cancel",
+  "@common_cancelButton": {},
+  "common_saveButton": "Save",
+  "@common_saveButton": {},
+  "common_closeButton": "Close",
+  "@common_closeButton": {},
+  "common_retryButton": "Retry",
+  "@common_retryButton": {},
+  "common_refreshTooltip": "Refresh",
+  "@common_refreshTooltip": {},
+  "common_requiredFieldError": "Required field",
+  "@common_requiredFieldError": {},
+  "common_descriptionLabel": "Description",
+  "@common_descriptionLabel": {},
+  "common_noPrescriptions": "No prescriptions.",
+  "@common_noPrescriptions": {},
+  "common_itemsTooltip": "Items",
+  "@common_itemsTooltip": {},
+  "common_hospitalizationTitle": "Admission {code}",
+  "@common_hospitalizationTitle": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "common_prescriptionTitle": "Prescription {code}",
+  "@common_prescriptionTitle": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "common_placeLabel": "{service} · Room {room} / Bed {bed}",
+  "@common_placeLabel": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      },
+      "bed": {
+        "type": "String"
+      }
+    }
+  },
+  "common_transferFailedError": "Not transferred: {message}",
+  "@common_transferFailedError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_pharmedCheckFailedError": "PharMed check failed: {message}",
+  "@common_pharmedCheckFailedError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_hospitalizationsLoadError": "Could not load admissions: {message}",
+  "@common_hospitalizationsLoadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_prescriptionsLoadError": "Could not load prescriptions: {message}",
+  "@common_prescriptionsLoadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_itemsLoadError": "Could not load items: {message}",
+  "@common_itemsLoadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_prescriptionItemsLoadError": "Could not load prescription items: {message}",
+  "@common_prescriptionItemsLoadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_unexpectedError": "Unexpected state",
+  "@common_unexpectedError": {},
+  "common_serviceFallback": "Service #{id}",
+  "@common_serviceFallback": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "common_doctorFallback": "Doctor #{id}",
+  "@common_doctorFallback": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "enumCore_genderFemale": "Female",
+  "@enumCore_genderFemale": {},
+  "enumCore_genderMale": "Male",
+  "@enumCore_genderMale": {},
+  "enumCore_genderUnknown": "Not specified",
+  "@enumCore_genderUnknown": {},
+  "enumCore_requestTypeNormal": "Normal",
+  "@enumCore_requestTypeNormal": {},
+  "enumCore_requestTypeEmergency": "Urgent",
+  "@enumCore_requestTypeEmergency": {},
+  "login_subtitle": "Sign in with your PharMed account",
+  "@login_subtitle": {},
+  "login_usernameLabel": "Username / e-mail",
+  "@login_usernameLabel": {},
+  "login_passwordLabel": "Password",
+  "@login_passwordLabel": {},
+  "login_showPasswordTooltip": "Show",
+  "@login_showPasswordTooltip": {},
+  "login_hidePasswordTooltip": "Hide",
+  "@login_hidePasswordTooltip": {},
+  "login_missingCredentialsError": "Enter username and password.",
+  "@login_missingCredentialsError": {},
+  "login_signInButton": "Sign in",
+  "@login_signInButton": {},
+  "login_versionLabel": "Version {version} · {flavor}",
+  "@login_versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "flavor": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_logoutTooltip": "Sign out",
+  "@patients_logoutTooltip": {},
+  "patients_recordsTab": "Records",
+  "@patients_recordsTab": {},
+  "patients_pharmedTab": "PharMed patients",
+  "@patients_pharmedTab": {},
+  "patients_newRecordButton": "New record",
+  "@patients_newRecordButton": {},
+  "patients_recordIdLabel": "Record Id",
+  "@patients_recordIdLabel": {},
+  "patients_pharmedIdLabel": "PharMed Patient Id",
+  "@patients_pharmedIdLabel": {},
+  "patients_transferButton": "Transfer to PharMed",
+  "@patients_transferButton": {},
+  "patients_transferConfirmButton": "Transfer",
+  "@patients_transferConfirmButton": {},
+  "patients_editButton": "Edit",
+  "@patients_editButton": {},
+  "patients_deleteButton": "Delete",
+  "@patients_deleteButton": {},
+  "patients_deleteDialogTitle": "Delete record",
+  "@patients_deleteDialogTitle": {},
+  "patients_deleteDialogBody": "The record of {name} (TC {tcNo}) will be deleted. A patient already transferred to PharMed is not affected.",
+  "@patients_deleteDialogBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "tcNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_transferDialogBody": "{name} (TC {tcNo}) will be created as a new patient in PharMed.",
+  "@patients_transferDialogBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "tcNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_savedMessage": "{name} saved.",
+  "@patients_savedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_updatedMessage": "{name} updated.",
+  "@patients_updatedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_deletedMessage": "{name} deleted.",
+  "@patients_deletedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_deleteFailedError": "Could not delete: {message}",
+  "@patients_deleteFailedError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_transferredMessage": "{name} transferred to PharMed.",
+  "@patients_transferredMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_status_noTcNo": "No TC identity number; cannot be transferred.",
+  "@patients_status_noTcNo": {},
+  "patients_status_checking": "Checking TC in PharMed…",
+  "@patients_status_checking": {},
+  "patients_status_inPharmed": "Registered in PharMed: {matches}",
+  "@patients_status_inPharmed": {
+    "placeholders": {
+      "matches": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_status_notInPharmed": "No patient with this TC in PharMed.",
+  "@patients_status_notInPharmed": {},
+  "patientBrowser_searchHint": "Search by patient name",
+  "@patientBrowser_searchHint": {},
+  "patientBrowser_noPatients": "No patients.",
+  "@patientBrowser_noPatients": {},
+  "patientBrowser_noResults": "No patients found for \"{query}\".",
+  "@patientBrowser_noResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "patientBrowser_nameColumn": "Full Name",
+  "@patientBrowser_nameColumn": {},
+  "patientBrowser_tcNoColumn": "TC Identity No",
+  "@patientBrowser_tcNoColumn": {},
+  "patientBrowser_protocolNoColumn": "Protocol No",
+  "@patientBrowser_protocolNoColumn": {},
+  "patientBrowser_birthDateColumn": "Date of Birth",
+  "@patientBrowser_birthDateColumn": {},
+  "patientBrowser_genderColumn": "Gender",
+  "@patientBrowser_genderColumn": {},
+  "patientBrowser_totalCount": "Total patients: {count}",
+  "@patientBrowser_totalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patientBrowser_prevPageTooltip": "Previous page",
+  "@patientBrowser_prevPageTooltip": {},
+  "patientBrowser_nextPageTooltip": "Next page",
+  "@patientBrowser_nextPageTooltip": {},
+  "patient_protocolNoLabel": "Protocol No",
+  "@patient_protocolNoLabel": {},
+  "patient_birthDateLabel": "Date of Birth",
+  "@patient_birthDateLabel": {},
+  "patient_genderLabel": "Gender",
+  "@patient_genderLabel": {},
+  "patient_weightLabel": "Weight",
+  "@patient_weightLabel": {},
+  "patient_phoneLabel": "Phone",
+  "@patient_phoneLabel": {},
+  "patient_motherNameLabel": "Mother's Name",
+  "@patient_motherNameLabel": {},
+  "patient_fatherNameLabel": "Father's Name",
+  "@patient_fatherNameLabel": {},
+  "patient_addressLabel": "Address",
+  "@patient_addressLabel": {},
+  "patientDetail_emptyHint": "Select a patient from the list to see details.",
+  "@patientDetail_emptyHint": {},
+  "patientDetail_infoTab": "Details",
+  "@patientDetail_infoTab": {},
+  "patientDetail_clinicalTab": "Admissions and prescriptions",
+  "@patientDetail_clinicalTab": {},
+  "patientDetail_subtitle": "TC {tcNo} · Protocol {protocolNo}",
+  "@patientDetail_subtitle": {
+    "placeholders": {
+      "tcNo": {
+        "type": "String"
+      },
+      "protocolNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patientDetail_loadError": "Could not load details: {message}",
+  "@patientDetail_loadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "patientForm_newTitle": "New record",
+  "@patientForm_newTitle": {},
+  "patientForm_editTitle": "Edit record",
+  "@patientForm_editTitle": {},
+  "patientForm_fillSampleButton": "Fill sample data",
+  "@patientForm_fillSampleButton": {},
+  "patientForm_nameLabel": "First name *",
+  "@patientForm_nameLabel": {},
+  "patientForm_surnameLabel": "Last name *",
+  "@patientForm_surnameLabel": {},
+  "patientForm_tcNoLabel": "TC Identity No *",
+  "@patientForm_tcNoLabel": {},
+  "patientForm_invalidTcNoError": "Enter a valid TC identity number",
+  "@patientForm_invalidTcNoError": {},
+  "patientForm_weightKgLabel": "Weight (kg)",
+  "@patientForm_weightKgLabel": {},
+  "patientSource_duplicateTcNoError": "A record with this TC identity number already exists: {name} (Record Id {id}).",
+  "@patientSource_duplicateTcNoError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "transfer_noTcNoError": "A record without a TC identity number cannot be transferred.",
+  "@transfer_noTcNoError": {},
+  "transfer_patientExistsError": "A patient with this TC already exists in PharMed: {name} (PharMed Id {id}).",
+  "@transfer_patientExistsError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "transfer_patientIdMissingError": "The patient was transferred but its PharMed id could not be read.",
+  "@transfer_patientIdMissingError": {},
+  "transfer_hospitalizationNoCodeError": "An admission without an admission code cannot be transferred.",
+  "@transfer_hospitalizationNoCodeError": {},
+  "transfer_hospitalizationMissingFieldsError": "The admission is missing {fields}; it cannot be transferred.",
+  "@transfer_hospitalizationMissingFieldsError": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "transfer_fieldPhysicalService": "physical service",
+  "@transfer_fieldPhysicalService": {},
+  "transfer_fieldInpatientService": "inpatient service",
+  "@transfer_fieldInpatientService": {},
+  "transfer_fieldDoctor": "doctor",
+  "@transfer_fieldDoctor": {},
+  "transfer_hospitalizationNotFoundError": "The admission was transferred but not found in PharMed.",
+  "@transfer_hospitalizationNotFoundError": {},
+  "transfer_prescriptionNoCodeError": "A prescription without a prescription code cannot be transferred.",
+  "@transfer_prescriptionNoCodeError": {},
+  "transfer_prescriptionNoItemsError": "A prescription without items cannot be transferred.",
+  "@transfer_prescriptionNoItemsError": {},
+  "transfer_itemWithoutTimesError": "An item has no administration time; the prescription cannot be transferred.",
+  "@transfer_itemWithoutTimesError": {},
+  "transfer_prescriptionIdMissingError": "The prescription was transferred but PharMed returned no id.",
+  "@transfer_prescriptionIdMissingError": {},
+  "demoClinical_prescriptionIdMissingError": "The prescription was created but no id was returned.",
+  "@demoClinical_prescriptionIdMissingError": {},
+  "clinical_admitButton": "Open admission",
+  "@clinical_admitButton": {},
+  "clinical_transferAllButton": "Transfer all",
+  "@clinical_transferAllButton": {},
+  "clinical_allTransferredLabel": "All in PharMed",
+  "@clinical_allTransferredLabel": {},
+  "clinical_transferAllSuccess": "Patient, admissions and prescriptions transferred to PharMed.",
+  "@clinical_transferAllSuccess": {},
+  "clinical_emptyText": "No admissions for this record.\nOpen an admission before writing a prescription.",
+  "@clinical_emptyText": {},
+  "clinical_admittedMessage": "Admission opened (code {code}).",
+  "@clinical_admittedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_prescriptionSavedMessage": "Prescription saved (code {code}).",
+  "@clinical_prescriptionSavedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_writePrescriptionButton": "Write prescription",
+  "@clinical_writePrescriptionButton": {},
+  "clinical_transferHospitalizationButton": "Transfer admission",
+  "@clinical_transferHospitalizationButton": {},
+  "clinical_hospitalizationTransferredMessage": "Admission {code} transferred to PharMed.",
+  "@clinical_hospitalizationTransferredMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_prescriptionTransferredMessage": "Prescription {code} transferred to PharMed.",
+  "@clinical_prescriptionTransferredMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_inPharmedTooltip": "In PharMed",
+  "@clinical_inPharmedTooltip": {},
+  "clinical_transferPrescriptionTooltip": "Transfer prescription",
+  "@clinical_transferPrescriptionTooltip": {},
+  "clinical_notTransferredChip": "Not transferred",
+  "@clinical_notTransferredChip": {},
+  "clinical_pharmedRegisteredTooltip": "Registered in PharMed (Id {id})",
+  "@clinical_pharmedRegisteredTooltip": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_notInPharmedTooltip": "Not in PharMed",
+  "@clinical_notInPharmedTooltip": {},
+  "clinical_busy_transferPatient": "Transferring patient…",
+  "@clinical_busy_transferPatient": {},
+  "clinical_busy_transferHospitalization": "Transferring admission…",
+  "@clinical_busy_transferHospitalization": {},
+  "clinical_busy_transferPrescription": "Transferring prescription…",
+  "@clinical_busy_transferPrescription": {},
+  "clinical_busy_transferAll": "Transferring everything…",
+  "@clinical_busy_transferAll": {},
+  "clinical_otherOperationError": "Another operation is in progress.",
+  "@clinical_otherOperationError": {},
+  "clinical_hospitalizationPrefixedError": "Admission {code}: {message}",
+  "@clinical_hospitalizationPrefixedError": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "clinical_prescriptionPrefixedError": "Prescription {code}: {message}",
+  "@clinical_prescriptionPrefixedError": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmedClinical_readOnlyLabel": "PharMed records (read-only)",
+  "@pharmedClinical_readOnlyLabel": {},
+  "pharmedClinical_emptyText": "No admissions for this patient in PharMed.",
+  "@pharmedClinical_emptyText": {},
+  "pharmedClinical_dischargedLabel": "Discharged {date}",
+  "@pharmedClinical_dischargedLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmedClinical_itemCount": "{count} item(s)",
+  "@pharmedClinical_itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pharmedClinical_itemsDialogTitle": "PharMed prescription {code}",
+  "@pharmedClinical_itemsDialogTitle": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "admission_info": "The admission is opened in this system. Transfer to PharMed is done separately.",
+  "@admission_info": {},
+  "admission_physicalServiceLabel": "Physical service *",
+  "@admission_physicalServiceLabel": {},
+  "admission_inpatientServiceLabel": "Inpatient service *",
+  "@admission_inpatientServiceLabel": {},
+  "admission_roomLabel": "Room *",
+  "@admission_roomLabel": {},
+  "admission_roomLoadingLabel": "Room (loading…)",
+  "@admission_roomLoadingLabel": {},
+  "admission_bedLabel": "Bed *",
+  "@admission_bedLabel": {},
+  "admission_bedLoadingLabel": "Bed (loading…)",
+  "@admission_bedLoadingLabel": {},
+  "admission_doctorLabel": "Doctor *",
+  "@admission_doctorLabel": {},
+  "admission_dateLabel": "Admission date",
+  "@admission_dateLabel": {},
+  "admission_babyCheckbox": "Baby",
+  "@admission_babyCheckbox": {},
+  "prescriptionForm_header": "{name} · Admission {code} · {service} · {date}",
+  "@prescriptionForm_header": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "Object"
+      },
+      "service": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionForm_doctorRequiredError": "Select a doctor.",
+  "@prescriptionForm_doctorRequiredError": {},
+  "prescriptionForm_addItemButton": "Add item",
+  "@prescriptionForm_addItemButton": {},
+  "prescriptionForm_saveButton": "Save prescription",
+  "@prescriptionForm_saveButton": {},
+  "prescriptionForm_medicineLabel": "Medicine *",
+  "@prescriptionForm_medicineLabel": {},
+  "prescriptionForm_doseLabel": "Dose *",
+  "@prescriptionForm_doseLabel": {},
+  "prescriptionForm_requestTypeLabel": "Request",
+  "@prescriptionForm_requestTypeLabel": {},
+  "prescriptionForm_removeItemTooltip": "Remove item",
+  "@prescriptionForm_removeItemTooltip": {},
+  "prescriptionForm_timesLabel": "Times ({count}/{max}):",
+  "@prescriptionForm_timesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "prescriptionForm_addTimeChip": "Time",
+  "@prescriptionForm_addTimeChip": {},
+  "prescriptionForm_itemInvalidError": "Medicine, a dose greater than 0 and at least one time are required.",
+  "@prescriptionForm_itemInvalidError": {},
+  "prescription_firstDoseEmergencyFlag": "First dose urgent",
+  "@prescription_firstDoseEmergencyFlag": {},
+  "prescription_askDoctorFlag": "Ask the doctor",
+  "@prescription_askDoctorFlag": {},
+  "prescription_whenNeededFlag": "When needed",
+  "@prescription_whenNeededFlag": {},
+  "prescriptionItems_empty": "No items.",
+  "@prescriptionItems_empty": {},
+  "prescriptionItems_medicineFallback": "Medicine {id}",
+  "@prescriptionItems_medicineFallback": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "prescriptionItems_noTimes": "No times",
+  "@prescriptionItems_noTimes": {},
+  "prescriptionItems_doseCaption": "dose",
+  "@prescriptionItems_doseCaption": {}
+}

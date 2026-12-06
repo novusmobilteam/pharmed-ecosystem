@@ -1,0 +1,889 @@
+{
+  "@@locale": "tr",
+  "app_displayName": "Hasta Kayıt",
+  "@app_displayName": {
+    "description": "App name shown in the window title, login card and app bar. Must never mention the external system it simulates"
+  },
+  "language_menuTooltip": "Dil",
+  "@language_menuTooltip": {
+    "description": "Tooltip of the language picker on the login card and app bar"
+  },
+  "common_cancelButton": "Vazgeç",
+  "@common_cancelButton": {
+    "description": "Generic cancel button in dialogs"
+  },
+  "common_saveButton": "Kaydet",
+  "@common_saveButton": {
+    "description": "Generic save button in dialogs"
+  },
+  "common_closeButton": "Kapat",
+  "@common_closeButton": {
+    "description": "Generic close button in dialogs"
+  },
+  "common_retryButton": "Tekrar dene",
+  "@common_retryButton": {
+    "description": "Retry button shown after a failed load or check"
+  },
+  "common_refreshTooltip": "Yenile",
+  "@common_refreshTooltip": {
+    "description": "Tooltip of refresh icon buttons"
+  },
+  "common_requiredFieldError": "Zorunlu alan",
+  "@common_requiredFieldError": {
+    "description": "Validation error under a required form field"
+  },
+  "common_descriptionLabel": "Açıklama",
+  "@common_descriptionLabel": {
+    "description": "Free-text description field label (patient, admission, prescription item)"
+  },
+  "common_noPrescriptions": "Reçete yok.",
+  "@common_noPrescriptions": {
+    "description": "Shown inside an admission card that has no prescriptions"
+  },
+  "common_itemsTooltip": "Kalemler",
+  "@common_itemsTooltip": {
+    "description": "Tooltip of the button that opens a prescription's items"
+  },
+  "common_hospitalizationTitle": "Yatış {code}",
+  "@common_hospitalizationTitle": {
+    "description": "Admission card title with its admission code",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "common_prescriptionTitle": "Reçete {code}",
+  "@common_prescriptionTitle": {
+    "description": "Prescription title with its prescription code (row label, items dialog title)",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "common_placeLabel": "{service} · Oda {room} / Yatak {bed}",
+  "@common_placeLabel": {
+    "description": "Service, room and bed line of an admission card",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      },
+      "bed": {
+        "type": "String"
+      }
+    }
+  },
+  "common_transferFailedError": "Aktarılmadı: {message}",
+  "@common_transferFailedError": {
+    "description": "Snackbar shown when a transfer to PharMed fails",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_pharmedCheckFailedError": "PharMed kontrolü yapılamadı: {message}",
+  "@common_pharmedCheckFailedError": {
+    "description": "Shown when looking up the record's PharMed counterpart fails",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_hospitalizationsLoadError": "Yatışlar alınamadı: {message}",
+  "@common_hospitalizationsLoadError": {
+    "description": "Error shown when the admissions of a patient cannot be loaded",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_prescriptionsLoadError": "Reçeteler alınamadı: {message}",
+  "@common_prescriptionsLoadError": {
+    "description": "Error shown when the prescriptions of an admission cannot be loaded",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_itemsLoadError": "Kalemler alınamadı: {message}",
+  "@common_itemsLoadError": {
+    "description": "Error shown when the items of a prescription cannot be loaded",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_prescriptionItemsLoadError": "Reçete kalemleri alınamadı: {message}",
+  "@common_prescriptionItemsLoadError": {
+    "description": "Error shown when all prescription items of a PharMed patient cannot be loaded",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_unexpectedError": "Beklenmeyen durum",
+  "@common_unexpectedError": {
+    "description": "Fallback error when a failed result carries no error"
+  },
+  "common_serviceFallback": "Servis #{id}",
+  "@common_serviceFallback": {
+    "description": "Shown instead of a hospital service name that could not be resolved",
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "common_doctorFallback": "Doktor #{id}",
+  "@common_doctorFallback": {
+    "description": "Shown instead of a doctor name that could not be resolved",
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "enumCore_genderFemale": "Kadın",
+  "@enumCore_genderFemale": {
+    "description": "Gender value: female"
+  },
+  "enumCore_genderMale": "Erkek",
+  "@enumCore_genderMale": {
+    "description": "Gender value: male"
+  },
+  "enumCore_genderUnknown": "Belirtilmemiş",
+  "@enumCore_genderUnknown": {
+    "description": "Gender value: unknown / not specified"
+  },
+  "enumCore_requestTypeNormal": "Normal",
+  "@enumCore_requestTypeNormal": {
+    "description": "Prescription request type: normal"
+  },
+  "enumCore_requestTypeEmergency": "Acil",
+  "@enumCore_requestTypeEmergency": {
+    "description": "Prescription request type: emergency (also shown as an item flag)"
+  },
+  "login_subtitle": "PharMed hesabınızla giriş yapın",
+  "@login_subtitle": {
+    "description": "Subtitle under the app name on the login card"
+  },
+  "login_usernameLabel": "Kullanıcı adı / e-posta",
+  "@login_usernameLabel": {
+    "description": "Login username field label"
+  },
+  "login_passwordLabel": "Şifre",
+  "@login_passwordLabel": {
+    "description": "Login password field label"
+  },
+  "login_showPasswordTooltip": "Göster",
+  "@login_showPasswordTooltip": {
+    "description": "Tooltip of the icon that reveals the password"
+  },
+  "login_hidePasswordTooltip": "Gizle",
+  "@login_hidePasswordTooltip": {
+    "description": "Tooltip of the icon that hides the password"
+  },
+  "login_missingCredentialsError": "Kullanıcı adı ve şifre girin.",
+  "@login_missingCredentialsError": {
+    "description": "Login error when a field is empty"
+  },
+  "login_signInButton": "Giriş yap",
+  "@login_signInButton": {
+    "description": "Login submit button"
+  },
+  "login_versionLabel": "Sürüm {version} · {flavor}",
+  "@login_versionLabel": {
+    "description": "Build info under the login button",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "flavor": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_logoutTooltip": "Çıkış",
+  "@patients_logoutTooltip": {
+    "description": "App bar sign-out button tooltip"
+  },
+  "patients_recordsTab": "Kayıtlar",
+  "@patients_recordsTab": {
+    "description": "Main tab listing the simulator's own patient records"
+  },
+  "patients_pharmedTab": "PharMed hastaları",
+  "@patients_pharmedTab": {
+    "description": "Main tab listing PharMed patients (read-only)"
+  },
+  "patients_newRecordButton": "Yeni kayıt",
+  "@patients_newRecordButton": {
+    "description": "Toolbar button that opens the new patient record form"
+  },
+  "patients_recordIdLabel": "Kayıt Id",
+  "@patients_recordIdLabel": {
+    "description": "Detail field label for the simulator record id"
+  },
+  "patients_pharmedIdLabel": "PharMed Hasta Id",
+  "@patients_pharmedIdLabel": {
+    "description": "Detail field label for the PharMed patient id"
+  },
+  "patients_transferButton": "PharMed'e aktar",
+  "@patients_transferButton": {
+    "description": "Detail action and confirm dialog title: transfer the record to PharMed"
+  },
+  "patients_transferConfirmButton": "Aktar",
+  "@patients_transferConfirmButton": {
+    "description": "Confirm button of the transfer dialog"
+  },
+  "patients_editButton": "Düzenle",
+  "@patients_editButton": {
+    "description": "Detail action: edit the record"
+  },
+  "patients_deleteButton": "Sil",
+  "@patients_deleteButton": {
+    "description": "Detail action and confirm button: delete the record"
+  },
+  "patients_deleteDialogTitle": "Kaydı sil",
+  "@patients_deleteDialogTitle": {
+    "description": "Delete confirmation dialog title"
+  },
+  "patients_deleteDialogBody": "{name} (TC {tcNo}) kaydı silinecek. PharMed'e aktarılmış hasta etkilenmez.",
+  "@patients_deleteDialogBody": {
+    "description": "Delete confirmation dialog body",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "tcNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_transferDialogBody": "{name} (TC {tcNo}) PharMed'de yeni hasta olarak oluşturulacak.",
+  "@patients_transferDialogBody": {
+    "description": "Transfer confirmation dialog body",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "tcNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_savedMessage": "{name} kaydedildi.",
+  "@patients_savedMessage": {
+    "description": "Snackbar after creating a record",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_updatedMessage": "{name} güncellendi.",
+  "@patients_updatedMessage": {
+    "description": "Snackbar after editing a record",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_deletedMessage": "{name} silindi.",
+  "@patients_deletedMessage": {
+    "description": "Snackbar after deleting a record",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_deleteFailedError": "Silinemedi: {message}",
+  "@patients_deleteFailedError": {
+    "description": "Snackbar when deleting a record fails",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_transferredMessage": "{name} PharMed'e aktarıldı.",
+  "@patients_transferredMessage": {
+    "description": "Snackbar after transferring a record",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_status_noTcNo": "TC kimlik numarası yok; aktarılamaz.",
+  "@patients_status_noTcNo": {
+    "description": "PharMed status line: record has no TC number"
+  },
+  "patients_status_checking": "PharMed'de TC kontrol ediliyor…",
+  "@patients_status_checking": {
+    "description": "PharMed status line while the TC lookup runs"
+  },
+  "patients_status_inPharmed": "PharMed'de kayıtlı: {matches}",
+  "@patients_status_inPharmed": {
+    "description": "PharMed status line when patients with the same TC exist; matches is a list like 'Name (Id 12)'",
+    "placeholders": {
+      "matches": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_status_notInPharmed": "PharMed'de bu TC ile hasta yok.",
+  "@patients_status_notInPharmed": {
+    "description": "PharMed status line when no patient has the TC"
+  },
+  "patientBrowser_searchHint": "Hasta adına göre ara",
+  "@patientBrowser_searchHint": {
+    "description": "Search field hint above the patient table"
+  },
+  "patientBrowser_noPatients": "Hasta yok.",
+  "@patientBrowser_noPatients": {
+    "description": "Empty patient table"
+  },
+  "patientBrowser_noResults": "\"{query}\" için hasta bulunamadı.",
+  "@patientBrowser_noResults": {
+    "description": "Empty patient table for a search",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "patientBrowser_nameColumn": "Ad Soyad",
+  "@patientBrowser_nameColumn": {
+    "description": "Patient table column"
+  },
+  "patientBrowser_tcNoColumn": "TC Kimlik No",
+  "@patientBrowser_tcNoColumn": {
+    "description": "Patient table column"
+  },
+  "patientBrowser_protocolNoColumn": "Protokol No",
+  "@patientBrowser_protocolNoColumn": {
+    "description": "Patient table column"
+  },
+  "patientBrowser_birthDateColumn": "Doğum Tarihi",
+  "@patientBrowser_birthDateColumn": {
+    "description": "Patient table column"
+  },
+  "patientBrowser_genderColumn": "Cinsiyet",
+  "@patientBrowser_genderColumn": {
+    "description": "Patient table column"
+  },
+  "patientBrowser_totalCount": "Toplam {count} hasta",
+  "@patientBrowser_totalCount": {
+    "description": "Pager total count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patientBrowser_prevPageTooltip": "Önceki sayfa",
+  "@patientBrowser_prevPageTooltip": {
+    "description": "Pager button tooltip"
+  },
+  "patientBrowser_nextPageTooltip": "Sonraki sayfa",
+  "@patientBrowser_nextPageTooltip": {
+    "description": "Pager button tooltip"
+  },
+  "patient_protocolNoLabel": "Protokol No",
+  "@patient_protocolNoLabel": {
+    "description": "Patient protocol number field label"
+  },
+  "patient_birthDateLabel": "Doğum Tarihi",
+  "@patient_birthDateLabel": {
+    "description": "Patient birth date field label"
+  },
+  "patient_genderLabel": "Cinsiyet",
+  "@patient_genderLabel": {
+    "description": "Patient gender field label"
+  },
+  "patient_weightLabel": "Kilo",
+  "@patient_weightLabel": {
+    "description": "Patient weight field label in the detail panel"
+  },
+  "patient_phoneLabel": "Telefon",
+  "@patient_phoneLabel": {
+    "description": "Patient phone field label"
+  },
+  "patient_motherNameLabel": "Anne Adı",
+  "@patient_motherNameLabel": {
+    "description": "Patient mother's name field label"
+  },
+  "patient_fatherNameLabel": "Baba Adı",
+  "@patient_fatherNameLabel": {
+    "description": "Patient father's name field label"
+  },
+  "patient_addressLabel": "Adres",
+  "@patient_addressLabel": {
+    "description": "Patient address field label"
+  },
+  "patientDetail_emptyHint": "Detayını görmek için listeden bir hasta seçin.",
+  "@patientDetail_emptyHint": {
+    "description": "Detail panel placeholder before a selection"
+  },
+  "patientDetail_infoTab": "Bilgiler",
+  "@patientDetail_infoTab": {
+    "description": "Detail panel tab with the patient's fields"
+  },
+  "patientDetail_clinicalTab": "Yatışlar ve reçeteler",
+  "@patientDetail_clinicalTab": {
+    "description": "Detail panel tab with admissions and prescriptions"
+  },
+  "patientDetail_subtitle": "TC {tcNo} · Protokol {protocolNo}",
+  "@patientDetail_subtitle": {
+    "description": "Detail header line under the patient name",
+    "placeholders": {
+      "tcNo": {
+        "type": "String"
+      },
+      "protocolNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patientDetail_loadError": "Detay alınamadı: {message}",
+  "@patientDetail_loadError": {
+    "description": "Detail header error",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "patientForm_newTitle": "Yeni kayıt",
+  "@patientForm_newTitle": {
+    "description": "Patient form title when creating"
+  },
+  "patientForm_editTitle": "Kaydı düzenle",
+  "@patientForm_editTitle": {
+    "description": "Patient form title when editing"
+  },
+  "patientForm_fillSampleButton": "Örnek veri doldur",
+  "@patientForm_fillSampleButton": {
+    "description": "Fills the form with a random sample patient"
+  },
+  "patientForm_nameLabel": "Ad *",
+  "@patientForm_nameLabel": {
+    "description": "Required first name field"
+  },
+  "patientForm_surnameLabel": "Soyad *",
+  "@patientForm_surnameLabel": {
+    "description": "Required last name field"
+  },
+  "patientForm_tcNoLabel": "TC Kimlik No *",
+  "@patientForm_tcNoLabel": {
+    "description": "Required TC identity number field"
+  },
+  "patientForm_invalidTcNoError": "Geçerli bir TC kimlik no girin",
+  "@patientForm_invalidTcNoError": {
+    "description": "TC field validation error"
+  },
+  "patientForm_weightKgLabel": "Kilo (kg)",
+  "@patientForm_weightKgLabel": {
+    "description": "Weight field label in the patient form"
+  },
+  "patientSource_duplicateTcNoError": "Bu TC kimlik numarasıyla kayıt zaten var: {name} (Kayıt Id {id}).",
+  "@patientSource_duplicateTcNoError": {
+    "description": "Save blocked: another simulator record has the same TC",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "transfer_noTcNoError": "TC kimlik numarası olmayan kayıt aktarılamaz.",
+  "@transfer_noTcNoError": {
+    "description": "Transfer validation error"
+  },
+  "transfer_patientExistsError": "PharMed'de bu TC ile hasta zaten var: {name} (PharMed Id {id}).",
+  "@transfer_patientExistsError": {
+    "description": "Transfer blocked: PharMed already has the TC",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "transfer_patientIdMissingError": "Hasta aktarıldı ancak PharMed id'si alınamadı.",
+  "@transfer_patientIdMissingError": {
+    "description": "Transfer post-check error"
+  },
+  "transfer_hospitalizationNoCodeError": "Yatış kodu olmayan yatış aktarılamaz.",
+  "@transfer_hospitalizationNoCodeError": {
+    "description": "Transfer validation error"
+  },
+  "transfer_hospitalizationMissingFieldsError": "Yatışta {fields} eksik; aktarılamaz.",
+  "@transfer_hospitalizationMissingFieldsError": {
+    "description": "Transfer validation error; fields is a comma-separated list of transfer_field* values",
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "transfer_fieldPhysicalService": "fiziksel servis",
+  "@transfer_fieldPhysicalService": {
+    "description": "Missing-field name inside transfer_hospitalizationMissingFieldsError"
+  },
+  "transfer_fieldInpatientService": "yatan servis",
+  "@transfer_fieldInpatientService": {
+    "description": "Missing-field name inside transfer_hospitalizationMissingFieldsError"
+  },
+  "transfer_fieldDoctor": "doktor",
+  "@transfer_fieldDoctor": {
+    "description": "Missing-field name inside transfer_hospitalizationMissingFieldsError"
+  },
+  "transfer_hospitalizationNotFoundError": "Yatış aktarıldı ancak PharMed'de bulunamadı.",
+  "@transfer_hospitalizationNotFoundError": {
+    "description": "Transfer post-check error"
+  },
+  "transfer_prescriptionNoCodeError": "Reçete kodu olmayan reçete aktarılamaz.",
+  "@transfer_prescriptionNoCodeError": {
+    "description": "Transfer validation error"
+  },
+  "transfer_prescriptionNoItemsError": "Kalemi olmayan reçete aktarılamaz.",
+  "@transfer_prescriptionNoItemsError": {
+    "description": "Transfer validation error"
+  },
+  "transfer_itemWithoutTimesError": "Uygulama saati olmayan kalem var; reçete aktarılamaz.",
+  "@transfer_itemWithoutTimesError": {
+    "description": "Transfer validation error"
+  },
+  "transfer_prescriptionIdMissingError": "Reçete aktarıldı ancak PharMed id'si dönmedi.",
+  "@transfer_prescriptionIdMissingError": {
+    "description": "Transfer post-check error"
+  },
+  "demoClinical_prescriptionIdMissingError": "Reçete oluşturuldu ancak id dönmedi.",
+  "@demoClinical_prescriptionIdMissingError": {
+    "description": "Error after saving a simulator prescription header"
+  },
+  "clinical_admitButton": "Yatış aç",
+  "@clinical_admitButton": {
+    "description": "Toolbar button and admission dialog title/submit"
+  },
+  "clinical_transferAllButton": "Hepsini aktar",
+  "@clinical_transferAllButton": {
+    "description": "Transfers patient + admissions + prescriptions"
+  },
+  "clinical_allTransferredLabel": "Hepsi PharMed'de",
+  "@clinical_allTransferredLabel": {
+    "description": "Transfer-all button label when nothing is left to transfer"
+  },
+  "clinical_transferAllSuccess": "Hasta, yatışlar ve reçeteler PharMed'e aktarıldı.",
+  "@clinical_transferAllSuccess": {
+    "description": "Snackbar after transfer all"
+  },
+  "clinical_emptyText": "Bu kayıt için yatış yok.\nReçete yazmak için önce yatış açın.",
+  "@clinical_emptyText": {
+    "description": "Empty clinical tab"
+  },
+  "clinical_admittedMessage": "Yatış açıldı (kod {code}).",
+  "@clinical_admittedMessage": {
+    "description": "Snackbar after opening an admission",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_prescriptionSavedMessage": "Reçete kaydedildi (kod {code}).",
+  "@clinical_prescriptionSavedMessage": {
+    "description": "Snackbar after saving a prescription",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_writePrescriptionButton": "Reçete yaz",
+  "@clinical_writePrescriptionButton": {
+    "description": "Admission card button and prescription dialog title"
+  },
+  "clinical_transferHospitalizationButton": "Yatışı aktar",
+  "@clinical_transferHospitalizationButton": {
+    "description": "Admission card transfer button"
+  },
+  "clinical_hospitalizationTransferredMessage": "Yatış {code} PharMed'e aktarıldı.",
+  "@clinical_hospitalizationTransferredMessage": {
+    "description": "Snackbar after transferring an admission",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_prescriptionTransferredMessage": "Reçete {code} PharMed'e aktarıldı.",
+  "@clinical_prescriptionTransferredMessage": {
+    "description": "Snackbar after transferring a prescription",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_inPharmedTooltip": "PharMed'de",
+  "@clinical_inPharmedTooltip": {
+    "description": "Tooltip of the disabled transfer button of an already transferred prescription"
+  },
+  "clinical_transferPrescriptionTooltip": "Reçeteyi aktar",
+  "@clinical_transferPrescriptionTooltip": {
+    "description": "Prescription row transfer button tooltip"
+  },
+  "clinical_notTransferredChip": "Aktarılmadı",
+  "@clinical_notTransferredChip": {
+    "description": "Chip on admissions/prescriptions not yet in PharMed"
+  },
+  "clinical_pharmedRegisteredTooltip": "PharMed'de kayıtlı (Id {id})",
+  "@clinical_pharmedRegisteredTooltip": {
+    "description": "Chip tooltip for transferred items",
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_notInPharmedTooltip": "PharMed'de yok",
+  "@clinical_notInPharmedTooltip": {
+    "description": "Chip tooltip for items not yet transferred"
+  },
+  "clinical_busy_transferPatient": "Hasta aktarılıyor…",
+  "@clinical_busy_transferPatient": {
+    "description": "Progress text while transferring"
+  },
+  "clinical_busy_transferHospitalization": "Yatış aktarılıyor…",
+  "@clinical_busy_transferHospitalization": {
+    "description": "Progress text while transferring"
+  },
+  "clinical_busy_transferPrescription": "Reçete aktarılıyor…",
+  "@clinical_busy_transferPrescription": {
+    "description": "Progress text while transferring"
+  },
+  "clinical_busy_transferAll": "Hepsi aktarılıyor…",
+  "@clinical_busy_transferAll": {
+    "description": "Progress text while transferring all"
+  },
+  "clinical_otherOperationError": "Başka bir işlem sürüyor.",
+  "@clinical_otherOperationError": {
+    "description": "Returned when a transfer is started during another one"
+  },
+  "clinical_hospitalizationPrefixedError": "Yatış {code}: {message}",
+  "@clinical_hospitalizationPrefixedError": {
+    "description": "Transfer-all error for a specific admission",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "clinical_prescriptionPrefixedError": "Reçete {code}: {message}",
+  "@clinical_prescriptionPrefixedError": {
+    "description": "Transfer-all error for a specific prescription",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmedClinical_readOnlyLabel": "PharMed kayıtları (salt okunur)",
+  "@pharmedClinical_readOnlyLabel": {
+    "description": "Header of the PharMed patient's clinical tab"
+  },
+  "pharmedClinical_emptyText": "PharMed'de bu hastaya ait yatış yok.",
+  "@pharmedClinical_emptyText": {
+    "description": "Empty PharMed clinical tab"
+  },
+  "pharmedClinical_dischargedLabel": "Taburcu {date}",
+  "@pharmedClinical_dischargedLabel": {
+    "description": "Discharge date on a PharMed admission card",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmedClinical_itemCount": "{count} kalem",
+  "@pharmedClinical_itemCount": {
+    "description": "Item count on a PharMed prescription row",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pharmedClinical_itemsDialogTitle": "PharMed reçetesi {code}",
+  "@pharmedClinical_itemsDialogTitle": {
+    "description": "Items dialog title for a PharMed prescription",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "admission_info": "Yatış bu sistemde açılır. PharMed'e aktarım ayrıca yapılır.",
+  "@admission_info": {
+    "description": "Info line in the admission dialog"
+  },
+  "admission_physicalServiceLabel": "Fiziksel servis *",
+  "@admission_physicalServiceLabel": {
+    "description": "Admission form field"
+  },
+  "admission_inpatientServiceLabel": "Yatan servis *",
+  "@admission_inpatientServiceLabel": {
+    "description": "Admission form field"
+  },
+  "admission_roomLabel": "Oda *",
+  "@admission_roomLabel": {
+    "description": "Admission form field"
+  },
+  "admission_roomLoadingLabel": "Oda (yükleniyor…)",
+  "@admission_roomLoadingLabel": {
+    "description": "Room field label while rooms load"
+  },
+  "admission_bedLabel": "Yatak *",
+  "@admission_bedLabel": {
+    "description": "Admission form field"
+  },
+  "admission_bedLoadingLabel": "Yatak (yükleniyor…)",
+  "@admission_bedLoadingLabel": {
+    "description": "Bed field label while beds load"
+  },
+  "admission_doctorLabel": "Doktor *",
+  "@admission_doctorLabel": {
+    "description": "Required doctor field (admission and prescription forms)"
+  },
+  "admission_dateLabel": "Yatış tarihi",
+  "@admission_dateLabel": {
+    "description": "Admission form field"
+  },
+  "admission_babyCheckbox": "Bebek",
+  "@admission_babyCheckbox": {
+    "description": "Admission form checkbox"
+  },
+  "prescriptionForm_header": "{name} · Yatış {code} · {service} · {date}",
+  "@prescriptionForm_header": {
+    "description": "Context line at the top of the prescription form",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "Object"
+      },
+      "service": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionForm_doctorRequiredError": "Doktor seçin.",
+  "@prescriptionForm_doctorRequiredError": {
+    "description": "Validation error when no doctor is selected"
+  },
+  "prescriptionForm_addItemButton": "Kalem ekle",
+  "@prescriptionForm_addItemButton": {
+    "description": "Adds a prescription item"
+  },
+  "prescriptionForm_saveButton": "Reçeteyi kaydet",
+  "@prescriptionForm_saveButton": {
+    "description": "Prescription form submit"
+  },
+  "prescriptionForm_medicineLabel": "İlaç *",
+  "@prescriptionForm_medicineLabel": {
+    "description": "Item medicine field"
+  },
+  "prescriptionForm_doseLabel": "Doz *",
+  "@prescriptionForm_doseLabel": {
+    "description": "Item dose field"
+  },
+  "prescriptionForm_requestTypeLabel": "İstem",
+  "@prescriptionForm_requestTypeLabel": {
+    "description": "Item request type field"
+  },
+  "prescriptionForm_removeItemTooltip": "Kalemi sil",
+  "@prescriptionForm_removeItemTooltip": {
+    "description": "Item remove button tooltip"
+  },
+  "prescriptionForm_timesLabel": "Saatler ({count}/{max}):",
+  "@prescriptionForm_timesLabel": {
+    "description": "Administration times row label",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "prescriptionForm_addTimeChip": "Saat",
+  "@prescriptionForm_addTimeChip": {
+    "description": "Chip that adds an administration time"
+  },
+  "prescriptionForm_itemInvalidError": "İlaç, 0'dan büyük doz ve en az bir saat gerekli.",
+  "@prescriptionForm_itemInvalidError": {
+    "description": "Item validation error"
+  },
+  "prescription_firstDoseEmergencyFlag": "İlk doz acil",
+  "@prescription_firstDoseEmergencyFlag": {
+    "description": "Item flag (form chip and items dialog)"
+  },
+  "prescription_askDoctorFlag": "Doktora sor",
+  "@prescription_askDoctorFlag": {
+    "description": "Item flag (form chip and items dialog)"
+  },
+  "prescription_whenNeededFlag": "Gerektiğinde",
+  "@prescription_whenNeededFlag": {
+    "description": "Item flag (form chip and items dialog)"
+  },
+  "prescriptionItems_empty": "Kalem yok.",
+  "@prescriptionItems_empty": {
+    "description": "Items dialog with no items"
+  },
+  "prescriptionItems_medicineFallback": "İlaç {id}",
+  "@prescriptionItems_medicineFallback": {
+    "description": "Item title when the medicine name is unknown",
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "prescriptionItems_noTimes": "Saat yok",
+  "@prescriptionItems_noTimes": {
+    "description": "Shown when an item has no administration time"
+  },
+  "prescriptionItems_doseCaption": "doz",
+  "@prescriptionItems_doseCaption": {
+    "description": "Caption under an item's dose"
+  }
+}

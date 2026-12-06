@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 
 import '../../core/clinical_sources.dart';
+import '../../l10n/l10n.dart';
 
 /// Reçetenin kalemleri (demo ya da PharMed). Sunucudaki satırlar (saat başına /
 /// kopya başına) mantıksal kaleme gruplanır; doz reçete birimiyle gösterilir.
@@ -31,6 +32,7 @@ class _PrescriptionItemsDialogState extends State<PrescriptionItemsDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final s = context.sim;
     return AlertDialog(
       title: Text(widget.title),
       content: SizedBox(
@@ -42,10 +44,10 @@ class _PrescriptionItemsDialogState extends State<PrescriptionItemsDialog> {
               return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
             }
             return snap.data!.when(
-              error: (e) => Text('Kalemler alınamadı: ${e.message}', style: TextStyle(color: theme.colorScheme.error)),
+              error: (e) => Text(s.common_itemsLoadError(e.message), style: TextStyle(color: theme.colorScheme.error)),
               ok: (rows) {
                 final lines = groupPrescriptionItems(rows);
-                if (lines.isEmpty) return const Text('Kalem yok.');
+                if (lines.isEmpty) return Text(s.prescriptionItems_empty);
                 return ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 460),
                   child: ListView.separated(
@@ -56,10 +58,10 @@ class _PrescriptionItemsDialogState extends State<PrescriptionItemsDialog> {
                       final l = lines[i];
                       final it = l.sample;
                       final flags = [
-                        if (it.requestType == RequestType.emergency) 'Acil',
-                        if (it.firstDoseEmergency ?? false) 'İlk doz acil',
-                        if (it.askDoctor ?? false) 'Doktora sor',
-                        if (it.inCaseOfNecessity ?? false) 'Gerektiğinde',
+                        if (it.requestType == RequestType.emergency) s.enumCore_requestTypeEmergency,
+                        if (it.firstDoseEmergency ?? false) s.prescription_firstDoseEmergencyFlag,
+                        if (it.askDoctor ?? false) s.prescription_askDoctorFlag,
+                        if (it.inCaseOfNecessity ?? false) s.prescription_whenNeededFlag,
                       ];
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -70,7 +72,7 @@ class _PrescriptionItemsDialogState extends State<PrescriptionItemsDialog> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(it.medicine?.name ?? 'İlaç ${it.medicineId ?? '-'}', style: theme.textTheme.titleSmall),
+                                  Text(it.medicine?.name ?? s.prescriptionItems_medicineFallback(it.medicineId ?? '-'), style: theme.textTheme.titleSmall),
                                   const SizedBox(height: 6),
                                   Wrap(
                                     spacing: 6,
@@ -83,7 +85,7 @@ class _PrescriptionItemsDialogState extends State<PrescriptionItemsDialog> {
                                           visualDensity: VisualDensity.compact,
                                         ),
                                       if (l.times.isEmpty)
-                                        Text('Saat yok', style: TextStyle(color: theme.colorScheme.error, fontSize: 12)),
+                                        Text(s.prescriptionItems_noTimes, style: TextStyle(color: theme.colorScheme.error, fontSize: 12)),
                                       for (final f in flags)
                                         Chip(label: Text(f), visualDensity: VisualDensity.compact),
                                     ],
@@ -101,7 +103,7 @@ class _PrescriptionItemsDialogState extends State<PrescriptionItemsDialog> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(_dose(context, l), style: theme.textTheme.titleSmall),
-                                Text('doz', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
+                                Text(s.prescriptionItems_doseCaption, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
                               ],
                             ),
                           ],
@@ -115,7 +117,7 @@ class _PrescriptionItemsDialogState extends State<PrescriptionItemsDialog> {
           },
         ),
       ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Kapat'))],
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(s.common_closeButton))],
     );
   }
 }

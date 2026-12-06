@@ -1,0 +1,486 @@
+{
+  "@@locale": "fr",
+  "app_displayName": "Registre des patients",
+  "language_menuTooltip": "Langue",
+  "common_cancelButton": "Annuler",
+  "common_saveButton": "Enregistrer",
+  "common_closeButton": "Fermer",
+  "common_retryButton": "Réessayer",
+  "common_refreshTooltip": "Actualiser",
+  "common_requiredFieldError": "Champ obligatoire",
+  "common_descriptionLabel": "Description",
+  "common_noPrescriptions": "Aucune ordonnance.",
+  "common_itemsTooltip": "Lignes",
+  "common_hospitalizationTitle": "Hospitalisation {code}",
+  "@common_hospitalizationTitle": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "common_prescriptionTitle": "Ordonnance {code}",
+  "@common_prescriptionTitle": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "common_placeLabel": "{service} · Chambre {room} / Lit {bed}",
+  "@common_placeLabel": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      },
+      "bed": {
+        "type": "String"
+      }
+    }
+  },
+  "common_transferFailedError": "Non transféré : {message}",
+  "@common_transferFailedError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_pharmedCheckFailedError": "Échec de la vérification PharMed : {message}",
+  "@common_pharmedCheckFailedError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_hospitalizationsLoadError": "Impossible de charger les hospitalisations : {message}",
+  "@common_hospitalizationsLoadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_prescriptionsLoadError": "Impossible de charger les ordonnances : {message}",
+  "@common_prescriptionsLoadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_itemsLoadError": "Impossible de charger les lignes : {message}",
+  "@common_itemsLoadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_prescriptionItemsLoadError": "Impossible de charger les lignes d'ordonnance : {message}",
+  "@common_prescriptionItemsLoadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "common_unexpectedError": "État inattendu",
+  "common_serviceFallback": "Service #{id}",
+  "@common_serviceFallback": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "common_doctorFallback": "Médecin #{id}",
+  "@common_doctorFallback": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "enumCore_genderFemale": "Femme",
+  "enumCore_genderMale": "Homme",
+  "enumCore_genderUnknown": "Non précisé",
+  "enumCore_requestTypeNormal": "Normal",
+  "enumCore_requestTypeEmergency": "Urgent",
+  "login_subtitle": "Connectez-vous avec votre compte PharMed",
+  "login_usernameLabel": "Nom d'utilisateur / e-mail",
+  "login_passwordLabel": "Mot de passe",
+  "login_showPasswordTooltip": "Afficher",
+  "login_hidePasswordTooltip": "Masquer",
+  "login_missingCredentialsError": "Saisissez le nom d'utilisateur et le mot de passe.",
+  "login_signInButton": "Se connecter",
+  "login_versionLabel": "Version {version} · {flavor}",
+  "@login_versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "flavor": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_logoutTooltip": "Se déconnecter",
+  "patients_recordsTab": "Dossiers",
+  "patients_pharmedTab": "Patients PharMed",
+  "patients_newRecordButton": "Nouveau dossier",
+  "patients_recordIdLabel": "Id du dossier",
+  "patients_pharmedIdLabel": "Id patient PharMed",
+  "patients_transferButton": "Transférer vers PharMed",
+  "patients_transferConfirmButton": "Transférer",
+  "patients_editButton": "Modifier",
+  "patients_deleteButton": "Supprimer",
+  "patients_deleteDialogTitle": "Supprimer le dossier",
+  "patients_deleteDialogBody": "Le dossier de {name} (TC {tcNo}) sera supprimé. Un patient déjà transféré vers PharMed n'est pas affecté.",
+  "@patients_deleteDialogBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "tcNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_transferDialogBody": "{name} (TC {tcNo}) sera créé comme nouveau patient dans PharMed.",
+  "@patients_transferDialogBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "tcNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_savedMessage": "{name} enregistré.",
+  "@patients_savedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_updatedMessage": "{name} mis à jour.",
+  "@patients_updatedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_deletedMessage": "{name} supprimé.",
+  "@patients_deletedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_deleteFailedError": "Suppression impossible : {message}",
+  "@patients_deleteFailedError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_transferredMessage": "{name} transféré vers PharMed.",
+  "@patients_transferredMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_status_noTcNo": "Pas de numéro d'identité TC ; transfert impossible.",
+  "patients_status_checking": "Vérification du TC dans PharMed…",
+  "patients_status_inPharmed": "Enregistré dans PharMed : {matches}",
+  "@patients_status_inPharmed": {
+    "placeholders": {
+      "matches": {
+        "type": "String"
+      }
+    }
+  },
+  "patients_status_notInPharmed": "Aucun patient avec ce TC dans PharMed.",
+  "patientBrowser_searchHint": "Rechercher par nom du patient",
+  "patientBrowser_noPatients": "Aucun patient.",
+  "patientBrowser_noResults": "Aucun patient trouvé pour « {query} ».",
+  "@patientBrowser_noResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "patientBrowser_nameColumn": "Nom complet",
+  "patientBrowser_tcNoColumn": "N° d'identité TC",
+  "patientBrowser_protocolNoColumn": "N° de protocole",
+  "patientBrowser_birthDateColumn": "Date de naissance",
+  "patientBrowser_genderColumn": "Sexe",
+  "patientBrowser_totalCount": "Total des patients : {count}",
+  "@patientBrowser_totalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patientBrowser_prevPageTooltip": "Page précédente",
+  "patientBrowser_nextPageTooltip": "Page suivante",
+  "patient_protocolNoLabel": "N° de protocole",
+  "patient_birthDateLabel": "Date de naissance",
+  "patient_genderLabel": "Sexe",
+  "patient_weightLabel": "Poids",
+  "patient_phoneLabel": "Téléphone",
+  "patient_motherNameLabel": "Nom de la mère",
+  "patient_fatherNameLabel": "Nom du père",
+  "patient_addressLabel": "Adresse",
+  "patientDetail_emptyHint": "Sélectionnez un patient dans la liste pour voir les détails.",
+  "patientDetail_infoTab": "Informations",
+  "patientDetail_clinicalTab": "Hospitalisations et ordonnances",
+  "patientDetail_subtitle": "TC {tcNo} · Protocole {protocolNo}",
+  "@patientDetail_subtitle": {
+    "placeholders": {
+      "tcNo": {
+        "type": "String"
+      },
+      "protocolNo": {
+        "type": "String"
+      }
+    }
+  },
+  "patientDetail_loadError": "Impossible de charger les détails : {message}",
+  "@patientDetail_loadError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "patientForm_newTitle": "Nouveau dossier",
+  "patientForm_editTitle": "Modifier le dossier",
+  "patientForm_fillSampleButton": "Remplir avec un exemple",
+  "patientForm_nameLabel": "Prénom *",
+  "patientForm_surnameLabel": "Nom *",
+  "patientForm_tcNoLabel": "N° d'identité TC *",
+  "patientForm_invalidTcNoError": "Saisissez un numéro d'identité TC valide",
+  "patientForm_weightKgLabel": "Poids (kg)",
+  "patientSource_duplicateTcNoError": "Un dossier avec ce numéro d'identité TC existe déjà : {name} (Id du dossier {id}).",
+  "@patientSource_duplicateTcNoError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "transfer_noTcNoError": "Un dossier sans numéro d'identité TC ne peut pas être transféré.",
+  "transfer_patientExistsError": "Un patient avec ce TC existe déjà dans PharMed : {name} (Id PharMed {id}).",
+  "@transfer_patientExistsError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "transfer_patientIdMissingError": "Le patient a été transféré mais son id PharMed n'a pas pu être lu.",
+  "transfer_hospitalizationNoCodeError": "Une hospitalisation sans code ne peut pas être transférée.",
+  "transfer_hospitalizationMissingFieldsError": "Il manque {fields} à l'hospitalisation ; transfert impossible.",
+  "@transfer_hospitalizationMissingFieldsError": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "transfer_fieldPhysicalService": "service physique",
+  "transfer_fieldInpatientService": "service d'hospitalisation",
+  "transfer_fieldDoctor": "médecin",
+  "transfer_hospitalizationNotFoundError": "L'hospitalisation a été transférée mais introuvable dans PharMed.",
+  "transfer_prescriptionNoCodeError": "Une ordonnance sans code ne peut pas être transférée.",
+  "transfer_prescriptionNoItemsError": "Une ordonnance sans lignes ne peut pas être transférée.",
+  "transfer_itemWithoutTimesError": "Une ligne n'a pas d'heure d'administration ; l'ordonnance ne peut pas être transférée.",
+  "transfer_prescriptionIdMissingError": "L'ordonnance a été transférée mais PharMed n'a renvoyé aucun id.",
+  "demoClinical_prescriptionIdMissingError": "L'ordonnance a été créée mais aucun id n'a été renvoyé.",
+  "clinical_admitButton": "Ouvrir une hospitalisation",
+  "clinical_transferAllButton": "Tout transférer",
+  "clinical_allTransferredLabel": "Tout est dans PharMed",
+  "clinical_transferAllSuccess": "Patient, hospitalisations et ordonnances transférés vers PharMed.",
+  "clinical_emptyText": "Aucune hospitalisation pour ce dossier.\nOuvrez une hospitalisation avant de rédiger une ordonnance.",
+  "clinical_admittedMessage": "Hospitalisation ouverte (code {code}).",
+  "@clinical_admittedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_prescriptionSavedMessage": "Ordonnance enregistrée (code {code}).",
+  "@clinical_prescriptionSavedMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_writePrescriptionButton": "Rédiger une ordonnance",
+  "clinical_transferHospitalizationButton": "Transférer l'hospitalisation",
+  "clinical_hospitalizationTransferredMessage": "Hospitalisation {code} transférée vers PharMed.",
+  "@clinical_hospitalizationTransferredMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_prescriptionTransferredMessage": "Ordonnance {code} transférée vers PharMed.",
+  "@clinical_prescriptionTransferredMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_inPharmedTooltip": "Dans PharMed",
+  "clinical_transferPrescriptionTooltip": "Transférer l'ordonnance",
+  "clinical_notTransferredChip": "Non transféré",
+  "clinical_pharmedRegisteredTooltip": "Enregistré dans PharMed (Id {id})",
+  "@clinical_pharmedRegisteredTooltip": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "clinical_notInPharmedTooltip": "Absent de PharMed",
+  "clinical_busy_transferPatient": "Transfert du patient…",
+  "clinical_busy_transferHospitalization": "Transfert de l'hospitalisation…",
+  "clinical_busy_transferPrescription": "Transfert de l'ordonnance…",
+  "clinical_busy_transferAll": "Transfert de l'ensemble…",
+  "clinical_otherOperationError": "Une autre opération est en cours.",
+  "clinical_hospitalizationPrefixedError": "Hospitalisation {code} : {message}",
+  "@clinical_hospitalizationPrefixedError": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "clinical_prescriptionPrefixedError": "Ordonnance {code} : {message}",
+  "@clinical_prescriptionPrefixedError": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmedClinical_readOnlyLabel": "Dossiers PharMed (lecture seule)",
+  "pharmedClinical_emptyText": "Aucune hospitalisation pour ce patient dans PharMed.",
+  "pharmedClinical_dischargedLabel": "Sortie le {date}",
+  "@pharmedClinical_dischargedLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmedClinical_itemCount": "{count} ligne(s)",
+  "@pharmedClinical_itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pharmedClinical_itemsDialogTitle": "Ordonnance PharMed {code}",
+  "@pharmedClinical_itemsDialogTitle": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "admission_info": "L'hospitalisation est ouverte dans ce système. Le transfert vers PharMed se fait séparément.",
+  "admission_physicalServiceLabel": "Service physique *",
+  "admission_inpatientServiceLabel": "Service d'hospitalisation *",
+  "admission_roomLabel": "Chambre *",
+  "admission_roomLoadingLabel": "Chambre (chargement…)",
+  "admission_bedLabel": "Lit *",
+  "admission_bedLoadingLabel": "Lit (chargement…)",
+  "admission_doctorLabel": "Médecin *",
+  "admission_dateLabel": "Date d'hospitalisation",
+  "admission_babyCheckbox": "Bébé",
+  "prescriptionForm_header": "{name} · Hospitalisation {code} · {service} · {date}",
+  "@prescriptionForm_header": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "Object"
+      },
+      "service": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prescriptionForm_doctorRequiredError": "Sélectionnez un médecin.",
+  "prescriptionForm_addItemButton": "Ajouter une ligne",
+  "prescriptionForm_saveButton": "Enregistrer l'ordonnance",
+  "prescriptionForm_medicineLabel": "Médicament *",
+  "prescriptionForm_doseLabel": "Dose *",
+  "prescriptionForm_requestTypeLabel": "Demande",
+  "prescriptionForm_removeItemTooltip": "Supprimer la ligne",
+  "prescriptionForm_timesLabel": "Heures ({count}/{max}) :",
+  "@prescriptionForm_timesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "prescriptionForm_addTimeChip": "Heure",
+  "prescriptionForm_itemInvalidError": "Un médicament, une dose supérieure à 0 et au moins une heure sont requis.",
+  "prescription_firstDoseEmergencyFlag": "Première dose urgente",
+  "prescription_askDoctorFlag": "Demander au médecin",
+  "prescription_whenNeededFlag": "Si besoin",
+  "prescriptionItems_empty": "Aucune ligne.",
+  "prescriptionItems_medicineFallback": "Médicament {id}",
+  "@prescriptionItems_medicineFallback": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "prescriptionItems_noTimes": "Aucune heure",
+  "prescriptionItems_doseCaption": "dose"
+}

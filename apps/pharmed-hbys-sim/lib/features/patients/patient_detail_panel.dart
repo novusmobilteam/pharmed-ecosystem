@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 
 import '../../core/format.dart';
+import '../../l10n/l10n.dart';
 
 /// Seçili hastanın kaydı: başlık (ad, TC, durum) + "Bilgiler" sekmesi; [clinical]
 /// verilirse ikinci sekme olarak "Yatışlar ve reçeteler" eklenir.
@@ -46,7 +47,7 @@ class PatientDetailPanel extends StatelessWidget {
               Icon(Icons.person_search_outlined, size: 40, color: theme.colorScheme.outline),
               const SizedBox(height: 8),
               Text(
-                'Detayını görmek için listeden bir hasta seçin.',
+                context.sim.patientDetail_emptyHint,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
               ),
             ],
@@ -71,10 +72,10 @@ class PatientDetailPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header,
-          const TabBar(
+          TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.badge_outlined, size: 18), text: 'Bilgiler'),
-              Tab(icon: Icon(Icons.receipt_long_outlined, size: 18), text: 'Yatışlar ve reçeteler'),
+              Tab(icon: const Icon(Icons.badge_outlined, size: 18), text: context.sim.patientDetail_infoTab),
+              Tab(icon: const Icon(Icons.receipt_long_outlined, size: 18), text: context.sim.patientDetail_clinicalTab),
             ],
           ),
           Expanded(child: TabBarView(children: [info, clinical!])),
@@ -118,7 +119,7 @@ class _Header extends StatelessWidget {
                     Text(p.fullName, style: theme.textTheme.titleLarge),
                     const SizedBox(height: 2),
                     Text(
-                      'TC ${orDash(p.tcNo)} · Protokol ${orDash(p.protocolNo)}',
+                      context.sim.patientDetail_subtitle(orDash(p.tcNo), orDash(p.protocolNo)),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                     ),
                   ],
@@ -132,7 +133,7 @@ class _Header extends StatelessWidget {
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('Detay alınamadı: $error', style: TextStyle(color: theme.colorScheme.error)),
+              child: Text(context.sim.patientDetail_loadError(error!), style: TextStyle(color: theme.colorScheme.error)),
             ),
         ],
       ),
@@ -151,13 +152,14 @@ class _InfoTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = patient;
+    final s = context.sim;
     final fields = <(String, String)>[
-      ('Doğum Tarihi', formatDate(p.birthDate)),
-      ('Cinsiyet', genderLabel(p.gender)),
-      ('Kilo', p.weight == null ? '-' : '${p.weight} kg'),
-      ('Telefon', orDash(p.phone)),
-      ('Anne Adı', orDash(p.motherName)),
-      ('Baba Adı', orDash(p.fatherName)),
+      (s.patient_birthDateLabel, formatDate(p.birthDate)),
+      (s.patient_genderLabel, genderLabel(s, p.gender)),
+      (s.patient_weightLabel, p.weight == null ? '-' : '${p.weight} kg'),
+      (s.patient_phoneLabel, orDash(p.phone)),
+      (s.patient_motherNameLabel, orDash(p.motherName)),
+      (s.patient_fatherNameLabel, orDash(p.fatherName)),
       (idLabel, orDash(p.id)),
     ];
 
@@ -181,8 +183,8 @@ class _InfoTab extends StatelessWidget {
                   runSpacing: 14,
                   children: [
                     for (final (label, value) in fields) SizedBox(width: w, child: _Field(label: label, value: value)),
-                    SizedBox(width: c.maxWidth, child: _Field(label: 'Adres', value: orDash(p.address))),
-                    SizedBox(width: c.maxWidth, child: _Field(label: 'Açıklama', value: orDash(p.description))),
+                    SizedBox(width: c.maxWidth, child: _Field(label: s.patient_addressLabel, value: orDash(p.address))),
+                    SizedBox(width: c.maxWidth, child: _Field(label: s.common_descriptionLabel, value: orDash(p.description))),
                   ],
                 );
               },

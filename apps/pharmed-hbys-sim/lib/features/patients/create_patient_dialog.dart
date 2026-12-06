@@ -4,6 +4,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 
 import '../../core/format.dart';
 import '../../core/sample_patient.dart';
+import '../../l10n/l10n.dart';
 
 /// Kaydet işlemi: oluşturulan hastayı (yanıt boşsa null) döndürür.
 typedef SavePatient = Future<Result<Patient?>> Function(Patient patient);
@@ -157,22 +158,23 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
     );
   }
 
-  String? _required(String? v) => (v == null || v.trim().isEmpty) ? 'Zorunlu alan' : null;
+  String? _required(String? v) => (v == null || v.trim().isEmpty) ? context.sim.common_requiredFieldError : null;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final digits = [FilteringTextInputFormatter.digitsOnly];
+    final s = context.sim;
 
     return AlertDialog(
       title: Row(
         children: [
-          Expanded(child: Text(_isEdit ? 'Kaydı düzenle' : 'Yeni kayıt')),
+          Expanded(child: Text(_isEdit ? s.patientForm_editTitle : s.patientForm_newTitle)),
           if (!_isEdit)
             TextButton.icon(
             onPressed: _busy ? null : _fillSample,
             icon: const Icon(Icons.auto_fix_high, size: 18),
-            label: const Text('Örnek veri doldur'),
+            label: Text(s.patientForm_fillSampleButton),
           ),
         ],
       ),
@@ -189,8 +191,8 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
                 Row(
                   spacing: 12,
                   children: [
-                    Expanded(child: _field(_name, 'Ad *', validator: _required)),
-                    Expanded(child: _field(_surname, 'Soyad *', validator: _required)),
+                    Expanded(child: _field(_name, s.patientForm_nameLabel, validator: _required)),
+                    Expanded(child: _field(_surname, s.patientForm_surnameLabel, validator: _required)),
                   ],
                 ),
                 Row(
@@ -199,16 +201,16 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
                     Expanded(
                       child: _field(
                         _tcNo,
-                        'TC Kimlik No *',
+                        s.patientForm_tcNoLabel,
                         formatters: [...digits, LengthLimitingTextInputFormatter(11)],
                         validator: (v) {
-                          final s = v?.trim() ?? '';
-                          if (s.isEmpty) return 'Zorunlu alan';
-                          return isValidTcNo(s) ? null : 'Geçerli bir TC kimlik no girin';
+                          final tc = v?.trim() ?? '';
+                          if (tc.isEmpty) return s.common_requiredFieldError;
+                          return isValidTcNo(tc) ? null : s.patientForm_invalidTcNoError;
                         },
                       ),
                     ),
-                    Expanded(child: _field(_protocolNo, 'Protokol No', formatters: digits)),
+                    Expanded(child: _field(_protocolNo, s.patient_protocolNoLabel, formatters: digits)),
                   ],
                 ),
                 Row(
@@ -218,11 +220,11 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
                       child: InkWell(
                         onTap: _pickBirthDate,
                         child: InputDecorator(
-                          decoration: const InputDecoration(
-                            labelText: 'Doğum Tarihi',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: s.patient_birthDateLabel,
+                            border: const OutlineInputBorder(),
                             isDense: true,
-                            suffixIcon: Icon(Icons.calendar_today_outlined, size: 18),
+                            suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
                           ),
                           child: Text(formatDate(_birthDate)),
                         ),
@@ -233,30 +235,30 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
                         initialValue: _gender,
                         // Tema varsayılanı titleMedium (kalın); normal punto.
                         style: theme.textTheme.bodyMedium,
-                        decoration: const InputDecoration(
-                          labelText: 'Cinsiyet',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: s.patient_genderLabel,
+                          border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                         items: [
-                          for (final g in Gender.values) DropdownMenuItem(value: g, child: Text(genderLabel(g))),
+                          for (final g in Gender.values) DropdownMenuItem(value: g, child: Text(genderLabel(s, g))),
                         ],
                         onChanged: (g) => setState(() => _gender = g ?? Gender.unknown),
                       ),
                     ),
-                    Expanded(child: _field(_weight, 'Kilo (kg)', formatters: digits)),
+                    Expanded(child: _field(_weight, s.patientForm_weightKgLabel, formatters: digits)),
                   ],
                 ),
                 Row(
                   spacing: 12,
                   children: [
-                    Expanded(child: _field(_mother, 'Anne Adı')),
-                    Expanded(child: _field(_father, 'Baba Adı')),
-                    Expanded(child: _field(_phone, 'Telefon', formatters: digits)),
+                    Expanded(child: _field(_mother, s.patient_motherNameLabel)),
+                    Expanded(child: _field(_father, s.patient_fatherNameLabel)),
+                    Expanded(child: _field(_phone, s.patient_phoneLabel, formatters: digits)),
                   ],
                 ),
-                _field(_address, 'Adres'),
-                _field(_description, 'Açıklama', maxLines: 2),
+                _field(_address, s.patient_addressLabel),
+                _field(_description, s.common_descriptionLabel, maxLines: 2),
                 if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
               ],
             ),
@@ -264,12 +266,12 @@ class _CreatePatientDialogState extends State<CreatePatientDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Vazgeç')),
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(s.common_cancelButton)),
         FilledButton(
           onPressed: _busy ? null : _submit,
           child: _busy
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Kaydet'),
+              : Text(s.common_saveButton),
         ),
       ],
     );

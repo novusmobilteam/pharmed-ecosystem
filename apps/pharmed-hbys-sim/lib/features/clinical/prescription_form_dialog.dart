@@ -9,6 +9,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import '../../core/clinical_sources.dart';
 import '../../core/format.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'clinical_notifier.dart';
 
 /// Mock reçete formu — manager'daki reçete formuyla aynı kurallar: doktor
@@ -119,9 +120,10 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final h = widget.hospitalization;
+    final s = context.sim;
 
     return AlertDialog(
-      title: const Text('Reçete yaz'),
+      title: Text(s.clinical_writePrescriptionButton),
       content: SizedBox(
         width: 820,
         child: SingleChildScrollView(
@@ -131,12 +133,16 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
             spacing: 12,
             children: [
               Text(
-                '${widget.clinical.patient.fullName} · Yatış ${h.code ?? '-'} · ${h.physicalService?.name ?? '-'} · '
-                '${formatDate(h.admissionDate)}',
+                s.prescriptionForm_header(
+                  widget.clinical.patient.fullName,
+                  h.code ?? '-',
+                  h.physicalService?.name ?? '-',
+                  formatDate(h.admissionDate),
+                ),
                 style: theme.textTheme.titleSmall,
               ),
               MedSelectionField<User>(
-                label: 'Doktor *',
+                label: s.admission_doctorLabel,
                 initialValue: _doctor,
                 labelBuilder: (u) => u.fullName,
                 dataSource: (skip, take, search) => GetDoctorsUseCase(ref.read(userRepositoryProvider))(
@@ -145,14 +151,14 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
                 onSelected: (u) => setState(() => _doctor = u),
               ),
               if (_submitted && _doctor == null)
-                Text('Doktor seçin.', style: TextStyle(color: theme.colorScheme.error)),
+                Text(s.prescriptionForm_doctorRequiredError, style: TextStyle(color: theme.colorScheme.error)),
               for (var i = 0; i < _items.length; i++) _itemCard(context, i, _items[i]),
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
                   onPressed: _busy ? null : _addItem,
                   icon: const Icon(Icons.add),
-                  label: const Text('Kalem ekle'),
+                  label: Text(s.prescriptionForm_addItemButton),
                 ),
               ),
               if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
@@ -161,12 +167,12 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
         ),
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: const Text('Vazgeç')),
+        TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(s.common_cancelButton)),
         FilledButton(
           onPressed: _busy ? null : _submit,
           child: _busy
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Reçeteyi kaydet'),
+              : Text(s.prescriptionForm_saveButton),
         ),
       ],
     );
@@ -177,6 +183,7 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
     final item = d.item;
     final times = item.times ?? const <DateTime>[];
     final showErrors = _submitted && !_valid(item);
+    final s = context.sim;
 
     return Card(
       key: ValueKey(d.key),
@@ -198,7 +205,7 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
                 Expanded(
                   flex: 5,
                   child: MedSelectionField<Medicine>(
-                    label: 'İlaç *',
+                    label: s.prescriptionForm_medicineLabel,
                     initialValue: item.medicine,
                     labelBuilder: (m) => m.name ?? '-',
                     dataSource: (skip, take, search) => GetMedicinesUseCase(ref.read(medicineRepositoryProvider))(
@@ -214,7 +221,7 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
                     decoration: InputDecoration(
-                      labelText: 'Doz *',
+                      labelText: s.prescriptionForm_doseLabel,
                       border: const OutlineInputBorder(),
                       isDense: true,
                       suffixText: item.medicine?.prescriptionUnitLocalized(context),
@@ -228,16 +235,20 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
                     initialValue: item.requestType ?? RequestType.normal,
                     // Tema varsayılanı titleMedium (kalın); normal punto.
                     style: theme.textTheme.bodyMedium,
-                    decoration: const InputDecoration(labelText: 'İstem', border: OutlineInputBorder(), isDense: true),
-                    items: const [
-                      DropdownMenuItem(value: RequestType.normal, child: Text('Normal')),
-                      DropdownMenuItem(value: RequestType.emergency, child: Text('Acil')),
+                    decoration: InputDecoration(
+                      labelText: s.prescriptionForm_requestTypeLabel,
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: [
+                      DropdownMenuItem(value: RequestType.normal, child: Text(s.enumCore_requestTypeNormal)),
+                      DropdownMenuItem(value: RequestType.emergency, child: Text(s.enumCore_requestTypeEmergency)),
                     ],
                     onChanged: (v) => _update(d, (i) => i.copyWith(requestType: v)),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Kalemi sil',
+                  tooltip: s.prescriptionForm_removeItemTooltip,
                   onPressed: _busy || _items.length == 1 ? null : () => setState(() => _items.remove(d)),
                   icon: const Icon(Icons.delete_outline),
                 ),
@@ -248,14 +259,14 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('Saatler (${times.length}/$_maxTimes):', style: theme.textTheme.bodySmall),
+                Text(s.prescriptionForm_timesLabel(times.length, _maxTimes), style: theme.textTheme.bodySmall),
                 for (final t in times)
                   InputChip(
                     label: Text('${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}'),
                     onDeleted: () => _removeTime(d, t),
                   ),
                 if (times.length < _maxTimes)
-                  ActionChip(avatar: const Icon(Icons.add, size: 16), label: const Text('Saat'), onPressed: () => _addTime(d)),
+                  ActionChip(avatar: const Icon(Icons.add, size: 16), label: Text(s.prescriptionForm_addTimeChip), onPressed: () => _addTime(d)),
               ],
             ),
             Wrap(
@@ -263,17 +274,17 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
               runSpacing: 8,
               children: [
                 FilterChip(
-                  label: const Text('İlk doz acil'),
+                  label: Text(s.prescription_firstDoseEmergencyFlag),
                   selected: item.firstDoseEmergency ?? false,
                   onSelected: (v) => _update(d, (i) => i.copyWith(firstDoseEmergency: v)),
                 ),
                 FilterChip(
-                  label: const Text('Doktora sor'),
+                  label: Text(s.prescription_askDoctorFlag),
                   selected: item.askDoctor ?? false,
                   onSelected: (v) => _update(d, (i) => i.copyWith(askDoctor: v)),
                 ),
                 FilterChip(
-                  label: const Text('Gerektiğinde'),
+                  label: Text(s.prescription_whenNeededFlag),
                   selected: item.inCaseOfNecessity ?? false,
                   onSelected: (v) => _update(d, (i) => i.copyWith(inCaseOfNecessity: v)),
                 ),
@@ -281,12 +292,12 @@ class _PrescriptionFormDialogState extends ConsumerState<PrescriptionFormDialog>
             ),
             TextFormField(
               initialValue: item.description,
-              decoration: const InputDecoration(labelText: 'Açıklama', border: OutlineInputBorder(), isDense: true),
+              decoration: InputDecoration(labelText: s.common_descriptionLabel, border: const OutlineInputBorder(), isDense: true),
               onChanged: (v) => _update(d, (i) => i.copyWith(description: v)),
             ),
             if (showErrors)
               Text(
-                'İlaç, 0\'dan büyük doz ve en az bir saat gerekli.',
+                s.prescriptionForm_itemInvalidError,
                 style: TextStyle(color: theme.colorScheme.error),
               ),
           ],

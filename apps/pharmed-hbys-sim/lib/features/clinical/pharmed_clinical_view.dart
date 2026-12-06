@@ -5,6 +5,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 import '../../core/clinical_sources.dart';
 import '../../core/format.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'clinical_section.dart' show EmptyState;
 import 'prescription_items_dialog.dart';
 
@@ -45,7 +46,7 @@ class PharmedClinicalNotifier extends ChangeNotifier {
     final hosps = rh.when(
       ok: (l) => l,
       error: (e) {
-        _error = 'Yatışlar alınamadı: ${e.message}';
+        _error = simL10n().common_hospitalizationsLoadError(e.message);
         return <Hospitalization>[];
       },
     )..sort((a, b) => (b.admissionDate ?? DateTime(0)).compareTo(a.admissionDate ?? DateTime(0)));
@@ -57,7 +58,7 @@ class PharmedClinicalNotifier extends ChangeNotifier {
       tree[h] = rp.when(
         ok: (l) => [...l]..sort((a, b) => (b.prescriptionDate ?? DateTime(0)).compareTo(a.prescriptionDate ?? DateTime(0))),
         error: (e) {
-          _error ??= 'Reçeteler alınamadı: ${e.message}';
+          _error ??= simL10n().common_prescriptionsLoadError(e.message);
           return const <Prescription>[];
         },
       );
@@ -74,7 +75,7 @@ class PharmedClinicalNotifier extends ChangeNotifier {
             if (id != null) items.putIfAbsent(id, () => []).add(r);
           }
         },
-        error: (e) => _error ??= 'Reçete kalemleri alınamadı: ${e.message}',
+        error: (e) => _error ??= simL10n().common_prescriptionItemsLoadError(e.message),
       );
     }
 
@@ -86,11 +87,7 @@ class PharmedClinicalNotifier extends ChangeNotifier {
 
   List<PrescriptionItem> itemsOf(Prescription p) => _items[p.id] ?? const [];
 
-  String placeOf(Hospitalization h) {
-    final room = h.room?.name ?? (h.roomId != null ? '#${h.roomId}' : '-');
-    final bed = h.bed?.name ?? (h.bedId != null ? '#${h.bedId}' : '-');
-    return '${names.service(h.physicalService)} · Oda $room / Yatak $bed';
-  }
+  String placeOf(Hospitalization h) => names.placeOf(h);
 
   String doctorOf(Hospitalization h) => names.doctor(h.doctor);
 
@@ -158,6 +155,7 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
       listenable: _n,
       builder: (context, _) {
         final n = _n;
+        final s = context.sim;
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -165,12 +163,12 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
               children: [
                 Expanded(
                   child: Text(
-                    'PharMed kayıtları (salt okunur)',
+                    s.pharmedClinical_readOnlyLabel,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Yenile',
+                  tooltip: s.common_refreshTooltip,
                   onPressed: n.loading ? null : n.load,
                   icon: const Icon(Icons.refresh, size: 20),
                 ),
@@ -184,7 +182,7 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
               ),
             const SizedBox(height: 12),
             if (!n.loading && n.tree.isEmpty)
-              const EmptyState(icon: Icons.local_hotel_outlined, text: 'PharMed\'de bu hastaya ait yatış yok.'),
+              EmptyState(icon: Icons.local_hotel_outlined, text: s.pharmedClinical_emptyText),
             for (final e in n.tree.entries) _hospitalizationCard(context, e.key, e.value),
           ],
         );
@@ -196,6 +194,7 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
     final theme = Theme.of(context);
     final n = _n;
     final discharged = h.exitDate != null;
+    final s = context.sim;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 0,
@@ -214,12 +213,12 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Yatış ${h.code ?? '-'}', style: theme.textTheme.titleSmall),
+                      Text(s.common_hospitalizationTitle(h.code ?? '-'), style: theme.textTheme.titleSmall),
                       const SizedBox(height: 2),
                       Text(n.placeOf(h), style: theme.textTheme.bodySmall),
                       Text(
                         '${formatDateTime(h.admissionDate)} · ${n.doctorOf(h)}'
-                        '${discharged ? ' · Taburcu ${formatDateTime(h.exitDate)}' : ''}',
+                        '${discharged ? ' · ${s.pharmedClinical_dischargedLabel(formatDateTime(h.exitDate))}' : ''}',
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                       ),
                     ],
@@ -230,7 +229,7 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
             ),
             const SizedBox(height: 10),
             if (prescriptions.isEmpty)
-              Text('Reçete yok.', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
+              Text(s.common_noPrescriptions, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
             for (final p in prescriptions) _prescriptionRow(context, p),
           ],
         ),
@@ -242,6 +241,7 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
     final theme = Theme.of(context);
     final rows = _n.itemsOf(p);
     final lines = groupPrescriptionItems(rows);
+    final s = context.sim;
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -255,17 +255,18 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Reçete ${p.code ?? '-'} · ${formatDateTime(p.prescriptionDate)} · ${lines.length} kalem',
+              '${s.common_prescriptionTitle(p.code ?? '-')} · ${formatDateTime(p.prescriptionDate)} · '
+              '${s.pharmedClinical_itemCount(lines.length)}',
               style: theme.textTheme.bodySmall,
             ),
           ),
           _Badge(text: 'Id ${p.id ?? '-'}', color: theme.colorScheme.outline),
           IconButton(
-            tooltip: 'Kalemler',
+            tooltip: s.common_itemsTooltip,
             onPressed: () => showDialog<void>(
               context: context,
               builder: (_) => PrescriptionItemsDialog(
-                title: 'PharMed reçetesi ${p.code ?? '-'}',
+                title: s.pharmedClinical_itemsDialogTitle(p.code ?? '-'),
                 load: () async => Result.ok(rows),
               ),
             ),
