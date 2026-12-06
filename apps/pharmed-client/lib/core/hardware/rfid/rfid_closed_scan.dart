@@ -65,10 +65,8 @@ int? insideRssiThreshold(
   int marginDb = RfidRssiConfig.insideMarginDb,
   int minReferences = RfidRssiConfig.minReferenceTags,
 }) {
-  final values = [
-    for (final epc in cabinEpcs)
-      if (observed[epc] case final v? when v != kRfidRssiUnknown) v,
-  ]..sort();
+  final values = [for (final epc in cabinEpcs) ?observed[epc]].where((v) => v != kRfidRssiUnknown).toList()
+    ..sort();
   if (values.length < minReferences) return null;
   return values[(values.length * percentile).floor()] - marginDb;
 }
