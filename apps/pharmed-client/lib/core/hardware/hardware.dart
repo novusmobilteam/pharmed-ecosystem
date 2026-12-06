@@ -2,7 +2,6 @@ export 'cabin/connection/cabin_connection.dart';
 
 export 'rfid/rfid_scan_session_notifier.dart';
 export 'rfid/rfid_scan_session_state.dart';
-export 'rfid/rfid_baseline_partition.dart';
 export 'rfid/rfid_closed_scan.dart';
 
 export 'cabin/mobile_drawer/mobile_drawer_orchestrator.dart';

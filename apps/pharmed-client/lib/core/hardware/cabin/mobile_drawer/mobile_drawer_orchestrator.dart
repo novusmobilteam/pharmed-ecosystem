@@ -30,6 +30,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import '../../../providers/providers.dart';
 import 'mobile_drawer_session_notifier.dart';
 import 'mobile_drawer_session_state.dart';
+import '../../rfid/rfid_closed_scan.dart';
 import '../../rfid/rfid_scan_session_notifier.dart';
 import 'mobile_drawer_stage.dart';
 
@@ -150,15 +151,16 @@ class MobileDrawerOrchestrator {
     await ref.read(mobileDrawerSessionProvider.notifier).stop();
   }
 
-  /// Kabini çekmece KAPALIYKEN tarar ve okunan etiketleri döner (#420).
+  /// Kabini çekmece KAPALIYKEN tarar; okunan etiketleri medyan RSSI'larıyla
+  /// döner (EPC → RSSI) (#420, #428).
   ///
   /// RFID bağlanır, inventory başlatılır, okunan etiket sayısı sabitlenene
   /// kadar beklenir (en kısa süre; bkz. [RfidScanSessionNotifier.snapshot]),
-  /// sonra inventory durdurulur. RFID bağlanamazsa `null` döner: boş küme
+  /// sonra inventory durdurulur. RFID bağlanamazsa `null` döner: boş sonuç
   /// döndürmek "her şey kabinden çıktı" anlamına gelirdi.
   ///
   /// SWREQ-CLI-RFID-SCAN-006
-  Future<Set<String>?> scanClosed() async {
+  Future<Map<String, int>?> scanClosed() async {
     if (_disposed) return null;
     await _ensureRfidConnected();
     if (_disposed || !_rfid.isConnected) {
@@ -173,7 +175,10 @@ class MobileDrawerOrchestrator {
     rfid.start();
     if (!ref.read(rfidScanSessionProvider).isScanning) return null; // inventory başlamadı
     try {
-      return await rfid.snapshot();
+      final epcs = await rfid.snapshot();
+      final rssi = rfid.rssiMedians;
+      // RSSI'ı okunamayan etiket (olmamalı) en zayıf değerle temsil edilir.
+      return {for (final epc in epcs) epc: rssi[epc] ?? kRfidRssiUnknown};
     } finally {
       if (!_disposed) await rfid.stop();
     }

@@ -54,6 +54,11 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   /// sayılmazlar (#420).
   Set<String> _environmentEpcs = const {};
 
+  /// Açılış öncesi taramadaki RSSI'lar ve kabin içi eşiği. Kapanış
+  /// taramasında yer değiştirmeyi anlamak için kullanılır (#428).
+  Map<String, int> _preRssi = const {};
+  int? _insideThreshold;
+
   @override
   MobileIntakeState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
@@ -364,8 +369,10 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
       return;
     }
 
-    final partition = partitionRfidSnapshot(observed: observed, cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs);
-    _environmentEpcs = partition.ignoredEpcs;
+    final pre = classifyPreOpenScan(observed: observed, cabinEpcs: _cabinEpcs, trackedEpcs: ready.expectedEpcs);
+    _environmentEpcs = pre.environmentEpcs;
+    _preRssi = observed;
+    _insideThreshold = pre.insideThreshold;
 
     MedLogger.info(
       unit: LogUnit.intake,
@@ -373,14 +380,15 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
       message: 'Açılış öncesi kabin taraması',
       context: {
         'observed': observed.length,
-        'baseline': partition.baselineEpcs.length,
-        'environment': partition.ignoredEpcs.length,
+        'baseline': pre.baselineEpcs.length,
+        'environment': pre.environmentEpcs.length,
+        'insideThreshold': pre.insideThreshold,
       },
     );
 
     final scanned = ready.copyWith(
       baselineCompleted: true,
-      baselineEpcs: partition.baselineEpcs,
+      baselineEpcs: pre.baselineEpcs,
       baselineLostEpcs: const {},
       placedEpcs: const {},
     );
@@ -409,7 +417,9 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     final result = reconcileClosedScan(
       baselineEpcs: ready.baselineEpcs,
       environmentEpcs: _environmentEpcs,
+      before: _preRssi,
       after: after,
+      insideThreshold: _insideThreshold,
     );
     final scanned = ready.copyWith(
       baselineEpcs: result.baselineEpcs,
@@ -426,6 +436,12 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
         'observed': after.length,
         'lost': result.baselineLostEpcs.length,
         'placed': result.placedEpcs.length,
+        'insideThreshold': _insideThreshold,
+        // Saha ayarı için: çıkan/giren etiketlerin önce → sonra RSSI'ları.
+        'rssi': {
+          for (final epc in {...result.baselineLostEpcs, ...result.placedEpcs})
+            epc: '${_preRssi[epc]} → ${after[epc]}',
+        },
         'anomalies': [for (final a in anomalies) '${a.kind.name}:${a.epcs.length}'],
       },
     );
@@ -570,7 +586,9 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     //   2) notFoundEpcs        — alacağı ilaç kabinde hiç yoktu (okunmadı)
     final autoReport = <String>{...ready.unplannedMovements, ...ready.notFoundEpcs};
     for (final epc in autoReport) {
-      final prescriptionItemId = _expectedMap[epc]?.prescriptionItemId;
+      // Backend kabin listesinde yoksa hastanın reçete satırlarından bulunur (#428).
+      final prescriptionItemId =
+          _expectedMap[epc]?.prescriptionItemId ?? prescriptionItemIdForTag(epc, ready.prescriptionItems);
       if (prescriptionItemId == null) continue;
 
       final r = await _reportMissingStock.call(prescriptionItemId: prescriptionItemId, type: CabinInventoryType.intake);
@@ -669,6 +687,8 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   void _resetExpectedMap() {
     _expectedMap = const <String, CabinExpectedEpc>{};
     _environmentEpcs = const {};
+    _preRssi = const {};
+    _insideThreshold = null;
   }
 
   /// Sarmalayıcı state'in [ready] alanını günceller (ör. RFID'siz ilaç için
