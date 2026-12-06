@@ -461,7 +461,7 @@ class SimLocalizationsTr extends SimLocalizations {
   }
 
   @override
-  String get pharmedClinical_readOnlyLabel => 'PharMed kayıtları (salt okunur)';
+  String get pharmedClinical_readOnlyLabel => 'PharMed kayıtları';
 
   @override
   String get pharmedClinical_emptyText => 'PharMed\'de bu hastaya ait yatış yok.';
@@ -550,6 +550,38 @@ class SimLocalizationsTr extends SimLocalizations {
 
   @override
   String get clinical_busy_syncHospitalization => 'Yatış PharMed\'de güncelleniyor…';
+
+  @override
+  String get pharmedEdit_info => 'Yatış PharMed\'de güncellenir.';
+
+  @override
+  String get pharmedEdit_infoMirrored => 'Yatış PharMed\'de güncellenir; değişiklik bu sistemdeki kayda da yansıtılır.';
+
+  @override
+  String pharmedEdit_mirroredMessage(Object code) {
+    return 'Yatış $code PharMed\'de ve bu sistemde güncellendi.';
+  }
+
+  @override
+  String pharmedEdit_mirrorFailedError(Object code, String message) {
+    return 'Yatış $code PharMed\'de güncellendi ancak bu sisteme yansıtılamadı: $message';
+  }
+
+  @override
+  String get pharmedEdit_outOfSyncWarning => 'Bu sistemdeki kaydın servis, oda, yatak ya da doktoru farklı.';
+
+  @override
+  String get pharmedEdit_mirrorButton => 'Bu sisteme yansıt';
+
+  @override
+  String pharmedEdit_mirrorSuccess(Object code) {
+    return 'Yatış $code bu sisteme yansıtıldı.';
+  }
+
+  @override
+  String pharmedEdit_mirrorCheckError(String message) {
+    return 'Bu sistemdeki kayıt kontrol edilemedi: $message';
+  }
 
   @override
   String prescriptionForm_header(String name, Object code, String service, String date) {

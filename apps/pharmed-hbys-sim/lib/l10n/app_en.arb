@@ -490,7 +490,7 @@
       }
     }
   },
-  "pharmedClinical_readOnlyLabel": "PharMed records (read-only)",
+  "pharmedClinical_readOnlyLabel": "PharMed records",
   "@pharmedClinical_readOnlyLabel": {},
   "pharmedClinical_emptyText": "No admissions for this patient in PharMed.",
   "@pharmedClinical_emptyText": {},
@@ -581,6 +581,49 @@
   "@admissionEdit_noIdError": {},
   "clinical_busy_syncHospitalization": "Updating admission in PharMed…",
   "@clinical_busy_syncHospitalization": {},
+  "pharmedEdit_info": "The admission is updated in PharMed.",
+  "@pharmedEdit_info": {},
+  "pharmedEdit_infoMirrored": "The admission is updated in PharMed; the change is applied to this system's record as well.",
+  "@pharmedEdit_infoMirrored": {},
+  "pharmedEdit_mirroredMessage": "Admission {code} updated in PharMed and in this system.",
+  "@pharmedEdit_mirroredMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "pharmedEdit_mirrorFailedError": "Admission {code} was updated in PharMed but not in this system: {message}",
+  "@pharmedEdit_mirrorFailedError": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmedEdit_outOfSyncWarning": "This system's record of the admission has a different service, room, bed or doctor.",
+  "@pharmedEdit_outOfSyncWarning": {},
+  "pharmedEdit_mirrorButton": "Apply to this system",
+  "@pharmedEdit_mirrorButton": {},
+  "pharmedEdit_mirrorSuccess": "Admission {code} applied to this system.",
+  "@pharmedEdit_mirrorSuccess": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "pharmedEdit_mirrorCheckError": "Could not check this system's record: {message}",
+  "@pharmedEdit_mirrorCheckError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionForm_header": "{name} · Admission {code} · {service} · {date}",
   "@prescriptionForm_header": {
     "placeholders": {

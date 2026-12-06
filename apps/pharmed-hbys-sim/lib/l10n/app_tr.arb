@@ -712,7 +712,7 @@
       }
     }
   },
-  "pharmedClinical_readOnlyLabel": "PharMed kayıtları (salt okunur)",
+  "pharmedClinical_readOnlyLabel": "PharMed kayıtları",
   "@pharmedClinical_readOnlyLabel": {
     "description": "Header of the PharMed patient's clinical tab"
   },
@@ -848,6 +848,61 @@
   "clinical_busy_syncHospitalization": "Yatış PharMed'de güncelleniyor…",
   "@clinical_busy_syncHospitalization": {
     "description": "Progress text while writing the admission change to PharMed"
+  },
+  "pharmedEdit_info": "Yatış PharMed'de güncellenir.",
+  "@pharmedEdit_info": {
+    "description": "Info line in the admission edit dialog opened from the PharMed tab, when this system has no copy"
+  },
+  "pharmedEdit_infoMirrored": "Yatış PharMed'de güncellenir; değişiklik bu sistemdeki kayda da yansıtılır.",
+  "@pharmedEdit_infoMirrored": {
+    "description": "Info line in the admission edit dialog opened from the PharMed tab, when this system has a copy"
+  },
+  "pharmedEdit_mirroredMessage": "Yatış {code} PharMed'de ve bu sistemde güncellendi.",
+  "@pharmedEdit_mirroredMessage": {
+    "description": "Snackbar after a PharMed-side edit was also applied to this system",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "pharmedEdit_mirrorFailedError": "Yatış {code} PharMed'de güncellendi ancak bu sisteme yansıtılamadı: {message}",
+  "@pharmedEdit_mirrorFailedError": {
+    "description": "Snackbar when applying a PharMed-side admission change to this system fails",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmedEdit_outOfSyncWarning": "Bu sistemdeki kaydın servis, oda, yatak ya da doktoru farklı.",
+  "@pharmedEdit_outOfSyncWarning": {
+    "description": "Warning on a PharMed admission card when this system's copy differs"
+  },
+  "pharmedEdit_mirrorButton": "Bu sisteme yansıt",
+  "@pharmedEdit_mirrorButton": {
+    "description": "Button that writes the PharMed admission to this system's copy"
+  },
+  "pharmedEdit_mirrorSuccess": "Yatış {code} bu sisteme yansıtıldı.",
+  "@pharmedEdit_mirrorSuccess": {
+    "description": "Snackbar after applying a PharMed admission to this system",
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "pharmedEdit_mirrorCheckError": "Bu sistemdeki kayıt kontrol edilemedi: {message}",
+  "@pharmedEdit_mirrorCheckError": {
+    "description": "Error when this system's copies cannot be loaded in the PharMed tab",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
   },
   "prescriptionForm_header": "{name} · Yatış {code} · {service} · {date}",
   "@prescriptionForm_header": {

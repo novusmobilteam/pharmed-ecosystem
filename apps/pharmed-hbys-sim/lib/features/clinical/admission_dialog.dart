@@ -11,10 +11,24 @@ import 'admission_form_notifier.dart';
 
 /// Seçili kayıt için demo yatış açar ya da [hospitalization] verilirse onu
 /// düzenler (servis / oda / yatak değişikliği). Kaydedilen yatışı döndürür.
+/// [updater] verilirse düzenleme ona kaydedilir (PharMed sekmesi), yoksa simülatöre.
 class AdmissionDialog extends ConsumerStatefulWidget {
-  const AdmissionDialog({super.key, required this.patient, this.hospitalization, this.inPharmed = false});
+  const AdmissionDialog({
+    super.key,
+    required this.patient,
+    this.hospitalization,
+    this.inPharmed = false,
+    this.updater,
+    this.info,
+  });
 
   final Patient patient;
+
+  /// Düzenlemenin kaydedileceği yer; null → simülatör.
+  final Future<Result<void>> Function(Hospitalization)? updater;
+
+  /// Bilgi satırı; null → varsayılan (yeni yatış / simülatörde düzenleme).
+  final String? info;
 
   /// Düzenlenen yatış; null → yeni yatış.
   final Hospitalization? hospitalization;
@@ -27,10 +41,18 @@ class AdmissionDialog extends ConsumerStatefulWidget {
     Patient patient, {
     Hospitalization? hospitalization,
     bool inPharmed = false,
+    Future<Result<void>> Function(Hospitalization)? updater,
+    String? info,
   }) => showDialog<Hospitalization>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => AdmissionDialog(patient: patient, hospitalization: hospitalization, inPharmed: inPharmed),
+    builder: (_) => AdmissionDialog(
+      patient: patient,
+      hospitalization: hospitalization,
+      inPharmed: inPharmed,
+      updater: updater,
+      info: info,
+    ),
   );
 
   @override
@@ -49,6 +71,7 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
       serviceRepository: ref.read(serviceRepositoryProvider),
       demoRepository: ref.read(demoClinicalRepositoryProvider),
       existing: widget.hospitalization,
+      updater: widget.updater,
     );
     if (_n.isEdit) {
       // Build sırasında bildirim yapılmasın diye ilk kareden sonra.
@@ -124,9 +147,10 @@ class _AdmissionDialogState extends ConsumerState<AdmissionDialog> {
                       style: theme.textTheme.titleMedium,
                     ),
                     Text(
-                      !_n.isEdit
-                          ? s.admission_info
-                          : (widget.inPharmed ? s.admissionEdit_infoInPharmed : s.admissionEdit_info),
+                      widget.info ??
+                          (!_n.isEdit
+                              ? s.admission_info
+                              : (widget.inPharmed ? s.admissionEdit_infoInPharmed : s.admissionEdit_info)),
                       style: theme.textTheme.bodySmall,
                     ),
                     Row(

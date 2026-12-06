@@ -465,7 +465,7 @@ class SimLocalizationsFr extends SimLocalizations {
   }
 
   @override
-  String get pharmedClinical_readOnlyLabel => 'Dossiers PharMed (lecture seule)';
+  String get pharmedClinical_readOnlyLabel => 'Dossiers PharMed';
 
   @override
   String get pharmedClinical_emptyText => 'Aucune hospitalisation pour ce patient dans PharMed.';
@@ -557,6 +557,40 @@ class SimLocalizationsFr extends SimLocalizations {
 
   @override
   String get clinical_busy_syncHospitalization => 'Mise à jour de l\'hospitalisation dans PharMed…';
+
+  @override
+  String get pharmedEdit_info => 'L\'hospitalisation est mise à jour dans PharMed.';
+
+  @override
+  String get pharmedEdit_infoMirrored =>
+      'L\'hospitalisation est mise à jour dans PharMed ; la modification est aussi appliquée au dossier de ce système.';
+
+  @override
+  String pharmedEdit_mirroredMessage(Object code) {
+    return 'Hospitalisation $code mise à jour dans PharMed et dans ce système.';
+  }
+
+  @override
+  String pharmedEdit_mirrorFailedError(Object code, String message) {
+    return 'Hospitalisation $code mise à jour dans PharMed mais pas dans ce système : $message';
+  }
+
+  @override
+  String get pharmedEdit_outOfSyncWarning =>
+      'Le dossier de ce système a un service, une chambre, un lit ou un médecin différent.';
+
+  @override
+  String get pharmedEdit_mirrorButton => 'Appliquer à ce système';
+
+  @override
+  String pharmedEdit_mirrorSuccess(Object code) {
+    return 'Hospitalisation $code appliquée à ce système.';
+  }
+
+  @override
+  String pharmedEdit_mirrorCheckError(String message) {
+    return 'Impossible de vérifier le dossier de ce système : $message';
+  }
 
   @override
   String prescriptionForm_header(String name, Object code, String service, String date) {
