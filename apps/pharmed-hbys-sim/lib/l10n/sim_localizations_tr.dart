@@ -230,7 +230,7 @@ class SimLocalizationsTr extends SimLocalizations {
 
   @override
   String patientBrowser_noResults(String query) {
-    return '"$query" için hasta bulunamadı.';
+    return '\"$query\" için hasta bulunamadı.';
   }
 
   @override
@@ -570,5 +570,4 @@ class SimLocalizationsTr extends SimLocalizations {
 
   @override
   String get prescriptionItems_doseCaption => 'doz';
-
 }

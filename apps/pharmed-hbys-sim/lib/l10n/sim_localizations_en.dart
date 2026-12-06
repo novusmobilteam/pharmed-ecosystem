@@ -230,7 +230,7 @@ class SimLocalizationsEn extends SimLocalizations {
 
   @override
   String patientBrowser_noResults(String query) {
-    return 'No patients found for "$query".';
+    return 'No patients found for \"$query\".';
   }
 
   @override
@@ -369,7 +369,8 @@ class SimLocalizationsEn extends SimLocalizations {
   String get transfer_prescriptionNoItemsError => 'A prescription without items cannot be transferred.';
 
   @override
-  String get transfer_itemWithoutTimesError => 'An item has no administration time; the prescription cannot be transferred.';
+  String get transfer_itemWithoutTimesError =>
+      'An item has no administration time; the prescription cannot be transferred.';
 
   @override
   String get transfer_prescriptionIdMissingError => 'The prescription was transferred but PharMed returned no id.';
@@ -570,5 +571,4 @@ class SimLocalizationsEn extends SimLocalizations {
 
   @override
   String get prescriptionItems_doseCaption => 'dose';
-
 }

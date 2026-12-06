@@ -63,8 +63,7 @@ import 'app_localizations_tr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -72,8 +71,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -85,20 +83,15 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fr'),
-    Locale('tr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr'), Locale('tr')];
 
   /// No description provided for @common_selectCellTitle.
   ///
@@ -1300,73 +1293,73 @@ abstract class AppLocalizations {
   /// **'Go Back and Retry'**
   String get wizard_retryButton;
 
-  /// Loading message shown before the setup wizard while the kiosk asks the backend (Station/byMac) whether this device already has a registered station and cabins
+  /// No description provided for @wizard_restore_checkingMessage.
   ///
   /// In en, this message translates to:
   /// **'Checking for an existing setup on this device…'**
   String get wizard_restore_checkingMessage;
 
-  /// Title of the screen shown when the backend reports a station and cabins already registered to this device's MAC address
+  /// No description provided for @wizard_restore_foundTitle.
   ///
   /// In en, this message translates to:
   /// **'Existing Setup Found'**
   String get wizard_restore_foundTitle;
 
-  /// Explanation on the existing-setup screen: which station the device is registered to and how many cabins are attached
+  /// No description provided for @wizard_restore_foundDescription.
   ///
   /// In en, this message translates to:
   /// **'This computer is registered to the {stationName} station with {count, plural, one{1 cabin} other{{count} cabins}}. You can continue with this setup without running the wizard again.'**
   String wizard_restore_foundDescription(String stationName, int count);
 
-  /// Badge on the existing-setup screen marking the cabin (address a) connected to this computer
+  /// No description provided for @wizard_restore_primaryBadge.
   ///
   /// In en, this message translates to:
   /// **'Main cabin'**
   String get wizard_restore_primaryBadge;
 
-  /// Badge on the existing-setup screen for a cabin that is passive in the system
+  /// No description provided for @wizard_restore_passiveBadge.
   ///
   /// In en, this message translates to:
   /// **'Passive'**
   String get wizard_restore_passiveBadge;
 
-  /// Warning on the existing-setup screen when the main cabin has no saved drawer design (hasDesign = false)
+  /// No description provided for @wizard_restore_noDesignWarning.
   ///
   /// In en, this message translates to:
   /// **'The drawer layout of the main cabin was not saved; the previous setup may have been interrupted.'**
   String get wizard_restore_noDesignWarning;
 
-  /// Warning on the existing-setup screen when the main cabin is passive
+  /// No description provided for @wizard_restore_passiveWarning.
   ///
   /// In en, this message translates to:
   /// **'The main cabin is passive in the system.'**
   String get wizard_restore_passiveWarning;
 
-  /// Primary button on the existing-setup screen that restores the local setup from the registered station and cabins
+  /// No description provided for @wizard_restore_continueButton.
   ///
   /// In en, this message translates to:
   /// **'Continue with This Setup'**
   String get wizard_restore_continueButton;
 
-  /// Secondary button on the existing-setup screen that ignores the registered setup and opens the wizard from step 1
+  /// No description provided for @wizard_restore_newSetupButton.
   ///
   /// In en, this message translates to:
   /// **'Start New Setup'**
   String get wizard_restore_newSetupButton;
 
-  /// Hint under the new-setup button on the existing-setup screen warning that the wizard creates another cabin record
+  /// No description provided for @wizard_restore_newSetupHint.
   ///
   /// In en, this message translates to:
   /// **'A new setup creates an additional cabin record for this station.'**
   String get wizard_restore_newSetupHint;
 
-  /// Title of the error screen when the Station/byMac request fails before the setup wizard
+  /// No description provided for @wizard_restore_checkErrorTitle.
   ///
   /// In en, this message translates to:
   /// **'Could Not Check Existing Setup'**
   String get wizard_restore_checkErrorTitle;
 
-  /// Button on the existing-setup check error screen that opens the setup wizard without the check
+  /// No description provided for @wizard_restore_proceedToSetupButton.
   ///
   /// In en, this message translates to:
   /// **'Go to Setup'**
@@ -6530,12 +6523,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The master drawer could not be opened (row={row}, port={port}, drawer={drawer}). Response: {response}'**
-  String hw_cabinOps_masterDrawerOpenFailedError(
-    Object row,
-    Object port,
-    Object drawer,
-    Object response,
-  );
+  String hw_cabinOps_masterDrawerOpenFailedError(Object row, Object port, Object drawer, Object response);
 
   /// No description provided for @hw_cabinOps_masterSerumOpenFailedError.
   ///
@@ -8095,11 +8083,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Drawer {drawer} - Column {column} - Row {row}'**
-  String cabinAssignmentList_cubicLocationLabel(
-    Object drawer,
-    Object column,
-    Object row,
-  );
+  String cabinAssignmentList_cubicLocationLabel(Object drawer, Object column, Object row);
 
   /// No description provided for @cabinAssignmentList_unitLocationLabel.
   ///
@@ -10925,10 +10909,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{hours} h {minutes} min'**
-  String unappliedPrescription_overdueTable_delayHoursMinutes(
-    int hours,
-    int minutes,
-  );
+  String unappliedPrescription_overdueTable_delayHoursMinutes(int hours, int minutes);
 
   /// No description provided for @drugActivity_table_dateColumn.
   ///
@@ -12068,20 +12049,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{address} · {oldType} → {newType}'**
-  String cabinDesign_replace_changeItem(
-    String address,
-    String oldType,
-    String newType,
-  );
+  String cabinDesign_replace_changeItem(String address, String oldType, String newType);
 
   /// No description provided for @cabinDesign_replace_blockerWithStock.
   ///
   /// In en, this message translates to:
   /// **'{medicineName} · stock: {quantity}'**
-  String cabinDesign_replace_blockerWithStock(
-    String medicineName,
-    String quantity,
-  );
+  String cabinDesign_replace_blockerWithStock(String medicineName, String quantity);
 
   /// No description provided for @cabinDesign_replace_blockerAssignmentOnly.
   ///
@@ -13748,7 +13722,7 @@ abstract class AppLocalizations {
   /// Description under the station-not-registered title; the user is asked to run the device setup again
   ///
   /// In en, this message translates to:
-  /// **'No station matching this device's address was found on the server. Run the setup again to use this device.'**
+  /// **'No station matching this device\'s address was found on the server. Run the setup again to use this device.'**
   String get stationAccess_notRegisteredDescription;
 
   /// Button on the station-not-registered screen that clears the local setup and opens the setup wizard
@@ -13947,11 +13921,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{quantity} {unit} of {medicineName} will be returned to the pharmacy. Do not put the medicine back into the cabinet; set it aside to be delivered to the pharmacy. The return will be completed once you confirm.'**
-  String refund_directReturnPharmacyConfirmMessage(
-    String medicineName,
-    String quantity,
-    String unit,
-  );
+  String refund_directReturnPharmacyConfirmMessage(String medicineName, String quantity, String unit);
 
   /// Title of the confirmation dialog shown before completing a return-box refund from the master refund list
   ///
@@ -13963,11 +13933,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{quantity} {unit} of {medicineName} will be returned to the return box. Do not put the medicine into a drawer; place it in the return box. The return will be completed once you confirm.'**
-  String refund_directReturnReturnBoxConfirmMessage(
-    String medicineName,
-    String quantity,
-    String unit,
-  );
+  String refund_directReturnReturnBoxConfirmMessage(String medicineName, String quantity, String unit);
 
   /// Confirm button of the direct (non-hardware) refund confirmation dialog in the master refund list
   ///
@@ -14255,12 +14221,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{current}/{max} pcs × {dose} {unit}'**
-  String common_quantityRatioWithMeasure(
-    String current,
-    String max,
-    String dose,
-    String unit,
-  );
+  String common_quantityRatioWithMeasure(String current, String max, String dose, String unit);
 
   /// No description provided for @cabinEntry_takeLabel.
   ///
@@ -15352,11 +15313,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{medicine}: {required} boxes are being refunded but only {available} were scanned at intake. Reduce the refund quantity.'**
-  String refund_qr_insufficientIntakeCodes(
-    String medicine,
-    int required,
-    int available,
-  );
+  String refund_qr_insufficientIntakeCodes(String medicine, int required, int available);
 
   /// No description provided for @qrScan_operationRefund.
   ///
@@ -15925,7 +15882,7 @@ abstract class AppLocalizations {
   /// Camera form: what to check when no camera is found
   ///
   /// In en, this message translates to:
-  /// **'Make sure the camera is powered and connected to this computer's network, then search again. A camera can take 1–2 minutes to appear after power-up. You can also enter its IP address manually.'**
+  /// **'Make sure the camera is powered and connected to this computer\'s network, then search again. A camera can take 1–2 minutes to appear after power-up. You can also enter its IP address manually.'**
   String get cabinDesign_cameraSetup_emptyHint;
 
   /// Camera form: switch to typing the camera IP address manually
@@ -15991,7 +15948,7 @@ abstract class AppLocalizations {
   /// Camera form: explanation for a factory-new camera (admin password is being set)
   ///
   /// In en, this message translates to:
-  /// **'This camera is being set up for the first time. The password you set becomes the camera's administrator password; keep it in your institution's records. For recording, PharMed creates a separate account on the camera that can only watch the video.'**
+  /// **'This camera is being set up for the first time. The password you set becomes the camera\'s administrator password; keep it in your institution\'s records. For recording, PharMed creates a separate account on the camera that can only watch the video.'**
   String get cabinDesign_cameraSetup_newCameraInfo;
 
   /// Camera form: explanation for an already activated camera (admin account needed)
@@ -16045,7 +16002,7 @@ abstract class AppLocalizations {
   /// Camera password rule: must not contain the username admin
   ///
   /// In en, this message translates to:
-  /// **'Does not contain "admin"'**
+  /// **'Does not contain \"admin\"'**
   String get cabinDesign_cameraSetup_ruleNoUsername;
 
   /// Camera password rule: both entries match
@@ -16237,13 +16194,13 @@ abstract class AppLocalizations {
   /// Camera setup validation: new IP already used by another defined camera
   ///
   /// In en, this message translates to:
-  /// **'This address is used by camera "{name}".'**
+  /// **'This address is used by camera \"{name}\".'**
   String cabinDesign_cameraSetup_ipTakenByCameraError(String name);
 
   /// Camera form (edit): no stored password for this camera; reconfigure needed
   ///
   /// In en, this message translates to:
-  /// **'The camera connection details are missing on this computer. Use "Set Up Connection Again".'**
+  /// **'The camera connection details are missing on this computer. Use \"Set Up Connection Again\".'**
   String get cabinDesign_cameraSetup_reconfigureRequiredError;
 
   /// Generic close button (add only if missing)
@@ -17308,7 +17265,6 @@ abstract class AppLocalizations {
   /// **'A serum cabinet can have at most {max} lids.'**
   String cabinDesign_serum_lidLimitError(int max);
 
-
   /// No description provided for @cabinDesign_serum_removeLidButton.
   ///
   /// In en, this message translates to:
@@ -17324,7 +17280,7 @@ abstract class AppLocalizations {
   /// No description provided for @cabinDesign_serum_removeLastLidConfirm.
   ///
   /// In en, this message translates to:
-  /// **'This is the cabinet\'s last lid. Deleting it will also delete the "{cabinName}" cabinet. Do you confirm?'**
+  /// **'This is the cabinet\'s last lid. Deleting it will also delete the \"{cabinName}\" cabinet. Do you confirm?'**
   String cabinDesign_serum_removeLastLidConfirm(String cabinName);
 
   /// No description provided for @cabinDesign_serum_lidHasAssignmentsError.
@@ -17339,255 +17295,254 @@ abstract class AppLocalizations {
   /// **'The assignment was deleted, but the service also deleted the assignments of {count} other medicine(s) in the same location. A single-assignment delete service is needed; please inform your system administrator.'**
   String cabinOperation_openShelfDeleteRemovedOthersWarning(int count);
 
-  /// Stock label for measure-unit (partially dispensable) medicines: total amount with the piece equivalent, which can be fractional (e.g. 360 ml (3,6 Adet))
+  /// No description provided for @common_stockWithMeasure.
   ///
   /// In en, this message translates to:
   /// **'{amount} {unit} ({count} pcs)'**
   String common_stockWithMeasure(String amount, String unit, String count);
 
-  /// Title of the confirmation dialog shown before unloading/destroying a measure-unit medicine whose stock includes an opened (partially used) bottle
+  /// No description provided for @cabinOperation_openBottle_dialogTitle.
   ///
   /// In en, this message translates to:
   /// **'Opened Bottle'**
   String get cabinOperation_openBottle_dialogTitle;
 
-  /// Confirmation message before unloading/destroying a measure-unit medicine: one bottle is partially used according to recorded stock and will be included in the operation
+  /// No description provided for @cabinOperation_openBottle_dialogMessage.
   ///
   /// In en, this message translates to:
   /// **'{medicine}: According to recorded stock, one of the bottles contains {amount} {unit}. This bottle will be included in the operation. Do you confirm?'**
   String cabinOperation_openBottle_dialogMessage(String medicine, String amount, String unit);
 
-  /// Refund report screen: toolbar icon button tooltip that switches the combined refund report to the patient refund list
+  /// No description provided for @report_refund_patientTypeTooltip.
   ///
   /// In en, this message translates to:
   /// **'Patient Refund List'**
   String get report_refund_patientTypeTooltip;
 
-  /// Refund report screen: toolbar icon button tooltip that switches the combined refund report to the refund list
+  /// No description provided for @report_refund_refundTypeTooltip.
   ///
   /// In en, this message translates to:
   /// **'Refund List'**
   String get report_refund_refundTypeTooltip;
 
-  /// Refund report screen: toolbar icon button tooltip that switches the combined refund report to the missing refund list
+  /// No description provided for @report_refund_missingTypeTooltip.
   ///
   /// In en, this message translates to:
   /// **'Missing Refund List'**
   String get report_refund_missingTypeTooltip;
 
-  /// Refund report screen: toolbar icon button tooltip that switches the combined refund report to the pharmacy refund list
+  /// No description provided for @report_refund_pharmacyTypeTooltip.
   ///
   /// In en, this message translates to:
   /// **'Pharmacy Refund List'**
   String get report_refund_pharmacyTypeTooltip;
 
-  /// Refund report table column: cabinet the medicine was refunded from
+  /// No description provided for @report_refund_cabinColumn.
   ///
   /// In en, this message translates to:
   /// **'Cabinet'**
   String get report_refund_cabinColumn;
 
-  /// Refund report table column: refund method (return form) of the medicine
+  /// No description provided for @report_refund_returnFormColumn.
   ///
   /// In en, this message translates to:
   /// **'Refund Method'**
   String get report_refund_returnFormColumn;
 
-  /// Refund report table column: material code
+  /// No description provided for @report_refund_materialCodeColumn.
   ///
   /// In en, this message translates to:
   /// **'Material Code'**
   String get report_refund_materialCodeColumn;
 
-  /// Refund report table column: material barcode
+  /// No description provided for @report_refund_barcodeColumn.
   ///
   /// In en, this message translates to:
   /// **'Barcode'**
   String get report_refund_barcodeColumn;
 
-  /// Refund report table column: material name
+  /// No description provided for @report_refund_materialNameColumn.
   ///
   /// In en, this message translates to:
   /// **'Material Name'**
   String get report_refund_materialNameColumn;
 
-  /// Refund report table column: refunded quantity
+  /// No description provided for @report_refund_quantityColumn.
   ///
   /// In en, this message translates to:
   /// **'Refund Quantity'**
   String get report_refund_quantityColumn;
 
-  /// Refund report table column: refund description
+  /// No description provided for @report_refund_descriptionColumn.
   ///
   /// In en, this message translates to:
   /// **'Description'**
   String get report_refund_descriptionColumn;
 
-  /// Refund report table column: patient code
+  /// No description provided for @report_refund_patientCodeColumn.
   ///
   /// In en, this message translates to:
   /// **'Patient Code'**
   String get report_refund_patientCodeColumn;
 
-  /// Refund report table column: patient's national ID number (TC No)
+  /// No description provided for @report_refund_patientTcNoColumn.
   ///
   /// In en, this message translates to:
   /// **'Patient ID No'**
   String get report_refund_patientTcNoColumn;
 
-  /// Refund report table column: patient full name
+  /// No description provided for @report_refund_patientNameColumn.
   ///
   /// In en, this message translates to:
   /// **'Patient Name'**
   String get report_refund_patientNameColumn;
 
-  /// Refund report table column: operation date
+  /// No description provided for @report_refund_operationDateColumn.
   ///
   /// In en, this message translates to:
   /// **'Operation Date'**
   String get report_refund_operationDateColumn;
 
-  /// Refund report table column: refund date
+  /// No description provided for @report_refund_refundDateColumn.
   ///
   /// In en, this message translates to:
   /// **'Refund Date'**
   String get report_refund_refundDateColumn;
 
-  /// Refund report table column: date the refund was received (at the pharmacy)
+  /// No description provided for @report_refund_refundReceiveDateColumn.
   ///
   /// In en, this message translates to:
   /// **'Refund Receipt Date'**
   String get report_refund_refundReceiveDateColumn;
 
-  /// Refund report table column: full name of the user who took the medicine from the cabinet
+  /// No description provided for @report_refund_collectUserColumn.
   ///
   /// In en, this message translates to:
   /// **'Collected From Cabinet By'**
   String get report_refund_collectUserColumn;
 
-  /// Refund report table column: full name of the user who received the refund at the pharmacy
+  /// No description provided for @report_refund_pharmacyReceiveUserColumn.
   ///
   /// In en, this message translates to:
   /// **'Received at Pharmacy By'**
   String get report_refund_pharmacyReceiveUserColumn;
 
-  /// Refund report table column: full name of the user who made the refund
+  /// No description provided for @report_refund_refundUserColumn.
   ///
   /// In en, this message translates to:
   /// **'Refunded By'**
   String get report_refund_refundUserColumn;
 
-  /// Chip on an intake item card for an order that another station redirected to this station; it can be selected and taken here
+  /// No description provided for @intake_hint_redirectedFrom.
   ///
   /// In en, this message translates to:
   /// **'Redirected from {stationName}'**
   String intake_hint_redirectedFrom(String stationName);
 
-  /// Kabin dizayn serum paneli: avadanlık satırındaki önden arkaya bölme sayısı seçicisinin etiketi (#309)
+  /// No description provided for @cabinDesign_serum_compartmentLabel.
   ///
   /// In en, this message translates to:
   /// **'Compartments'**
   String get cabinDesign_serum_compartmentLabel;
 
-  /// Kabin dizayn serum paneli: avadanlığın bölme sayısını bir azaltan butonun tooltip'i
+  /// No description provided for @cabinDesign_serum_compartmentDecreaseTooltip.
   ///
   /// In en, this message translates to:
   /// **'Remove compartment'**
   String get cabinDesign_serum_compartmentDecreaseTooltip;
 
-  /// Kabin dizayn serum paneli: avadanlığın bölme sayısını bir artıran butonun tooltip'i
+  /// No description provided for @cabinDesign_serum_compartmentIncreaseTooltip.
   ///
   /// In en, this message translates to:
   /// **'Add compartment'**
   String get cabinDesign_serum_compartmentIncreaseTooltip;
 
-  /// Kabin dizayn serum paneli: kilitsiz rafta avadanlık listesinin üstünde bölme kuralını açıklayan bilgi metni
+  /// No description provided for @cabinDesign_serum_compartmentsHint.
   ///
   /// In en, this message translates to:
   /// **'Trays on an unlocked shelf can be divided front to back. Each compartment holds one medicine.'**
   String get cabinDesign_serum_compartmentsHint;
 
-  /// Kabin dizayn serum paneli: kilitli rafta bölme seçicisinin neden olmadığını açıklayan ipucu
+  /// No description provided for @cabinDesign_serum_compartmentsRequireUnlockHint.
   ///
   /// In en, this message translates to:
   /// **'Tray compartments are only available on unlocked shelves.'**
   String get cabinDesign_serum_compartmentsRequireUnlockHint;
 
-  /// Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin ön (kullanıcıya yakın) tarafı
+  /// No description provided for @cabinDesign_serum_frontLabel.
   ///
   /// In en, this message translates to:
   /// **'Front'**
   String get cabinDesign_serum_frontLabel;
 
-  /// Kabin dizayn serum üstten görünümü: avadanlık bölmelerinin arka tarafı
+  /// No description provided for @cabinDesign_serum_backLabel.
   ///
   /// In en, this message translates to:
   /// **'Back'**
   String get cabinDesign_serum_backLabel;
 
-  /// Serum avadanlığının göz listesi: gözün numarası (1 en ön) — atama ve işlem ekranlarındaki göz penceresi (#309)
+  /// No description provided for @cabinOperation_trayCompartmentLabel.
   ///
   /// In en, this message translates to:
   /// **'Compartment {no}'**
   String cabinOperation_trayCompartmentLabel(String no);
 
-  /// Serum avadanlığı göz penceresi: en öndeki (kullanıcıya en yakın) gözün etiketi
+  /// No description provided for @cabinOperation_trayCompartmentFrontTag.
   ///
   /// In en, this message translates to:
   /// **'Front'**
   String get cabinOperation_trayCompartmentFrontTag;
 
-  /// Serum avadanlığı göz penceresi: en arkadaki gözün etiketi
+  /// No description provided for @cabinOperation_trayCompartmentBackTag.
   ///
   /// In en, this message translates to:
   /// **'Back'**
   String get cabinOperation_trayCompartmentBackTag;
 
-  /// Kabin görselinde gözlere bölünmüş avadanlık hücresi: ilaç atanmış göz sayısı / toplam göz
+  /// No description provided for @cabinOperation_trayCompartmentFill.
   ///
   /// In en, this message translates to:
   /// **'{filled}/{total} compartments'**
   String cabinOperation_trayCompartmentFill(String filled, String total);
 
-  /// İlaç atama ekranı göz penceresi: kullanıcıya göz seçmesini anlatan ipucu
+  /// No description provided for @cabinOperation_trayCompartmentsAssignHint.
   ///
   /// In en, this message translates to:
   /// **'Select a compartment to assign or edit its medicine. Compartment 1 is at the front.'**
   String get cabinOperation_trayCompartmentsAssignHint;
 
-  /// İşlem seçim ekranları (dolum/sayım/boşaltma/imha) göz penceresi: ilaçlı gözlerin seçileceğini anlatan ipucu
+  /// No description provided for @cabinOperation_trayCompartmentsSelectHint.
   ///
   /// In en, this message translates to:
   /// **'Select the compartments to process. Compartment 1 is at the front.'**
   String get cabinOperation_trayCompartmentsSelectHint;
 
-  /// İlaç atama mevcut atamalar tablosu: gözlere bölünmüş avadanlıktaki atamanın yeri
+  /// No description provided for @assignment_idle_serumCompartmentLocationLabel.
   ///
   /// In en, this message translates to:
   /// **'Serum — Shelf {shelf}, T-{tray}, Compartment {compartment}'**
   String assignment_idle_serumCompartmentLocationLabel(String shelf, String tray, String compartment);
 
-  /// İlaç atama düzenleme paneli: seçili hedefin gözlere bölünmüş avadanlıktaki yeri
+  /// No description provided for @assignment_serumCompartmentTargetLabel.
   ///
   /// In en, this message translates to:
   /// **'Shelf {shelf} · T-{tray} · Compartment {compartment}'**
   String assignment_serumCompartmentTargetLabel(String shelf, String tray, String compartment);
 
-  /// Manager kullanıcı düzenleme formu: admin oturumunda kullanıcının şifresini değiştirmek için açılan alanın etiketi (#317)
+  /// No description provided for @user_newPasswordLabel.
   ///
   /// In en, this message translates to:
   /// **'New Password'**
   String get user_newPasswordLabel;
 
-  /// Manager kullanıcı düzenleme formu: yeni şifre alanının altındaki açıklama — boşsa şifre güncellenmez
+  /// No description provided for @user_newPasswordHint.
   ///
   /// In en, this message translates to:
   /// **'Leave empty to keep the current password'**
   String get user_newPasswordHint;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -17596,8 +17551,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'fr', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'fr', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

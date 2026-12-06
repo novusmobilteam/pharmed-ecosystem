@@ -24,15 +24,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get common_noCabinDataTitle => 'Kabin verisi bulunamadı';
 
   @override
-  String get common_noCabinDataDescription =>
-      'Kabin henüz yapılandırılmamış olabilir\nveya bağlantı kurulamadı.';
+  String get common_noCabinDataDescription => 'Kabin henüz yapılandırılmamış olabilir\nveya bağlantı kurulamadı.';
 
   @override
   String get common_noResultsTitle => 'Sonuç bulunamadı';
 
   @override
-  String get common_noResultsDescription =>
-      'Arama kriterlerinizi değiştirmeyi deneyin.';
+  String get common_noResultsDescription => 'Arama kriterlerinizi değiştirmeyi deneyin.';
 
   @override
   String get common_retryButton => 'Tekrar Dene';
@@ -122,12 +120,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashboard_sktLoadError => 'SKT verisi yüklenemedi';
 
   @override
-  String get assignment_assignBedPlaceholder =>
-      'Yatak atamak için orta\npanelden bir göz seçin.';
+  String get assignment_assignBedPlaceholder => 'Yatak atamak için orta\npanelden bir göz seçin.';
 
   @override
-  String get assignment_assignDrugPlaceholder =>
-      'Atama yapmak için orta\npanelden bir göz seçin.';
+  String get assignment_assignDrugPlaceholder => 'Atama yapmak için orta\npanelden bir göz seçin.';
 
   @override
   String get assignment_hospitalizationSectionLabel => 'HASTA / YATIŞ';
@@ -169,15 +165,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assignment_cellNotFoundError => 'Seçili göz bulunamadı';
 
   @override
-  String get assignment_patientSavedSuccess =>
-      'Hasta ataması başarıyla kaydedildi';
+  String get assignment_patientSavedSuccess => 'Hasta ataması başarıyla kaydedildi';
 
   @override
   String get assignment_patientRemovedSuccess => 'Hasta ataması kaldırıldı';
 
   @override
-  String get fault_selectCellPlaceholder =>
-      'Arıza bildirmek için orta\npanelden bir göz seçin.';
+  String get fault_selectCellPlaceholder => 'Arıza bildirmek için orta\npanelden bir göz seçin.';
 
   @override
   String get fault_descriptionSectionLabel => 'AÇIKLAMA';
@@ -246,12 +240,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabin_touchDrawerHint => 'Bir çekmeceye dokunun';
 
   @override
-  String get cabin_mobileGridPlaceholder =>
-      'Mobil kabin göz grid\'i görüntülenecek';
+  String get cabin_mobileGridPlaceholder => 'Mobil kabin göz grid\'i görüntülenecek';
 
   @override
-  String get cabin_masterGridPlaceholder =>
-      'Kübik · Birim Doz · Serum iç yapıları görüntülenecek';
+  String get cabin_masterGridPlaceholder => 'Kübik · Birim Doz · Serum iç yapıları görüntülenecek';
 
   @override
   String get cabin_kubikTypeLabel => 'KÜBİK';
@@ -278,8 +270,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabin_serumViewTitle => 'Serum görünümü';
 
   @override
-  String get cabin_serumViewTodo =>
-      'TODO: Serum iç yapısı netleşince tamamlanacak';
+  String get cabin_serumViewTodo => 'TODO: Serum iç yapısı netleşince tamamlanacak';
 
   @override
   String get cabin_openButton => 'Aç';
@@ -288,24 +279,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabin_assignDrugButton => 'İlaç Ata';
 
   @override
-  String get cabin_bannerPatientAssign =>
-      'Hasta Atama — gözlere hasta / yatış atayın.';
+  String get cabin_bannerPatientAssign => 'Hasta Atama — gözlere hasta / yatış atayın.';
 
   @override
-  String get cabin_bannerDrugAssign =>
-      'İlaç Atama — gözlere ilaç atayın, min/maks/kritik değerleri belirleyin.';
+  String get cabin_bannerDrugAssign => 'İlaç Atama — gözlere ilaç atayın, min/maks/kritik değerleri belirleyin.';
 
   @override
-  String get cabin_bannerDrugFill =>
-      'İlaç Dolum — dolum yapılacak göze dokunun, miktarı girin.';
+  String get cabin_bannerDrugFill => 'İlaç Dolum — dolum yapılacak göze dokunun, miktarı girin.';
 
   @override
-  String get cabin_bannerDrugCount =>
-      'Sayım — fiili miktarı girin, sistem farkı hesaplayacak.';
+  String get cabin_bannerDrugCount => 'Sayım — fiili miktarı girin, sistem farkı hesaplayacak.';
 
   @override
-  String get cabin_bannerFault =>
-      'Arıza — arızalı gözü işaretleyin ve açıklama girin.';
+  String get cabin_bannerFault => 'Arıza — arızalı gözü işaretleyin ve açıklama girin.';
 
   @override
   String get cabin_statusWorking => 'Çalışıyor';
@@ -449,8 +435,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizard_step2Header => 'Temel Bilgiler';
 
   @override
-  String get wizard_step2Subtitle =>
-      'Kabin adı, konum ve cihaz bağlantı ayarlarını girin.';
+  String get wizard_step2Subtitle => 'Kabin adı, konum ve cihaz bağlantı ayarlarını girin.';
 
   @override
   String get wizard_cabinNameLabel => 'Kabin Adı';
@@ -462,8 +447,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizard_connectionSettingsLabel => 'BAĞLANTI AYARLARI';
 
   @override
-  String get wizard_noComPortWarning =>
-      'Aktif COM Port bulunamadı. Sürücülerin yüklü olduğundan emin olun.';
+  String get wizard_noComPortWarning => 'Aktif COM Port bulunamadı. Sürücülerin yüklü olduğundan emin olun.';
 
   @override
   String get wizard_antennaSettingsLabel => 'ANTEN AYARLARI';
@@ -487,8 +471,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizard_scanTitle => 'Cihazı Tara';
 
   @override
-  String get wizard_scanDescription =>
-      'Seri port üzerinden bağlı kabinin çekmece yapısı otomatik okunacaktır.';
+  String get wizard_scanDescription => 'Seri port üzerinden bağlı kabinin çekmece yapısı otomatik okunacaktır.';
 
   @override
   String get wizard_startScanButton => 'Taramayı Başlat';
@@ -502,19 +485,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get wizard_scanSuccessDescription =>
-      'Kabin iç dizaynı cihazdan başarıyla okundu. Aşağıdaki yapıyı onaylayın.';
+  String get wizard_scanSuccessDescription => 'Kabin iç dizaynı cihazdan başarıyla okundu. Aşağıdaki yapıyı onaylayın.';
 
   @override
-  String get wizard_scanWrongStructure =>
-      'Yapı yanlışsa geri dönüp bağlantı bilgilerini kontrol edin.';
+  String get wizard_scanWrongStructure => 'Yapı yanlışsa geri dönüp bağlantı bilgilerini kontrol edin.';
 
   @override
   String get wizard_rescanButton => 'Yeniden Tara';
 
   @override
-  String get wizard_scanErrorBanner =>
-      'Tarama başarısız. COM port bağlantısını kontrol edip tekrar deneyin.';
+  String get wizard_scanErrorBanner => 'Tarama başarısız. COM port bağlantısını kontrol edip tekrar deneyin.';
 
   @override
   String get wizard_scanLogConnecting => 'Seri porta bağlanılıyor…';
@@ -559,8 +539,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizard_step5Header => 'Özet & Tamamla';
 
   @override
-  String get wizard_step5Subtitle =>
-      'Girdiğiniz bilgileri onaylayın. Onayladıktan sonra kurulum tamamlanacaktır.';
+  String get wizard_step5Subtitle => 'Girdiğiniz bilgileri onaylayın. Onayladıktan sonra kurulum tamamlanacaktır.';
 
   @override
   String get wizard_summaryCabinInfoTitle => 'KABİN BİLGİLERİ';
@@ -638,8 +617,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get wizard_successReloginPrompt =>
-      'İşleminize devam etmek için giriş yapmalısınız.';
+  String get wizard_successReloginPrompt => 'İşleminize devam etmek için giriş yapmalısınız.';
 
   @override
   String get wizard_successLoginButton => 'Giriş Yap';
@@ -671,7 +649,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizard_restore_passiveBadge => 'Pasif';
 
   @override
-  String get wizard_restore_noDesignWarning => 'Ana kabinin çekmece tasarımı kayıtlı değil; önceki kurulum yarıda kalmış olabilir.';
+  String get wizard_restore_noDesignWarning =>
+      'Ana kabinin çekmece tasarımı kayıtlı değil; önceki kurulum yarıda kalmış olabilir.';
 
   @override
   String get wizard_restore_passiveWarning => 'Ana kabin sistemde pasif durumda.';
@@ -707,8 +686,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assignment_patientUpdatedSuccess => 'Hasta ataması güncellendi';
 
   @override
-  String get fault_selectSlotPlaceholder =>
-      'Arıza bildirmek için sol\npanelden bir çekmece seçin.';
+  String get fault_selectSlotPlaceholder => 'Arıza bildirmek için sol\npanelden bir çekmece seçin.';
 
   @override
   String get assignment_bedSectionLabel => 'Yatak Seçimi';
@@ -735,43 +713,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get emptyState_cabinDataTitle => 'Kabin verisi bulunamadı';
 
   @override
-  String get emptyState_cabinDataDescription =>
-      'Kabin henüz yapılandırılmamış olabilir\nveya bağlantı kurulamadı.';
+  String get emptyState_cabinDataDescription => 'Kabin henüz yapılandırılmamış olabilir\nveya bağlantı kurulamadı.';
 
   @override
   String get emptyState_noResultsTitle => 'Sonuç bulunamadı';
 
   @override
-  String get emptyState_noResultsDescription =>
-      'Arama kriterlerinizi değiştirmeyi deneyin.';
+  String get emptyState_noResultsDescription => 'Arama kriterlerinizi değiştirmeyi deneyin.';
 
   @override
   String get emptyState_noCellSelectedTitle => 'Göz seçilmedi';
 
   @override
-  String get emptyState_noCellSelectedDescription =>
-      'Dolum yapmak için önce bir göz seçin.';
+  String get emptyState_noCellSelectedDescription => 'Dolum yapmak için önce bir göz seçin.';
 
   @override
   String get emptyState_noPatientTitle => 'Hasta atanmamış';
 
   @override
-  String get emptyState_noPatientDescription =>
-      'Bu göze henüz hasta ataması yapılmamış.';
+  String get emptyState_noPatientDescription => 'Bu göze henüz hasta ataması yapılmamış.';
 
   @override
   String get emptyState_noPrescriptionTitle => 'Reçete bulunamadı';
 
   @override
-  String get emptyState_noPrescriptionDescription =>
-      'Bu hastaya ait aktif reçete bulunmuyor.';
+  String get emptyState_noPrescriptionDescription => 'Bu hastaya ait aktif reçete bulunmuyor.';
 
   @override
   String get emptyState_noOrderlessMedicineTitle => 'Ordersız ilaç bulunamadı';
 
   @override
-  String get emptyState_noOrderlessMedicineDescription =>
-      'Kabinde ordersız statüde tanımlı bir ilaç bulunmamaktadır.';
+  String get emptyState_noOrderlessMedicineDescription => 'Kabinde ordersız statüde tanımlı bir ilaç bulunmamaktadır.';
 
   @override
   String get emptyState_noFreeMedicineTitle => 'Serbest ilaç bulunamadı';
@@ -798,15 +770,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get emptyState_networkErrorTitle => 'İnternet Bağlantısı Yok';
 
   @override
-  String get emptyState_networkErrorDescription =>
-      'Lütfen ağ bağlantınızı kontrol edip tekrar deneyin.';
+  String get emptyState_networkErrorDescription => 'Lütfen ağ bağlantınızı kontrol edip tekrar deneyin.';
 
   @override
   String get emptyState_serverErrorTitle => 'Sunucuya Erişilemiyor';
 
   @override
-  String get emptyState_serverErrorDescription =>
-      'Sunucuya bağlanılamıyor. Lütfen daha sonra tekrar deneyin.';
+  String get emptyState_serverErrorDescription => 'Sunucuya bağlanılamıyor. Lütfen daha sonra tekrar deneyin.';
 
   @override
   String get emptyState_errorTitle => 'Bir Hata Oluştu';
@@ -819,16 +789,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get emptyState_noDataTitle => 'Veri Yok';
 
   @override
-  String get emptyState_noDataDescription =>
-      'Henüz görüntülenecek veri bulunmuyor.';
+  String get emptyState_noDataDescription => 'Henüz görüntülenecek veri bulunmuyor.';
 
   @override
-  String get refund_noRefundableDrugs =>
-      'Bu hastaya ait iade edilebilir ilaç bulunamadı.';
+  String get refund_noRefundableDrugs => 'Bu hastaya ait iade edilebilir ilaç bulunamadı.';
 
   @override
-  String get refund_selectPatient =>
-      'İade işlemi başlatmak için sol listeden bir hasta seçin.';
+  String get refund_selectPatient => 'İade işlemi başlatmak için sol listeden bir hasta seçin.';
 
   @override
   String get waste_noWastableDrugs => 'Fire/imha edilebilir ilaç bulunamadı.';
@@ -855,8 +822,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get common_action_processing => 'İşlem yapılıyor...';
 
   @override
-  String get common_cancelInfo_drawerClose =>
-      'İşlemi iptal etmek için çekmeceyi kapatın.';
+  String get common_cancelInfo_drawerClose => 'İşlemi iptal etmek için çekmeceyi kapatın.';
 
   @override
   String get common_patientListTitle => 'Hasta Listesi';
@@ -867,8 +833,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get assignment_error_stationLoadFailed =>
-      'Kabin istasyon bilgisi alınamadı';
+  String get assignment_error_stationLoadFailed => 'Kabin istasyon bilgisi alınamadı';
 
   @override
   String get cabinStock_panel_title => 'Hastaya Ait Kabinde Bulunan İlaçlar';
@@ -919,8 +884,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_cancelDialog_title => 'Alımı İptal Et';
 
   @override
-  String get intake_cancelDialog_message =>
-      'Henüz ilaç alınmadı. Alım işlemi iptal edilsin mi?';
+  String get intake_cancelDialog_message => 'Henüz ilaç alınmadı. Alım işlemi iptal edilsin mi?';
 
   @override
   String get intake_action_start => 'Alıma başla';
@@ -947,8 +911,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refill_cancelDialog_title => 'Dolumu İptal Et';
 
   @override
-  String get refill_cancelDialog_message =>
-      'İlaçları çekmeceden çıkardığınız varsayılacak. Dolum iptal edilsin mi?';
+  String get refill_cancelDialog_message => 'İlaçları çekmeceden çıkardığınız varsayılacak. Dolum iptal edilsin mi?';
 
   @override
   String get refill_action_start => 'Doluma başla';
@@ -963,15 +926,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refill_action_continue => 'Doluma devam et';
 
   @override
-  String get refill_success_completedMobile =>
-      'Dolum işlemi başarıyla tamamlandı.';
+  String get refill_success_completedMobile => 'Dolum işlemi başarıyla tamamlandı.';
 
   @override
   String get refill_success_completedMaster => 'Dolum başarıyla tamamlandı';
 
   @override
-  String get refill_hint_selectDrawer =>
-      'Dolum yapmak için sol panelden bir çekmece seçin.';
+  String get refill_hint_selectDrawer => 'Dolum yapmak için sol panelden bir çekmece seçin.';
 
   @override
   String get refill_hint_selectCell => 'Çekmeceden bir göz seçin.';
@@ -1001,12 +962,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String refill_label_cellCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count göz',
-      one: '$count göz',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count göz', one: '$count göz');
     return '$_temp0';
   }
 
@@ -1040,12 +996,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String refill_subtitle_kubikCells(String address, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count göz',
-      one: '$count göz',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count göz', one: '$count göz');
     return 'Çekmece $address · $_temp0';
   }
 
@@ -1071,12 +1022,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refill_hint_noMedicines => 'Bu kabine atanmış ilaç yok';
 
   @override
-  String get refill_hint_autoQueueOrder =>
-      'Seçilen çekmeceler sırayla açılır; biri kapanınca sıradaki açılır.';
+  String get refill_hint_autoQueueOrder => 'Seçilen çekmeceler sırayla açılır; biri kapanınca sıradaki açılır.';
 
   @override
-  String get refill_hint_confirmCloses =>
-      'Kaydedince çekmece kapanır ve sıradaki açılır.';
+  String get refill_hint_confirmCloses => 'Kaydedince çekmece kapanır ve sıradaki açılır.';
 
   @override
   String get refill_action_startAuto => 'Otomatik Dolum Başlat';
@@ -1126,8 +1075,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refill_action_nextCell => 'Sonraki göz';
 
   @override
-  String get refill_hint_nextCellOpens =>
-      'Kaydedince bu gözün kapağı kapanır, sıradaki açılır.';
+  String get refill_hint_nextCellOpens => 'Kaydedince bu gözün kapağı kapanır, sıradaki açılır.';
 
   @override
   String get refill_hint_selectionLocked => 'Dolum sürüyor — seçim kilitli.';
@@ -1139,8 +1087,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refund_success_title => 'İade başarılı';
 
   @override
-  String get refund_success_message =>
-      'Lütfen iade edilen ilacı eczacıya teslim ediniz.';
+  String get refund_success_message => 'Lütfen iade edilen ilacı eczacıya teslim ediniz.';
 
   @override
   String get refund_panel_title => 'İade Edilebilir İlaçlar';
@@ -1161,8 +1108,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unload_cancelDialog_title => 'Boşaltmayı İptal Et';
 
   @override
-  String get unload_cancelDialog_message =>
-      'Henüz ilaç çıkarılmadı. Boşaltma işlemi iptal edilsin mi?';
+  String get unload_cancelDialog_message => 'Henüz ilaç çıkarılmadı. Boşaltma işlemi iptal edilsin mi?';
 
   @override
   String get unload_action_start => 'Boşaltmayı Başlat';
@@ -1177,8 +1123,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unload_action_continue => 'Boşaltmaya devam et';
 
   @override
-  String get unload_success_completed =>
-      'Boşaltma işlemi başarıyla tamamlandı.';
+  String get unload_success_completed => 'Boşaltma işlemi başarıyla tamamlandı.';
 
   @override
   String get waste_panel_title => 'Fire/İmha Edilebilir İlaçlar';
@@ -1193,19 +1138,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wastage_success_title => 'Fire kaydedildi';
 
   @override
-  String get wastage_success_message =>
-      'Lütfen fire kaydı yapılan ilacı fire kutusuna bırakınız.';
+  String get wastage_success_message => 'Lütfen fire kaydı yapılan ilacı fire kutusuna bırakınız.';
 
   @override
   String get destruction_success_title => 'İmha kaydedildi';
 
   @override
-  String get destruction_success_message =>
-      'Lütfen ilacı imha prosedürüne uygun şekilde imha ediniz.';
+  String get destruction_success_message => 'Lütfen ilacı imha prosedürüne uygun şekilde imha ediniz.';
 
   @override
-  String get assignment_success_created =>
-      'Yatak ataması başarıyla kaydedildi.';
+  String get assignment_success_created => 'Yatak ataması başarıyla kaydedildi.';
 
   @override
   String get assignment_success_deleted => 'Yatak ataması kaldırıldı.';
@@ -1278,8 +1220,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get session_locked_reason => 'zaman aşımı';
 
   @override
-  String get session_locked_suffix =>
-      ' nedeniyle kapatıldı. İşlem yapmak için giriş yapın.';
+  String get session_locked_suffix => ' nedeniyle kapatıldı. İşlem yapmak için giriş yapın.';
 
   @override
   String get session_expired_title => 'Oturum Sona Erdi';
@@ -1295,8 +1236,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get movement_performedBy => 'İşlemi Yapan';
 
   @override
-  String get common_search_noPatientResults =>
-      'Aramayla eşleşen hasta bulunamadı.';
+  String get common_search_noPatientResults => 'Aramayla eşleşen hasta bulunamadı.';
 
   @override
   String get common_drug_noFilterResults => 'Bu filtrede ilaç bulunamadı.';
@@ -1396,22 +1336,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinStock_emptyTitle => 'Bu hastaya ait stok yok';
 
   @override
-  String get cabinStock_emptyDescription =>
-      'Seçili hastaya ait bu kabinde henüz stoklanmış ilaç bulunmuyor.';
+  String get cabinStock_emptyDescription => 'Seçili hastaya ait bu kabinde henüz stoklanmış ilaç bulunmuyor.';
 
   @override
   String get prescription_unadministeredEmptyTitle => 'Bekleyen reçete yok';
 
   @override
-  String get prescription_unadministeredEmptyDescription =>
-      'Bu hastaya uygulanmayı bekleyen reçete bulunmuyor.';
+  String get prescription_unadministeredEmptyDescription => 'Bu hastaya uygulanmayı bekleyen reçete bulunmuyor.';
 
   @override
   String get emptyState_noPatientSelectedTitle => 'Bir hasta seçin';
 
   @override
-  String get emptyState_noPatientSelectedDescription =>
-      'Detayları görüntülemek için listeden bir hasta seçin.';
+  String get emptyState_noPatientSelectedDescription => 'Detayları görüntülemek için listeden bir hasta seçin.';
 
   @override
   String get dateFilter_todayPreset => 'Bugün';
@@ -1485,8 +1422,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get core_serialNoPortConnectedError =>
-      'Hiçbir porta bağlanılamadı. Kabloları kontrol edin.';
+  String get core_serialNoPortConnectedError => 'Hiçbir porta bağlanılamadı. Kabloları kontrol edin.';
 
   @override
   String core_serialPortOpenFailedError(String portName) {
@@ -1506,8 +1442,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get common_defaultSuccessMessage => 'İşlem başarılı';
 
   @override
-  String get common_operationSuccessMessage =>
-      'İşleminiz başarıyla tamamlandı.';
+  String get common_operationSuccessMessage => 'İşleminiz başarıyla tamamlandı.';
 
   @override
   String get common_loadingEllipsis => 'Yükleniyor...';
@@ -1543,8 +1478,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get common_nameLabel => 'Adı';
 
   @override
-  String get common_requiredFieldsError =>
-      'Lütfen zorunlu alanları doldurunuz.';
+  String get common_requiredFieldsError => 'Lütfen zorunlu alanları doldurunuz.';
 
   @override
   String get common_descriptionLabel => 'Açıklama';
@@ -1596,8 +1530,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get menuBrowser_emptyCategoryMessage =>
-      'Bu kategoride menü bulunamadı';
+  String get menuBrowser_emptyCategoryMessage => 'Bu kategoride menü bulunamadı';
 
   @override
   String rxGroup_headerTitle(Object id) {
@@ -1668,12 +1601,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Oturum açmış olduğunuz hesabın şifresini değiştirin. Yeni şifreniz bir sonraki girişinizden itibaren geçerli olur.';
 
   @override
-  String get changePassword_successMessage =>
-      'Şifreniz başarıyla değiştirildi.';
+  String get changePassword_successMessage => 'Şifreniz başarıyla değiştirildi.';
 
   @override
-  String get changePassword_errorFallback =>
-      'Şifre değiştirilemedi. Lütfen tekrar deneyin.';
+  String get changePassword_errorFallback => 'Şifre değiştirilemedi. Lütfen tekrar deneyin.';
 
   @override
   String get settingsView_passwordNav => 'Şifre Değiştir';
@@ -1737,12 +1668,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get firm_screenDefaultTitle => 'Firma Tanımlama';
 
   @override
-  String get dosageForm_deleteSuccessMessage =>
-      'Dozaj formu silme işlemi başarılı.';
+  String get dosageForm_deleteSuccessMessage => 'Dozaj formu silme işlemi başarılı.';
 
   @override
-  String get dosageForm_saveSuccessMessage =>
-      'Dozaj formu başarıyla kaydedildi.';
+  String get dosageForm_saveSuccessMessage => 'Dozaj formu başarıyla kaydedildi.';
 
   @override
   String get dosageForm_createTitle => 'Dozaj Formu Oluştur';
@@ -1757,8 +1686,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dosageForm_emptyTitle => 'Henüz dozaj formu bulunmuyor';
 
   @override
-  String get dosageForm_emptyDescription =>
-      'Dozaj formu oluşturmak için \"+\" butonuna tıklayın';
+  String get dosageForm_emptyDescription => 'Dozaj formu oluşturmak için \"+\" butonuna tıklayın';
 
   @override
   String get authorization_userTabTitle => 'Kullanıcı Yetkilendirme';
@@ -1805,16 +1733,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settings_updateSuccessMessage => 'Ayarlar başarıyla güncellendi.';
 
   @override
-  String get settingsCabin_drawerOpenWaitLabel =>
-      'Çekmece Açık Bekleme Süresi (saniye)';
+  String get settingsCabin_drawerOpenWaitLabel => 'Çekmece Açık Bekleme Süresi (saniye)';
 
   @override
   String get settingsCabin_drawerOpenWaitDescription =>
       'Açık olan çekmece kapatılmadığı zaman sistemin çekmeceye ne zaman kapatma komutu göndereceğini belirtir.';
 
   @override
-  String get settingsDeveloper_adminDashboardActiveLabel =>
-      'Admin Dashboard Aktif';
+  String get settingsDeveloper_adminDashboardActiveLabel => 'Admin Dashboard Aktif';
 
   @override
   String get settingsDeveloper_appModeLabel => 'Uygulama Modu';
@@ -1826,8 +1752,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsDeveloper_managerModeButton => 'Manager Modu';
 
   @override
-  String get settingsGeneral_autoStandbyDurationLabel =>
-      'Program Otomatik Beklemeye Geçme Süresi (saniye)';
+  String get settingsGeneral_autoStandbyDurationLabel => 'Program Otomatik Beklemeye Geçme Süresi (saniye)';
 
   @override
   String get settingsGeneral_expiryWarningLabel => 'Miad Uyarı';
@@ -1836,36 +1761,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsGeneral_hbysStockControlLabel => 'HBYS Stok Kontrol';
 
   @override
-  String get settingsGeneral_fingerprintOnlyLabel =>
-      'Kabinlerde sadece parmak okuyucu çalışsın.';
+  String get settingsGeneral_fingerprintOnlyLabel => 'Kabinlerde sadece parmak okuyucu çalışsın.';
 
   @override
-  String get settingsGeneral_allowOutOfWindowOrdersLabel =>
-      'Süre dışındaki orderlar alınabilir.';
+  String get settingsGeneral_allowOutOfWindowOrdersLabel => 'Süre dışındaki orderlar alınabilir.';
 
   @override
   String get settingsGeneral_perCellExpiryDateLabel =>
       'İlaç dolum esnasında birim doz çekmecelerde her bölme için ayrı miad tarihi girilebilsin.';
 
   @override
-  String get settingsGeneral_collectOrderTimeLabel =>
-      'Order Listeleme Zaman Aralığı (saat)';
+  String get settingsGeneral_collectOrderTimeLabel => 'Order Listeleme Zaman Aralığı (saat)';
 
   @override
-  String get settingsGeneral_wasteDestructionTimeLabel =>
-      'Fire/İmha Süresi (saat)';
+  String get settingsGeneral_wasteDestructionTimeLabel => 'Fire/İmha Süresi (saat)';
 
   @override
-  String get settingsGeneral_wasteOrderReactivateLabel =>
-      'Fire yapılan malzeme siparişe tekrar düşsün';
+  String get settingsGeneral_wasteOrderReactivateLabel => 'Fire yapılan malzeme siparişe tekrar düşsün';
 
   @override
-  String get settingsGeneral_badgeCardPasswordLabel =>
-      'Yönetici kartı girişinde şifre istensin';
+  String get settingsGeneral_badgeCardPasswordLabel => 'Yönetici kartı girişinde şifre istensin';
 
   @override
-  String get settingsPrescription_accessDurationLabel =>
-      'Reçete Erişilebilirlik Süresi (dakika)';
+  String get settingsPrescription_accessDurationLabel => 'Reçete Erişilebilirlik Süresi (dakika)';
 
   @override
   String get settingsPrescription_accessDurationDescription =>
@@ -1892,12 +1810,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get stationSetup_service_createdSuccessMessage =>
-      'Servis başarıyla oluşturuldu';
+  String get stationSetup_service_createdSuccessMessage => 'Servis başarıyla oluşturuldu';
 
   @override
-  String get stationSetup_service_updatedSuccessMessage =>
-      'Servis başarıyla güncellendi';
+  String get stationSetup_service_updatedSuccessMessage => 'Servis başarıyla güncellendi';
 
   @override
   String get stationSetup_roomsSectionTitle => 'Odalar & Yataklar';
@@ -1912,12 +1828,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String stationSetup_bedCountBadge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count yatak',
-      one: '$count yatak',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count yatak', one: '$count yatak');
     return '$_temp0';
   }
 
@@ -1934,12 +1845,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationSetup_service_formTitleEdit => 'Servis Düzenle';
 
   @override
-  String get stationSetup_service_formSubtitleNew =>
-      'Servis bilgilerini doldurun';
+  String get stationSetup_service_formSubtitleNew => 'Servis bilgilerini doldurun';
 
   @override
-  String get stationSetup_service_formSubtitleEdit =>
-      'Servis bilgilerini güncelleyin';
+  String get stationSetup_service_formSubtitleEdit => 'Servis bilgilerini güncelleyin';
 
   @override
   String get stationSetup_service_nameLabel => 'Servis Adı';
@@ -1957,12 +1866,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationSetup_common_statusLabel => 'Durumu';
 
   @override
-  String get stationSetup_station_createdSuccessMessage =>
-      'İstasyon başarıyla oluşturuldu';
+  String get stationSetup_station_createdSuccessMessage => 'İstasyon başarıyla oluşturuldu';
 
   @override
-  String get stationSetup_station_updatedSuccessMessage =>
-      'İstasyon başarıyla güncellendi';
+  String get stationSetup_station_updatedSuccessMessage => 'İstasyon başarıyla güncellendi';
 
   @override
   String get stationSetup_station_formTitleNew => 'Yeni İstasyon';
@@ -1971,12 +1878,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationSetup_station_formTitleEdit => 'İstasyonu Düzenle';
 
   @override
-  String get stationSetup_station_formSubtitleNew =>
-      'İstasyon bilgilerini doldurun';
+  String get stationSetup_station_formSubtitleNew => 'İstasyon bilgilerini doldurun';
 
   @override
-  String get stationSetup_station_formSubtitleEdit =>
-      'İstasyon bilgilerini güncelleyin';
+  String get stationSetup_station_formSubtitleEdit => 'İstasyon bilgilerini güncelleyin';
 
   @override
   String get stationSetup_station_nameLabel => 'İstasyon Adı';
@@ -1994,8 +1899,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationSetup_station_consumableWarehouseLabel => 'Tıbbi Sarf Depo';
 
   @override
-  String get stationSetup_station_consumableWarehouseSelectTitle =>
-      'Tıbbi Sarf Depo Seç';
+  String get stationSetup_station_consumableWarehouseSelectTitle => 'Tıbbi Sarf Depo Seç';
 
   @override
   String get stationSetup_station_consumableStatusLabel => 'Tıbbi Sarf Durumu';
@@ -2007,8 +1911,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationSetup_station_serviceSelectTitle => 'Servis Seç';
 
   @override
-  String get stationSetup_station_providedServicesLabel =>
-      'Hizmet Verdiği Servisler';
+  String get stationSetup_station_providedServicesLabel => 'Hizmet Verdiği Servisler';
 
   @override
   String get stationSetup_station_typeLabel => 'İstasyon Tipi';
@@ -2020,12 +1923,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationSetup_station_typeMedicineBasedLabel => 'İlaç Bazlı';
 
   @override
-  String get stationSetup_warehouse_createdSuccessMessage =>
-      'Depo başarıyla oluşturuldu';
+  String get stationSetup_warehouse_createdSuccessMessage => 'Depo başarıyla oluşturuldu';
 
   @override
-  String get stationSetup_warehouse_updatedSuccessMessage =>
-      'Depo başarıyla güncellendi';
+  String get stationSetup_warehouse_updatedSuccessMessage => 'Depo başarıyla güncellendi';
 
   @override
   String get stationSetup_warehouse_formTitleNew => 'Yeni Depo';
@@ -2034,12 +1935,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationSetup_warehouse_formTitleEdit => 'Depo Düzenle';
 
   @override
-  String get stationSetup_warehouse_formSubtitleNew =>
-      'Depo bilgilerini doldurun';
+  String get stationSetup_warehouse_formSubtitleNew => 'Depo bilgilerini doldurun';
 
   @override
-  String get stationSetup_warehouse_formSubtitleEdit =>
-      'Depo bilgilerini güncelleyin';
+  String get stationSetup_warehouse_formSubtitleEdit => 'Depo bilgilerini güncelleyin';
 
   @override
   String get stationSetup_warehouse_codeLabel => 'Depo Kodu';
@@ -2108,8 +2007,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unappliedPrescription_detailDialogTitle => 'Malzeme Listesi';
 
   @override
-  String get unappliedPrescription_screenTitleFallback =>
-      'Uygulanmamış Reçeteler';
+  String get unappliedPrescription_screenTitleFallback => 'Uygulanmamış Reçeteler';
 
   @override
   String get unappliedPrescription_viewDetailsTooltip => 'Detayları Görüntüle';
@@ -2157,12 +2055,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashboard_expiredStockExpiryDateLabel => 'S.K.T';
 
   @override
-  String get dashboard_unappliedPrescriptionsPanelTitle =>
-      'UYGULANMAMIŞ REÇETELER';
+  String get dashboard_unappliedPrescriptionsPanelTitle => 'UYGULANMAMIŞ REÇETELER';
 
   @override
-  String get dashboard_unappliedPrescriptionsEmptyTitle =>
-      'Uygulanmamış reçete yok';
+  String get dashboard_unappliedPrescriptionsEmptyTitle => 'Uygulanmamış reçete yok';
 
   @override
   String get dashboard_doctorLabel => 'DOKTOR';
@@ -2193,8 +2089,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashboard_listPanelLoadErrorFallback => 'Yüklenemedi';
 
   @override
-  String get prescription_actionCompletedSuccess =>
-      'İşlem başarıyla tamamlandı.';
+  String get prescription_actionCompletedSuccess => 'İşlem başarıyla tamamlandı.';
 
   @override
   String get prescription_approvedSuccess => 'Reçete başarıyla onaylandı.';
@@ -2218,30 +2113,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prescription_checkWarningDialogTitle => 'Kontrol Uyarısı';
 
   @override
-  String get prescription_saveWithTemplateSuccess =>
-      'Reçete ve şablon başarıyla kaydedildi.';
+  String get prescription_saveWithTemplateSuccess => 'Reçete ve şablon başarıyla kaydedildi.';
 
   @override
-  String get prescription_savedTemplateFailedMessage =>
-      'Reçete kaydedildi ancak şablon kaydedilemedi.';
+  String get prescription_savedTemplateFailedMessage => 'Reçete kaydedildi ancak şablon kaydedilemedi.';
 
   @override
   String get prescription_savedSuccess => 'Reçete başarıyla kaydedildi.';
 
   @override
-  String get prescription_creatingLoadingMessage =>
-      'Reçete oluşturuluyor. Lütfen bekleyiniz.';
+  String get prescription_creatingLoadingMessage => 'Reçete oluşturuluyor. Lütfen bekleyiniz.';
 
   @override
-  String get prescription_templateSavingLoadingMessage =>
-      'Şablon kaydediliyor.';
+  String get prescription_templateSavingLoadingMessage => 'Şablon kaydediliyor.';
 
   @override
   String get prescription_newTitle => 'Yeni Reçete';
 
   @override
-  String get prescription_newDialogSubtitle =>
-      'Reçete oluştur veya geçmiş reçeteden içe aktar';
+  String get prescription_newDialogSubtitle => 'Reçete oluştur veya geçmiş reçeteden içe aktar';
 
   @override
   String get prescription_tabHistory => 'Geçmiş';
@@ -2250,12 +2140,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prescription_tabTemplates => 'Şablonlar';
 
   @override
-  String get prescription_contentEmptyTitle =>
-      'Reçeteye henüz ilaç eklemediniz.';
+  String get prescription_contentEmptyTitle => 'Reçeteye henüz ilaç eklemediniz.';
 
   @override
-  String get prescription_contentEmptyDescription =>
-      'Eklediğiniz ilaçlar burada görüntülenecektir.';
+  String get prescription_contentEmptyDescription => 'Eklediğiniz ilaçlar burada görüntülenecektir.';
 
   @override
   String get prescription_itemNoTimesLabel => 'Saat eklenmedi';
@@ -2273,8 +2161,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prescription_saveButton => 'Reçeteyi Kaydet';
 
   @override
-  String get prescription_saveAsTemplateCheckboxLabel =>
-      'Şablon olarak da kaydet';
+  String get prescription_saveAsTemplateCheckboxLabel => 'Şablon olarak da kaydet';
 
   @override
   String get prescription_templateNameHint => 'Şablon Adı';
@@ -2298,12 +2185,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prescription_historySelectPatientTitle => 'Hasta seçin';
 
   @override
-  String get prescription_historySelectPatientDescription =>
-      'Geçmiş reçeteleri görmek için önce hasta seçimi yapın';
+  String get prescription_historySelectPatientDescription => 'Geçmiş reçeteleri görmek için önce hasta seçimi yapın';
 
   @override
-  String get prescription_historyEmptyDescription =>
-      'Bu hasta için geçmiş reçete yok';
+  String get prescription_historyEmptyDescription => 'Bu hasta için geçmiş reçete yok';
 
   @override
   String prescription_addToRxButton(int count) {
@@ -2314,8 +2199,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prescription_templateEmptyTitle => 'Şablon bulunamadı';
 
   @override
-  String get prescription_templateEmptyDescription =>
-      'Kaydedilmiş bir reçete şablonu yok';
+  String get prescription_templateEmptyDescription => 'Kaydedilmiş bir reçete şablonu yok';
 
   @override
   String get prescription_templateNoItemsMessage => 'Bu şablonda kalem yok';
@@ -2365,27 +2249,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinTemperature_stationNotSelectedError => 'İstasyon seçilmedi';
 
   @override
-  String get cabinTemperature_createSuccess =>
-      'Kabin sıcaklık ayarı başarıyla oluşturuldu.';
+  String get cabinTemperature_createSuccess => 'Kabin sıcaklık ayarı başarıyla oluşturuldu.';
 
   @override
-  String get cabinTemperature_updateRecordNotFoundError =>
-      'Güncellenecek kayıt bulunamadı';
+  String get cabinTemperature_updateRecordNotFoundError => 'Güncellenecek kayıt bulunamadı';
 
   @override
-  String get cabinTemperature_updateSuccess =>
-      'Kabin sıcaklık ayarı başarıyla güncellendi.';
+  String get cabinTemperature_updateSuccess => 'Kabin sıcaklık ayarı başarıyla güncellendi.';
 
   @override
   String get cabinTemperature_unnamedStationFallback => 'İsimsiz İstasyon';
 
   @override
-  String get cabinTemperature_stationsLoadingMessage =>
-      'İstasyonlar yükleniyor...';
+  String get cabinTemperature_stationsLoadingMessage => 'İstasyonlar yükleniyor...';
 
   @override
-  String get cabinTemperature_detailsLoadingMessage =>
-      'Sıcaklık detayları yükleniyor...';
+  String get cabinTemperature_detailsLoadingMessage => 'Sıcaklık detayları yükleniyor...';
 
   @override
   String get cabinTemperature_columnCabin => 'Kabin';
@@ -2469,12 +2348,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get medicine_fieldReturnType => 'İade Şekli';
 
   @override
-  String get medicine_checkboxSerumMaxValue =>
-      'Serum kabininde maks. değere bakma';
+  String get medicine_checkboxSerumMaxValue => 'Serum kabininde maks. değere bakma';
 
   @override
-  String get medicine_checkboxCubicMaxValue =>
-      'Kübik çekmecede maks. değere bakma';
+  String get medicine_checkboxCubicMaxValue => 'Kübik çekmecede maks. değere bakma';
 
   @override
   String get medicine_checkboxQrCode => 'Karekodlu';
@@ -2531,8 +2408,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get medicine_fieldDestructionNote => 'İmha Notu';
 
   @override
-  String get medicalConsumable_dialogTitle =>
-      'Tıbbi Sarf Malzemesi Ekle/Düzenle';
+  String get medicalConsumable_dialogTitle => 'Tıbbi Sarf Malzemesi Ekle/Düzenle';
 
   @override
   String get medicalConsumable_fieldName => 'Malzeme Adı';
@@ -2577,8 +2453,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get medicine_defineMaterialTypeButton => 'Malzeme Tipi Tanımlama';
 
   @override
-  String get medicine_checkboxLowerDose =>
-      'Belirtilen dozdan düşük doz alınabilir';
+  String get medicine_checkboxLowerDose => 'Belirtilen dozdan düşük doz alınabilir';
 
   @override
   String get medicine_checkboxRfid => 'RFID Kullanılabilir';
@@ -2599,12 +2474,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get medicine_checkboxIndependentMaterial => 'Serbest İlaç';
 
   @override
-  String get medicine_checkboxWastagePharmacyApproval =>
-      'Fire/İmha Eczane Onayı Alınsın mı?';
+  String get medicine_checkboxWastagePharmacyApproval => 'Fire/İmha Eczane Onayı Alınsın mı?';
 
   @override
-  String get medicine_checkboxWastageOrderRenewed =>
-      'Fire Order Yenilensin mi?';
+  String get medicine_checkboxWastageOrderRenewed => 'Fire Order Yenilensin mi?';
 
   @override
   String get medicine_fieldPersonnel => 'Personel';
@@ -2640,12 +2513,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get medicine_section_equivalentsTitle => 'Muadil İlaçlar';
 
   @override
-  String get medicine_equivalents_emptyMessage =>
-      'Bu ilacın tanımlı muadili yok';
+  String get medicine_equivalents_emptyMessage => 'Bu ilacın tanımlı muadili yok';
 
   @override
-  String get medicine_equivalents_loadErrorMessage =>
-      'Muadil ilaçlar yüklenemedi';
+  String get medicine_equivalents_loadErrorMessage => 'Muadil ilaçlar yüklenemedi';
 
   @override
   String get medicine_equivalents_inactiveBadge => 'Pasif';
@@ -2731,12 +2602,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get inconsistency_photoTooltip => 'Fotoğraf';
 
   @override
-  String get inconsistency_showUnsolvedTooltip =>
-      'Çözülmeyen Tutarsızlıkları Göster';
+  String get inconsistency_showUnsolvedTooltip => 'Çözülmeyen Tutarsızlıkları Göster';
 
   @override
-  String get inconsistency_showSolvedTooltip =>
-      'Çözülen Tutarsızlıkları Göster';
+  String get inconsistency_showSolvedTooltip => 'Çözülen Tutarsızlıkları Göster';
 
   @override
   String get inconsistency_resolvedByUserLabel => 'Çözen Kullanıcı';
@@ -2805,16 +2674,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu işlem kamerayla kaydedilmemiş ya da kayıt henüz yüklenmemiş.';
 
   @override
-  String get operationRecording_status_pending =>
-      'Yükleme sürüyor — istasyon bu videoyu henüz yüklemedi.';
+  String get operationRecording_status_pending => 'Yükleme sürüyor — istasyon bu videoyu henüz yüklemedi.';
 
   @override
-  String get operationRecording_status_purged =>
-      'Bu video saklama süresi dolduğu için silindi.';
+  String get operationRecording_status_purged => 'Bu video saklama süresi dolduğu için silindi.';
 
   @override
-  String get operationRecording_status_unavailable =>
-      'Bu kamera için video yok.';
+  String get operationRecording_status_unavailable => 'Bu kamera için video yok.';
 
   @override
   String operationRecording_cameraFailedMessage(String reason) {
@@ -2888,8 +2754,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get operationRecording_endReason_stoppedByUser => 'Kullanıcı durdurdu';
 
   @override
-  String get operationRecording_endReason_abortedAfterError =>
-      'Hata sonrası sonlandırıldı';
+  String get operationRecording_endReason_abortedAfterError => 'Hata sonrası sonlandırıldı';
 
   @override
   String get operationRecording_endReason_screenClosed => 'Ekran kapatıldı';
@@ -2898,8 +2763,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get operationRecording_endReason_superseded => 'Yeni işlemle kesildi';
 
   @override
-  String get operationRecording_endReason_recovered =>
-      'Uygulama kapandıktan sonra kurtarıldı';
+  String get operationRecording_endReason_recovered => 'Uygulama kapandıktan sonra kurtarıldı';
 
   @override
   String get operationRecording_startedAtLabel => 'Başlangıç';
@@ -3196,8 +3060,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get user_deleteSuccessMessage => 'Kullanıcı başarıyla silindi';
 
   @override
-  String get user_validDateUpdateSuccessMessage =>
-      'Son geçerlilik tarihi güncellendi';
+  String get user_validDateUpdateSuccessMessage => 'Son geçerlilik tarihi güncellendi';
 
   @override
   String get user_formEditTitle => 'Kullanıcı Düzenle';
@@ -3242,8 +3105,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get user_emergencyAccessLabel => 'Acil Hasta Oluşturabilir mi?';
 
   @override
-  String get user_overdueIntakeAccessLabel =>
-      'Zamanı Geçmiş Alım Yapabilir mi?';
+  String get user_overdueIntakeAccessLabel => 'Zamanı Geçmiş Alım Yapabilir mi?';
 
   @override
   String get user_badgeCardHint => 'Kartı okutun';
@@ -3297,8 +3159,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get warning_screenTitle => 'Uyarı Tanımlama';
 
   @override
-  String get dashboard_allSectionsLoadError =>
-      'Veriler yüklenemedi. Lütfen tekrar deneyin.';
+  String get dashboard_allSectionsLoadError => 'Veriler yüklenemedi. Lütfen tekrar deneyin.';
 
   @override
   String get dashboard_sktCriticalRingLabel => 'Kritik\n(<7 gün)';
@@ -3325,12 +3186,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String dashboard_sktDaysRemainingLabel(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'gün kaldı',
-      one: 'gün kaldı',
-    );
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: 'gün kaldı', one: 'gün kaldı');
     return '$_temp0';
   }
 
@@ -3387,8 +3243,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get refund_masterScreenNotReady =>
-      'Master kabin iade ekranı henüz hazır değil.';
+  String get refund_masterScreenNotReady => 'Master kabin iade ekranı henüz hazır değil.';
 
   @override
   String get core_cabinConn_managerNotFoundError => 'Yönetim kartı bulunamadı.';
@@ -3406,8 +3261,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get masterDrawer_openingLidTitle => 'Kapaklar açılıyor';
 
   @override
-  String get masterDrawer_openingLidSubtitle =>
-      'Kübik çekmece kapakları hazırlanıyor.';
+  String get masterDrawer_openingLidSubtitle => 'Kübik çekmece kapakları hazırlanıyor.';
 
   @override
   String get masterDrawer_readySubtitle => 'İşlemi tamamlayın ve onaylayın.';
@@ -3416,8 +3270,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get common_action_closeDrawerTitle => 'Çekmeceyi kapatınız';
 
   @override
-  String get common_action_closeDrawerSubtitle =>
-      'İşlem onaylandı, lütfen kapatın.';
+  String get common_action_closeDrawerSubtitle => 'İşlem onaylandı, lütfen kapatın.';
 
   @override
   String get common_action_drawerClosed => 'Çekmece kapatıldı';
@@ -3460,8 +3313,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get mobileDrawer_openedSubtitle =>
-      'İşlemi tamamlamak için çekmeceyi kapatınız.';
+  String get mobileDrawer_openedSubtitle => 'İşlemi tamamlamak için çekmeceyi kapatınız.';
 
   @override
   String get mobileDrawer_closedSubtitle => 'İşlem onayınızı bekliyor';
@@ -3477,12 +3329,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get mobileDrawer_statusTimeoutError =>
-      'Çekmece durumu okunurken zaman aşımı oluştu.';
+  String get mobileDrawer_statusTimeoutError => 'Çekmece durumu okunurken zaman aşımı oluştu.';
 
   @override
-  String get mobileDrawer_openNotConfirmedError =>
-      'Çekmecenin açıldığı doğrulanamadı.';
+  String get mobileDrawer_openNotConfirmedError => 'Çekmecenin açıldığı doğrulanamadı.';
 
   @override
   String mobileDrawer_statusReadError(Object error) {
@@ -3510,23 +3360,20 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get patientPicker_urgentPatientHint =>
-      'Listede olmayan acil hasta için kayıt oluşturun.';
+  String get patientPicker_urgentPatientHint => 'Listede olmayan acil hasta için kayıt oluşturun.';
 
   @override
   String get patientPicker_createUrgentPatientButton => 'Acil Hasta Oluştur';
 
   @override
-  String get patientPicker_urgentPatientCreatedMessage =>
-      'Acil hasta oluşturuldu.';
+  String get patientPicker_urgentPatientCreatedMessage => 'Acil hasta oluşturuldu.';
 
   @override
   String get patientPicker_urgentPatientCardDescription =>
       'Acil hasta oluşturuldu, normal akışa dönmek istiyorsanız acil hastayı silmeniz gerekiyor.';
 
   @override
-  String get hw_cabinOps_serumSlaveModeError =>
-      'Serum kartı slave moda alınamadı...';
+  String get hw_cabinOps_serumSlaveModeError => 'Serum kartı slave moda alınamadı...';
 
   @override
   String hw_cabinOps_solenoidMissingError(Object port) {
@@ -3539,12 +3386,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String hw_cabinOps_masterDrawerOpenFailedError(
-    Object row,
-    Object port,
-    Object drawer,
-    Object response,
-  ) {
+  String hw_cabinOps_masterDrawerOpenFailedError(Object row, Object port, Object drawer, Object response) {
     return 'Master çekmece açılamadı (row=$row, port=$port, drawer=$drawer). Yanıt: $response';
   }
 
@@ -3558,8 +3400,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Donanımla iletişim kesildi (kapanış izlenirken sensör yanıt vermiyor).';
 
   @override
-  String get hw_cabinOps_sensorLostDuringOpenDetail =>
-      'Donanımla iletişim kesildi (sensör yanıt vermiyor).';
+  String get hw_cabinOps_sensorLostDuringOpenDetail => 'Donanımla iletişim kesildi (sensör yanıt vermiyor).';
 
   @override
   String hw_cabinOps_fullyOpenTimeoutDetail(Object timeout) {
@@ -3582,8 +3423,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get hw_serial_portInUseSuffix =>
-      'Port başka bir uygulama tarafından kullanılıyor olabilir.';
+  String get hw_serial_portInUseSuffix => 'Port başka bir uygulama tarafından kullanılıyor olabilir.';
 
   @override
   String hw_serial_readErrorWithDetail(Object error) {
@@ -3607,8 +3447,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get hw_rfid_testTimeoutError =>
-      'RFID bağlantı testi zaman aşımına uğradı.';
+  String get hw_rfid_testTimeoutError => 'RFID bağlantı testi zaman aşımına uğradı.';
 
   @override
   String get hw_rfid_powerChangeBlockedError =>
@@ -3625,12 +3464,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get hw_rfid_antennaConnFailedHint =>
-      ' (anten bağlantı hatası — etkinleştirilen portlardan biri boş)';
+  String get hw_rfid_antennaConnFailedHint => ' (anten bağlantı hatası — etkinleştirilen portlardan biri boş)';
 
   @override
-  String get hw_rfid_noAntennaConnectedError =>
-      'Hiçbir antene bağlanılamadı (tüm portlar boş).';
+  String get hw_rfid_noAntennaConnectedError => 'Hiçbir antene bağlanılamadı (tüm portlar boş).';
 
   @override
   String get hw_rfid_notConnectedError => 'RFID servisi bağlı değil.';
@@ -3676,14 +3513,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get operationStatus_reportedMissingLabel => 'Eksik Bildirildi';
 
   @override
-  String get operationBanner_unplannedMovementTitle =>
-      'Plan dışı hareket algılandı';
+  String get operationBanner_unplannedMovementTitle => 'Plan dışı hareket algılandı';
 
   @override
   String operationBanner_unplannedMovementMessage(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3696,17 +3530,14 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get operationBanner_unexpectedTagBlockingTitle =>
-      'Kabine ait olmayan etiket(ler) tespit edildi';
+  String get operationBanner_unexpectedTagBlockingTitle => 'Kabine ait olmayan etiket(ler) tespit edildi';
 
   @override
   String get operationBanner_unexpectedTagWarningTitle => 'Beklenmeyen ilaç';
 
   @override
   String operationBanner_unexpectedTagBlockingMessage(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3720,9 +3551,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String operationBanner_unexpectedTagWarningMessage(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3739,9 +3568,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String operationBanner_missingStockMessage(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3757,8 +3584,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get common_okButton => 'Tamam';
 
   @override
-  String get cabinPatientPicker_searchHint =>
-      'Hasta, oda, yatak veya servis ara...';
+  String get cabinPatientPicker_searchHint => 'Hasta, oda, yatak veya servis ara...';
 
   @override
   String get common_unknownPatientFallback => 'Bilinmeyen Hasta';
@@ -3772,31 +3598,25 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get census_extraStockSummaryMessage =>
-      'İşlem sonunda fazla stoklar bildirilecektir.';
+  String get census_extraStockSummaryMessage => 'İşlem sonunda fazla stoklar bildirilecektir.';
 
   @override
   String get cabinOperation_hint_scanning => 'Kabin taranıyor, lütfen bekleyin';
 
   @override
-  String get census_hint_waitingClose =>
-      'Kayıt alındı — sayımı bitirmek için çekmeceyi kapatın';
+  String get census_hint_waitingClose => 'Kayıt alındı — sayımı bitirmek için çekmeceyi kapatın';
 
   @override
-  String get census_hint_closedEarly =>
-      'Çekmece erken kapandı — tekrar deneyebilir veya iptal edebilirsiniz';
+  String get census_hint_closedEarly => 'Çekmece erken kapandı — tekrar deneyebilir veya iptal edebilirsiniz';
 
   @override
-  String get cabinOperation_hint_error =>
-      'Hata oluştu — tekrar deneyebilirsiniz';
+  String get cabinOperation_hint_error => 'Hata oluştu — tekrar deneyebilirsiniz';
 
   @override
-  String get census_hint_unexpectedTag =>
-      'Kabine ait olmayan etiket var — çıkarıp devam edin';
+  String get census_hint_unexpectedTag => 'Kabine ait olmayan etiket var — çıkarıp devam edin';
 
   @override
-  String get census_hint_readyToComplete =>
-      'Sayımı tamamlamak için butona basın';
+  String get census_hint_readyToComplete => 'Sayımı tamamlamak için butona basın';
 
   @override
   String get cabinOperation_action_closeDrawer => 'Çekmeceyi Kapatın';
@@ -3811,12 +3631,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinOperation_label_unexpectedTag => 'Yabancı';
 
   @override
-  String get intake_error_witnessRequired =>
-      'Şahit girişi yapılması gerekmektedir.';
+  String get intake_error_witnessRequired => 'Şahit girişi yapılması gerekmektedir.';
 
   @override
-  String get intake_error_noValidTargets =>
-      'Seçilen ilaçlar için alım yapılamadı.';
+  String get intake_error_noValidTargets => 'Seçilen ilaçlar için alım yapılamadı.';
 
   @override
   String get intake_error_noDrawerFound => 'Alınacak çekmece bulunamadı.';
@@ -3825,12 +3643,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_hint_noStock => 'Kabinde stok bulunmamaktadır';
 
   @override
-  String get intake_hint_insufficientStock =>
-      'Kabinde yeterli stok bulunmamaktadır';
+  String get intake_hint_insufficientStock => 'Kabinde yeterli stok bulunmamaktadır';
 
   @override
-  String get intake_error_totalExceedsStock =>
-      'Seçilen orderların toplamı kabindeki stoğu aşıyor.';
+  String get intake_error_totalExceedsStock => 'Seçilen orderların toplamı kabindeki stoğu aşıyor.';
 
   @override
   String intake_label_witnessName(String name) {
@@ -3850,8 +3666,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_status_checkFailed => 'Kontrol başarısız';
 
   @override
-  String get intake_emptyState_selectMedicine =>
-      'Alıma başlamak için ilaç seçin.';
+  String get intake_emptyState_selectMedicine => 'Alıma başlamak için ilaç seçin.';
 
   @override
   String intake_label_multiMedicine(int count) {
@@ -3869,8 +3684,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get intake_hint_nextCellOpens =>
-      'Onayladığınızda sıradaki göz açılır.';
+  String get intake_hint_nextCellOpens => 'Onayladığınızda sıradaki göz açılır.';
 
   @override
   String get intake_hint_confirmCloses => 'Onayladığınızda çekmece kapanır.';
@@ -3882,8 +3696,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_hint_selectionLocked => 'Alım sürüyor — seçim kilitli.';
 
   @override
-  String get intake_hint_autoQueueOrder =>
-      'Çekmeceler en kısa yol sırasıyla açılacak.';
+  String get intake_hint_autoQueueOrder => 'Çekmeceler en kısa yol sırasıyla açılacak.';
 
   @override
   String intake_info_witnessAutoAssigned(String name) {
@@ -3894,12 +3707,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_error_queueTitle => 'Alım tamamlanamadı';
 
   @override
-  String get intake_error_queueMessage =>
-      'İlaçları aldığınız yere geri bırakın.';
+  String get intake_error_queueMessage => 'İlaçları aldığınız yere geri bırakın.';
 
   @override
-  String get intake_error_selfWitness =>
-      'İşlemi yapan kullanıcı aynı işleme şahit olamaz.';
+  String get intake_error_selfWitness => 'İşlemi yapan kullanıcı aynı işleme şahit olamaz.';
 
   @override
   String intake_success_witnessConfirmed(String name) {
@@ -3925,8 +3736,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_witnessDialog_confirmButton => 'Şahitliği Onayla';
 
   @override
-  String get intake_witnessDialog_anyoneInfo =>
-      'Bu işlem için herhangi bir personel şahitlik yapabilir.';
+  String get intake_witnessDialog_anyoneInfo => 'Bu işlem için herhangi bir personel şahitlik yapabilir.';
 
   @override
   String intake_witnessDialog_authorizedWitnesses(int count) {
@@ -3942,8 +3752,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinOperation_hint_completed => 'İşlem tamamlandı';
 
   @override
-  String get cabinOperation_hint_waitingCloseGeneric =>
-      'Kayıt alındı. İşlemi bitirmek için çekmeceyi kapatın';
+  String get cabinOperation_hint_waitingCloseGeneric => 'Kayıt alındı. İşlemi bitirmek için çekmeceyi kapatın';
 
   @override
   String get operationStatus_verifyingLabel => 'Kabin taranıyor';
@@ -3958,7 +3767,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinOperation_hint_doThenClose => 'İşlemi yapıp çekmeceyi kapatın. Kapanınca kabin taranacak';
 
   @override
-  String get cabinOperation_hint_anomaly => 'Olağan dışı hareket var. Bu haliyle tamamlayabilir ya da çekmeceyi açıp düzeltebilirsiniz';
+  String get cabinOperation_hint_anomaly =>
+      'Olağan dışı hareket var. Bu haliyle tamamlayabilir ya da çekmeceyi açıp düzeltebilirsiniz';
 
   @override
   String get cabinOperation_action_completeAsIs => 'Bu Haliyle Tamamla';
@@ -3970,7 +3780,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinOperation_action_closeDrawerMock => 'Çekmeceyi Kapat (Test)';
 
   @override
-  String get cabinOperation_error_rfidScanFailed => 'Kabin RFID ile taranamadı. Okuyucu bağlantısını kontrol edip tekrar deneyin';
+  String get cabinOperation_error_rfidScanFailed =>
+      'Kabin RFID ile taranamadı. Okuyucu bağlantısını kontrol edip tekrar deneyin';
 
   @override
   String get operationBanner_notPlacedTitle => 'Konmayan ilaç';
@@ -4017,12 +3828,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinOperation_hint_ready => 'Hazır — işlemi tamamlayabilirsiniz';
 
   @override
-  String get intake_hint_extraPlacement =>
-      'Kabine olmaması gereken bir ilaç yüklendi, lütfen çıkarın.';
+  String get intake_hint_extraPlacement => 'Kabine olmaması gereken bir ilaç yüklendi, lütfen çıkarın.';
 
   @override
-  String get intake_hint_takeItems =>
-      'İlaçları alın, ardından işlemi tamamlayın';
+  String get intake_hint_takeItems => 'İlaçları alın, ardından işlemi tamamlayın';
 
   @override
   String get cabinOperation_action_completeGeneric => 'İşlemi tamamla';
@@ -4078,16 +3887,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refill_error_retry => 'Tekrar deneyebilirsiniz.';
 
   @override
-  String get unload_hint_waitingClose =>
-      'Kayıt alındı — boşaltmayı bitirmek için çekmeceyi kapatın';
+  String get unload_hint_waitingClose => 'Kayıt alındı — boşaltmayı bitirmek için çekmeceyi kapatın';
 
   @override
-  String get unload_hint_closedEarly =>
-      'Çekmece erken kapandı — tekrar deneyebilir veya iptal edebilirsiniz';
+  String get unload_hint_closedEarly => 'Çekmece erken kapandı — tekrar deneyebilir veya iptal edebilirsiniz';
 
   @override
-  String get unload_hint_readyToComplete =>
-      'Boşaltmayı tamamlamak için butona basın';
+  String get unload_hint_readyToComplete => 'Boşaltmayı tamamlamak için butona basın';
 
   @override
   String get unload_label_unloaded => 'Boşaltıldı';
@@ -4110,8 +3916,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Mobil kabinin çekmece sayısını, iç bölümlerini ve port bağlantılarını tanımlayın.';
 
   @override
-  String get wizard_step4SubtitleMaster =>
-      'Cihazdan kabin iç yapısı otomatik okunacaktır.';
+  String get wizard_step4SubtitleMaster => 'Cihazdan kabin iç yapısı otomatik okunacaktır.';
 
   @override
   String get wizard_backButton => 'Geri';
@@ -4129,8 +3934,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizard_retestLink => 'Tekrar test et';
 
   @override
-  String get wizard_cabinConnectionErrorFallback =>
-      'Bağlantı kurulamadı. Port bilgisini kontrol edin.';
+  String get wizard_cabinConnectionErrorFallback => 'Bağlantı kurulamadı. Port bilgisini kontrol edin.';
 
   @override
   String get wizard_testRfidConnectionButton => 'Anten Bağlantısını Test Et';
@@ -4141,8 +3945,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get wizard_rfidConnectionErrorFallback =>
-      'Bağlantı kurulamadı. IP ve port bilgilerini kontrol edin.';
+  String get wizard_rfidConnectionErrorFallback => 'Bağlantı kurulamadı. IP ve port bilgilerini kontrol edin.';
 
   @override
   String get wizard_portLabel => 'Port';
@@ -4163,12 +3966,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizard_sameConfigToggleLabel => 'Tüm çekmeceler aynı yapıda';
 
   @override
-  String get wizard_sameConfigToggleOnDesc =>
-      'Tüm çekmeceler aynı satır/sütun konfigürasyonunu kullanır';
+  String get wizard_sameConfigToggleOnDesc => 'Tüm çekmeceler aynı satır/sütun konfigürasyonunu kullanır';
 
   @override
-  String get wizard_sameConfigToggleOffDesc =>
-      'Kapalıysa her çekmece için satır/sütun ayrı seçilebilir';
+  String get wizard_sameConfigToggleOffDesc => 'Kapalıysa her çekmece için satır/sütun ayrı seçilebilir';
 
   @override
   String wizard_drawerRowCellSummary(int rowCount, int totalCells) {
@@ -4189,8 +3990,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizard_serviceDetailsLoadError => 'Servis detayları yüklenemedi.';
 
   @override
-  String get wizard_stationDetailsLoadError =>
-      'İstasyon detayları yüklenemedi.';
+  String get wizard_stationDetailsLoadError => 'İstasyon detayları yüklenemedi.';
 
   @override
   String get wizard_stationsLoadErrorFallback => 'İstasyonlar yüklenemedi.';
@@ -4199,17 +3999,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wizard_noStationsFoundMessage => 'Kayıtlı istasyon bulunamadı.';
 
   @override
-  String get wizard_noRoomsDefinedMessage =>
-      'Bu istasyona bağlı oda tanımlı değil.';
+  String get wizard_noRoomsDefinedMessage => 'Bu istasyona bağlı oda tanımlı değil.';
 
   @override
   String wizard_selectedRoomCountBadge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count oda',
-      one: '$count oda',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count oda', one: '$count oda');
     return '$_temp0';
   }
 
@@ -4219,20 +4013,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get refill_hint_extraPlacement =>
-      'Seçili ilaçlar dışında etiket kondu, lütfen çıkartın';
+  String get refill_hint_extraPlacement => 'Seçili ilaçlar dışında etiket kondu, lütfen çıkartın';
 
   @override
-  String get refill_hint_placeItems =>
-      'İlaçları yerleştirin, ardından işlemi tamamlayın';
+  String get refill_hint_placeItems => 'İlaçları yerleştirin, ardından işlemi tamamlayın';
 
   @override
-  String get appException_networkUnavailable =>
-      'Sunucuya bağlanılamıyor. Ağ bağlantınızı kontrol edin.';
+  String get appException_networkUnavailable => 'Sunucuya bağlanılamıyor. Ağ bağlantınızı kontrol edin.';
 
   @override
-  String get appException_timeout =>
-      'Sunucu yanıt vermedi. Lütfen tekrar deneyin.';
+  String get appException_timeout => 'Sunucu yanıt vermedi. Lütfen tekrar deneyin.';
 
   @override
   String appException_serviceError5xx(Object statusCode) {
@@ -4265,8 +4055,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appException_cache => 'Yerel veri okunamadı.';
 
   @override
-  String get appException_staleCache =>
-      'Güncel veriye ulaşılamıyor. Lütfen bağlantıyı kontrol edin.';
+  String get appException_staleCache => 'Güncel veriye ulaşılamıyor. Lütfen bağlantıyı kontrol edin.';
 
   @override
   String appException_notFoundWithType(String resourceType) {
@@ -4277,16 +4066,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appException_notFoundGeneric => 'Kayıt bulunamadı.';
 
   @override
-  String get appException_unexpected =>
-      'Beklenmedik bir hata oluştu. Lütfen tekrar deneyin.';
+  String get appException_unexpected => 'Beklenmedik bir hata oluştu. Lütfen tekrar deneyin.';
 
   @override
-  String get appException_serialPort =>
-      'Seri porta bağlanılamadı. Lütfen teknik servis ile iletişime geçiniz.';
+  String get appException_serialPort => 'Seri porta bağlanılamadı. Lütfen teknik servis ile iletişime geçiniz.';
 
   @override
-  String get appException_custom =>
-      'Bilinmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.';
+  String get appException_custom => 'Bilinmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.';
 
   @override
   String get dataError_emptyResponse => 'Sunucu boş yanıt döndürdü';
@@ -4313,8 +4099,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataError_networkUnavailable => 'Ağa bağlanılamadı';
 
   @override
-  String get dataError_genericApiError =>
-      'Bir hatayla karşılaştık. Lütfen daha sonra tekrar deneyiniz.';
+  String get dataError_genericApiError => 'Bir hatayla karşılaştık. Lütfen daha sonra tekrar deneyiniz.';
 
   @override
   String get dataError_requestCancelled => 'İstek iptal edildi';
@@ -4323,8 +4108,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataError_envelopeErrorFallback => 'Hata';
 
   @override
-  String get authError_invalidTokenResponse =>
-      'Sunucudan geçersiz token yanıtı alındı';
+  String get authError_invalidTokenResponse => 'Sunucudan geçersiz token yanıtı alındı';
 
   @override
   String get authError_userInfoFetchFailed => 'Kullanıcı bilgisi alınamadı';
@@ -4336,94 +4120,73 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authError_genericLoginError => 'Bir hata oluştu';
 
   @override
-  String get authError_invalidCredentialsMock =>
-      'Kullanıcı adı veya şifre hatalı.';
+  String get authError_invalidCredentialsMock => 'Kullanıcı adı veya şifre hatalı.';
 
   @override
-  String get dataGuard_deleteActiveIngredientIdEmpty =>
-      'Silinecek etken maddenin id\'si boş olamaz';
+  String get dataGuard_deleteActiveIngredientIdEmpty => 'Silinecek etken maddenin id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteBranchIdEmpty =>
-      'Silinecek branşın id\'si boş olamaz';
+  String get dataGuard_deleteBranchIdEmpty => 'Silinecek branşın id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteCabinIdEmpty =>
-      'Silinecek kabinin id\'si boş olamaz';
+  String get dataGuard_deleteCabinIdEmpty => 'Silinecek kabinin id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteDosageFormIdEmpty =>
-      'Silinecek dozaj formunun id\'si boş olamaz';
+  String get dataGuard_deleteDosageFormIdEmpty => 'Silinecek dozaj formunun id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteDrugClassIdEmpty =>
-      'Silinecek sınıfın id\'si boş olamaz';
+  String get dataGuard_deleteDrugClassIdEmpty => 'Silinecek sınıfın id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteFirmIdEmpty =>
-      'Silinecek firmanın id\'si boş olamaz';
+  String get dataGuard_deleteFirmIdEmpty => 'Silinecek firmanın id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteDrugTypeIdEmpty =>
-      'Silinecek tipin id\'si boş olamaz';
+  String get dataGuard_deleteDrugTypeIdEmpty => 'Silinecek tipin id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteHospitalizationIdEmpty =>
-      'Silinecek yatışın id\'si boş olamaz';
+  String get dataGuard_deleteHospitalizationIdEmpty => 'Silinecek yatışın id\'si boş olamaz';
 
   @override
   String get dataGuard_deleteKitIdEmpty => 'Silinecek kitin id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteKitContentIdEmpty =>
-      'Silinecek kit içeriğinin id\'si boş olamaz';
+  String get dataGuard_deleteKitContentIdEmpty => 'Silinecek kit içeriğinin id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteMaterialTypeIdEmpty =>
-      'Silinecek tipin id\'si boş olamaz';
+  String get dataGuard_deleteMaterialTypeIdEmpty => 'Silinecek tipin id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteMedicineIdEmpty =>
-      'Silinecek ilacın id\'si boş olamaz';
+  String get dataGuard_deleteMedicineIdEmpty => 'Silinecek ilacın id\'si boş olamaz';
 
   @override
-  String get dataGuard_activeServiceRequired =>
-      'Serbest ilaçları listelemek için aktif servis seçilmelidir';
+  String get dataGuard_activeServiceRequired => 'Serbest ilaçları listelemek için aktif servis seçilmelidir';
 
   @override
-  String get dataGuard_deletePatientIdEmpty =>
-      'Silinecek hastanın id\'si boş olamaz';
+  String get dataGuard_deletePatientIdEmpty => 'Silinecek hastanın id\'si boş olamaz';
 
   @override
   String get dataGuard_deleteRoleIdEmpty => 'Silinecek rolün id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteServiceIdEmpty =>
-      'Silinecek servisin id\'si boş olamaz';
+  String get dataGuard_deleteServiceIdEmpty => 'Silinecek servisin id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteStationIdEmpty =>
-      'Silinecek istasyonun id\'si boş olamaz';
+  String get dataGuard_deleteStationIdEmpty => 'Silinecek istasyonun id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteUnitIdEmpty =>
-      'Silinecek birimin id\'si boş olamaz';
+  String get dataGuard_deleteUnitIdEmpty => 'Silinecek birimin id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteWarehouseIdEmpty =>
-      'Silinecek deponun id\'si boş olamaz';
+  String get dataGuard_deleteWarehouseIdEmpty => 'Silinecek deponun id\'si boş olamaz';
 
   @override
-  String get dataGuard_deleteWarningIdEmpty =>
-      'Silinecek uyarının id\'si boş olamaz';
+  String get dataGuard_deleteWarningIdEmpty => 'Silinecek uyarının id\'si boş olamaz';
 
   @override
-  String get dataGuard_updatePatientIdEmpty =>
-      'Güncellenecek hastanın id\'si boş olamaz';
+  String get dataGuard_updatePatientIdEmpty => 'Güncellenecek hastanın id\'si boş olamaz';
 
   @override
-  String get dataGuard_updateHospitalizationIdEmpty =>
-      'Güncellenecek yatışın id\'si boş olamaz';
+  String get dataGuard_updateHospitalizationIdEmpty => 'Güncellenecek yatışın id\'si boş olamaz';
 
   @override
   String get dataGuard_dosageFormNameRequired => 'Branş adı zorunludur';
@@ -4444,8 +4207,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataGuard_activeIngredientNameRequired => 'İsim alanı zorunludur';
 
   @override
-  String get core_genericErrorRetryMessage =>
-      'Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.';
+  String get core_genericErrorRetryMessage => 'Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.';
 
   @override
   String get core_genericErrorShortMessage => 'Bir hata oluştu.';
@@ -4487,12 +4249,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get fileExport_saveCancelledMessage =>
-      'Dosya kaydetme işlemi iptal edildi';
+  String get fileExport_saveCancelledMessage => 'Dosya kaydetme işlemi iptal edildi';
 
   @override
-  String get fileExport_excelCreateFailedMessage =>
-      'Excel dosyası oluşturulamadı';
+  String get fileExport_excelCreateFailedMessage => 'Excel dosyası oluşturulamadı';
 
   @override
   String fileExport_excelExportFailedMessage(Object error) {
@@ -4512,15 +4272,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinCore_activeCabinNotFound => 'Aktif kabin bulunamadı';
 
   @override
-  String get cabinCore_mobileCabinDesignNotFound =>
-      'Mobil kabin tasarımı bulunamadı';
+  String get cabinCore_mobileCabinDesignNotFound => 'Mobil kabin tasarımı bulunamadı';
 
   @override
   String get cabinCore_cabinDesignNotFound => 'Kabin tasarımı bulunamadı';
 
   @override
-  String get cabinCore_createdButIdMissing =>
-      'Kabin oluşturuldu fakat ID alınamadı.';
+  String get cabinCore_createdButIdMissing => 'Kabin oluşturuldu fakat ID alınamadı.';
 
   @override
   String get cabinCore_definitionsNotFound => 'Tanımlamalar alınamadı.';
@@ -4559,11 +4317,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinAssignmentList_fillLevelColumn => 'Doluluk';
 
   @override
-  String cabinAssignmentList_cubicLocationLabel(
-    Object drawer,
-    Object column,
-    Object row,
-  ) {
+  String cabinAssignmentList_cubicLocationLabel(Object drawer, Object column, Object row) {
     return 'Çekmece $drawer - Sütun $column - Satır $row';
   }
 
@@ -4607,8 +4361,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Reçete oluşturulurken bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.';
 
   @override
-  String get prescriptionCore_rfidTagNotFoundInReader =>
-      'Okuyucu alanında RFID etiketi bulunamadı.';
+  String get prescriptionCore_rfidTagNotFoundInReader => 'Okuyucu alanında RFID etiketi bulunamadı.';
 
   @override
   String prescriptionCore_rfidReadErrorWithDetail(Object error) {
@@ -4625,8 +4378,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prescriptionCore_actionRejectTitle => 'Seçili Talepleri Reddet';
 
   @override
-  String get prescriptionCore_actionRejectAfterApproveTitle =>
-      'Seçili Talepleri Reddet';
+  String get prescriptionCore_actionRejectAfterApproveTitle => 'Seçili Talepleri Reddet';
 
   @override
   String get tableCore_roleNameColumn => 'Rol Adı';
@@ -4749,8 +4501,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tableCore_stockTransactionQuantityColumn => 'Miktar';
 
   @override
-  String get tableCore_stockTransactionPreviousQuantityColumn =>
-      'Hareket Öncesi Miktar';
+  String get tableCore_stockTransactionPreviousQuantityColumn => 'Hareket Öncesi Miktar';
 
   @override
   String get tableCore_stockTransactionActorColumn => 'İşlemi Yapan';
@@ -4831,8 +4582,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get enumCore_warningSubjectWaste => 'Fire';
 
   @override
-  String get enumCore_warningSubjectInconsistencyResolution =>
-      'Tutarsızlık Çözümü';
+  String get enumCore_warningSubjectInconsistencyResolution => 'Tutarsızlık Çözümü';
 
   @override
   String get enumCore_warningSubjectDisposal => 'İmha';
@@ -5081,28 +4831,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get enumCore_cabinInventoryTypeIntakeFieldText => 'Alım Miktarı';
 
   @override
-  String get enumCore_cabinInventoryTypeRefillSequentialText =>
-      'Otomatik Dolumu Başlat';
+  String get enumCore_cabinInventoryTypeRefillSequentialText => 'Otomatik Dolumu Başlat';
 
   @override
-  String get enumCore_cabinInventoryTypeRefillListSequentialText =>
-      'Otomatik Dolumu Başlat';
+  String get enumCore_cabinInventoryTypeRefillListSequentialText => 'Otomatik Dolumu Başlat';
 
   @override
-  String get enumCore_cabinInventoryTypeCensusSequentialText =>
-      'Otomatik Sayımı Başlat';
+  String get enumCore_cabinInventoryTypeCensusSequentialText => 'Otomatik Sayımı Başlat';
 
   @override
-  String get enumCore_cabinInventoryTypeDisposalSequentialText =>
-      'Otomatik İmhayı Başlat';
+  String get enumCore_cabinInventoryTypeDisposalSequentialText => 'Otomatik İmhayı Başlat';
 
   @override
-  String get enumCore_cabinInventoryTypeUnloadSequentialText =>
-      'Otomatik Boşaltmayı Başlat';
+  String get enumCore_cabinInventoryTypeUnloadSequentialText => 'Otomatik Boşaltmayı Başlat';
 
   @override
-  String get enumCore_cabinInventoryTypeIntakeSequentialText =>
-      'Otomatik Alım Başlat';
+  String get enumCore_cabinInventoryTypeIntakeSequentialText => 'Otomatik Alım Başlat';
 
   @override
   String get enumCore_permissionCan => 'Yapabilir';
@@ -5186,8 +4930,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dialog_deleteTitle => 'Silme İşlemi';
 
   @override
-  String get dialog_deleteDefaultMessage =>
-      'Bu öğeyi silmek istediğinizden emin misiniz?';
+  String get dialog_deleteDefaultMessage => 'Bu öğeyi silmek istediğinizden emin misiniz?';
 
   @override
   String dialog_deleteItemMessage(String itemName) {
@@ -5202,8 +4945,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaydetmediğiniz değişiklikler var. Çıkış yaparsanız bu değişiklikler silinecektir.';
 
   @override
-  String get dialog_exitConfirmMessageNoChanges =>
-      'Sayfadan çıkmak istediğinizden emin misiniz?';
+  String get dialog_exitConfirmMessageNoChanges => 'Sayfadan çıkmak istediğinizden emin misiniz?';
 
   @override
   String get dialog_confirmDiscardButton => 'Evet, İptal Et';
@@ -5212,15 +4954,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dialog_logoutTitle => 'Çıkış Yap';
 
   @override
-  String get dialog_logoutMessage =>
-      'Hesabınızdan çıkış yapmak istediğinize emin misiniz?';
+  String get dialog_logoutMessage => 'Hesabınızdan çıkış yapmak istediğinize emin misiniz?';
 
   @override
   String get dialog_exitTitle => 'Çıkış';
 
   @override
-  String get dialog_exitMessage =>
-      'Kaydetmediğiniz değişiklikler kaybolabilir.';
+  String get dialog_exitMessage => 'Kaydetmediğiniz değişiklikler kaybolabilir.';
 
   @override
   String get dialog_saveTitle => 'Kaydet';
@@ -5420,8 +5160,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get staleBanner_dataStaleMessage => 'Veriler güncel değil. ';
 
   @override
-  String get staleBanner_dataUnavailableMessage =>
-      'Güncel veriye ulaşılamıyor. İşlem yapılamaz. ';
+  String get staleBanner_dataUnavailableMessage => 'Güncel veriye ulaşılamıyor. İşlem yapılamaz. ';
 
   @override
   String staleBanner_lastUpdatedLabel(String time) {
@@ -5522,12 +5261,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String dashboard_upcomingTreatmentsCountBadge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count planlı',
-      one: '$count planlı',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count planlı', one: '$count planlı');
     return '$_temp0';
   }
 
@@ -5604,8 +5338,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get refill_hint_selectSlots =>
-      'Doldurulacak gözleri seçin. Az stoklu gözler işaretlenmiştir.';
+  String get refill_hint_selectSlots => 'Doldurulacak gözleri seçin. Az stoklu gözler işaretlenmiştir.';
 
   @override
   String get refill_title_fillCells => 'Gözleri Doldurun';
@@ -5617,22 +5350,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refill_status_openingTitle => 'Çekmece açılıyor…';
 
   @override
-  String get refill_status_openingBody =>
-      'Lütfen bekleyin, fiziksel çekmece açılıyor.';
+  String get refill_status_openingBody => 'Lütfen bekleyin, fiziksel çekmece açılıyor.';
 
   @override
   String get refill_status_waitingPullTitle => 'Çekmeceyi çekin';
 
   @override
-  String get refill_status_waitingPullBody =>
-      'Kilit açıldı. Devam etmek için çekmeceyi çekin.';
+  String get refill_status_waitingPullBody => 'Kilit açıldı. Devam etmek için çekmeceyi çekin.';
 
   @override
   String get refill_status_openingLidTitle => 'Göz açılıyor…';
 
   @override
-  String get refill_status_openingLidBody =>
-      'Lütfen bekleyin, göz kapağı açılıyor.';
+  String get refill_status_openingLidBody => 'Lütfen bekleyin, göz kapağı açılıyor.';
 
   @override
   String get refill_status_stockOk => 'Stok yeterli';
@@ -5654,12 +5384,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refill_stop_confirmYes => 'Evet, Durdur';
 
   @override
-  String get enumCore_prescriptionMovementPendingApprovalLabel =>
-      'Onay Bekliyor';
+  String get enumCore_prescriptionMovementPendingApprovalLabel => 'Onay Bekliyor';
 
   @override
-  String get enumCore_prescriptionMovementPurchasePendingLabel =>
-      'Alım Bekliyor';
+  String get enumCore_prescriptionMovementPurchasePendingLabel => 'Alım Bekliyor';
 
   @override
   String get enumCore_prescriptionMovementAppliedLabel => 'Uygulandı';
@@ -5680,31 +5408,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get enumCore_prescriptionMovementRejectedLabel => 'Reddedildi';
 
   @override
-  String get enumCore_prescriptionMovementFilledWaitingLabel =>
-      'Dolum Bekliyor';
+  String get enumCore_prescriptionMovementFilledWaitingLabel => 'Dolum Bekliyor';
 
   @override
-  String get enumCore_prescriptionMovementReturnPendingLabel =>
-      'İade Onayı Bekliyor';
+  String get enumCore_prescriptionMovementReturnPendingLabel => 'İade Onayı Bekliyor';
 
   @override
   String get enumCore_prescriptionMovementUnloadedLabel => 'Boşaltıldı';
 
   @override
-  String get enumCore_prescriptionMovementShortageReportedLabel =>
-      'Eksik Bildirildi';
+  String get enumCore_prescriptionMovementShortageReportedLabel => 'Eksik Bildirildi';
 
   @override
-  String get enumCore_prescriptionMovementReplenishmentPendingLabel =>
-      'İkmal Bekliyor';
+  String get enumCore_prescriptionMovementReplenishmentPendingLabel => 'İkmal Bekliyor';
 
   @override
-  String get enumCore_prescriptionMovementPendingApprovalActorLabel =>
-      'Oluşturan';
+  String get enumCore_prescriptionMovementPendingApprovalActorLabel => 'Oluşturan';
 
   @override
-  String get enumCore_prescriptionMovementPurchasePendingActorLabel =>
-      'Dolum Yapan';
+  String get enumCore_prescriptionMovementPurchasePendingActorLabel => 'Dolum Yapan';
 
   @override
   String get enumCore_prescriptionMovementAppliedActorLabel => 'Uygulayan';
@@ -5725,23 +5447,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get enumCore_prescriptionMovementRejectedActorLabel => 'Reddeden';
 
   @override
-  String get enumCore_prescriptionMovementFilledWaitingActorLabel =>
-      'Onaylayan';
+  String get enumCore_prescriptionMovementFilledWaitingActorLabel => 'Onaylayan';
 
   @override
-  String get enumCore_prescriptionMovementReturnPendingActorLabel =>
-      'İade Talep Eden';
+  String get enumCore_prescriptionMovementReturnPendingActorLabel => 'İade Talep Eden';
 
   @override
   String get enumCore_prescriptionMovementUnloadedActorLabel => 'Boşaltan';
 
   @override
-  String get enumCore_prescriptionMovementShortageReportedActorLabel =>
-      'Eksik Bildiren';
+  String get enumCore_prescriptionMovementShortageReportedActorLabel => 'Eksik Bildiren';
 
   @override
-  String get enumCore_prescriptionMovementReplenishmentPendingActorLabel =>
-      'İkmal Onaylayan';
+  String get enumCore_prescriptionMovementReplenishmentPendingActorLabel => 'İkmal Onaylayan';
 
   @override
   String get enumCore_prescriptionMovementRedirectedLabel => 'Yönlendirildi';
@@ -5750,56 +5468,46 @@ class AppLocalizationsTr extends AppLocalizations {
   String get enumCore_prescriptionMovementRedirectedActorLabel => 'Yönlendiren';
 
   @override
-  String get enumCore_prescriptionMovementRedirectedActionLabel =>
-      'Yönlendirdi';
+  String get enumCore_prescriptionMovementRedirectedActionLabel => 'Yönlendirdi';
 
   @override
-  String get enumCore_prescriptionMovementPendingApprovalActionLabel =>
-      'Oluşturuldu';
+  String get enumCore_prescriptionMovementPendingApprovalActionLabel => 'Oluşturuldu';
 
   @override
-  String get enumCore_prescriptionMovementPurchasePendingActionLabel =>
-      'Dolum Yapıldı';
+  String get enumCore_prescriptionMovementPurchasePendingActionLabel => 'Dolum Yapıldı';
 
   @override
   String get enumCore_prescriptionMovementAppliedActionLabel => 'Uygulandı';
 
   @override
-  String get enumCore_prescriptionMovementReturnedActionLabel =>
-      'İade Onaylandı';
+  String get enumCore_prescriptionMovementReturnedActionLabel => 'İade Onaylandı';
 
   @override
   String get enumCore_prescriptionMovementWastagedActionLabel => 'Fire Edildi';
 
   @override
-  String get enumCore_prescriptionMovementDestructedActionLabel =>
-      'İmha Edildi';
+  String get enumCore_prescriptionMovementDestructedActionLabel => 'İmha Edildi';
 
   @override
-  String get enumCore_prescriptionMovementCancelledActionLabel =>
-      'İptal Edildi';
+  String get enumCore_prescriptionMovementCancelledActionLabel => 'İptal Edildi';
 
   @override
   String get enumCore_prescriptionMovementRejectedActionLabel => 'Reddedildi';
 
   @override
-  String get enumCore_prescriptionMovementFilledWaitingActionLabel =>
-      'Onaylandı';
+  String get enumCore_prescriptionMovementFilledWaitingActionLabel => 'Onaylandı';
 
   @override
-  String get enumCore_prescriptionMovementReturnPendingActionLabel =>
-      'İade Talep Edildi';
+  String get enumCore_prescriptionMovementReturnPendingActionLabel => 'İade Talep Edildi';
 
   @override
   String get enumCore_prescriptionMovementUnloadedActionLabel => 'Boşaltıldı';
 
   @override
-  String get enumCore_prescriptionMovementShortageReportedActionLabel =>
-      'Eksik Bildirildi';
+  String get enumCore_prescriptionMovementShortageReportedActionLabel => 'Eksik Bildirildi';
 
   @override
-  String get enumCore_prescriptionMovementReplenishmentPendingActionLabel =>
-      'İkmal Onaylandı';
+  String get enumCore_prescriptionMovementReplenishmentPendingActionLabel => 'İkmal Onaylandı';
 
   @override
   String get userAuth_table_firstNameColumn => 'Adı';
@@ -5901,19 +5609,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authorization_summary_dialogTitle => 'Kullanıcı Yetki Özeti';
 
   @override
-  String get authorization_summary_roleMenusTitle =>
-      'Rol Bazlı Yetkili Menüler';
+  String get authorization_summary_roleMenusTitle => 'Rol Bazlı Yetkili Menüler';
 
   @override
-  String get authorization_summary_roleMenusEmptyLabel =>
-      'Rol bazlı yetki bulunmuyor';
+  String get authorization_summary_roleMenusEmptyLabel => 'Rol bazlı yetki bulunmuyor';
 
   @override
   String get authorization_summary_extraMenusTitle => 'Yetki Dışı Menüler';
 
   @override
-  String get authorization_summary_extraMenusEmptyLabel =>
-      'Ek yetki bulunmuyor';
+  String get authorization_summary_extraMenusEmptyLabel => 'Ek yetki bulunmuyor';
 
   @override
   String get cabinTemperature_table_dateColumn => 'Tarih';
@@ -5937,8 +5642,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinTemperature_action_showAll => 'Tümünü Göster';
 
   @override
-  String get cabinTemperature_currentStationNotFoundError =>
-      'Aktif istasyon bulunamadı';
+  String get cabinTemperature_currentStationNotFoundError => 'Aktif istasyon bulunamadı';
 
   @override
   String get expiredItems_table_barcodeColumn => 'Barkod';
@@ -6062,15 +5766,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unappliedPrescription_table_patientColumn => 'Hasta';
 
   @override
-  String get unappliedPrescription_table_hospitalizationCodeColumn =>
-      'Yatış Kodu';
+  String get unappliedPrescription_table_hospitalizationCodeColumn => 'Yatış Kodu';
 
   @override
   String get unappliedPrescription_table_admissionDateColumn => 'Yatış Tarihi';
 
   @override
-  String get unappliedPrescription_table_prescriptionDateColumn =>
-      'Reçete Tarihi';
+  String get unappliedPrescription_table_prescriptionDateColumn => 'Reçete Tarihi';
 
   @override
   String get unappliedPrescription_table_pendingCountColumn => 'Bekleyen Adet';
@@ -6085,12 +5787,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unappliedPrescription_overdueTable_doseColumn => 'Doz';
 
   @override
-  String get unappliedPrescription_overdueTable_scheduledTimeColumn =>
-      'Planlanan Zaman';
+  String get unappliedPrescription_overdueTable_scheduledTimeColumn => 'Planlanan Zaman';
 
   @override
-  String get unappliedPrescription_overdueTable_applicationTimeColumn =>
-      'Uygulama Zamanı';
+  String get unappliedPrescription_overdueTable_applicationTimeColumn => 'Uygulama Zamanı';
 
   @override
   String get unappliedPrescription_overdueTable_appliedByColumn => 'Uygulayan';
@@ -6104,10 +5804,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String unappliedPrescription_overdueTable_delayHoursMinutes(
-    int hours,
-    int minutes,
-  ) {
+  String unappliedPrescription_overdueTable_delayHoursMinutes(int hours, int minutes) {
     return '$hours sa $minutes dk';
   }
 
@@ -6174,8 +5871,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsView_debugNav => 'Debug';
 
   @override
-  String get settingsView_sectionComingSoon =>
-      'Bu bölüm için içerik yakında eklenecek.';
+  String get settingsView_sectionComingSoon => 'Bu bölüm için içerik yakında eklenecek.';
 
   @override
   String get census_mode_allCabin => 'Tüm Kabin';
@@ -6198,8 +5894,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get census_action_stop => 'Dur';
 
   @override
-  String get census_stop_confirmTitle =>
-      'Sayımı durdurmak istediğinize emin misiniz?';
+  String get census_stop_confirmTitle => 'Sayımı durdurmak istediğinize emin misiniz?';
 
   @override
   String get census_stop_confirmMessage =>
@@ -6324,24 +6019,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_stop_confirmTitle => 'Alım Durdurulsun mu?';
 
   @override
-  String get intake_stop_confirmMessage =>
-      'Devam eden alım işlemi durdurulacak. Tamamlanan çekmeceler korunacaktır.';
+  String get intake_stop_confirmMessage => 'Devam eden alım işlemi durdurulacak. Tamamlanan çekmeceler korunacaktır.';
 
   @override
   String get intake_stop_confirmYes => 'Evet, Durdur';
 
   @override
   String intake_hint_mergedFromMultiplePrescriptions(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString reçeteden birleştirildi',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$countString reçeteden birleştirildi');
     return '$_temp0';
   }
 
@@ -6367,8 +6055,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refund_action_stopConfirmTitle => 'İade Durdurulsun mu?';
 
   @override
-  String get refund_action_stopConfirmMessage =>
-      'Tamamlanan iadeler korunacak, kalan çekmeceler işlenmeyecek.';
+  String get refund_action_stopConfirmMessage => 'Tamamlanan iadeler korunacak, kalan çekmeceler işlenmeyecek.';
 
   @override
   String get refund_action_stopConfirmYes => 'Evet, Durdur';
@@ -6401,8 +6088,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refund_error_amountZero => 'İade miktarı 0 olamaz';
 
   @override
-  String get refund_error_amountExceedsMax =>
-      'İade edilecek miktar alım miktarını aşamaz';
+  String get refund_error_amountExceedsMax => 'İade edilecek miktar alım miktarını aşamaz';
 
   @override
   String refund_label_progress(int done, int total) {
@@ -6413,12 +6099,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get waste_hint_searchMedicine => 'İlaç ara';
 
   @override
-  String get waste_hint_selectPatientFirst =>
-      'Devam etmek için önce bir hasta seçin';
+  String get waste_hint_selectPatientFirst => 'Devam etmek için önce bir hasta seçin';
 
   @override
-  String get waste_hint_noMedicineFound =>
-      'Fire/imha edilebilecek ilaç bulunamadı';
+  String get waste_hint_noMedicineFound => 'Fire/imha edilebilecek ilaç bulunamadı';
 
   @override
   String waste_label_availableAmount(String amount) {
@@ -6429,12 +6113,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get waste_error_amountZero => 'Miktar 0 olamaz.';
 
   @override
-  String get waste_error_wastageAmountExceeded =>
-      'Fire edilecek miktar alım miktarından fazla olamaz.';
+  String get waste_error_wastageAmountExceeded => 'Fire edilecek miktar alım miktarından fazla olamaz.';
 
   @override
-  String get waste_error_destructionAmountExceeded =>
-      'İmha edilecek miktar alım miktarından fazla olamaz.';
+  String get waste_error_destructionAmountExceeded => 'İmha edilecek miktar alım miktarından fazla olamaz.';
 
   @override
   String get waste_success_operationCompleted => 'Fire/İmha işlemi başarılı.';
@@ -6458,14 +6140,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get witnessDialog_confirmButton => 'Onayla';
 
   @override
-  String get witnessDialog_anyoneInfo =>
-      'Bu kalem için herhangi bir kullanıcı şahitlik yapabilir.';
+  String get witnessDialog_anyoneInfo => 'Bu kalem için herhangi bir kullanıcı şahitlik yapabilir.';
 
   @override
   String witnessDialog_authorizedWitnesses(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -6478,8 +6157,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get witnessDialog_error_selfWitness =>
-      'Kendi işleminize şahit olamazsınız.';
+  String get witnessDialog_error_selfWitness => 'Kendi işleminize şahit olamazsınız.';
 
   @override
   String witnessDialog_success_confirmed(String witnessName) {
@@ -6492,8 +6170,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get witnessDialog_requiredHint =>
-      'Şahit girişi yapılması gerekmektedir';
+  String get witnessDialog_requiredHint => 'Şahit girişi yapılması gerekmektedir';
 
   @override
   String witnessDialog_autoAssigned(String witnessName) {
@@ -6560,8 +6237,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get destruction_stop_confirmTitle => 'İmha durdurulsun mu?';
 
   @override
-  String get destruction_stop_confirmMessage =>
-      'İmha işlemi durdurulacak. Şu ana kadar işlenen kayıtlar korunacak.';
+  String get destruction_stop_confirmMessage => 'İmha işlemi durdurulacak. Şu ana kadar işlenen kayıtlar korunacak.';
 
   @override
   String get destruction_stop_confirmYes => 'Evet, durdur';
@@ -6576,8 +6252,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get destruction_action_completeDestruction => 'İmhayı Tamamla';
 
   @override
-  String get waste_hint_notAuthorized =>
-      'Bu ilacı imha etmeniz için yetkiniz yoktur';
+  String get waste_hint_notAuthorized => 'Bu ilacı imha etmeniz için yetkiniz yoktur';
 
   @override
   String get intake_action_checkEquivalent => 'Muadil Kontrol Et';
@@ -6589,8 +6264,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_label_equivalentOptions => 'Mevcut muadiller';
 
   @override
-  String get intake_hint_searchingOtherStations =>
-      'Diğer kabinlerde aranıyor...';
+  String get intake_hint_searchingOtherStations => 'Diğer kabinlerde aranıyor...';
 
   @override
   String get intake_hint_noStockAnywhere => 'Bu ilaç hiçbir kabinde bulunamadı';
@@ -6635,20 +6309,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refund_success_dialogTitle => 'İade Tamamlandı';
 
   @override
-  String get refund_success_toPharmacyMessage =>
-      'İade işlemi tamamlandı. Lütfen ilacı eczacıya teslim ediniz.';
+  String get refund_success_toPharmacyMessage => 'İade işlemi tamamlandı. Lütfen ilacı eczacıya teslim ediniz.';
 
   @override
-  String get refund_success_toReturnBoxMessage =>
-      'İade işlemi tamamlandı. Lütfen ilacı iade kutusuna yerleştiriniz.';
+  String get refund_success_toReturnBoxMessage => 'İade işlemi tamamlandı. Lütfen ilacı iade kutusuna yerleştiriniz.';
 
   @override
-  String get refund_error_amountExceeded =>
-      'İade edilecek miktar alım miktarından fazla olamaz';
+  String get refund_error_amountExceeded => 'İade edilecek miktar alım miktarından fazla olamaz';
 
   @override
-  String get refund_error_genericCheckFailed =>
-      'Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.';
+  String get refund_error_genericCheckFailed => 'Bir hata oluştu. Lütfen daha sonra tekrar deneyiniz.';
 
   @override
   String get refund_error_returnDrawerNotDefined =>
@@ -6664,12 +6334,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabin_returnDrawerView => 'İade Kutusu';
 
   @override
-  String get cabin_returnDrawerViewTitle =>
-      'Bu çekmece iade kutusu olarak ayrıldı';
+  String get cabin_returnDrawerViewTitle => 'Bu çekmece iade kutusu olarak ayrıldı';
 
   @override
-  String get cabin_returnDrawerViewSubtitle =>
-      'Bu alana ilaç ataması/dolumu yapılamaz';
+  String get cabin_returnDrawerViewSubtitle => 'Bu alana ilaç ataması/dolumu yapılamaz';
 
   @override
   String get cabinDesign_dialogTitle => 'Kabin Dizaynı';
@@ -6716,8 +6384,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_returnDrawer_toggleLabel => 'İade çekmecesi';
 
   @override
-  String get cabinDesign_returnDrawer_toggleHint =>
-      'Bu çekmece iade işlemleri için ayrılır';
+  String get cabinDesign_returnDrawer_toggleHint => 'Bu çekmece iade işlemleri için ayrılır';
 
   @override
   String cabinDesign_returnDrawer_currentInfo(String address) {
@@ -6764,8 +6431,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_position_sameTypeConfirmTitle =>
-      'Aynı Tipte Çekmeceler';
+  String get cabinDesign_position_sameTypeConfirmTitle => 'Aynı Tipte Çekmeceler';
 
   @override
   String cabinDesign_position_sameTypeConfirmMessage(String addresses) {
@@ -6773,8 +6439,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_position_sameTypeConfirmButton =>
-      'Yer Değiştirdim, Kaydet';
+  String get cabinDesign_position_sameTypeConfirmButton => 'Yer Değiştirdim, Kaydet';
 
   @override
   String get cabinDesign_replace_scanButton => 'Kabini Tara';
@@ -6783,19 +6448,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_replace_sectionTitle => 'Çekmece Değişimi';
 
   @override
-  String cabinDesign_replace_changeItem(
-    String address,
-    String oldType,
-    String newType,
-  ) {
+  String cabinDesign_replace_changeItem(String address, String oldType, String newType) {
     return '$address · $oldType → $newType';
   }
 
   @override
-  String cabinDesign_replace_blockerWithStock(
-    String medicineName,
-    String quantity,
-  ) {
+  String cabinDesign_replace_blockerWithStock(String medicineName, String quantity) {
     return '$medicineName · stok: $quantity';
   }
 
@@ -6809,12 +6467,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Değiştirilen çekmecede atama veya stok var. Çekmeceyi boşaltıp atamaları sildikten sonra kabini tekrar tarayın.';
 
   @override
-  String get cabinDesign_replace_readyInfo =>
-      'Kaydettiğinizde yeni çekmece kabin tasarımına işlenecek.';
+  String get cabinDesign_replace_readyInfo => 'Kaydettiğinizde yeni çekmece kabin tasarımına işlenecek.';
 
   @override
-  String get cabinDesign_replace_noChangeInfo =>
-      'Tarama tamamlandı; çekmece değişikliği bulunmadı.';
+  String get cabinDesign_replace_noChangeInfo => 'Tarama tamamlandı; çekmece değişikliği bulunmadı.';
 
   @override
   String get cabinDesign_replace_addressMismatchError =>
@@ -6864,8 +6520,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_mobile_drawerCountLabel => 'Çekmece Sayısı';
 
   @override
-  String get cabinDesign_mobile_drawerCountHint =>
-      'En fazla 5 çekmece. Çekmeceler sondan eklenir ve kaldırılır.';
+  String get cabinDesign_mobile_drawerCountHint => 'En fazla 5 çekmece. Çekmeceler sondan eklenir ve kaldırılır.';
 
   @override
   String get cabinDesign_mobile_newBadge => 'YENİ';
@@ -6913,8 +6568,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_serum_takeGiveToggleLabel => 'Al-Ver Butonu Aktif mi?';
 
   @override
-  String get cabinDesign_serum_takeGiveRequiresLockHint =>
-      'Yalnızca elektromanyetik kilitli rafta kullanılabilir.';
+  String get cabinDesign_serum_takeGiveRequiresLockHint => 'Yalnızca elektromanyetik kilitli rafta kullanılabilir.';
 
   @override
   String get cabinDesign_serum_addSmallButton => 'Küçük';
@@ -6971,8 +6625,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_serum_capacityFullWarning =>
-      'Raf dolu, yeni avadanlık eklenemez';
+  String get cabinDesign_serum_capacityFullWarning => 'Raf dolu, yeni avadanlık eklenemez';
 
   @override
   String get cabinDesign_serum_leftLabel => 'Sol';
@@ -6981,8 +6634,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_serum_rightLabel => 'Sağ';
 
   @override
-  String get cabinDesign_noSelectionHint =>
-      'Detayları görmek için bir çekmece seçin.';
+  String get cabinDesign_noSelectionHint => 'Detayları görmek için bir çekmece seçin.';
 
   @override
   String get cabinDesign_scanButton => 'Cihazı Tara';
@@ -7003,8 +6655,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unload_segment_returnBox => 'İade Kutusu';
 
   @override
-  String get unload_hint_noDrawerMedicineFound =>
-      'İade çekmecesinde ilaç bulunamadı';
+  String get unload_hint_noDrawerMedicineFound => 'İade çekmecesinde ilaç bulunamadı';
 
   @override
   String get unload_hint_noBoxMedicineFound => 'İade kutusunda ilaç bulunamadı';
@@ -7019,12 +6670,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unload_action_completeBoxUnload => 'Kutu Boşaltmayı Tamamla';
 
   @override
-  String get unload_label_drawerInProgress =>
-      'İade Çekmecesi Boşaltma Devam Ediyor';
+  String get unload_label_drawerInProgress => 'İade Çekmecesi Boşaltma Devam Ediyor';
 
   @override
-  String get unload_action_stopConfirmTitle =>
-      'Çekmece Boşaltma Durdurulsun mu?';
+  String get unload_action_stopConfirmTitle => 'Çekmece Boşaltma Durdurulsun mu?';
 
   @override
   String get unload_action_stopConfirmMessage =>
@@ -7037,20 +6686,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unload_action_completeDrawerUnload => 'Çekmece Boşaltmayı Tamamla';
 
   @override
-  String get masterDrawer_error_managerNotFound =>
-      'Yönetim kartı bulunamadı. Kabin bağlantısını kontrol edin.';
+  String get masterDrawer_error_managerNotFound => 'Yönetim kartı bulunamadı. Kabin bağlantısını kontrol edin.';
 
   @override
-  String get masterDrawer_error_managerConnectFailed =>
-      'Kabine bağlanılamadı. Bağlantıyı kontrol edip tekrar deneyin.';
+  String get masterDrawer_error_managerConnectFailed => 'Kabine bağlanılamadı. Bağlantıyı kontrol edip tekrar deneyin.';
 
   @override
-  String get masterDrawer_error_lockOpenFailed =>
-      'Çekmece kilidi açılamadı. Donanımı kontrol edin.';
+  String get masterDrawer_error_lockOpenFailed => 'Çekmece kilidi açılamadı. Donanımı kontrol edin.';
 
   @override
-  String get masterDrawer_error_lidOpenFailed =>
-      'Kapak açılamadı. Çekmecenin tam açık olduğundan emin olun.';
+  String get masterDrawer_error_lidOpenFailed => 'Kapak açılamadı. Çekmecenin tam açık olduğundan emin olun.';
 
   @override
   String get masterDrawer_error_lockOpenTimeout =>
@@ -7065,30 +6710,26 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çekmece işlem sırasında beklenmedik şekilde kapatıldı. Lütfen tekrar açıp deneyin.';
 
   @override
-  String get masterDrawer_error_trayUnlockFailed =>
-      'Avadanlığın kilidi açılamadı.';
+  String get masterDrawer_error_trayUnlockFailed => 'Avadanlığın kilidi açılamadı.';
 
   @override
   String get masterDrawer_error_trayBusy =>
       'Rafta başka bir avadanlık çekili. Önce onu yerine itin, sonra tekrar deneyin.';
 
   @override
-  String get masterDrawer_error_traySensorLost =>
-      'Avadanlığın durumu okunamıyor.';
+  String get masterDrawer_error_traySensorLost => 'Avadanlığın durumu okunamıyor.';
 
   @override
   String get masterDrawer_tray_openingTitle => 'Avadanlık Kilidi Açılıyor';
 
   @override
-  String get masterDrawer_tray_openingSubtitle =>
-      'Lütfen bekleyin, işlem yapılacak avadanlığın kilidi açılıyor.';
+  String get masterDrawer_tray_openingSubtitle => 'Lütfen bekleyin, işlem yapılacak avadanlığın kilidi açılıyor.';
 
   @override
   String get masterDrawer_tray_waitingCloseTitle => 'Avadanlığı yerine itin';
 
   @override
-  String get masterDrawer_tray_waitingCloseSubtitle =>
-      'Avadanlık yerine itildiğinde sıradaki avadanlığa geçilir.';
+  String get masterDrawer_tray_waitingCloseSubtitle => 'Avadanlık yerine itildiğinde sıradaki avadanlığa geçilir.';
 
   @override
   String get masterDrawer_status_completingTitle => 'İşleminiz Tamamlanıyor';
@@ -7124,8 +6765,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_newCabin_saveAndScanButton => 'Kaydet ve Tara';
 
   @override
-  String get cabinDesign_newCabin_invalidAddressError =>
-      'Seçilen adres geçersiz.';
+  String get cabinDesign_newCabin_invalidAddressError => 'Seçilen adres geçersiz.';
 
   @override
   String get cabinDesign_basicSettings_rescanButton => 'Tekrar Tara';
@@ -7143,8 +6783,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_editCabin_title => 'Kabini Düzenle';
 
   @override
-  String get cabinDesign_editCabin_addressLockedHint =>
-      'Ana kabinin adresi her zaman A\'dır, değiştirilemez.';
+  String get cabinDesign_editCabin_addressLockedHint => 'Ana kabinin adresi her zaman A\'dır, değiştirilemez.';
 
   @override
   String get cabinDesign_editCabin_comPortLockedHint =>
@@ -7269,26 +6908,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assignment_edit_minQuantityLabel => 'Minimum Miktar';
 
   @override
-  String get assignment_edit_minQuantityHint =>
-      'Bu seviyenin altı sipariş önerir';
+  String get assignment_edit_minQuantityHint => 'Bu seviyenin altı sipariş önerir';
 
   @override
   String get assignment_edit_criticalQuantityLabel => 'Kritik Miktar';
 
   @override
-  String get assignment_edit_criticalQuantityHint =>
-      'Bu seviyede kritik uyarı verilir';
+  String get assignment_edit_criticalQuantityHint => 'Bu seviyede kritik uyarı verilir';
 
   @override
   String get assignment_edit_maxQuantityLabel => 'Maksimum Miktar';
 
   @override
-  String get assignment_edit_maxQuantityHint =>
-      'Gözün alabileceği en fazla adet';
+  String get assignment_edit_maxQuantityHint => 'Gözün alabileceği en fazla adet';
 
   @override
-  String get assignment_edit_quantityMissingError =>
-      'Min, kritik ve maks miktarlarını girin';
+  String get assignment_edit_quantityMissingError => 'Min, kritik ve maks miktarlarını girin';
 
   @override
   String get assignment_edit_minNotPositiveError => 'Min 0\'dan büyük olmalı';
@@ -7297,8 +6932,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assignment_edit_maxBelowMinError => 'Maks, min\'den küçük olamaz';
 
   @override
-  String get assignment_edit_criticalOutOfRangeError =>
-      'Kritik, min ile maks arasında olmalı';
+  String get assignment_edit_criticalOutOfRangeError => 'Kritik, min ile maks arasında olmalı';
 
   @override
   String get assignment_edit_removeLink => 'Atamayı Kaldır';
@@ -7404,8 +7038,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationStock_print_quantityColumn => 'Miktar';
 
   @override
-  String get urgentPatient_intakeCompletedMessage =>
-      'Acil hasta ilaç alımı tamamlandı';
+  String get urgentPatient_intakeCompletedMessage => 'Acil hasta ilaç alımı tamamlandı';
 
   @override
   String get urgentPatient_intakeCompletedDescription =>
@@ -7442,16 +7075,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get directedOrders_table_cancelledNo => 'Aktif';
 
   @override
-  String get unscannedBarcodes_action_showScanned =>
-      'Okutulan Karekodları Göster';
+  String get unscannedBarcodes_action_showScanned => 'Okutulan Karekodları Göster';
 
   @override
-  String get unscannedBarcodes_action_showDeleted =>
-      'Silinen Karekodları Göster';
+  String get unscannedBarcodes_action_showDeleted => 'Silinen Karekodları Göster';
 
   @override
-  String get unscannedBarcodes_action_showUnscanned =>
-      'Okutulmayan Karekodları Göster';
+  String get unscannedBarcodes_action_showUnscanned => 'Okutulmayan Karekodları Göster';
 
   @override
   String get unscannedBarcodes_action_enableWarning => 'Uyarıyı Aç';
@@ -7467,11 +7097,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String unscannedBarcodes_scannedCountChip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count kutu okutuldu',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count kutu okutuldu');
     return '$_temp0';
   }
 
@@ -7486,11 +7112,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String unscannedBarcodes_alertTooltip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count okutulmayan karekod',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count okutulmayan karekod');
     return '$_temp0';
   }
 
@@ -7498,16 +7120,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unscannedBarcodes_alertDialogTitle => 'Okutulmayan Karekodlar';
 
   @override
-  String get unscannedBarcodes_alertDialogSubtitle =>
-      'Uyguladığınız ilaçların karekodları okutulmadı';
+  String get unscannedBarcodes_alertDialogSubtitle => 'Uyguladığınız ilaçların karekodları okutulmadı';
 
   @override
   String unscannedBarcodes_missingCountChip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count kutu okutulmadı',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count kutu okutulmadı');
     return '$_temp0';
   }
 
@@ -7527,41 +7144,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unscannedBarcodes_detail_orderTimeLabel => 'Order Saati';
 
   @override
-  String get unscannedBarcodes_detail_prescribedQuantityLabel =>
-      'Order Edilen Miktar';
+  String get unscannedBarcodes_detail_prescribedQuantityLabel => 'Order Edilen Miktar';
 
   @override
-  String get unscannedBarcodes_detail_appliedQuantityLabel =>
-      'Uygulanan Miktar';
+  String get unscannedBarcodes_detail_appliedQuantityLabel => 'Uygulanan Miktar';
 
   @override
   String get unscannedBarcodes_detail_applicationDateLabel => 'Uygulama Tarihi';
 
   @override
-  String get unscannedBarcodes_detail_deleteDescriptionLabel =>
-      'Silme Açıklaması';
+  String get unscannedBarcodes_detail_deleteDescriptionLabel => 'Silme Açıklaması';
 
   @override
-  String get unscannedBarcodes_detail_orderDescriptionLabel =>
-      'Order Açıklaması';
+  String get unscannedBarcodes_detail_orderDescriptionLabel => 'Order Açıklaması';
 
   @override
   String dashboard_expiringAlertTooltip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count SKT yaklaşan ilaç',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count SKT yaklaşan ilaç');
     return '$_temp0';
   }
 
   @override
   String dashboard_orderedNotLoadedAlertTooltip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count kabin dışı malzeme',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count kabin dışı malzeme');
     return '$_temp0';
   }
 
@@ -7569,30 +7174,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashboard_expiringAlertDialogTitle => 'SKT Yaklaşan İlaçlar';
 
   @override
-  String get dashboard_expiringAlertDialogSubtitle =>
-      'Son kullanma tarihi yaklaşan kabin stokları';
+  String get dashboard_expiringAlertDialogSubtitle => 'Son kullanma tarihi yaklaşan kabin stokları';
 
   @override
   String get dashboard_expiringAlertEmptyTitle => 'SKT yaklaşan ilaç kalmadı';
 
   @override
-  String get dashboard_orderedNotLoadedAlertDialogTitle =>
-      'Kabin Dışı Malzemeler';
+  String get dashboard_orderedNotLoadedAlertDialogTitle => 'Kabin Dışı Malzemeler';
 
   @override
   String get dashboard_orderedNotLoadedAlertDialogSubtitle =>
       'Order edilmiş ancak istasyon kabinlerinde stoğu olmayan malzemeler';
 
   @override
-  String get dashboard_orderedNotLoadedAlertEmptyTitle =>
-      'Kabin dışı malzeme kalmadı';
+  String get dashboard_orderedNotLoadedAlertEmptyTitle => 'Kabin dışı malzeme kalmadı';
 
   @override
   String get urgentPatientTermination_listTitle => 'Acil Hastalar';
 
   @override
-  String get urgentPatientTermination_selectHint =>
-      'Devam etmek için bir acil hasta seçin';
+  String get urgentPatientTermination_selectHint => 'Devam etmek için bir acil hasta seçin';
 
   @override
   String get urgentPatientTermination_takenMedicinesTitle => 'Alınan İlaçlar';
@@ -7627,8 +7228,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get urgentPatientTermination_medicineNotTakenChip => 'İlaç Yok';
 
   @override
-  String get urgentPatientTermination_noMedicineEmptyTitle =>
-      'Bu acil kayıt üzerinden ilaç alınmamış';
+  String get urgentPatientTermination_noMedicineEmptyTitle => 'Bu acil kayıt üzerinden ilaç alınmamış';
 
   @override
   String get urgentPatientTermination_noMedicineEmptyDescription =>
@@ -7653,8 +7253,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refillList_hint_searchList => 'Listelerde ara';
 
   @override
-  String get refillList_hint_noLists =>
-      'Bu istasyon için dolum listesi bulunamadı';
+  String get refillList_hint_noLists => 'Bu istasyon için dolum listesi bulunamadı';
 
   @override
   String get refillList_badge_cancelled => 'İptal Edildi';
@@ -7668,8 +7267,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get refillList_hint_selectListFirst =>
-      'Doldurmak için soldan bir liste seçin';
+  String get refillList_hint_selectListFirst => 'Doldurmak için soldan bir liste seçin';
 
   @override
   String get refillList_hint_noRows => 'Bu listede kayıt bulunamadı';
@@ -7734,17 +7332,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_qrCode_skipButton => 'Okutmadan Devam Et';
 
   @override
-  String get intake_qrCode_submitErrorFallback =>
-      'Bu ilaç için karekod kaydedilemedi.';
+  String get intake_qrCode_submitErrorFallback => 'Bu ilaç için karekod kaydedilemedi.';
 
   @override
   String waste_label_groupRecordCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count kayıt',
-      one: '$count kayıt',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count kayıt', one: '$count kayıt');
     return '$_temp0';
   }
 
@@ -7760,8 +7352,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get serviceSelection_confirmButton => 'Tamam';
 
   @override
-  String get serviceSelection_loadErrorMessage =>
-      'İstasyon için servis bilgisi alınamadı.';
+  String get serviceSelection_loadErrorMessage => 'İstasyon için servis bilgisi alınamadı.';
 
   @override
   String get stationAccess_deniedTitle => 'Bu İstasyonda Yetkiniz Bulunmuyor';
@@ -7771,8 +7362,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hesabınız bu istasyonda işlem yapmak için tanımlı değil. Yetki verilene kadar herhangi bir işlem yapamazsınız.';
 
   @override
-  String get stationAccess_contactAdminHint =>
-      'Bu istasyona yetki tanımlanması için sistem yöneticinize başvurun.';
+  String get stationAccess_contactAdminHint => 'Bu istasyona yetki tanımlanması için sistem yöneticinize başvurun.';
 
   @override
   String get stationAccess_userLabel => 'Kullanıcı';
@@ -7794,7 +7384,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationAccess_notRegisteredTitle => 'Bu Cihaz Bir İstasyona Kayıtlı Değil';
 
   @override
-  String get stationAccess_notRegisteredDescription => 'Sunucuda bu cihazın adresiyle eşleşen bir istasyon bulunamadı. Cihazı kullanabilmek için kurulumu yeniden yapın.';
+  String get stationAccess_notRegisteredDescription =>
+      'Sunucuda bu cihazın adresiyle eşleşen bir istasyon bulunamadı. Cihazı kullanabilmek için kurulumu yeniden yapın.';
 
   @override
   String get stationAccess_goToSetupButton => 'Kuruluma Git';
@@ -7851,8 +7442,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get masterDrawer_status_openedTitle => 'Çekmece açık';
 
   @override
-  String get masterDrawer_status_openedSubtitle =>
-      'İlacı alın, çekmeceyi kapatın.';
+  String get masterDrawer_status_openedSubtitle => 'İlacı alın, çekmeceyi kapatın.';
 
   @override
   String get masterDrawer_status_openedPill => 'Çekmece kapanışı izleniyor';
@@ -7864,16 +7454,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get masterDrawer_status_closureMonitoredPill => 'Kapanış algılanıyor';
 
   @override
-  String get masterDrawer_status_openingSubtitle =>
-      'Çekmece açılıyor, lütfen bekleyin.';
+  String get masterDrawer_status_openingSubtitle => 'Çekmece açılıyor, lütfen bekleyin.';
 
   @override
-  String get masterDrawer_status_lockOpeningSubtitle =>
-      'Kilit açılıyor, lütfen bekleyin.';
+  String get masterDrawer_status_lockOpeningSubtitle => 'Kilit açılıyor, lütfen bekleyin.';
 
   @override
-  String get masterDrawer_status_devicePreparingSubtitle =>
-      'Cihaz hazırlanıyor.';
+  String get masterDrawer_status_devicePreparingSubtitle => 'Cihaz hazırlanıyor.';
 
   @override
   String get masterDrawer_status_waitingPullSubtitle => 'Çekmeceyi çekin.';
@@ -7882,12 +7469,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get masterDrawer_status_openingLidSubtitle => 'Göz kapağı açılıyor.';
 
   @override
-  String get masterDrawer_status_waitingCloseSubtitle =>
-      'İlacı aldıysanız çekmeceyi kapatabilirsiniz.';
+  String get masterDrawer_status_waitingCloseSubtitle => 'İlacı aldıysanız çekmeceyi kapatabilirsiniz.';
 
   @override
-  String get masterDrawer_status_failedSubtitle =>
-      'Bir sorun oluştu, lütfen tekrar deneyin.';
+  String get masterDrawer_status_failedSubtitle => 'Bir sorun oluştu, lütfen tekrar deneyin.';
 
   @override
   String refund_appliedDateLabel(String date) {
@@ -7909,11 +7494,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refund_directReturnPharmacyConfirmTitle => 'Eczaneye İade';
 
   @override
-  String refund_directReturnPharmacyConfirmMessage(
-    String medicineName,
-    String quantity,
-    String unit,
-  ) {
+  String refund_directReturnPharmacyConfirmMessage(String medicineName, String quantity, String unit) {
     return '$medicineName ilacından $quantity $unit eczaneye iade edilecek. İlacı kabine geri koymayın; eczaneye teslim edilmek üzere ayırın. Onayladığınızda iade işlemi tamamlanacaktır.';
   }
 
@@ -7921,11 +7502,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refund_directReturnReturnBoxConfirmTitle => 'İade Kutusuna İade';
 
   @override
-  String refund_directReturnReturnBoxConfirmMessage(
-    String medicineName,
-    String quantity,
-    String unit,
-  ) {
+  String refund_directReturnReturnBoxConfirmMessage(String medicineName, String quantity, String unit) {
     return '$medicineName ilacından $quantity $unit iade kutusuna iade edilecek. İlacı çekmeceye koymayın; iade kutusuna bırakın. Onayladığınızda iade işlemi tamamlanacaktır.';
   }
 
@@ -8023,12 +7600,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get cabinExecution_takeGive_matched =>
-      'Değer eşleşti, işlemi tamamlayabilirsiniz.';
+  String get cabinExecution_takeGive_matched => 'Değer eşleşti, işlemi tamamlayabilirsiniz.';
 
   @override
-  String get cabinExecution_takeGive_staleValue =>
-      'Önceki işlemin değeri görünüyor — miktarı tuşlarla yeniden girin.';
+  String get cabinExecution_takeGive_staleValue => 'Önceki işlemin değeri görünüyor — miktarı tuşlarla yeniden girin.';
 
   @override
   String get cabinExecution_takeGive_reading => 'Al-Ver değeri okunuyor…';
@@ -8098,12 +7673,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String common_quantityRatioWithMeasure(
-    String current,
-    String max,
-    String dose,
-    String unit,
-  ) {
+  String common_quantityRatioWithMeasure(String current, String max, String dose, String unit) {
     return '$current/$max Adet × $dose $unit';
   }
 
@@ -8222,31 +7792,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tableCore_stationEmptyCompartmentDetailLocationColumn => 'Konum';
 
   @override
-  String get tableCore_stationEmptyCompartmentDetailCompartmentCountColumn =>
-      'Göz Sayısı';
+  String get tableCore_stationEmptyCompartmentDetailCompartmentCountColumn => 'Göz Sayısı';
 
   @override
-  String get tableCore_stationEmptyCompartmentDetailStepCountColumn =>
-      'Kademe Sayısı';
+  String get tableCore_stationEmptyCompartmentDetailStepCountColumn => 'Kademe Sayısı';
 
   @override
-  String get report_stationEmptyCompartment_detailTooltip =>
-      'Boş Gözleri Görüntüle';
+  String get report_stationEmptyCompartment_detailTooltip => 'Boş Gözleri Görüntüle';
 
   @override
-  String get report_stationEmptyCompartment_detailDialogTitle =>
-      'Boş Göz Detayı';
+  String get report_stationEmptyCompartment_detailDialogTitle => 'Boş Göz Detayı';
 
   @override
   String get report_stationEmptyCompartment_detailsSectionTitle => 'Boş Gözler';
 
   @override
-  String get report_stationEmptyCompartment_detailsLoadError =>
-      'Boş göz detayları yüklenemedi.';
+  String get report_stationEmptyCompartment_detailsLoadError => 'Boş göz detayları yüklenemedi.';
 
   @override
-  String get report_stationEmptyCompartment_detailsEmpty =>
-      'Bu çekmecede boş göz bulunmuyor.';
+  String get report_stationEmptyCompartment_detailsEmpty => 'Bu çekmecede boş göz bulunmuyor.';
 
   @override
   String get tableCore_inertMaterialStationColumn => 'İstasyon';
@@ -8302,12 +7866,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get report_stationTransaction_stepsLoadError =>
-      'Göz detayları yüklenemedi.';
+  String get report_stationTransaction_stepsLoadError => 'Göz detayları yüklenemedi.';
 
   @override
-  String get report_stationTransaction_stepsEmpty =>
-      'Bu işlem için göz detayı bulunamadı.';
+  String get report_stationTransaction_stepsEmpty => 'Bu işlem için göz detayı bulunamadı.';
 
   @override
   String get enumCore_stationTransactionTypeRefill => 'Dolum';
@@ -8347,8 +7909,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kübik kapak açılamadı çünkü çekmece tam açık değil. Çekmeceyi sonuna kadar çekin.';
 
   @override
-  String get masterDrawer_error_lidNotOpened =>
-      'Kübik kapak açılmadı. Kapağı elle açmayı deneyin.';
+  String get masterDrawer_error_lidNotOpened => 'Kübik kapak açılmadı. Kapağı elle açmayı deneyin.';
 
   @override
   String get masterDrawer_error_lidSensorLost =>
@@ -8358,8 +7919,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get masterDrawer_lid_waitingCloseTitle => 'Kapağı kapatın';
 
   @override
-  String get masterDrawer_lid_waitingCloseSubtitle =>
-      'Kapak kapandığında işlem tamamlanır ve sıradaki göze geçilir.';
+  String get masterDrawer_lid_waitingCloseSubtitle => 'Kapak kapandığında işlem tamamlanır ve sıradaki göze geçilir.';
 
   @override
   String get masterDrawer_lid_failedTitle => 'Kapak işlemi tamamlanamadı';
@@ -8374,8 +7934,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get masterDrawer_lid_acknowledgeClosedButton => 'Kapağı Kapattım';
 
   @override
-  String get masterDrawer_lid_sensorLostHint =>
-      'Bağlantı geri gelirse işlem kendiliğinden devam eder.';
+  String get masterDrawer_lid_sensorLostHint => 'Bağlantı geri gelirse işlem kendiliğinden devam eder.';
 
   @override
   String get qrScan_dialogTitle => 'Karekod Okutun';
@@ -8413,8 +7972,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get qrScan_scanPromptTitle =>
-      'Kutunun üzerindeki karekodu okuyucuya gösterin';
+  String get qrScan_scanPromptTitle => 'Kutunun üzerindeki karekodu okuyucuya gösterin';
 
   @override
   String get qrScan_scanPromptBody =>
@@ -8432,8 +7990,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get qrScan_multiPromptBody =>
-      'Her kutunun karekodu farklıdır; aynı kutuyu iki kez okutmayın.';
+  String get qrScan_multiPromptBody => 'Her kutunun karekodu farklıdır; aynı kutuyu iki kez okutmayın.';
 
   @override
   String get qrScan_scannedCodeLabel => 'Okutulan Karekod';
@@ -8448,8 +8005,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get qrScan_successTitle => 'Karekod doğrulandı';
 
   @override
-  String get qrScan_successBody =>
-      'Okutulan kutu bu ilaçla eşleşiyor. Bilgileri kontrol edip onaylayın.';
+  String get qrScan_successBody => 'Okutulan kutu bu ilaçla eşleşiyor. Bilgileri kontrol edip onaylayın.';
 
   @override
   String get qrScan_allScannedTitle => 'Tüm karekodlar okutuldu';
@@ -8503,8 +8059,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get qrScan_mismatchTitle => 'Karekod bu ilaçla eşleşmiyor';
 
   @override
-  String get qrScan_mismatchBody =>
-      'Okutulan kutu başka bir ürüne ait. Lütfen doğru ilacın karekodunu okutun.';
+  String get qrScan_mismatchBody => 'Okutulan kutu başka bir ürüne ait. Lütfen doğru ilacın karekodunu okutun.';
 
   @override
   String get qrScan_expectedLabel => 'Beklenen';
@@ -8574,8 +8129,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get intake_hint_overdueNotPermitted =>
-      'Zamanı geçmiş ilaç alma yetkiniz yok';
+  String get intake_hint_overdueNotPermitted => 'Zamanı geçmiş ilaç alma yetkiniz yok';
 
   @override
   String get intake_overdue_dialogTitle => 'Uygulama Saati Geçmiş İlaç Alımı';
@@ -8612,12 +8166,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_overdue_statusPending => 'Açıklama bekleniyor';
 
   @override
-  String get intake_overdue_tapToCustomizeHint =>
-      'Bir ilaca dokunarak o ilaç için farklı açıklama girebilirsiniz.';
+  String get intake_overdue_tapToCustomizeHint => 'Bir ilaca dokunarak o ilaç için farklı açıklama girebilirsiniz.';
 
   @override
-  String get intake_overdue_sharedEditorTitle =>
-      'Tüm ilaçlar için ortak açıklama';
+  String get intake_overdue_sharedEditorTitle => 'Tüm ilaçlar için ortak açıklama';
 
   @override
   String intake_overdue_sharedEditorSubtitle(int count) {
@@ -8653,12 +8205,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_overdue_descriptionLabel => 'Açıklama';
 
   @override
-  String get intake_overdue_descriptionPlaceholder =>
-      'Örn. Hasta tetkikteydi, servise dönüşünde uygulandı…';
+  String get intake_overdue_descriptionPlaceholder => 'Örn. Hasta tetkikteydi, servise dönüşünde uygulandı…';
 
   @override
-  String get intake_overdue_hintPresetSelected =>
-      'Ön tanımlı açıklama seçildi. Yazmaya başlarsanız seçim kaldırılır.';
+  String get intake_overdue_hintPresetSelected => 'Ön tanımlı açıklama seçildi. Yazmaya başlarsanız seçim kaldırılır.';
 
   @override
   String intake_overdue_hintMinLength(int min) {
@@ -8666,12 +8216,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get intake_overdue_hintAlreadyPreset =>
-      'Bu açıklama zaten ön tanımlı listede.';
+  String get intake_overdue_hintAlreadyPreset => 'Bu açıklama zaten ön tanımlı listede.';
 
   @override
-  String get intake_overdue_hintCanSave =>
-      'Sık kullanacaksanız ön tanımlı açıklamalara ekleyebilirsiniz.';
+  String get intake_overdue_hintCanSave => 'Sık kullanacaksanız ön tanımlı açıklamalara ekleyebilirsiniz.';
 
   @override
   String intake_overdue_hintDefault(int min) {
@@ -8687,12 +8235,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get intake_overdue_progressComplete =>
-      'Tüm ilaçlar için açıklama girildi';
+  String get intake_overdue_progressComplete => 'Tüm ilaçlar için açıklama girildi';
 
   @override
-  String get intake_overdue_auditNote =>
-      'Açıklamalar kullanıcı ve zaman bilgisiyle kayda geçer.';
+  String get intake_overdue_auditNote => 'Açıklamalar kullanıcı ve zaman bilgisiyle kayda geçer.';
 
   @override
   String get intake_overdue_cancelButton => 'İptal';
@@ -8701,8 +8247,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_overdue_confirmButton => 'Onayla ve Devam Et';
 
   @override
-  String get intake_overdue_descriptionRequiredError =>
-      'Zamanı geçmiş ilaçlar için açıklama girilmelidir.';
+  String get intake_overdue_descriptionRequiredError => 'Zamanı geçmiş ilaçlar için açıklama girilmelidir.';
 
   @override
   String get cabinOperation_noEntryInstruction =>
@@ -8736,11 +8281,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String refund_qr_insufficientIntakeCodes(
-    String medicine,
-    int required,
-    int available,
-  ) {
+  String refund_qr_insufficientIntakeCodes(String medicine, int required, int available) {
     return '$medicine: $required kutu iade edilmek isteniyor ancak alımda $available kutu okutulmuş. İade miktarını düşürün.';
   }
 
@@ -8775,8 +8316,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get movement_chart_typeDistributionTitle => 'Tipe Göre Dağılım';
 
   @override
-  String get movement_chart_topMaterialsTitle =>
-      'En Çok Hareket Gören Malzemeler';
+  String get movement_chart_topMaterialsTitle => 'En Çok Hareket Gören Malzemeler';
 
   @override
   String get movement_chart_cabinDistributionTitle => 'Kabine Göre Hareketler';
@@ -8788,11 +8328,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String movement_chart_movementCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count hareket',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hareket');
     return '$_temp0';
   }
 
@@ -8800,8 +8336,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get movement_emptyTitle => 'Hareket Bulunamadı';
 
   @override
-  String get movement_emptyDescription =>
-      'Seçilen aralık ve filtrelerde stok hareketi yok.';
+  String get movement_emptyDescription => 'Seçilen aralık ve filtrelerde stok hareketi yok.';
 
   @override
   String movement_truncatedWarning(int count) {
@@ -8853,16 +8388,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_load_stationNotFoundError =>
-      'İstasyon bilgisi alınamadı.';
+  String get cabinDesign_load_stationNotFoundError => 'İstasyon bilgisi alınamadı.';
 
   @override
-  String get cabinDesign_load_noCabinsError =>
-      'Bu istasyona tanımlı kabin yok.';
+  String get cabinDesign_load_noCabinsError => 'Bu istasyona tanımlı kabin yok.';
 
   @override
-  String get cabinDesign_load_cabinIdMissingError =>
-      'Seçilen kabinin kimliği yok.';
+  String get cabinDesign_load_cabinIdMissingError => 'Seçilen kabinin kimliği yok.';
 
   @override
   String get cabinDesign_newCabin_typeLabel => 'Kabin Tipi';
@@ -8878,12 +8410,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraList_cabinCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count kabin',
-      one: '1 kabin',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count kabin', one: '1 kabin');
     return '$_temp0';
   }
 
@@ -8923,8 +8450,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_camera_passwordLabel => 'Şifre';
 
   @override
-  String get cabinDesign_camera_passwordKeepHint =>
-      'Mevcut şifreyi korumak için boş bırakın';
+  String get cabinDesign_camera_passwordKeepHint => 'Mevcut şifreyi korumak için boş bırakın';
 
   @override
   String get cabinDesign_camera_streamLabel => 'Kayıt Akışı';
@@ -8936,8 +8462,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_camera_streamSub => 'Alt akış (düşük boyut)';
 
   @override
-  String get cabinDesign_camera_cabinsLabel =>
-      'Kameranın Hizmet Verdiği Kabinler';
+  String get cabinDesign_camera_cabinsLabel => 'Kameranın Hizmet Verdiği Kabinler';
 
   @override
   String cabinDesign_camera_cabinAssignedTo(String name) {
@@ -8948,19 +8473,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_camera_enabledLabel => 'İşlemleri kaydet';
 
   @override
-  String get cabinDesign_camera_enabledHint =>
-      'Kapalıyken kamera tanımlı kalır ama kayıt almaz.';
+  String get cabinDesign_camera_enabledHint => 'Kapalıyken kamera tanımlı kalır ama kayıt almaz.';
 
   @override
   String get cabinDesign_camera_testButton => 'Bağlantıyı Test Et';
 
   @override
-  String get cabinDesign_camera_testRequiredHint =>
-      'Kaydetmeden önce bağlantı testi yapın.';
+  String get cabinDesign_camera_testRequiredHint => 'Kaydetmeden önce bağlantı testi yapın.';
 
   @override
-  String get cabinDesign_camera_testStale =>
-      'Bağlantı bilgileri değişti. Kaydetmeden önce tekrar test edin.';
+  String get cabinDesign_camera_testStale => 'Bağlantı bilgileri değişti. Kaydetmeden önce tekrar test edin.';
 
   @override
   String cabinDesign_camera_testValid(int connectMs, String mbPerMinute) {
@@ -8982,8 +8504,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_camera_testDialogTitle => 'Kamera Testi';
 
   @override
-  String get cabinDesign_camera_testInProgress =>
-      'Kameraya bağlanılıyor ve deneme kaydı alınıyor…';
+  String get cabinDesign_camera_testInProgress => 'Kameraya bağlanılıyor ve deneme kaydı alınıyor…';
 
   @override
   String get cabinDesign_camera_testConnectLabel => 'BAĞLANTI';
@@ -9006,31 +8527,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_camera_testRetryButton => 'Tekrar Dene';
 
   @override
-  String get cabinDesign_camera_testAuthFailedError =>
-      'Kamera kullanıcı adını veya şifreyi kabul etmedi.';
+  String get cabinDesign_camera_testAuthFailedError => 'Kamera kullanıcı adını veya şifreyi kabul etmedi.';
 
   @override
   String get cabinDesign_camera_testUnreachableError =>
       'Kameraya ulaşılamadı. IP adresini, portu ve ağ bağlantısını kontrol edin.';
 
   @override
-  String get cabinDesign_camera_testTimeoutError =>
-      'Kamera zamanında yanıt vermedi.';
+  String get cabinDesign_camera_testTimeoutError => 'Kamera zamanında yanıt vermedi.';
 
   @override
-  String get cabinDesign_camera_testFfmpegMissingError =>
-      'Kayıt bileşeni (ffmpeg) bu cihazda bulunamadı.';
+  String get cabinDesign_camera_testFfmpegMissingError => 'Kayıt bileşeni (ffmpeg) bu cihazda bulunamadı.';
 
   @override
-  String get cabinDesign_camera_passwordRequiredError =>
-      'Kamera şifresini girin.';
+  String get cabinDesign_camera_passwordRequiredError => 'Kamera şifresini girin.';
 
   @override
   String get cabinDesign_camera_nameRequiredError => 'Kamera adı girin.';
 
   @override
-  String get cabinDesign_camera_invalidHostError =>
-      'Geçerli bir IP adresi girin.';
+  String get cabinDesign_camera_invalidHostError => 'Geçerli bir IP adresi girin.';
 
   @override
   String cabinDesign_camera_duplicateHostError(String name) {
@@ -9038,16 +8554,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_camera_invalidPortError =>
-      'Port 1 ile 65535 arasında olmalı.';
+  String get cabinDesign_camera_invalidPortError => 'Port 1 ile 65535 arasında olmalı.';
 
   @override
-  String get cabinDesign_camera_usernameRequiredError =>
-      'Kamera kullanıcı adını girin.';
+  String get cabinDesign_camera_usernameRequiredError => 'Kamera kullanıcı adını girin.';
 
   @override
-  String get cabinDesign_camera_noCabinSelectedError =>
-      'En az bir kabin seçin.';
+  String get cabinDesign_camera_noCabinSelectedError => 'En az bir kabin seçin.';
 
   @override
   String cabinDesign_camera_cabinAlreadyAssignedError(String name) {
@@ -9059,7 +8572,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraSetup_defaultName(int index) {
-    return 'Kamera ${index}';
+    return 'Kamera $index';
   }
 
   @override
@@ -9084,7 +8597,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_cameraSetup_emptyTitle => 'Ağda kamera bulunamadı';
 
   @override
-  String get cabinDesign_cameraSetup_emptyHint => 'Kameranın elektriğe ve bu bilgisayarın ağına bağlı olduğundan emin olup yeniden arayın. Kamera açıldıktan sonra ağda görünmesi 1-2 dakika sürebilir. IP adresini elle de girebilirsiniz.';
+  String get cabinDesign_cameraSetup_emptyHint =>
+      'Kameranın elektriğe ve bu bilgisayarın ağına bağlı olduğundan emin olup yeniden arayın. Kamera açıldıktan sonra ağda görünmesi 1-2 dakika sürebilir. IP adresini elle de girebilirsiniz.';
 
   @override
   String get cabinDesign_cameraSetup_manualEntryButton => 'IP adresini elle gir';
@@ -9096,7 +8610,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_cameraSetup_checkButton => 'Kontrol Et';
 
   @override
-  String get cabinDesign_cameraSetup_selectCameraHint => 'Listeden bir kamera seçin ya da IP adresini girip kontrol edin.';
+  String get cabinDesign_cameraSetup_selectCameraHint =>
+      'Listeden bir kamera seçin ya da IP adresini girip kontrol edin.';
 
   @override
   String get cabinDesign_cameraSetup_statusNew => 'Yeni';
@@ -9106,7 +8621,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraSetup_statusDefinedAs(String name) {
-    return 'Tanımlı: ${name}';
+    return 'Tanımlı: $name';
   }
 
   @override
@@ -9114,20 +8629,24 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraSetup_differentSubnetError(String ip) {
-    return 'Kamera (${ip}) bu bilgisayardan farklı bir ağda. Kamerayı bilgisayarın kamera için ayrılmış ağ kartına bağlayın ya da bilgisayara aynı ağdan bir adres verin.';
+    return 'Kamera ($ip) bu bilgisayardan farklı bir ağda. Kamerayı bilgisayarın kamera için ayrılmış ağ kartına bağlayın ya da bilgisayara aynı ağdan bir adres verin.';
   }
 
   @override
-  String get cabinDesign_cameraSetup_duplicateIpWarning => 'Bu IP adresini birden fazla cihaz kullanıyor. Aşağıdan bu kameraya farklı bir adres verin ya da kameraları tek tek bağlayın.';
+  String get cabinDesign_cameraSetup_duplicateIpWarning =>
+      'Bu IP adresini birden fazla cihaz kullanıyor. Aşağıdan bu kameraya farklı bir adres verin ya da kameraları tek tek bağlayın.';
 
   @override
-  String get cabinDesign_cameraSetup_newCameraInfo => 'Bu kamera ilk kez kuruluyor. Belirleyeceğiniz şifre kameranın yönetici şifresi olur; kurum kayıtlarında saklayın. Kayıt için PharMed kamerada yalnızca görüntü izleyebilen ayrı bir hesap açar.';
+  String get cabinDesign_cameraSetup_newCameraInfo =>
+      'Bu kamera ilk kez kuruluyor. Belirleyeceğiniz şifre kameranın yönetici şifresi olur; kurum kayıtlarında saklayın. Kayıt için PharMed kamerada yalnızca görüntü izleyebilen ayrı bir hesap açar.';
 
   @override
-  String get cabinDesign_cameraSetup_existingCameraInfo => 'Bu kamera daha önce etkinleştirilmiş. Kameranın yönetici hesabını girin; PharMed kayıt için yalnızca izleme yetkili ayrı bir hesap açar.';
+  String get cabinDesign_cameraSetup_existingCameraInfo =>
+      'Bu kamera daha önce etkinleştirilmiş. Kameranın yönetici hesabını girin; PharMed kayıt için yalnızca izleme yetkili ayrı bir hesap açar.';
 
   @override
-  String get cabinDesign_cameraSetup_manualCameraInfo => 'Bu cihaz otomatik kurulumu desteklemiyor. Kamerada görüntü izleyebilen bir hesap girin.';
+  String get cabinDesign_cameraSetup_manualCameraInfo =>
+      'Bu cihaz otomatik kurulumu desteklemiyor. Kamerada görüntü izleyebilen bir hesap girin.';
 
   @override
   String get cabinDesign_cameraSetup_adminPasswordLabel => 'Yönetici şifresi';
@@ -9148,7 +8667,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_cameraSetup_ruleCharacters => 'Boşluk ve Türkçe karakter yok';
 
   @override
-  String get cabinDesign_cameraSetup_ruleNoUsername => '"admin" içermez';
+  String get cabinDesign_cameraSetup_ruleNoUsername => '\"admin\" içermez';
 
   @override
   String get cabinDesign_cameraSetup_ruleMatch => 'Şifreler aynı';
@@ -9157,11 +8676,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_cameraSetup_changeIpLabel => 'IP adresini değiştir';
 
   @override
-  String get cabinDesign_cameraSetup_changeIpHint => 'Kameraya bu ağda sabit bir adres verilir; kamera yeniden başlar (yaklaşık 1 dakika).';
+  String get cabinDesign_cameraSetup_changeIpHint =>
+      'Kameraya bu ağda sabit bir adres verilir; kamera yeniden başlar (yaklaşık 1 dakika).';
 
   @override
   String cabinDesign_cameraSetup_defaultIpWarning(String ip) {
-    return 'Kamera fabrika adresinde (${ip}). Başka kamera da eklenecekse bu kameraya farklı bir adres verin.';
+    return 'Kamera fabrika adresinde ($ip). Başka kamera da eklenecekse bu kameraya farklı bir adres verin.';
   }
 
   @override
@@ -9175,14 +8695,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraSetup_connectionSummary(String username) {
-    return 'Kayıt hesabı: ${username}';
+    return 'Kayıt hesabı: $username';
   }
 
   @override
   String get cabinDesign_cameraSetup_reconfigureButton => 'Bağlantıyı Yeniden Kur';
 
   @override
-  String get cabinDesign_cameraSetup_reconfigureHint => 'Kamera değiştiyse, şifresi değiştiyse ya da fabrika ayarlarına döndürüldüyse.';
+  String get cabinDesign_cameraSetup_reconfigureHint =>
+      'Kamera değiştiyse, şifresi değiştiyse ya da fabrika ayarlarına döndürüldüyse.';
 
   @override
   String get cabinDesign_cameraSetup_cancelReconfigureButton => 'Vazgeç';
@@ -9209,41 +8730,48 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_cameraSetup_stepSave => 'Kaydediliyor';
 
   @override
-  String get cabinDesign_cameraSetup_discoveryFailedError => 'Ağda arama yapılamadı. SADP aracı açıksa kapatıp tekrar deneyin ya da IP adresini elle girin.';
+  String get cabinDesign_cameraSetup_discoveryFailedError =>
+      'Ağda arama yapılamadı. SADP aracı açıksa kapatıp tekrar deneyin ya da IP adresini elle girin.';
 
   @override
-  String get cabinDesign_cameraSetup_unreachableError => 'Kameraya ulaşılamadı. Kameranın açık ve bu bilgisayarla aynı ağda olduğundan emin olun.';
+  String get cabinDesign_cameraSetup_unreachableError =>
+      'Kameraya ulaşılamadı. Kameranın açık ve bu bilgisayarla aynı ağda olduğundan emin olun.';
 
   @override
   String get cabinDesign_cameraSetup_notSupportedError => 'Bu cihaz otomatik kurulumu desteklemiyor.';
 
   @override
-  String get cabinDesign_cameraSetup_alreadyActivatedError => 'Kamera zaten etkinleştirilmiş. Yönetici kullanıcı adını ve şifresini girin.';
+  String get cabinDesign_cameraSetup_alreadyActivatedError =>
+      'Kamera zaten etkinleştirilmiş. Yönetici kullanıcı adını ve şifresini girin.';
 
   @override
-  String get cabinDesign_cameraSetup_notActivatedError => 'Kamera etkin değil (fabrika ayarlarına döndürülmüş olabilir). Yeni bir yönetici şifresi belirleyin.';
+  String get cabinDesign_cameraSetup_notActivatedError =>
+      'Kamera etkin değil (fabrika ayarlarına döndürülmüş olabilir). Yeni bir yönetici şifresi belirleyin.';
 
   @override
-  String get cabinDesign_cameraSetup_passwordRejectedError => 'Kamera bu şifreyi kabul etmedi. Daha güçlü bir şifre belirleyin.';
+  String get cabinDesign_cameraSetup_passwordRejectedError =>
+      'Kamera bu şifreyi kabul etmedi. Daha güçlü bir şifre belirleyin.';
 
   @override
   String get cabinDesign_cameraSetup_authFailedError => 'Kamera yönetici kullanıcı adını veya şifresini kabul etmedi.';
 
   @override
-  String get cabinDesign_cameraSetup_accountLockedError => 'Çok sayıda hatalı deneme nedeniyle kamera girişleri geçici olarak kilitlendi. Birkaç dakika bekleyip tekrar deneyin.';
+  String get cabinDesign_cameraSetup_accountLockedError =>
+      'Çok sayıda hatalı deneme nedeniyle kamera girişleri geçici olarak kilitlendi. Birkaç dakika bekleyip tekrar deneyin.';
 
   @override
   String cabinDesign_cameraSetup_ipInUseError(String ip) {
-    return '${ip} adresini ağda başka bir cihaz kullanıyor. Farklı bir adres seçin.';
+    return '$ip adresini ağda başka bir cihaz kullanıyor. Farklı bir adres seçin.';
   }
 
   @override
   String cabinDesign_cameraSetup_ipChangeTimeoutError(String ip) {
-    return 'Kamera ${ip} adresinde cevap vermedi. Yeniden başlamasının bitmesini bekleyip yeniden arayın.';
+    return 'Kamera $ip adresinde cevap vermedi. Yeniden başlamasının bitmesini bekleyip yeniden arayın.';
   }
 
   @override
-  String get cabinDesign_cameraSetup_unexpectedError => 'Kamera beklenmeyen bir cevap verdi. Tekrar deneyin; sorun sürerse kamerayı fabrika ayarlarına döndürün.';
+  String get cabinDesign_cameraSetup_unexpectedError =>
+      'Kamera beklenmeyen bir cevap verdi. Tekrar deneyin; sorun sürerse kamerayı fabrika ayarlarına döndürün.';
 
   @override
   String get cabinDesign_cameraSetup_invalidIpError => 'Geçerli bir IP adresi girin.';
@@ -9253,11 +8781,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraSetup_ipTakenByCameraError(String name) {
-    return 'Bu adresi "${name}" kamerası kullanıyor.';
+    return 'Bu adresi \"$name\" kamerası kullanıyor.';
   }
 
   @override
-  String get cabinDesign_cameraSetup_reconfigureRequiredError => 'Kameranın bağlantı bilgileri bu bilgisayarda yok. "Bağlantıyı Yeniden Kur" ile kurun.';
+  String get cabinDesign_cameraSetup_reconfigureRequiredError =>
+      'Kameranın bağlantı bilgileri bu bilgisayarda yok. \"Bağlantıyı Yeniden Kur\" ile kurun.';
 
   @override
   String get common_closeButton => 'Kapat';
@@ -9287,8 +8816,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get fingerprint_settings_noneEnrolled =>
-      'Henüz kayıtlı parmak iziniz yok';
+  String get fingerprint_settings_noneEnrolled => 'Henüz kayıtlı parmak iziniz yok';
 
   @override
   String get fingerprint_settings_enrollButton => 'Parmak izi tanıt';
@@ -9297,8 +8825,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fingerprint_settings_manageButton => 'Parmak izlerini yönet';
 
   @override
-  String get fingerprint_settings_loginRequired =>
-      'Parmak izi tanıtmak için önce giriş yapın.';
+  String get fingerprint_settings_loginRequired => 'Parmak izi tanıtmak için önce giriş yapın.';
 
   @override
   String get fingerprint_settings_simulatedNotice =>
@@ -9337,8 +8864,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sistemde seri port bulunamadı. Dönüştürücünün takılı olduğunu kontrol edip listeyi yenileyin.';
 
   @override
-  String get printer_settings_noPrintersWarning =>
-      'Kurulu Windows yazıcısı bulunamadı.';
+  String get printer_settings_noPrintersWarning => 'Kurulu Windows yazıcısı bulunamadı.';
 
   @override
   String get printer_settings_connectionUsb => 'USB';
@@ -9352,7 +8878,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get printer_settings_noUsbPrintersWarning => 'USB yazıcı bulunamadı. Yazıcının açık ve USB kablosunun takılı olduğunu kontrol edip listeyi yenileyin.';
+  String get printer_settings_noUsbPrintersWarning =>
+      'USB yazıcı bulunamadı. Yazıcının açık ve USB kablosunun takılı olduğunu kontrol edip listeyi yenileyin.';
 
   @override
   String get printer_settings_showAdvancedButton => 'Gelişmiş bağlantı ayarları';
@@ -9379,16 +8906,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get printer_settings_removedMessage => 'Yazıcı tanımı kaldırıldı.';
 
   @override
-  String get printer_settings_testSuccessMessage =>
-      'Test fişi yazıcıya gönderildi.';
+  String get printer_settings_testSuccessMessage => 'Test fişi yazıcıya gönderildi.';
 
   @override
-  String get printer_settings_notConfiguredNotice =>
-      'Bu kioskta yazıcı tanımlı değil. İşlem sonrası fişler basılmaz.';
+  String get printer_settings_notConfiguredNotice => 'Bu kioskta yazıcı tanımlı değil. İşlem sonrası fişler basılmaz.';
 
   @override
-  String get printer_settings_unsavedNotice =>
-      'Kaydedilmemiş değişiklik var. Test fişi seçili ayarla basılır.';
+  String get printer_settings_unsavedNotice => 'Kaydedilmemiş değişiklik var. Test fişi seçili ayarla basılır.';
 
   @override
   String printer_settings_mockNotice(String path) {
@@ -9396,8 +8920,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get printer_error_notConfigured =>
-      'Yazıcı tanımlı değil. Ayarlar › Yazıcı bölümünden bağlantıyı seçin.';
+  String get printer_error_notConfigured => 'Yazıcı tanımlı değil. Ayarlar › Yazıcı bölümünden bağlantıyı seçin.';
 
   @override
   String get printer_error_connectionFailed =>
@@ -9416,8 +8939,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get printer_error_invalidDocument => 'Yazdırılacak içerik yok.';
 
   @override
-  String get printer_error_unexpected =>
-      'Fiş yazdırılırken beklenmeyen bir hata oluştu.';
+  String get printer_error_unexpected => 'Fiş yazdırılırken beklenmeyen bir hata oluştu.';
 
   @override
   String get printer_testReceipt_title => 'Yazıcı Testi';
@@ -9497,16 +9019,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fingerprint_enroll_passwordWrong => 'Şifre doğrulanamadı';
 
   @override
-  String get fingerprint_enroll_consentTitle =>
-      'Biyometrik veri aydınlatma metni';
+  String get fingerprint_enroll_consentTitle => 'Biyometrik veri aydınlatma metni';
 
   @override
   String get fingerprint_enroll_consentBody =>
       'Parmak iziniz, yalnızca bu sistemde kimliğinizi doğrulamak amacıyla işlenecektir. Okuyucudan alınan görüntü saklanmaz; görüntüden çıkarılan şablon şifreli bağlantıyla sunucuya gönderilir ve hesabınızla ilişkilendirilir. Kayıtlı parmaklarınızı istediğiniz zaman silebilir ya da yöneticinizden tüm biyometrik verilerinizin silinmesini isteyebilirsiniz. Parmak izi tanıtmak isteğe bağlıdır; şifre ve kartla giriş her zaman kullanılabilir.';
 
   @override
-  String get fingerprint_enroll_consentCheckbox =>
-      'Okudum, parmak izimin bu amaçla işlenmesine açık rıza veriyorum.';
+  String get fingerprint_enroll_consentCheckbox => 'Okudum, parmak izimin bu amaçla işlenmesine açık rıza veriyorum.';
 
   @override
   String get fingerprint_enroll_continueButton => 'Devam';
@@ -9527,8 +9047,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fingerprint_enroll_statusNotEnrolled => 'Tanıtılmadı';
 
   @override
-  String get fingerprint_enroll_selectFingerHint =>
-      'Tanıtmak istediğiniz parmağı seçin';
+  String get fingerprint_enroll_selectFingerHint => 'Tanıtmak istediğiniz parmağı seçin';
 
   @override
   String fingerprint_enroll_sampleProgress(int current, int total) {
@@ -9536,15 +9055,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get fingerprint_enroll_placeFinger =>
-      'Parmağınızı okuyucuya yerleştirin';
+  String get fingerprint_enroll_placeFinger => 'Parmağınızı okuyucuya yerleştirin';
 
   @override
   String get fingerprint_enroll_liftFinger => 'Parmağınızı kaldırın';
 
   @override
-  String get fingerprint_enroll_fingerReady =>
-      'Okumalar tamamlandı. Kaydetmeyi unutmayın.';
+  String get fingerprint_enroll_fingerReady => 'Okumalar tamamlandı. Kaydetmeyi unutmayın.';
 
   @override
   String get fingerprint_enroll_startButton => 'Okumayı başlat';
@@ -9589,8 +9106,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fingerprint_enroll_saveSuccess => 'Parmak izleriniz kaydedildi';
 
   @override
-  String get fingerprint_enroll_livenessOffWarning =>
-      'Bu okuyucuda sahte parmak algılama yok.';
+  String get fingerprint_enroll_livenessOffWarning => 'Bu okuyucuda sahte parmak algılama yok.';
 
   @override
   String get fingerprint_enroll_scannerRetryButton => 'Tekrar dene';
@@ -9644,12 +9160,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fingerprint_error_libraryNotFound => 'Okuyucu yazılımı bulunamadı';
 
   @override
-  String get fingerprint_error_deviceNotFound =>
-      'Parmak izi okuyucu bulunamadı';
+  String get fingerprint_error_deviceNotFound => 'Parmak izi okuyucu bulunamadı';
 
   @override
-  String get fingerprint_error_deviceDisconnected =>
-      'Okuyucunun bağlantısı kesildi';
+  String get fingerprint_error_deviceDisconnected => 'Okuyucunun bağlantısı kesildi';
 
   @override
   String get fingerprint_error_notOpen => 'Okuyucu hazır değil';
@@ -9664,27 +9178,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fingerprint_error_cancelled => 'Okuma iptal edildi';
 
   @override
-  String get fingerprint_error_fingerOnSensor =>
-      'Parmağınızı kaldırıp yeniden yerleştirin';
+  String get fingerprint_error_fingerOnSensor => 'Parmağınızı kaldırıp yeniden yerleştirin';
 
   @override
-  String get fingerprint_error_fakeFinger =>
-      'Parmak doğrulanamadı, yeniden deneyin';
+  String get fingerprint_error_fakeFinger => 'Parmak doğrulanamadı, yeniden deneyin';
 
   @override
-  String get fingerprint_error_lowQuality =>
-      'Okuma kalitesi düşük, parmağınızı ortalayıp hafifçe bastırın';
+  String get fingerprint_error_lowQuality => 'Okuma kalitesi düşük, parmağınızı ortalayıp hafifçe bastırın';
 
   @override
-  String get fingerprint_error_extractionFailed =>
-      'Parmak izi işlenemedi, yeniden deneyin';
+  String get fingerprint_error_extractionFailed => 'Parmak izi işlenemedi, yeniden deneyin';
 
   @override
   String get fingerprint_error_sensorDirty => 'Okuyucu yüzeyini temizleyin';
 
   @override
-  String get fingerprint_error_unexpected =>
-      'Beklenmeyen bir okuyucu hatası oluştu';
+  String get fingerprint_error_unexpected => 'Beklenmeyen bir okuyucu hatası oluştu';
 
   @override
   String get fingerprint_login_divider => 'veya parmak izi';
@@ -9693,8 +9202,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fingerprint_login_opening => 'Parmak izi okuyucu hazırlanıyor…';
 
   @override
-  String get fingerprint_login_hint =>
-      'Giriş için parmağınızı okuyucuya yerleştirin';
+  String get fingerprint_login_hint => 'Giriş için parmağınızı okuyucuya yerleştirin';
 
   @override
   String get fingerprint_login_checking => 'Parmak izi doğrulanıyor…';
@@ -9703,12 +9211,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fingerprint_login_success => 'Giriş başarılı';
 
   @override
-  String get fingerprint_login_serviceUnavailable =>
-      'Parmak iziyle giriş servisi henüz hazır değil';
+  String get fingerprint_login_serviceUnavailable => 'Parmak iziyle giriş servisi henüz hazır değil';
 
   @override
-  String get fingerprint_login_scannerUnavailable =>
-      'Parmak izi okuyucu kullanılamıyor';
+  String get fingerprint_login_scannerUnavailable => 'Parmak izi okuyucu kullanılamıyor';
 
   @override
   String fingerprint_login_cooldown(int seconds) {
@@ -9725,8 +9231,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinSelection_stripTitle => 'Kabinler';
 
   @override
-  String get cabinSelection_stripHint =>
-      'İç yerleşimi görmek için kabine dokunun';
+  String get cabinSelection_stripHint => 'İç yerleşimi görmek için kabine dokunun';
 
   @override
   String cabinSelection_selectedCountBadge(int count) {
@@ -9737,8 +9242,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinAssignmentList_cabinColumn => 'Kabin';
 
   @override
-  String get unload_hint_noReturnDrawerInCabin =>
-      'Bu kabinde iade çekmecesi tanımlı değil';
+  String get unload_hint_noReturnDrawerInCabin => 'Bu kabinde iade çekmecesi tanımlı değil';
 
   @override
   String get dateFilter_startTime => 'Başlangıç Saati';
@@ -9750,8 +9254,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tableCore_stationTransactionTimeColumn => 'İşlem Saati';
 
   @override
-  String get tableCore_stationTransactionBeforeQuantityColumn =>
-      'Hareket Öncesi Miktar';
+  String get tableCore_stationTransactionBeforeQuantityColumn => 'Hareket Öncesi Miktar';
 
   @override
   String get tableCore_stationTransactionRfidTagColumn => 'RFID Etiket No';
@@ -9857,7 +9360,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_serum_lidCountLabel => 'Kapak sayısı';
 
   @override
-  String get cabinDesign_serum_lidCountHint => 'Bu kabin bağımsız bir serum kabini. Kapak sayısı karttan okunamaz; kabindeki kapak sayısını seçip kaydetmeye devam edin.';
+  String get cabinDesign_serum_lidCountHint =>
+      'Bu kabin bağımsız bir serum kabini. Kapak sayısı karttan okunamaz; kabindeki kapak sayısını seçip kaydetmeye devam edin.';
 
   @override
   String cabinDesign_serum_lidLabel(int lidNo) {
@@ -9882,11 +9386,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String cabinDesign_serum_removeLastLidConfirm(String cabinName) {
-    return 'Bu, kabinin son kapağı. Silinirse "$cabinName" kabini de silinecek. Onaylıyor musunuz?';
+    return 'Bu, kabinin son kapağı. Silinirse \"$cabinName\" kabini de silinecek. Onaylıyor musunuz?';
   }
 
   @override
-  String get cabinDesign_serum_lidHasAssignmentsError => 'Bu kapakta ilaç ataması var; silmeden önce atamaları kaldırın.';
+  String get cabinDesign_serum_lidHasAssignmentsError =>
+      'Bu kapakta ilaç ataması var; silmeden önce atamaları kaldırın.';
 
   @override
   String cabinOperation_openShelfDeleteRemovedOthersWarning(int count) {
@@ -9981,10 +9486,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_serum_compartmentIncreaseTooltip => 'Bölme ekle';
 
   @override
-  String get cabinDesign_serum_compartmentsHint => 'Kilitsiz raftaki avadanlıklar önden arkaya bölmelere ayrılabilir. Her bölmeye bir ilaç atanır.';
+  String get cabinDesign_serum_compartmentsHint =>
+      'Kilitsiz raftaki avadanlıklar önden arkaya bölmelere ayrılabilir. Her bölmeye bir ilaç atanır.';
 
   @override
-  String get cabinDesign_serum_compartmentsRequireUnlockHint => 'Avadanlık bölmeleri yalnızca kilitsiz rafta kullanılabilir.';
+  String get cabinDesign_serum_compartmentsRequireUnlockHint =>
+      'Avadanlık bölmeleri yalnızca kilitsiz rafta kullanılabilir.';
 
   @override
   String get cabinDesign_serum_frontLabel => 'Ön';
@@ -10009,7 +9516,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get cabinOperation_trayCompartmentsAssignHint => 'İlaç atamak ya da atamayı düzenlemek için bir göz seçin. 1. göz en öndedir.';
+  String get cabinOperation_trayCompartmentsAssignHint =>
+      'İlaç atamak ya da atamayı düzenlemek için bir göz seçin. 1. göz en öndedir.';
 
   @override
   String get cabinOperation_trayCompartmentsSelectHint => 'İşlem yapılacak gözleri seçin. 1. göz en öndedir.';
