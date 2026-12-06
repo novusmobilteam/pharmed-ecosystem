@@ -31,8 +31,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_noResultsTitle => 'Aucun résultat trouvé';
 
   @override
-  String get common_noResultsDescription =>
-      'Essayez de modifier vos critères de recherche.';
+  String get common_noResultsDescription => 'Essayez de modifier vos critères de recherche.';
 
   @override
   String get common_retryButton => 'Réessayer';
@@ -113,20 +112,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_kpiLoadError => 'Échec du chargement des données KPI';
 
   @override
-  String get dashboard_cabinLoadError =>
-      'Échec du chargement des données de la cabine';
+  String get dashboard_cabinLoadError => 'Échec du chargement des données de la cabine';
 
   @override
-  String get dashboard_treatmentsLoadError =>
-      'Impossible de charger les traitements à venir';
+  String get dashboard_treatmentsLoadError => 'Impossible de charger les traitements à venir';
 
   @override
-  String get dashboard_sktLoadError =>
-      'Échec du chargement des données de péremption';
+  String get dashboard_sktLoadError => 'Échec du chargement des données de péremption';
 
   @override
-  String get assignment_assignBedPlaceholder =>
-      'Sélectionnez une case dans le\npanneau central pour attribuer un lit.';
+  String get assignment_assignBedPlaceholder => 'Sélectionnez une case dans le\npanneau central pour attribuer un lit.';
 
   @override
   String get assignment_assignDrugPlaceholder =>
@@ -136,12 +131,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assignment_hospitalizationSectionLabel => 'PATIENT / ADMISSION';
 
   @override
-  String get assignment_hospitalizationSelectorHint =>
-      'Sélectionner une admission...';
+  String get assignment_hospitalizationSelectorHint => 'Sélectionner une admission...';
 
   @override
-  String get assignment_selectHospitalizationDialogTitle =>
-      'Sélectionner une admission';
+  String get assignment_selectHospitalizationDialogTitle => 'Sélectionner une admission';
 
   @override
   String get assignment_drugSectionLabel => 'MÉDICAMENT';
@@ -174,16 +167,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assignment_cellNotFoundError => 'Case sélectionnée introuvable';
 
   @override
-  String get assignment_patientSavedSuccess =>
-      'Attribution du patient enregistrée avec succès';
+  String get assignment_patientSavedSuccess => 'Attribution du patient enregistrée avec succès';
 
   @override
-  String get assignment_patientRemovedSuccess =>
-      'Attribution du patient supprimée';
+  String get assignment_patientRemovedSuccess => 'Attribution du patient supprimée';
 
   @override
-  String get fault_selectCellPlaceholder =>
-      'Sélectionnez une case dans le\npanneau central pour signaler une panne.';
+  String get fault_selectCellPlaceholder => 'Sélectionnez une case dans le\npanneau central pour signaler une panne.';
 
   @override
   String get fault_descriptionSectionLabel => 'DESCRIPTION';
@@ -252,12 +242,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabin_touchDrawerHint => 'Touchez un tiroir';
 
   @override
-  String get cabin_mobileGridPlaceholder =>
-      'La grille de cases de la cabine mobile sera affichée';
+  String get cabin_mobileGridPlaceholder => 'La grille de cases de la cabine mobile sera affichée';
 
   @override
-  String get cabin_masterGridPlaceholder =>
-      'Les structures internes Cubique · Dose unitaire · Sérum seront affichées';
+  String get cabin_masterGridPlaceholder => 'Les structures internes Cubique · Dose unitaire · Sérum seront affichées';
 
   @override
   String get cabin_kubikTypeLabel => 'CUBIQUE';
@@ -284,8 +272,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabin_serumViewTitle => 'Vue sérum';
 
   @override
-  String get cabin_serumViewTodo =>
-      'À FAIRE : sera complété une fois la structure interne du sérum finalisée';
+  String get cabin_serumViewTodo => 'À FAIRE : sera complété une fois la structure interne du sérum finalisée';
 
   @override
   String get cabin_openButton => 'Ouvrir';
@@ -294,24 +281,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabin_assignDrugButton => 'Attribuer un médicament';
 
   @override
-  String get cabin_bannerPatientAssign =>
-      'Attribution de patient — attribuez un patient / une admission aux cases.';
+  String get cabin_bannerPatientAssign => 'Attribution de patient — attribuez un patient / une admission aux cases.';
 
   @override
   String get cabin_bannerDrugAssign =>
       'Attribution de médicament — attribuez des médicaments aux cases, définissez les valeurs min/max/critique.';
 
   @override
-  String get cabin_bannerDrugFill =>
-      'Remplissage de médicament — touchez la case à remplir, saisissez la quantité.';
+  String get cabin_bannerDrugFill => 'Remplissage de médicament — touchez la case à remplir, saisissez la quantité.';
 
   @override
   String get cabin_bannerDrugCount =>
       'Comptage de stock — saisissez la quantité réelle, le système calculera la différence.';
 
   @override
-  String get cabin_bannerFault =>
-      'Panne — marquez la case défectueuse et saisissez une description.';
+  String get cabin_bannerFault => 'Panne — marquez la case défectueuse et saisissez une description.';
 
   @override
   String get cabin_statusWorking => 'Opérationnel';
@@ -429,8 +413,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Précisez le type de cabine que vous souhaitez gérer. Ce choix déterminera les étapes suivantes.';
 
   @override
-  String get wizard_cabinTypeNote =>
-      'Le type de cabine ne peut pas être modifié ultérieurement.';
+  String get wizard_cabinTypeNote => 'Le type de cabine ne peut pas être modifié ultérieurement.';
 
   @override
   String get wizard_masterCabinSpec1 => 'Cubique / Dose unitaire';
@@ -469,8 +452,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wizard_connectionSettingsLabel => 'PARAMÈTRES DE CONNEXION';
 
   @override
-  String get wizard_noComPortWarning =>
-      'Aucun port COM actif trouvé. Assurez-vous que les pilotes sont installés.';
+  String get wizard_noComPortWarning => 'Aucun port COM actif trouvé. Assurez-vous que les pilotes sont installés.';
 
   @override
   String get wizard_antennaSettingsLabel => 'PARAMÈTRES D\'ANTENNE';
@@ -520,19 +502,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wizard_rescanButton => 'Rescanner';
 
   @override
-  String get wizard_scanErrorBanner =>
-      'Échec du scan. Vérifiez la connexion du port COM et réessayez.';
+  String get wizard_scanErrorBanner => 'Échec du scan. Vérifiez la connexion du port COM et réessayez.';
 
   @override
   String get wizard_scanLogConnecting => 'Connexion au port série…';
 
   @override
-  String get wizard_scanLogFetchingMetadata =>
-      'Chargement des définitions de tiroirs…';
+  String get wizard_scanLogFetchingMetadata => 'Chargement des définitions de tiroirs…';
 
   @override
-  String get wizard_scanLogSearchingManager =>
-      'Recherche de la carte de gestion…';
+  String get wizard_scanLogSearchingManager => 'Recherche de la carte de gestion…';
 
   @override
   String get wizard_scanLogScanningCards => 'Scan des cartes de contrôle…';
@@ -647,8 +626,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get wizard_successReloginPrompt =>
-      'Vous devez vous connecter pour continuer.';
+  String get wizard_successReloginPrompt => 'Vous devez vous connecter pour continuer.';
 
   @override
   String get wizard_successLoginButton => 'Se connecter';
@@ -670,12 +648,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String wizard_restore_foundDescription(String stationName, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cabines',
-      one: '1 cabine',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count cabines', one: '1 cabine');
     return 'Cet ordinateur est enregistré sur la station $stationName avec $_temp0. Vous pouvez continuer avec cette installation sans relancer l\'assistant.';
   }
 
@@ -686,7 +659,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wizard_restore_passiveBadge => 'Passive';
 
   @override
-  String get wizard_restore_noDesignWarning => 'La disposition des tiroirs de la cabine principale n\'a pas été enregistrée ; l\'installation précédente a peut-être été interrompue.';
+  String get wizard_restore_noDesignWarning =>
+      'La disposition des tiroirs de la cabine principale n\'a pas été enregistrée ; l\'installation précédente a peut-être été interrompue.';
 
   @override
   String get wizard_restore_passiveWarning => 'La cabine principale est passive dans le système.';
@@ -698,7 +672,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wizard_restore_newSetupButton => 'Nouvelle installation';
 
   @override
-  String get wizard_restore_newSetupHint => 'Une nouvelle installation crée un enregistrement de cabine supplémentaire pour cette station.';
+  String get wizard_restore_newSetupHint =>
+      'Une nouvelle installation crée un enregistrement de cabine supplémentaire pour cette station.';
 
   @override
   String get wizard_restore_checkErrorTitle => 'Impossible de vérifier l\'installation existante';
@@ -719,8 +694,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_generalLabel => 'Général';
 
   @override
-  String get assignment_patientUpdatedSuccess =>
-      'Attribution du patient mise à jour avec succès';
+  String get assignment_patientUpdatedSuccess => 'Attribution du patient mise à jour avec succès';
 
   @override
   String get fault_selectSlotPlaceholder =>
@@ -758,33 +732,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyState_noResultsTitle => 'Aucun résultat trouvé';
 
   @override
-  String get emptyState_noResultsDescription =>
-      'Essayez de modifier vos critères de recherche.';
+  String get emptyState_noResultsDescription => 'Essayez de modifier vos critères de recherche.';
 
   @override
   String get emptyState_noCellSelectedTitle => 'Aucune case sélectionnée';
 
   @override
-  String get emptyState_noCellSelectedDescription =>
-      'Sélectionnez une case pour commencer le remplissage.';
+  String get emptyState_noCellSelectedDescription => 'Sélectionnez une case pour commencer le remplissage.';
 
   @override
   String get emptyState_noPatientTitle => 'Aucun patient attribué';
 
   @override
-  String get emptyState_noPatientDescription =>
-      'Aucun patient n\'a encore été attribué à cette case.';
+  String get emptyState_noPatientDescription => 'Aucun patient n\'a encore été attribué à cette case.';
 
   @override
   String get emptyState_noPrescriptionTitle => 'Aucune ordonnance trouvée';
 
   @override
-  String get emptyState_noPrescriptionDescription =>
-      'Il n\'y a aucune ordonnance active pour ce patient.';
+  String get emptyState_noPrescriptionDescription => 'Il n\'y a aucune ordonnance active pour ce patient.';
 
   @override
-  String get emptyState_noOrderlessMedicineTitle =>
-      'Aucun médicament sans ordonnance trouvé';
+  String get emptyState_noOrderlessMedicineTitle => 'Aucun médicament sans ordonnance trouvé';
 
   @override
   String get emptyState_noOrderlessMedicineDescription =>
@@ -798,8 +767,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun médicament n\'est défini dans le cabinet sous le statut libre/indépendant.';
 
   @override
-  String get emptyState_noUrgentMedicineTitle =>
-      'Aucun médicament d\'urgence trouvé';
+  String get emptyState_noUrgentMedicineTitle => 'Aucun médicament d\'urgence trouvé';
 
   @override
   String get emptyState_noUrgentMedicineDescription =>
@@ -816,15 +784,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyState_networkErrorTitle => 'Pas de connexion Internet';
 
   @override
-  String get emptyState_networkErrorDescription =>
-      'Veuillez vérifier votre connexion réseau et réessayer.';
+  String get emptyState_networkErrorDescription => 'Veuillez vérifier votre connexion réseau et réessayer.';
 
   @override
   String get emptyState_serverErrorTitle => 'Serveur inaccessible';
 
   @override
-  String get emptyState_serverErrorDescription =>
-      'Le serveur n\'a pas pu être atteint. Veuillez réessayer plus tard.';
+  String get emptyState_serverErrorDescription => 'Le serveur n\'a pas pu être atteint. Veuillez réessayer plus tard.';
 
   @override
   String get emptyState_errorTitle => 'Une erreur s\'est produite';
@@ -837,16 +803,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyState_noDataTitle => 'Aucune donnée';
 
   @override
-  String get emptyState_noDataDescription =>
-      'Il n\'y a encore aucune donnée à afficher.';
+  String get emptyState_noDataDescription => 'Il n\'y a encore aucune donnée à afficher.';
 
   @override
-  String get refund_noRefundableDrugs =>
-      'Aucun médicament remboursable trouvé pour ce patient.';
+  String get refund_noRefundableDrugs => 'Aucun médicament remboursable trouvé pour ce patient.';
 
   @override
-  String get refund_selectPatient =>
-      'Sélectionnez un patient dans la liste de gauche pour démarrer un retour.';
+  String get refund_selectPatient => 'Sélectionnez un patient dans la liste de gauche pour démarrer un retour.';
 
   @override
   String get waste_noWastableDrugs => 'Aucun médicament à éliminer trouvé.';
@@ -873,8 +836,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_action_processing => 'Traitement en cours...';
 
   @override
-  String get common_cancelInfo_drawerClose =>
-      'Pour annuler l\'opération, fermez le tiroir.';
+  String get common_cancelInfo_drawerClose => 'Pour annuler l\'opération, fermez le tiroir.';
 
   @override
   String get common_patientListTitle => 'Liste des patients';
@@ -885,19 +847,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get assignment_error_stationLoadFailed =>
-      'Impossible de charger les informations de la station de la cabine';
+  String get assignment_error_stationLoadFailed => 'Impossible de charger les informations de la station de la cabine';
 
   @override
-  String get cabinStock_panel_title =>
-      'Médicaments de la cabine attribués au patient';
+  String get cabinStock_panel_title => 'Médicaments de la cabine attribués au patient';
 
   @override
   String get census_cancelDialog_title => 'Annuler le comptage';
 
   @override
-  String get census_cancelDialog_message =>
-      'Annuler l\'opération de comptage ?';
+  String get census_cancelDialog_message => 'Annuler l\'opération de comptage ?';
 
   @override
   String get census_action_start => 'Démarrer l\'inventaire';
@@ -939,8 +898,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_cancelDialog_title => 'Annuler la prise';
 
   @override
-  String get intake_cancelDialog_message =>
-      'Aucun médicament pris pour l\'instant. Annuler la prise ?';
+  String get intake_cancelDialog_message => 'Aucun médicament pris pour l\'instant. Annuler la prise ?';
 
   @override
   String get intake_action_start => 'Démarrer la prise';
@@ -961,8 +919,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_action_reportMissingStock => 'Signaler un stock manquant';
 
   @override
-  String get myPatients_search_hint =>
-      'Rechercher un patient, une chambre, un service...';
+  String get myPatients_search_hint => 'Rechercher un patient, une chambre, un service...';
 
   @override
   String get refill_cancelDialog_title => 'Annuler le remplissage';
@@ -984,12 +941,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refill_action_continue => 'Poursuivre le remplissage';
 
   @override
-  String get refill_success_completedMobile =>
-      'Remplissage terminé avec succès.';
+  String get refill_success_completedMobile => 'Remplissage terminé avec succès.';
 
   @override
-  String get refill_success_completedMaster =>
-      'Remplissage terminé avec succès';
+  String get refill_success_completedMaster => 'Remplissage terminé avec succès';
 
   @override
   String get refill_hint_selectDrawer =>
@@ -1011,8 +966,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refill_label_expiryDate => 'Péremption';
 
   @override
-  String get refill_title_selectMedicines =>
-      'Sélectionner les médicaments à remplir';
+  String get refill_title_selectMedicines => 'Sélectionner les médicaments à remplir';
 
   @override
   String get refill_title_autoRefill => 'Remplissage automatique';
@@ -1024,12 +978,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String refill_label_cellCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cases',
-      one: '$count case',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count cases', one: '$count case');
     return '$_temp0';
   }
 
@@ -1063,12 +1012,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String refill_subtitle_kubikCells(String address, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cases',
-      one: '$count case',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count cases', one: '$count case');
     return 'Tiroir $address · $_temp0';
   }
 
@@ -1091,16 +1035,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refill_hint_searchMedicine => 'Rechercher un médicament…';
 
   @override
-  String get refill_hint_noMedicines =>
-      'Aucun médicament attribué à cette cabine';
+  String get refill_hint_noMedicines => 'Aucun médicament attribué à cette cabine';
 
   @override
   String get refill_hint_autoQueueOrder =>
       'Les tiroirs sélectionnés s\'ouvrent un par un ; le suivant s\'ouvre une fois le tiroir actuel fermé.';
 
   @override
-  String get refill_hint_confirmCloses =>
-      'L\'enregistrement fermera le tiroir et ouvrira le suivant.';
+  String get refill_hint_confirmCloses => 'L\'enregistrement fermera le tiroir et ouvrira le suivant.';
 
   @override
   String get refill_action_startAuto => 'Démarrer le remplissage automatique';
@@ -1121,8 +1063,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refill_label_max => 'Max';
 
   @override
-  String get refill_error_queueTitle =>
-      'L\'opération n\'a pas pu être terminée';
+  String get refill_error_queueTitle => 'L\'opération n\'a pas pu être terminée';
 
   @override
   String get refill_error_queueMessage =>
@@ -1151,23 +1092,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refill_action_nextCell => 'Case suivante';
 
   @override
-  String get refill_hint_nextCellOpens =>
-      'L\'enregistrement ferme cette case et ouvre la suivante.';
+  String get refill_hint_nextCellOpens => 'L\'enregistrement ferme cette case et ouvre la suivante.';
 
   @override
-  String get refill_hint_selectionLocked =>
-      'Remplissage en cours — sélection verrouillée.';
+  String get refill_hint_selectionLocked => 'Remplissage en cours — sélection verrouillée.';
 
   @override
-  String get refill_hint_idleExecution =>
-      'Sélectionnez des médicaments à gauche pour démarrer le remplissage.';
+  String get refill_hint_idleExecution => 'Sélectionnez des médicaments à gauche pour démarrer le remplissage.';
 
   @override
   String get refund_success_title => 'Retour réussi';
 
   @override
-  String get refund_success_message =>
-      'Veuillez remettre le médicament retourné au pharmacien.';
+  String get refund_success_message => 'Veuillez remettre le médicament retourné au pharmacien.';
 
   @override
   String get refund_panel_title => 'Médicaments remboursables';
@@ -1188,8 +1125,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unload_cancelDialog_title => 'Annuler le déchargement';
 
   @override
-  String get unload_cancelDialog_message =>
-      'Aucun médicament retiré pour l\'instant. Annuler le déchargement ?';
+  String get unload_cancelDialog_message => 'Aucun médicament retiré pour l\'instant. Annuler le déchargement ?';
 
   @override
   String get unload_action_start => 'Démarrer le déchargement';
@@ -1219,8 +1155,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wastage_success_title => 'Gaspillage enregistré';
 
   @override
-  String get wastage_success_message =>
-      'Veuillez placer le médicament gaspillé dans le bac de gaspillage.';
+  String get wastage_success_message => 'Veuillez placer le médicament gaspillé dans le bac de gaspillage.';
 
   @override
   String get destruction_success_title => 'Destruction enregistrée';
@@ -1230,8 +1165,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Veuillez éliminer le médicament conformément à la procédure de destruction.';
 
   @override
-  String get assignment_success_created =>
-      'Attribution du lit enregistrée avec succès.';
+  String get assignment_success_created => 'Attribution du lit enregistrée avec succès.';
 
   @override
   String get assignment_success_deleted => 'Attribution du lit supprimée.';
@@ -1286,8 +1220,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get drugAssignment_panel_title => 'Sélectionner un médicament';
 
   @override
-  String get session_timeout_warning =>
-      'Votre session est sur le point d\'expirer.';
+  String get session_timeout_warning => 'Votre session est sur le point d\'expirer.';
 
   @override
   String get session_timeout_continueButton => 'Continuer';
@@ -1305,8 +1238,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get session_locked_reason => 'a expiré';
 
   @override
-  String get session_locked_suffix =>
-      ' et a été fermée. Veuillez vous connecter pour continuer.';
+  String get session_locked_suffix => ' et a été fermée. Veuillez vous connecter pour continuer.';
 
   @override
   String get session_expired_title => 'Session expirée';
@@ -1322,12 +1254,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get movement_performedBy => 'Effectué par';
 
   @override
-  String get common_search_noPatientResults =>
-      'Aucun patient ne correspond à votre recherche.';
+  String get common_search_noPatientResults => 'Aucun patient ne correspond à votre recherche.';
 
   @override
-  String get common_drug_noFilterResults =>
-      'Aucun médicament ne correspond à ce filtre.';
+  String get common_drug_noFilterResults => 'Aucun médicament ne correspond à ce filtre.';
 
   @override
   String get common_unknownName => 'Inconnu';
@@ -1414,8 +1344,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun patient n\'a encore été attribué à cette cabine. Les patients doivent être attribués avant que les ordonnances puissent être examinées.';
 
   @override
-  String get myPatients_empty_title =>
-      'Aucun patient sélectionné pour l\'instant';
+  String get myPatients_empty_title => 'Aucun patient sélectionné pour l\'instant';
 
   @override
   String get myPatients_empty_description =>
@@ -1425,12 +1354,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinStock_emptyTitle => 'Aucun stock pour ce patient';
 
   @override
-  String get cabinStock_emptyDescription =>
-      'Ce patient n\'a encore aucun médicament stocké dans cette cabine.';
+  String get cabinStock_emptyDescription => 'Ce patient n\'a encore aucun médicament stocké dans cette cabine.';
 
   @override
-  String get prescription_unadministeredEmptyTitle =>
-      'Aucune ordonnance en attente';
+  String get prescription_unadministeredEmptyTitle => 'Aucune ordonnance en attente';
 
   @override
   String get prescription_unadministeredEmptyDescription =>
@@ -1440,8 +1367,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyState_noPatientSelectedTitle => 'Sélectionnez un patient';
 
   @override
-  String get emptyState_noPatientSelectedDescription =>
-      'Choisissez un patient dans la liste pour voir ses détails.';
+  String get emptyState_noPatientSelectedDescription => 'Choisissez un patient dans la liste pour voir ses détails.';
 
   @override
   String get dateFilter_todayPreset => 'Aujourd\'hui';
@@ -1515,8 +1441,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get core_serialNoPortConnectedError =>
-      'Impossible de se connecter à un port. Vérifiez les câbles.';
+  String get core_serialNoPortConnectedError => 'Impossible de se connecter à un port. Vérifiez les câbles.';
 
   @override
   String core_serialPortOpenFailedError(String portName) {
@@ -1536,8 +1461,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_defaultSuccessMessage => 'Opération réussie';
 
   @override
-  String get common_operationSuccessMessage =>
-      'Votre opération a été effectuée avec succès.';
+  String get common_operationSuccessMessage => 'Votre opération a été effectuée avec succès.';
 
   @override
   String get common_loadingEllipsis => 'Chargement...';
@@ -1573,8 +1497,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_nameLabel => 'Nom';
 
   @override
-  String get common_requiredFieldsError =>
-      'Veuillez remplir les champs obligatoires.';
+  String get common_requiredFieldsError => 'Veuillez remplir les champs obligatoires.';
 
   @override
   String get common_descriptionLabel => 'Description';
@@ -1626,8 +1549,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get menuBrowser_emptyCategoryMessage =>
-      'Aucun menu trouvé dans cette catégorie';
+  String get menuBrowser_emptyCategoryMessage => 'Aucun menu trouvé dans cette catégorie';
 
   @override
   String rxGroup_headerTitle(Object id) {
@@ -1659,8 +1581,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rxGroup_rfidTagLoadingLabel => 'En attente de l\'étiquette...';
 
   @override
-  String get rxGroup_rfidTagUnassignedLabel =>
-      'Aucune étiquette assignée pour le moment';
+  String get rxGroup_rfidTagUnassignedLabel => 'Aucune étiquette assignée pour le moment';
 
   @override
   String get rxGroup_rfidChangeButton => 'Modifier';
@@ -1689,8 +1610,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get changePassword_newPasswordLabel => 'Nouveau mot de passe';
 
   @override
-  String get changePassword_confirmPasswordLabel =>
-      'Confirmer le nouveau mot de passe';
+  String get changePassword_confirmPasswordLabel => 'Confirmer le nouveau mot de passe';
 
   @override
   String get changePassword_submitButton => 'Changer le mot de passe';
@@ -1700,12 +1620,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Modifiez le mot de passe du compte avec lequel vous êtes connecté. Le nouveau mot de passe s\'applique dès votre prochaine connexion.';
 
   @override
-  String get changePassword_successMessage =>
-      'Votre mot de passe a été modifié avec succès.';
+  String get changePassword_successMessage => 'Votre mot de passe a été modifié avec succès.';
 
   @override
-  String get changePassword_errorFallback =>
-      'Le mot de passe n\'a pas pu être modifié. Veuillez réessayer.';
+  String get changePassword_errorFallback => 'Le mot de passe n\'a pas pu être modifié. Veuillez réessayer.';
 
   @override
   String get settingsView_passwordNav => 'Changer le mot de passe';
@@ -1748,12 +1666,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get firm_editPanelTitle => 'Modifier l\'entreprise';
 
   @override
-  String get firm_createPanelSubtitle =>
-      'Renseignez les informations de l\'entreprise';
+  String get firm_createPanelSubtitle => 'Renseignez les informations de l\'entreprise';
 
   @override
-  String get firm_editPanelSubtitle =>
-      'Mettez à jour les informations de l\'entreprise';
+  String get firm_editPanelSubtitle => 'Mettez à jour les informations de l\'entreprise';
 
   @override
   String get firm_nameLabel => 'Nom de l\'entreprise';
@@ -1771,12 +1687,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get firm_screenDefaultTitle => 'Définition de l\'entreprise';
 
   @override
-  String get dosageForm_deleteSuccessMessage =>
-      'La forme posologique a été supprimée avec succès.';
+  String get dosageForm_deleteSuccessMessage => 'La forme posologique a été supprimée avec succès.';
 
   @override
-  String get dosageForm_saveSuccessMessage =>
-      'La forme posologique a été enregistrée avec succès.';
+  String get dosageForm_saveSuccessMessage => 'La forme posologique a été enregistrée avec succès.';
 
   @override
   String get dosageForm_createTitle => 'Créer une forme posologique';
@@ -1791,8 +1705,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dosageForm_emptyTitle => 'Aucune forme posologique pour le moment';
 
   @override
-  String get dosageForm_emptyDescription =>
-      'Appuyez sur le bouton « + » pour créer une forme posologique';
+  String get dosageForm_emptyDescription => 'Appuyez sur le bouton « + » pour créer une forme posologique';
 
   @override
   String get authorization_userTabTitle => 'Autorisation utilisateur';
@@ -1801,8 +1714,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authorization_roleTabTitle => 'Autorisation de rôle';
 
   @override
-  String get authorization_screenTitleFallback =>
-      'Autorisation utilisateur/rôle';
+  String get authorization_screenTitleFallback => 'Autorisation utilisateur/rôle';
 
   @override
   String authorization_rolePanelTitle(String roleName) {
@@ -1834,24 +1746,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authorization_drugTable_allDrugsRow => 'Tous les médicaments';
 
   @override
-  String get authorization_drugTable_unknownDrugFallback =>
-      'Médicament inconnu';
+  String get authorization_drugTable_unknownDrugFallback => 'Médicament inconnu';
 
   @override
-  String get settings_updateSuccessMessage =>
-      'Paramètres mis à jour avec succès.';
+  String get settings_updateSuccessMessage => 'Paramètres mis à jour avec succès.';
 
   @override
-  String get settingsCabin_drawerOpenWaitLabel =>
-      'Délai d\'attente tiroir ouvert (secondes)';
+  String get settingsCabin_drawerOpenWaitLabel => 'Délai d\'attente tiroir ouvert (secondes)';
 
   @override
   String get settingsCabin_drawerOpenWaitDescription =>
       'Indique quand le système enverra une commande de fermeture au tiroir s\'il reste ouvert.';
 
   @override
-  String get settingsDeveloper_adminDashboardActiveLabel =>
-      'Tableau de bord admin actif';
+  String get settingsDeveloper_adminDashboardActiveLabel => 'Tableau de bord admin actif';
 
   @override
   String get settingsDeveloper_appModeLabel => 'Mode de l\'application';
@@ -1863,8 +1771,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsDeveloper_managerModeButton => 'Mode gestionnaire';
 
   @override
-  String get settingsGeneral_autoStandbyDurationLabel =>
-      'Durée avant mise en veille automatique (secondes)';
+  String get settingsGeneral_autoStandbyDurationLabel => 'Durée avant mise en veille automatique (secondes)';
 
   @override
   String get settingsGeneral_expiryWarningLabel => 'Alerte d\'expiration';
@@ -1877,40 +1784,33 @@ class AppLocalizationsFr extends AppLocalizations {
       'N\'autoriser que le lecteur d\'empreintes digitales sur les cabines.';
 
   @override
-  String get settingsGeneral_allowOutOfWindowOrdersLabel =>
-      'Les commandes hors délai peuvent être acceptées.';
+  String get settingsGeneral_allowOutOfWindowOrdersLabel => 'Les commandes hors délai peuvent être acceptées.';
 
   @override
   String get settingsGeneral_perCellExpiryDateLabel =>
       'Autoriser la saisie d\'une date d\'expiration distincte pour chaque compartiment des tiroirs à dose unitaire lors du remplissage.';
 
   @override
-  String get settingsGeneral_collectOrderTimeLabel =>
-      'Plage horaire de consultation des détails de commande (heures)';
+  String get settingsGeneral_collectOrderTimeLabel => 'Plage horaire de consultation des détails de commande (heures)';
 
   @override
-  String get settingsGeneral_wasteDestructionTimeLabel =>
-      'Délai de péremption/destruction (heures)';
+  String get settingsGeneral_wasteDestructionTimeLabel => 'Délai de péremption/destruction (heures)';
 
   @override
-  String get settingsGeneral_wasteOrderReactivateLabel =>
-      'Réactiver la commande après péremption/destruction';
+  String get settingsGeneral_wasteOrderReactivateLabel => 'Réactiver la commande après péremption/destruction';
 
   @override
-  String get settingsGeneral_badgeCardPasswordLabel =>
-      'Exiger un mot de passe lors de la connexion par badge';
+  String get settingsGeneral_badgeCardPasswordLabel => 'Exiger un mot de passe lors de la connexion par badge';
 
   @override
-  String get settingsPrescription_accessDurationLabel =>
-      'Durée d\'accès à l\'ordonnance (minutes)';
+  String get settingsPrescription_accessDurationLabel => 'Durée d\'accès à l\'ordonnance (minutes)';
 
   @override
   String get settingsPrescription_accessDurationDescription =>
       'Indique la durée pendant laquelle les ordonnances restent accessibles avant et après les heures de retrait des produits.';
 
   @override
-  String get settingsView_cabinTabTitle =>
-      'Paramètres de communication de la cabine';
+  String get settingsView_cabinTabTitle => 'Paramètres de communication de la cabine';
 
   @override
   String get settingsView_prescriptionTabTitle => 'Paramètres de l\'ordonnance';
@@ -1922,8 +1822,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsView_developerTabTitle => 'Paramètres développeur';
 
   @override
-  String get settingsView_refreshPermissionsButton =>
-      'Actualiser les autorisations';
+  String get settingsView_refreshPermissionsButton => 'Actualiser les autorisations';
 
   @override
   String stationSetup_defaultRoomName(int index) {
@@ -1931,12 +1830,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get stationSetup_service_createdSuccessMessage =>
-      'Service créé avec succès';
+  String get stationSetup_service_createdSuccessMessage => 'Service créé avec succès';
 
   @override
-  String get stationSetup_service_updatedSuccessMessage =>
-      'Service mis à jour avec succès';
+  String get stationSetup_service_updatedSuccessMessage => 'Service mis à jour avec succès';
 
   @override
   String get stationSetup_roomsSectionTitle => 'Chambres et lits';
@@ -1951,18 +1848,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String stationSetup_bedCountBadge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lits',
-      one: '$count lit',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lits', one: '$count lit');
     return '$_temp0';
   }
 
   @override
-  String get stationSetup_noBedsAddedYetMessage =>
-      'Aucun lit ajouté pour le moment';
+  String get stationSetup_noBedsAddedYetMessage => 'Aucun lit ajouté pour le moment';
 
   @override
   String get stationSetup_addBedButton => 'Ajouter un lit';
@@ -1974,12 +1865,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationSetup_service_formTitleEdit => 'Modifier le service';
 
   @override
-  String get stationSetup_service_formSubtitleNew =>
-      'Renseignez les informations du service';
+  String get stationSetup_service_formSubtitleNew => 'Renseignez les informations du service';
 
   @override
-  String get stationSetup_service_formSubtitleEdit =>
-      'Mettez à jour les informations du service';
+  String get stationSetup_service_formSubtitleEdit => 'Mettez à jour les informations du service';
 
   @override
   String get stationSetup_service_nameLabel => 'Nom du service';
@@ -1988,8 +1877,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationSetup_service_branchLabel => 'Spécialité';
 
   @override
-  String get stationSetup_service_branchSelectTitle =>
-      'Sélectionner une spécialité';
+  String get stationSetup_service_branchSelectTitle => 'Sélectionner une spécialité';
 
   @override
   String get stationSetup_service_userLabel => 'Utilisateur';
@@ -1998,12 +1886,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationSetup_common_statusLabel => 'Statut';
 
   @override
-  String get stationSetup_station_createdSuccessMessage =>
-      'Station créée avec succès';
+  String get stationSetup_station_createdSuccessMessage => 'Station créée avec succès';
 
   @override
-  String get stationSetup_station_updatedSuccessMessage =>
-      'Station mise à jour avec succès';
+  String get stationSetup_station_updatedSuccessMessage => 'Station mise à jour avec succès';
 
   @override
   String get stationSetup_station_formTitleNew => 'Nouvelle station';
@@ -2012,45 +1898,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationSetup_station_formTitleEdit => 'Modifier la station';
 
   @override
-  String get stationSetup_station_formSubtitleNew =>
-      'Renseignez les informations de la station';
+  String get stationSetup_station_formSubtitleNew => 'Renseignez les informations de la station';
 
   @override
-  String get stationSetup_station_formSubtitleEdit =>
-      'Mettez à jour les informations de la station';
+  String get stationSetup_station_formSubtitleEdit => 'Mettez à jour les informations de la station';
 
   @override
   String get stationSetup_station_nameLabel => 'Nom de la station';
 
   @override
-  String get stationSetup_station_drugWarehouseLabel =>
-      'Entrepôt de médicaments';
+  String get stationSetup_station_drugWarehouseLabel => 'Entrepôt de médicaments';
 
   @override
-  String get stationSetup_station_drugWarehouseSelectTitle =>
-      'Sélectionner un entrepôt de médicaments';
+  String get stationSetup_station_drugWarehouseSelectTitle => 'Sélectionner un entrepôt de médicaments';
 
   @override
   String get stationSetup_station_drugStatusLabel => 'Statut du médicament';
 
   @override
-  String get stationSetup_station_consumableWarehouseLabel =>
-      'Entrepôt de consommables médicaux';
+  String get stationSetup_station_consumableWarehouseLabel => 'Entrepôt de consommables médicaux';
 
   @override
-  String get stationSetup_station_consumableWarehouseSelectTitle =>
-      'Sélectionner un entrepôt de consommables médicaux';
+  String get stationSetup_station_consumableWarehouseSelectTitle => 'Sélectionner un entrepôt de consommables médicaux';
 
   @override
-  String get stationSetup_station_consumableStatusLabel =>
-      'Statut du consommable médical';
+  String get stationSetup_station_consumableStatusLabel => 'Statut du consommable médical';
 
   @override
   String get stationSetup_station_serviceLabel => 'Service';
 
   @override
-  String get stationSetup_station_serviceSelectTitle =>
-      'Sélectionner un service';
+  String get stationSetup_station_serviceSelectTitle => 'Sélectionner un service';
 
   @override
   String get stationSetup_station_providedServicesLabel => 'Services desservis';
@@ -2059,20 +1937,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationSetup_station_typeLabel => 'Type de station';
 
   @override
-  String get stationSetup_station_typePatientBasedLabel =>
-      'Basé sur le patient';
+  String get stationSetup_station_typePatientBasedLabel => 'Basé sur le patient';
 
   @override
-  String get stationSetup_station_typeMedicineBasedLabel =>
-      'Basé sur le médicament';
+  String get stationSetup_station_typeMedicineBasedLabel => 'Basé sur le médicament';
 
   @override
-  String get stationSetup_warehouse_createdSuccessMessage =>
-      'Entrepôt créé avec succès';
+  String get stationSetup_warehouse_createdSuccessMessage => 'Entrepôt créé avec succès';
 
   @override
-  String get stationSetup_warehouse_updatedSuccessMessage =>
-      'Entrepôt mis à jour avec succès';
+  String get stationSetup_warehouse_updatedSuccessMessage => 'Entrepôt mis à jour avec succès';
 
   @override
   String get stationSetup_warehouse_formTitleNew => 'Nouvel entrepôt';
@@ -2081,12 +1955,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationSetup_warehouse_formTitleEdit => 'Modifier l\'entrepôt';
 
   @override
-  String get stationSetup_warehouse_formSubtitleNew =>
-      'Renseignez les informations de l\'entrepôt';
+  String get stationSetup_warehouse_formSubtitleNew => 'Renseignez les informations de l\'entrepôt';
 
   @override
-  String get stationSetup_warehouse_formSubtitleEdit =>
-      'Mettez à jour les informations de l\'entrepôt';
+  String get stationSetup_warehouse_formSubtitleEdit => 'Mettez à jour les informations de l\'entrepôt';
 
   @override
   String get stationSetup_warehouse_codeLabel => 'Code de l\'entrepôt';
@@ -2098,12 +1970,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationSetup_warehouse_typeLabel => 'Type d\'entrepôt';
 
   @override
-  String get stationSetup_warehouse_managerLabel =>
-      'Responsable de l\'entrepôt';
+  String get stationSetup_warehouse_managerLabel => 'Responsable de l\'entrepôt';
 
   @override
-  String get stationSetup_warehouse_managerSelectTitle =>
-      'Sélectionner un responsable d\'entrepôt';
+  String get stationSetup_warehouse_managerSelectTitle => 'Sélectionner un responsable d\'entrepôt';
 
   @override
   String get stationSetup_branch_createdSuccessMessage => 'Spécialité créée avec succès';
@@ -2133,23 +2003,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationSetup_screen_serviceTabTitle => 'Définition du service';
 
   @override
-  String get stationSetup_screen_warehouseTabTitle =>
-      'Définition de l\'entrepôt';
+  String get stationSetup_screen_warehouseTabTitle => 'Définition de l\'entrepôt';
 
   @override
   String get stationSetup_screen_branchTabTitle => 'Définition des spécialités';
 
   @override
-  String get stationSetup_screen_setupWizardButton =>
-      'Assistant de configuration';
+  String get stationSetup_screen_setupWizardButton => 'Assistant de configuration';
 
   @override
-  String get stationSetup_wizard_title =>
-      'Assistant de configuration de la station';
+  String get stationSetup_wizard_title => 'Assistant de configuration de la station';
 
   @override
-  String get stationSetup_wizard_completeSetupButton =>
-      'Terminer la configuration';
+  String get stationSetup_wizard_completeSetupButton => 'Terminer la configuration';
 
   @override
   String get stationSetup_wizard_continueButton => 'Continuer';
@@ -2161,19 +2027,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unappliedPrescription_detailDialogTitle => 'Liste des matériaux';
 
   @override
-  String get unappliedPrescription_screenTitleFallback =>
-      'Ordonnances non appliquées';
+  String get unappliedPrescription_screenTitleFallback => 'Ordonnances non appliquées';
 
   @override
   String get unappliedPrescription_viewDetailsTooltip => 'Voir les détails';
 
   @override
-  String get dashboard_cabinsLoadErrorFallback =>
-      'Les cabines n\'ont pas pu être chargées';
+  String get dashboard_cabinsLoadErrorFallback => 'Les cabines n\'ont pas pu être chargées';
 
   @override
-  String get dashboard_cabinListStaleLabel =>
-      'La liste des cabines n\'est pas à jour';
+  String get dashboard_cabinListStaleLabel => 'La liste des cabines n\'est pas à jour';
 
   @override
   String get dashboardDrugActivityPanelTitle => 'MOUVEMENTS DE MÉDICAMENTS';
@@ -2185,12 +2048,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_drugActivityDateTimeLabel => 'DATE / HEURE';
 
   @override
-  String get dashboard_missingStockPanelTitle =>
-      'SIGNALEMENTS DE STOCK MANQUANT';
+  String get dashboard_missingStockPanelTitle => 'SIGNALEMENTS DE STOCK MANQUANT';
 
   @override
-  String get dashboard_missingStockEmptyTitle =>
-      'Aucun signalement de stock manquant';
+  String get dashboard_missingStockEmptyTitle => 'Aucun signalement de stock manquant';
 
   @override
   String get dashboard_missingStockTimeLabel => 'HEURE';
@@ -2214,12 +2075,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_expiredStockExpiryDateLabel => 'DATE D\'EXPIRATION';
 
   @override
-  String get dashboard_unappliedPrescriptionsPanelTitle =>
-      'ORDONNANCES NON APPLIQUÉES';
+  String get dashboard_unappliedPrescriptionsPanelTitle => 'ORDONNANCES NON APPLIQUÉES';
 
   @override
-  String get dashboard_unappliedPrescriptionsEmptyTitle =>
-      'Aucune ordonnance non appliquée';
+  String get dashboard_unappliedPrescriptionsEmptyTitle => 'Aucune ordonnance non appliquée';
 
   @override
   String get dashboard_doctorLabel => 'MÉDECIN';
@@ -2244,19 +2103,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardUpcomingTreatmentsPanelTitle => 'TRAITEMENTS À VENIR';
 
   @override
-  String get dashboardUpcomingTreatmentsEmptyTitle =>
-      'Aucun traitement à venir';
+  String get dashboardUpcomingTreatmentsEmptyTitle => 'Aucun traitement à venir';
 
   @override
   String get dashboard_listPanelLoadErrorFallback => 'Le chargement a échoué';
 
   @override
-  String get prescription_actionCompletedSuccess =>
-      'L\'opération a été effectuée avec succès.';
+  String get prescription_actionCompletedSuccess => 'L\'opération a été effectuée avec succès.';
 
   @override
-  String get prescription_approvedSuccess =>
-      'L\'ordonnance a été approuvée avec succès.';
+  String get prescription_approvedSuccess => 'L\'ordonnance a été approuvée avec succès.';
 
   @override
   String get prescription_detailPanelPatientFallback => 'Patient';
@@ -2274,35 +2130,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prescription_detailStatusLabel => 'Statut';
 
   @override
-  String get prescription_checkWarningDialogTitle =>
-      'Avertissement de contrôle';
+  String get prescription_checkWarningDialogTitle => 'Avertissement de contrôle';
 
   @override
-  String get prescription_saveWithTemplateSuccess =>
-      'L\'ordonnance et le modèle ont été enregistrés avec succès.';
+  String get prescription_saveWithTemplateSuccess => 'L\'ordonnance et le modèle ont été enregistrés avec succès.';
 
   @override
   String get prescription_savedTemplateFailedMessage =>
       'L\'ordonnance a été enregistrée, mais le modèle n\'a pas pu être enregistré.';
 
   @override
-  String get prescription_savedSuccess =>
-      'L\'ordonnance a été enregistrée avec succès.';
+  String get prescription_savedSuccess => 'L\'ordonnance a été enregistrée avec succès.';
 
   @override
-  String get prescription_creatingLoadingMessage =>
-      'Création de l\'ordonnance en cours. Veuillez patienter.';
+  String get prescription_creatingLoadingMessage => 'Création de l\'ordonnance en cours. Veuillez patienter.';
 
   @override
-  String get prescription_templateSavingLoadingMessage =>
-      'Enregistrement du modèle en cours.';
+  String get prescription_templateSavingLoadingMessage => 'Enregistrement du modèle en cours.';
 
   @override
   String get prescription_newTitle => 'Nouvelle ordonnance';
 
   @override
-  String get prescription_newDialogSubtitle =>
-      'Créer une ordonnance ou en importer une depuis l\'historique';
+  String get prescription_newDialogSubtitle => 'Créer une ordonnance ou en importer une depuis l\'historique';
 
   @override
   String get prescription_tabHistory => 'Historique';
@@ -2311,19 +2161,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prescription_tabTemplates => 'Modèles';
 
   @override
-  String get prescription_contentEmptyTitle =>
-      'Vous n\'avez pas encore ajouté de médicament à l\'ordonnance.';
+  String get prescription_contentEmptyTitle => 'Vous n\'avez pas encore ajouté de médicament à l\'ordonnance.';
 
   @override
-  String get prescription_contentEmptyDescription =>
-      'Les médicaments que vous ajoutez s\'afficheront ici.';
+  String get prescription_contentEmptyDescription => 'Les médicaments que vous ajoutez s\'afficheront ici.';
 
   @override
   String get prescription_itemNoTimesLabel => 'Aucun horaire ajouté';
 
   @override
-  String get prescription_itemNoMedicineSelected =>
-      'Aucun médicament sélectionné pour le moment';
+  String get prescription_itemNoMedicineSelected => 'Aucun médicament sélectionné pour le moment';
 
   @override
   String get prescription_patientFieldLabel => 'Patient';
@@ -2335,8 +2182,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prescription_saveButton => 'Enregistrer l\'ordonnance';
 
   @override
-  String get prescription_saveAsTemplateCheckboxLabel =>
-      'Enregistrer également comme modèle';
+  String get prescription_saveAsTemplateCheckboxLabel => 'Enregistrer également comme modèle';
 
   @override
   String get prescription_templateNameHint => 'Nom du modèle';
@@ -2357,16 +2203,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prescription_addTimeButton => 'Ajouter un horaire';
 
   @override
-  String get prescription_historySelectPatientTitle =>
-      'Sélectionner un patient';
+  String get prescription_historySelectPatientTitle => 'Sélectionner un patient';
 
   @override
   String get prescription_historySelectPatientDescription =>
       'Sélectionnez d\'abord un patient pour consulter son historique d\'ordonnances';
 
   @override
-  String get prescription_historyEmptyDescription =>
-      'Ce patient n\'a aucun historique d\'ordonnances';
+  String get prescription_historyEmptyDescription => 'Ce patient n\'a aucun historique d\'ordonnances';
 
   @override
   String prescription_addToRxButton(int count) {
@@ -2377,12 +2221,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prescription_templateEmptyTitle => 'Aucun modèle trouvé';
 
   @override
-  String get prescription_templateEmptyDescription =>
-      'Aucun modèle d\'ordonnance enregistré';
+  String get prescription_templateEmptyDescription => 'Aucun modèle d\'ordonnance enregistré';
 
   @override
-  String get prescription_templateNoItemsMessage =>
-      'Ce modèle ne contient aucun article';
+  String get prescription_templateNoItemsMessage => 'Ce modèle ne contient aucun article';
 
   @override
   String get prescription_screenTitleFallback => 'Opérations d\'ordonnance';
@@ -2394,37 +2236,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prescription_showActiveButton => 'Afficher les admissions actives';
 
   @override
-  String get prescription_showDischargedButton =>
-      'Afficher les patients sortis';
+  String get prescription_showDischargedButton => 'Afficher les patients sortis';
 
   @override
-  String get cabinTemperature_screenTitle =>
-      'Contrôle de température de la cabine';
+  String get cabinTemperature_screenTitle => 'Contrôle de température de la cabine';
 
   @override
   String get cabinTemperature_formDialogTitle => 'Modifier la cabine';
 
   @override
-  String get cabinTemperature_insideBottomLabel =>
-      'Température intérieure basse';
+  String get cabinTemperature_insideBottomLabel => 'Température intérieure basse';
 
   @override
   String get cabinTemperature_insideTopLabel => 'Température intérieure haute';
 
   @override
-  String get cabinTemperature_outsideBottomLabel =>
-      'Température extérieure basse';
+  String get cabinTemperature_outsideBottomLabel => 'Température extérieure basse';
 
   @override
   String get cabinTemperature_outsideTopLabel => 'Température extérieure haute';
 
   @override
-  String get cabinTemperature_humidityBottomLabel =>
-      'Limite inférieure d\'humidité';
+  String get cabinTemperature_humidityBottomLabel => 'Limite inférieure d\'humidité';
 
   @override
-  String get cabinTemperature_humidityTopLabel =>
-      'Limite supérieure d\'humidité';
+  String get cabinTemperature_humidityTopLabel => 'Limite supérieure d\'humidité';
 
   @override
   String cabinTemperature_genericErrorMessage(String error) {
@@ -2432,31 +2268,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinTemperature_stationNotSelectedError =>
-      'Aucune station sélectionnée';
+  String get cabinTemperature_stationNotSelectedError => 'Aucune station sélectionnée';
 
   @override
-  String get cabinTemperature_createSuccess =>
-      'Le paramètre de température de la cabine a été créé avec succès.';
+  String get cabinTemperature_createSuccess => 'Le paramètre de température de la cabine a été créé avec succès.';
 
   @override
-  String get cabinTemperature_updateRecordNotFoundError =>
-      'Aucun enregistrement trouvé à mettre à jour';
+  String get cabinTemperature_updateRecordNotFoundError => 'Aucun enregistrement trouvé à mettre à jour';
 
   @override
-  String get cabinTemperature_updateSuccess =>
-      'Le paramètre de température de la cabine a été mis à jour avec succès.';
+  String get cabinTemperature_updateSuccess => 'Le paramètre de température de la cabine a été mis à jour avec succès.';
 
   @override
   String get cabinTemperature_unnamedStationFallback => 'Station sans nom';
 
   @override
-  String get cabinTemperature_stationsLoadingMessage =>
-      'Chargement des stations...';
+  String get cabinTemperature_stationsLoadingMessage => 'Chargement des stations...';
 
   @override
-  String get cabinTemperature_detailsLoadingMessage =>
-      'Chargement des détails de température...';
+  String get cabinTemperature_detailsLoadingMessage => 'Chargement des détails de température...';
 
   @override
   String get cabinTemperature_columnCabin => 'Cabine';
@@ -2477,8 +2307,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get directedOrders_medicinesTooltip => 'Médicaments';
 
   @override
-  String get directedOrders_patientsLoadingMessage =>
-      'Chargement des patients...';
+  String get directedOrders_patientsLoadingMessage => 'Chargement des patients...';
 
   @override
   String get directedOrders_columnBarcode => 'Code-barres';
@@ -2493,8 +2322,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicalConsumable_successCreated => 'Consommable médical créé';
 
   @override
-  String get medicalConsumable_successUpdated =>
-      'Consommable médical mis à jour';
+  String get medicalConsumable_successUpdated => 'Consommable médical mis à jour';
 
   @override
   String get medicine_formTitleNew => 'Nouveau médicament';
@@ -2503,12 +2331,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_formTitleEdit => 'Modifier le médicament';
 
   @override
-  String get medicine_formSubtitleNew =>
-      'Renseignez les informations du médicament';
+  String get medicine_formSubtitleNew => 'Renseignez les informations du médicament';
 
   @override
-  String get medicine_formSubtitleEdit =>
-      'Mettez à jour les informations du médicament';
+  String get medicine_formSubtitleEdit => 'Mettez à jour les informations du médicament';
 
   @override
   String get medicine_fieldDefinitionName => 'Nom de la définition';
@@ -2535,8 +2361,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_fieldManufacturer => 'Fabricant';
 
   @override
-  String get medicine_fieldDailyMaxUsage =>
-      'Quantité d\'utilisation maximale quotidienne';
+  String get medicine_fieldDailyMaxUsage => 'Quantité d\'utilisation maximale quotidienne';
 
   @override
   String get medicine_fieldDrugType => 'Type de médicament';
@@ -2545,12 +2370,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_fieldReturnType => 'Mode de retour';
 
   @override
-  String get medicine_checkboxSerumMaxValue =>
-      'Vérifier la valeur maximale dans l\'armoire à sérum';
+  String get medicine_checkboxSerumMaxValue => 'Vérifier la valeur maximale dans l\'armoire à sérum';
 
   @override
-  String get medicine_checkboxCubicMaxValue =>
-      'Vérifier la valeur maximale dans le tiroir cubique';
+  String get medicine_checkboxCubicMaxValue => 'Vérifier la valeur maximale dans le tiroir cubique';
 
   @override
   String get medicine_checkboxQrCode => 'Avec code QR';
@@ -2565,8 +2388,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_fieldPurchaseType => 'Mode d\'achat';
 
   @override
-  String get medicine_checkboxUseMeasurementUnit =>
-      'Utiliser une unité de mesure';
+  String get medicine_checkboxUseMeasurementUnit => 'Utiliser une unité de mesure';
 
   @override
   String get medicine_fieldVolume => 'Volume';
@@ -2590,8 +2412,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_checkboxWitnessedPurchase => 'Achat avec témoin';
 
   @override
-  String get medicine_checkboxWastageWitnessed =>
-      'Perte/élimination avec témoin';
+  String get medicine_checkboxWastageWitnessed => 'Perte/élimination avec témoin';
 
   @override
   String get medicine_checkboxDestroyable => 'Peut être éliminé';
@@ -2609,15 +2430,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_fieldDestructionNote => 'Note d\'élimination';
 
   @override
-  String get medicalConsumable_dialogTitle =>
-      'Ajouter/Modifier un consommable médical';
+  String get medicalConsumable_dialogTitle => 'Ajouter/Modifier un consommable médical';
 
   @override
   String get medicalConsumable_fieldName => 'Nom du matériel';
 
   @override
-  String get medicalConsumable_fieldInstitutionCode =>
-      'Code de l\'établissement';
+  String get medicalConsumable_fieldInstitutionCode => 'Code de l\'établissement';
 
   @override
   String get medicalConsumable_fieldSutCode => 'Code/Annexe SUT';
@@ -2632,23 +2451,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicalConsumable_fieldStatus => 'Statut';
 
   @override
-  String get medicine_screenTitleFallback =>
-      'Définition médicament/consommable médical';
+  String get medicine_screenTitleFallback => 'Définition médicament/consommable médical';
 
   @override
   String get medicine_newButtonLabel => 'Nouveau médicament';
 
   @override
-  String get medicine_defineMedicalConsumableButton =>
-      'Définir un consommable médical';
+  String get medicine_defineMedicalConsumableButton => 'Définir un consommable médical';
 
   @override
-  String get medicine_defineActiveIngredientButton =>
-      'Définir un principe actif';
+  String get medicine_defineActiveIngredientButton => 'Définir un principe actif';
 
   @override
-  String get medicine_defineDrugClassButton =>
-      'Définir une classe de médicament';
+  String get medicine_defineDrugClassButton => 'Définir une classe de médicament';
 
   @override
   String get medicine_defineDrugTypeButton => 'Définir un type de médicament';
@@ -2660,8 +2475,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_defineMaterialTypeButton => 'Définir un type de matériel';
 
   @override
-  String get medicine_checkboxLowerDose =>
-      'Une dose inférieure à celle spécifiée peut être prise';
+  String get medicine_checkboxLowerDose => 'Une dose inférieure à celle spécifiée peut être prise';
 
   @override
   String get medicine_checkboxRfid => 'RFID disponible';
@@ -2686,8 +2500,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Exiger l\'approbation de la pharmacie pour la perte/élimination ?';
 
   @override
-  String get medicine_checkboxWastageOrderRenewed =>
-      'Renouveler la commande de perte ?';
+  String get medicine_checkboxWastageOrderRenewed => 'Renouveler la commande de perte ?';
 
   @override
   String get medicine_fieldPersonnel => 'Personnel';
@@ -2714,8 +2527,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_section_witnessTitle => 'Témoins et destruction';
 
   @override
-  String get medicine_section_cabinBehaviorTitle =>
-      'Comportement de l\'armoire';
+  String get medicine_section_cabinBehaviorTitle => 'Comportement de l\'armoire';
 
   @override
   String get medicine_section_notesTitle => 'Notes';
@@ -2724,12 +2536,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_section_equivalentsTitle => 'Médicaments Équivalents';
 
   @override
-  String get medicine_equivalents_emptyMessage =>
-      'Ce médicament n\'a aucun équivalent défini';
+  String get medicine_equivalents_emptyMessage => 'Ce médicament n\'a aucun équivalent défini';
 
   @override
-  String get medicine_equivalents_loadErrorMessage =>
-      'Les médicaments équivalents n\'ont pas pu être chargés';
+  String get medicine_equivalents_loadErrorMessage => 'Les médicaments équivalents n\'ont pas pu être chargés';
 
   @override
   String get medicine_equivalents_inactiveBadge => 'Inactif';
@@ -2738,8 +2548,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_fieldIndependentServices => 'Services autorisés';
 
   @override
-  String get medicine_independentServicesDialogSelectTitle =>
-      'Sélectionner des services';
+  String get medicine_independentServicesDialogSelectTitle => 'Sélectionner des services';
 
   @override
   String medicine_independentServicesSaveError(Object detail) {
@@ -2768,12 +2577,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refillList_formTitleCreate => 'Créer une liste de remplissage';
 
   @override
-  String get refillList_formTitleUpdate =>
-      'Mettre à jour la liste de remplissage';
+  String get refillList_formTitleUpdate => 'Mettre à jour la liste de remplissage';
 
   @override
-  String get refillList_fieldAssignedUser =>
-      'Utilisateur assigné au remplissage';
+  String get refillList_fieldAssignedUser => 'Utilisateur assigné au remplissage';
 
   @override
   String get refillList_screenTitleFallback => 'Liste de remplissage';
@@ -2803,12 +2610,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get report_stationStockTitle => 'Stock de la cabine de station';
 
   @override
-  String get report_stationTransactionTitleFallback =>
-      'Mouvements de la station';
+  String get report_stationTransactionTitleFallback => 'Mouvements de la station';
 
   @override
-  String get report_hospitalStocksTitleFallback =>
-      'Liste du Matériel Hospitalier';
+  String get report_hospitalStocksTitleFallback => 'Liste du Matériel Hospitalier';
 
   @override
   String get inconsistency_screenTitleFallback => 'Mouvements d\'incohérence';
@@ -2820,12 +2625,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inconsistency_photoTooltip => 'Photo';
 
   @override
-  String get inconsistency_showUnsolvedTooltip =>
-      'Afficher les incohérences non résolues';
+  String get inconsistency_showUnsolvedTooltip => 'Afficher les incohérences non résolues';
 
   @override
-  String get inconsistency_showSolvedTooltip =>
-      'Afficher les incohérences résolues';
+  String get inconsistency_showSolvedTooltip => 'Afficher les incohérences résolues';
 
   @override
   String get inconsistency_resolvedByUserLabel => 'Résolu par';
@@ -2884,12 +2687,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get operationRecording_loadErrorMessage =>
-      'Impossible de charger l\'enregistrement.';
+  String get operationRecording_loadErrorMessage => 'Impossible de charger l\'enregistrement.';
 
   @override
-  String get operationRecording_notFoundTitle =>
-      'Aucun enregistrement pour cette opération';
+  String get operationRecording_notFoundTitle => 'Aucun enregistrement pour cette opération';
 
   @override
   String get operationRecording_notFoundDescription =>
@@ -2900,12 +2701,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Téléversement en cours — la station n\'a pas encore terminé l\'envoi de cette vidéo.';
 
   @override
-  String get operationRecording_status_purged =>
-      'Cette vidéo a été supprimée à la fin de la durée de conservation.';
+  String get operationRecording_status_purged => 'Cette vidéo a été supprimée à la fin de la durée de conservation.';
 
   @override
-  String get operationRecording_status_unavailable =>
-      'Aucune vidéo pour cette caméra.';
+  String get operationRecording_status_unavailable => 'Aucune vidéo pour cette caméra.';
 
   @override
   String operationRecording_cameraFailedMessage(String reason) {
@@ -2913,15 +2712,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get operationRecording_playbackErrorMessage =>
-      'Impossible de lire la vidéo.';
+  String get operationRecording_playbackErrorMessage => 'Impossible de lire la vidéo.';
 
   @override
   String get operationRecording_eventsTitle => 'Événements';
 
   @override
-  String get operationRecording_noEventsMessage =>
-      'Aucun événement enregistré.';
+  String get operationRecording_noEventsMessage => 'Aucun événement enregistré.';
 
   @override
   String get operationRecording_operationIdsLabel => 'Opérations';
@@ -2948,12 +2745,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get operationRecording_marker_lidClosed => 'Couvercle fermé';
 
   @override
-  String get operationRecording_marker_lidFailed =>
-      'Le couvercle n\'a pas pu s\'ouvrir';
+  String get operationRecording_marker_lidFailed => 'Le couvercle n\'a pas pu s\'ouvrir';
 
   @override
-  String get operationRecording_marker_recordingInterrupted =>
-      'Enregistrement interrompu';
+  String get operationRecording_marker_recordingInterrupted => 'Enregistrement interrompu';
 
   @override
   String get operationRecording_marker_unknown => 'Événement';
@@ -2980,23 +2775,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get operationRecording_endReason_completed => 'Terminée';
 
   @override
-  String get operationRecording_endReason_stoppedByUser =>
-      'Arrêtée par l\'utilisateur';
+  String get operationRecording_endReason_stoppedByUser => 'Arrêtée par l\'utilisateur';
 
   @override
-  String get operationRecording_endReason_abortedAfterError =>
-      'Terminée après une erreur';
+  String get operationRecording_endReason_abortedAfterError => 'Terminée après une erreur';
 
   @override
   String get operationRecording_endReason_screenClosed => 'Écran fermé';
 
   @override
-  String get operationRecording_endReason_superseded =>
-      'Interrompue par une nouvelle opération';
+  String get operationRecording_endReason_superseded => 'Interrompue par une nouvelle opération';
 
   @override
-  String get operationRecording_endReason_recovered =>
-      'Récupérée après la fermeture de l\'application';
+  String get operationRecording_endReason_recovered => 'Récupérée après la fermeture de l\'application';
 
   @override
   String get operationRecording_startedAtLabel => 'Début';
@@ -3038,8 +2829,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hospitalization_fieldPhysicalService => 'Service physique';
 
   @override
-  String get hospitalization_fieldInpatientService =>
-      'Service d\'hospitalisation';
+  String get hospitalization_fieldInpatientService => 'Service d\'hospitalisation';
 
   @override
   String get hospitalization_fieldRoom => 'Chambre';
@@ -3066,16 +2856,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hospitalization_screenTitleFallback => 'Opérations patient';
 
   @override
-  String get hospitalization_editPatientTooltip =>
-      'Modifier les informations du patient';
+  String get hospitalization_editPatientTooltip => 'Modifier les informations du patient';
 
   @override
-  String get hospitalization_showActiveTooltip =>
-      'Afficher les admissions actives';
+  String get hospitalization_showActiveTooltip => 'Afficher les admissions actives';
 
   @override
-  String get hospitalization_showDischargedTooltip =>
-      'Afficher les patients sortis';
+  String get hospitalization_showDischargedTooltip => 'Afficher les patients sortis';
 
   @override
   String get hospitalization_createButton => 'Créer une nouvelle admission';
@@ -3120,8 +2907,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get patient_fieldProtocolNo => 'N° de protocole';
 
   @override
-  String get activeIngredient_dialogSelectTitle =>
-      'Sélectionner un principe actif';
+  String get activeIngredient_dialogSelectTitle => 'Sélectionner un principe actif';
 
   @override
   String get activeIngredient_dialogTitle => 'Définition du principe actif';
@@ -3133,8 +2919,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activeIngredient_formEditTitle => 'Modifier le principe actif';
 
   @override
-  String get activeIngredient_listEmptyTitle =>
-      'Aucun principe actif pour le moment';
+  String get activeIngredient_listEmptyTitle => 'Aucun principe actif pour le moment';
 
   @override
   String get activeIngredient_itemNameLabel => 'principe actif';
@@ -3146,8 +2931,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assignment_stationSelectPlaceholder => 'Sélectionnez une station';
 
   @override
-  String get drugClass_dialogSelectTitle =>
-      'Sélectionner une classe de médicament';
+  String get drugClass_dialogSelectTitle => 'Sélectionner une classe de médicament';
 
   @override
   String get drugClass_dialogTitle => 'Définition de la classe de médicament';
@@ -3162,8 +2946,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get drugClass_formNameLabel => 'Nom de la classe de médicament';
 
   @override
-  String get drugClass_listEmptyTitle =>
-      'Aucune classe de médicament pour le moment';
+  String get drugClass_listEmptyTitle => 'Aucune classe de médicament pour le moment';
 
   @override
   String get drugClass_itemNameLabel => 'classe de médicament';
@@ -3184,8 +2967,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get drugType_formNameLabel => 'Nom du type de médicament';
 
   @override
-  String get drugType_listEmptyTitle =>
-      'Aucun type de médicament pour le moment';
+  String get drugType_listEmptyTitle => 'Aucun type de médicament pour le moment';
 
   @override
   String get drugType_itemNameLabel => 'type de médicament';
@@ -3245,15 +3027,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get materialType_formNameLabel => 'Nom du type de matériel';
 
   @override
-  String get materialType_dialogSelectTitle =>
-      'Sélectionner un type de matériel';
+  String get materialType_dialogSelectTitle => 'Sélectionner un type de matériel';
 
   @override
   String get materialType_dialogTitle => 'Définition du type de matériel';
 
   @override
-  String get materialType_listEmptyTitle =>
-      'Aucun type de matériel pour le moment';
+  String get materialType_listEmptyTitle => 'Aucun type de matériel pour le moment';
 
   @override
   String get materialType_itemNameLabel => 'type de matériel';
@@ -3304,8 +3084,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get user_deleteSuccessMessage => 'Utilisateur supprimé avec succès';
 
   @override
-  String get user_validDateUpdateSuccessMessage =>
-      'Date d\'expiration mise à jour';
+  String get user_validDateUpdateSuccessMessage => 'Date d\'expiration mise à jour';
 
   @override
   String get user_formEditTitle => 'Modifier l\'utilisateur';
@@ -3314,8 +3093,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get user_formCreateTitle => 'Créer un utilisateur';
 
   @override
-  String get user_registrationNumberLabel =>
-      'N° de registre de l\'établissement';
+  String get user_registrationNumberLabel => 'N° de registre de l\'établissement';
 
   @override
   String get user_nameLabel => 'Prénom';
@@ -3351,8 +3129,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get user_emergencyAccessLabel => 'Peut créer un patient d\'urgence ?';
 
   @override
-  String get user_overdueIntakeAccessLabel =>
-      'Peut effectuer un retrait hors délai ?';
+  String get user_overdueIntakeAccessLabel => 'Peut effectuer un retrait hors délai ?';
 
   @override
   String get user_badgeCardHint => 'Scannez la carte';
@@ -3370,8 +3147,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get user_screenAddButton => 'Nouvel utilisateur';
 
   @override
-  String get user_bulkUpdateValidDateButton =>
-      'Mettre à jour la date d\'expiration';
+  String get user_bulkUpdateValidDateButton => 'Mettre à jour la date d\'expiration';
 
   @override
   String get user_validDateDialogTitle => 'Mettre à jour la date';
@@ -3392,12 +3168,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get warning_formEditTitle => 'Modifier l\'avertissement';
 
   @override
-  String get warning_formAddSubtitle =>
-      'Renseignez les informations de l\'avertissement';
+  String get warning_formAddSubtitle => 'Renseignez les informations de l\'avertissement';
 
   @override
-  String get warning_formEditSubtitle =>
-      'Mettez à jour les informations de l\'avertissement';
+  String get warning_formEditSubtitle => 'Mettez à jour les informations de l\'avertissement';
 
   @override
   String get warning_formSubjectLabel => 'Objet de l\'avertissement';
@@ -3409,8 +3183,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get warning_screenTitle => 'Définition de l\'avertissement';
 
   @override
-  String get dashboard_allSectionsLoadError =>
-      'Les données n\'ont pas pu être chargées. Veuillez réessayer.';
+  String get dashboard_allSectionsLoadError => 'Les données n\'ont pas pu être chargées. Veuillez réessayer.';
 
   @override
   String get dashboard_sktCriticalRingLabel => 'Critique\n(<7 jours)';
@@ -3437,12 +3210,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dashboard_sktDaysRemainingLabel(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'jours restants',
-      one: 'jour restant',
-    );
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: 'jours restants', one: 'jour restant');
     return '$_temp0';
   }
 
@@ -3461,19 +3229,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_urgentFilterLabel => 'Urgent';
 
   @override
-  String get dashboard_treatmentSearchHint =>
-      'Rechercher un patient ou un médicament...';
+  String get dashboard_treatmentSearchHint => 'Rechercher un patient ou un médicament...';
 
   @override
   String get dashboard_newAssignButton => 'Nouvelle attribution';
 
   @override
-  String get dashboard_noTreatmentsAllFilter =>
-      'Aucun enregistrement de traitement trouvé';
+  String get dashboard_noTreatmentsAllFilter => 'Aucun enregistrement de traitement trouvé';
 
   @override
-  String get dashboard_noTreatmentsPendingFilter =>
-      'Aucun traitement en attente';
+  String get dashboard_noTreatmentsPendingFilter => 'Aucun traitement en attente';
 
   @override
   String get dashboard_noTreatmentsUrgentFilter => 'Aucun traitement urgent';
@@ -3502,12 +3267,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get refund_masterScreenNotReady =>
-      'L\'écran de retour de la cabine maître n\'est pas encore prêt.';
+  String get refund_masterScreenNotReady => 'L\'écran de retour de la cabine maître n\'est pas encore prêt.';
 
   @override
-  String get core_cabinConn_managerNotFoundError =>
-      'Carte de gestion introuvable.';
+  String get core_cabinConn_managerNotFoundError => 'Carte de gestion introuvable.';
 
   @override
   String get core_cabinConn_disconnectedError => 'Connexion perdue';
@@ -3516,33 +3279,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_action_pullDrawerTitle => 'Ouvrez le tiroir';
 
   @override
-  String get common_action_pullDrawerSubtitle =>
-      'Le verrou est ouvert, veuillez tirer.';
+  String get common_action_pullDrawerSubtitle => 'Le verrou est ouvert, veuillez tirer.';
 
   @override
   String get masterDrawer_openingLidTitle => 'Ouverture des couvercles';
 
   @override
-  String get masterDrawer_openingLidSubtitle =>
-      'Préparation des couvercles du tiroir cubique.';
+  String get masterDrawer_openingLidSubtitle => 'Préparation des couvercles du tiroir cubique.';
 
   @override
-  String get masterDrawer_readySubtitle =>
-      'Terminez l\'opération et confirmez.';
+  String get masterDrawer_readySubtitle => 'Terminez l\'opération et confirmez.';
 
   @override
   String get common_action_closeDrawerTitle => 'Fermez le tiroir';
 
   @override
-  String get common_action_closeDrawerSubtitle =>
-      'L\'opération est confirmée, veuillez fermer.';
+  String get common_action_closeDrawerSubtitle => 'L\'opération est confirmée, veuillez fermer.';
 
   @override
   String get common_action_drawerClosed => 'Tiroir fermé';
 
   @override
-  String get common_action_operationCompletedSubtitle =>
-      'L\'opération est terminée.';
+  String get common_action_operationCompletedSubtitle => 'L\'opération est terminée.';
 
   @override
   String get common_action_drawerError => 'Erreur de tiroir';
@@ -3579,8 +3337,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get mobileDrawer_openedSubtitle =>
-      'Fermez le tiroir pour terminer l\'opération.';
+  String get mobileDrawer_openedSubtitle => 'Fermez le tiroir pour terminer l\'opération.';
 
   @override
   String get mobileDrawer_closedSubtitle => 'En attente de votre confirmation';
@@ -3596,12 +3353,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get mobileDrawer_statusTimeoutError =>
-      'Délai d\'expiration lors de la lecture de l\'état du tiroir.';
+  String get mobileDrawer_statusTimeoutError => 'Délai d\'expiration lors de la lecture de l\'état du tiroir.';
 
   @override
-  String get mobileDrawer_openNotConfirmedError =>
-      'Impossible de confirmer que le tiroir s\'est ouvert.';
+  String get mobileDrawer_openNotConfirmedError => 'Impossible de confirmer que le tiroir s\'est ouvert.';
 
   @override
   String mobileDrawer_statusReadError(Object error) {
@@ -3633,20 +3388,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Créez un dossier pour un patient urgent qui ne figure pas dans la liste.';
 
   @override
-  String get patientPicker_createUrgentPatientButton =>
-      'Créer un patient urgent';
+  String get patientPicker_createUrgentPatientButton => 'Créer un patient urgent';
 
   @override
-  String get patientPicker_urgentPatientCreatedMessage =>
-      'Patient urgent créé.';
+  String get patientPicker_urgentPatientCreatedMessage => 'Patient urgent créé.';
 
   @override
   String get patientPicker_urgentPatientCardDescription =>
       'Un patient urgent a été créé. Pour revenir au flux normal, vous devez supprimer le patient urgent.';
 
   @override
-  String get hw_cabinOps_serumSlaveModeError =>
-      'La carte sérum n\'a pas pu être mise en mode esclave...';
+  String get hw_cabinOps_serumSlaveModeError => 'La carte sérum n\'a pas pu être mise en mode esclave...';
 
   @override
   String hw_cabinOps_solenoidMissingError(Object port) {
@@ -3659,12 +3411,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String hw_cabinOps_masterDrawerOpenFailedError(
-    Object row,
-    Object port,
-    Object drawer,
-    Object response,
-  ) {
+  String hw_cabinOps_masterDrawerOpenFailedError(Object row, Object port, Object drawer, Object response) {
     return 'Le tiroir maître n\'a pas pu être ouvert (ligne=$row, port=$port, tiroir=$drawer). Réponse : $response';
   }
 
@@ -3702,8 +3449,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get hw_serial_portInUseSuffix =>
-      'Le port est peut-être utilisé par une autre application.';
+  String get hw_serial_portInUseSuffix => 'Le port est peut-être utilisé par une autre application.';
 
   @override
   String hw_serial_readErrorWithDetail(Object error) {
@@ -3719,8 +3465,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get hw_rfid_invalidResponseError =>
-      'Une réponse invalide a été reçue.';
+  String get hw_rfid_invalidResponseError => 'Une réponse invalide a été reçue.';
 
   @override
   String hw_rfid_unreachableError(Object error) {
@@ -3745,20 +3490,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get hw_rfid_antennaConnFailedHint =>
-      ' (erreur de connexion d\'antenne — l\'un des ports activés est vide)';
+  String get hw_rfid_antennaConnFailedHint => ' (erreur de connexion d\'antenne — l\'un des ports activés est vide)';
 
   @override
-  String get hw_rfid_noAntennaConnectedError =>
-      'Impossible de se connecter à une antenne (tous les ports sont vides).';
+  String get hw_rfid_noAntennaConnectedError => 'Impossible de se connecter à une antenne (tous les ports sont vides).';
 
   @override
-  String get hw_rfid_notConnectedError =>
-      'Le service RFID n\'est pas connecté.';
+  String get hw_rfid_notConnectedError => 'Le service RFID n\'est pas connecté.';
 
   @override
-  String get hw_rfid_commandPendingError =>
-      'La commande précédente est toujours en attente d\'une réponse.';
+  String get hw_rfid_commandPendingError => 'La commande précédente est toujours en attente d\'une réponse.';
 
   @override
   String hw_rfid_commandTimeoutError(Object cmd) {
@@ -3771,8 +3512,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get hw_rfid_mockNotConnectedError =>
-      'Le service RFID simulé n\'est pas connecté.';
+  String get hw_rfid_mockNotConnectedError => 'Le service RFID simulé n\'est pas connecté.';
 
   @override
   String get operationStatus_fatalErrorLabel => 'Erreur critique';
@@ -3781,16 +3521,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get operationStatus_errorLabel => 'Erreur';
 
   @override
-  String get operationStatus_rollingBackLabel =>
-      'Annulation de l\'opération en cours';
+  String get operationStatus_rollingBackLabel => 'Annulation de l\'opération en cours';
 
   @override
-  String get operationStatus_finalizingLabel =>
-      'Finalisation de l\'opération en cours';
+  String get operationStatus_finalizingLabel => 'Finalisation de l\'opération en cours';
 
   @override
-  String get operationStatus_drugsStillInCabinetLabel =>
-      'Les médicaments sont toujours dans la cabine';
+  String get operationStatus_drugsStillInCabinetLabel => 'Les médicaments sont toujours dans la cabine';
 
   @override
   String get operationStatus_incompleteLabel => 'Incomplet / Incohérent';
@@ -3802,40 +3539,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get operationStatus_reportedMissingLabel => 'Signalé manquant';
 
   @override
-  String get operationBanner_unplannedMovementTitle =>
-      'Mouvement imprévu détecté';
+  String get operationBanner_unplannedMovementTitle => 'Mouvement imprévu détecté';
 
   @override
   String operationBanner_unplannedMovementMessage(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$countString étiquettes ont été retirées de la cabine de manière imprévue.',
-      one:
-          '$countString étiquette a été retirée de la cabine de manière imprévue.',
+      other: '$countString étiquettes ont été retirées de la cabine de manière imprévue.',
+      one: '$countString étiquette a été retirée de la cabine de manière imprévue.',
     );
     return '$_temp0 Un signalement sera envoyé à la pharmacie.';
   }
 
   @override
-  String get operationBanner_unexpectedTagBlockingTitle =>
-      'Étiquette(s) n\'appartenant pas à cette cabine détectée(s)';
+  String get operationBanner_unexpectedTagBlockingTitle => 'Étiquette(s) n\'appartenant pas à cette cabine détectée(s)';
 
   @override
-  String get operationBanner_unexpectedTagWarningTitle =>
-      'Médicament inattendu';
+  String get operationBanner_unexpectedTagWarningTitle => 'Médicament inattendu';
 
   @override
   String operationBanner_unexpectedTagBlockingMessage(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3849,9 +3577,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String operationBanner_unexpectedTagWarningMessage(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3860,12 +3586,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$countString étiquettes n\'appartenant pas',
       one: '$countString étiquette n\'appartenant pas',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'ont été lues',
-      one: 'a été lue',
-    );
+    String _temp1 = intl.Intl.pluralLogic(count, locale: localeName, other: 'ont été lues', one: 'a été lue');
     return '$_temp0 à cette cabine $_temp1. Veuillez la/les retirer.';
   }
 
@@ -3874,9 +3595,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String operationBanner_missingStockMessage(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3892,8 +3611,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_okButton => 'OK';
 
   @override
-  String get cabinPatientPicker_searchHint =>
-      'Rechercher un patient, une chambre, un lit ou un service...';
+  String get cabinPatientPicker_searchHint => 'Rechercher un patient, une chambre, un lit ou un service...';
 
   @override
   String get common_unknownPatientFallback => 'Patient inconnu';
@@ -3907,32 +3625,26 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get census_extraStockSummaryMessage =>
-      'Le stock excédentaire sera signalé à la fin de l\'opération.';
+  String get census_extraStockSummaryMessage => 'Le stock excédentaire sera signalé à la fin de l\'opération.';
 
   @override
-  String get cabinOperation_hint_scanning =>
-      'Analyse de la cabine en cours, veuillez patienter';
+  String get cabinOperation_hint_scanning => 'Analyse de la cabine en cours, veuillez patienter';
 
   @override
-  String get census_hint_waitingClose =>
-      'Enregistré — fermez le tiroir pour terminer le comptage';
+  String get census_hint_waitingClose => 'Enregistré — fermez le tiroir pour terminer le comptage';
 
   @override
-  String get census_hint_closedEarly =>
-      'Le tiroir s\'est fermé prématurément — vous pouvez réessayer ou annuler';
+  String get census_hint_closedEarly => 'Le tiroir s\'est fermé prématurément — vous pouvez réessayer ou annuler';
 
   @override
-  String get cabinOperation_hint_error =>
-      'Une erreur s\'est produite — vous pouvez réessayer';
+  String get cabinOperation_hint_error => 'Une erreur s\'est produite — vous pouvez réessayer';
 
   @override
   String get census_hint_unexpectedTag =>
       'Une étiquette n\'appartenant pas à cette cabine est présente — retirez-la pour continuer';
 
   @override
-  String get census_hint_readyToComplete =>
-      'Appuyez sur le bouton pour terminer le comptage';
+  String get census_hint_readyToComplete => 'Appuyez sur le bouton pour terminer le comptage';
 
   @override
   String get cabinOperation_action_closeDrawer => 'Fermez le tiroir';
@@ -3947,23 +3659,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinOperation_label_unexpectedTag => 'Étranger';
 
   @override
-  String get intake_error_witnessRequired =>
-      'Une connexion de témoin est requise.';
+  String get intake_error_witnessRequired => 'Une connexion de témoin est requise.';
 
   @override
-  String get intake_error_noValidTargets =>
-      'L\'entrée n\'a pas pu être effectuée pour les médicaments sélectionnés.';
+  String get intake_error_noValidTargets => 'L\'entrée n\'a pas pu être effectuée pour les médicaments sélectionnés.';
 
   @override
-  String get intake_error_noDrawerFound =>
-      'Aucun tiroir trouvé pour le prélèvement.';
+  String get intake_error_noDrawerFound => 'Aucun tiroir trouvé pour le prélèvement.';
 
   @override
   String get intake_hint_noStock => 'Il n\'y a pas de stock dans la cabine';
 
   @override
-  String get intake_hint_insufficientStock =>
-      'Il n\'y a pas assez de stock dans la cabine';
+  String get intake_hint_insufficientStock => 'Il n\'y a pas assez de stock dans la cabine';
 
   @override
   String get intake_error_totalExceedsStock =>
@@ -3987,8 +3695,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_status_checkFailed => 'Échec de la vérification';
 
   @override
-  String get intake_emptyState_selectMedicine =>
-      'Sélectionnez un médicament pour commencer l\'entrée.';
+  String get intake_emptyState_selectMedicine => 'Sélectionnez un médicament pour commencer l\'entrée.';
 
   @override
   String intake_label_multiMedicine(int count) {
@@ -4006,24 +3713,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get intake_hint_nextCellOpens =>
-      'La case suivante s\'ouvrira une fois que vous aurez confirmé.';
+  String get intake_hint_nextCellOpens => 'La case suivante s\'ouvrira une fois que vous aurez confirmé.';
 
   @override
-  String get intake_hint_confirmCloses =>
-      'Le tiroir se fermera une fois que vous aurez confirmé.';
+  String get intake_hint_confirmCloses => 'Le tiroir se fermera une fois que vous aurez confirmé.';
 
   @override
-  String get intake_hint_searchMedicine =>
-      'Rechercher un médicament (nom / code-barres)';
+  String get intake_hint_searchMedicine => 'Rechercher un médicament (nom / code-barres)';
 
   @override
-  String get intake_hint_selectionLocked =>
-      'Entrée en cours — la sélection est verrouillée.';
+  String get intake_hint_selectionLocked => 'Entrée en cours — la sélection est verrouillée.';
 
   @override
-  String get intake_hint_autoQueueOrder =>
-      'Les tiroirs s\'ouvriront dans l\'ordre du chemin le plus court.';
+  String get intake_hint_autoQueueOrder => 'Les tiroirs s\'ouvriront dans l\'ordre du chemin le plus court.';
 
   @override
   String intake_info_witnessAutoAssigned(String name) {
@@ -4034,12 +3736,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_error_queueTitle => 'L\'entrée n\'a pas pu être terminée';
 
   @override
-  String get intake_error_queueMessage =>
-      'Remettez les médicaments à l\'endroit où vous les avez pris.';
+  String get intake_error_queueMessage => 'Remettez les médicaments à l\'endroit où vous les avez pris.';
 
   @override
-  String get intake_error_selfWitness =>
-      'L\'utilisateur effectuant l\'opération ne peut pas également en être témoin.';
+  String get intake_error_selfWitness => 'L\'utilisateur effectuant l\'opération ne peut pas également en être témoin.';
 
   @override
   String intake_success_witnessConfirmed(String name) {
@@ -4050,26 +3750,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_witnessDialog_title => 'Vérification du témoin';
 
   @override
-  String get intake_witnessDialog_usernameLabel =>
-      'Nom d\'utilisateur du témoin';
+  String get intake_witnessDialog_usernameLabel => 'Nom d\'utilisateur du témoin';
 
   @override
-  String get intake_witnessDialog_usernameRequired =>
-      'Saisissez un nom d\'utilisateur';
+  String get intake_witnessDialog_usernameRequired => 'Saisissez un nom d\'utilisateur';
 
   @override
   String get intake_witnessDialog_passwordLabel => 'Mot de passe du témoin';
 
   @override
-  String get intake_witnessDialog_passwordRequired =>
-      'Saisissez un mot de passe';
+  String get intake_witnessDialog_passwordRequired => 'Saisissez un mot de passe';
 
   @override
   String get intake_witnessDialog_confirmButton => 'Confirmer le témoin';
 
   @override
-  String get intake_witnessDialog_anyoneInfo =>
-      'Tout membre du personnel peut être témoin de cette opération.';
+  String get intake_witnessDialog_anyoneInfo => 'Tout membre du personnel peut être témoin de cette opération.';
 
   @override
   String intake_witnessDialog_authorizedWitnesses(int count) {
@@ -4085,8 +3781,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinOperation_hint_completed => 'Opération terminée';
 
   @override
-  String get cabinOperation_hint_waitingCloseGeneric =>
-      'Enregistré. Fermez le tiroir pour terminer l\'opération';
+  String get cabinOperation_hint_waitingCloseGeneric => 'Enregistré. Fermez le tiroir pour terminer l\'opération';
 
   @override
   String get operationStatus_verifyingLabel => 'Analyse de l\'armoire';
@@ -4098,10 +3793,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinOperation_hint_scanningBeforeOpen => 'Analyse de l\'armoire, le tiroir va s\'ouvrir';
 
   @override
-  String get cabinOperation_hint_doThenClose => 'Effectuez l\'opération et fermez le tiroir. L\'armoire est analysée à la fermeture';
+  String get cabinOperation_hint_doThenClose =>
+      'Effectuez l\'opération et fermez le tiroir. L\'armoire est analysée à la fermeture';
 
   @override
-  String get cabinOperation_hint_anomaly => 'Mouvement inattendu détecté. Terminez tel quel ou ouvrez le tiroir pour corriger';
+  String get cabinOperation_hint_anomaly =>
+      'Mouvement inattendu détecté. Terminez tel quel ou ouvrez le tiroir pour corriger';
 
   @override
   String get cabinOperation_action_completeAsIs => 'Terminer tel quel';
@@ -4113,7 +3810,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinOperation_action_closeDrawerMock => 'Fermer le tiroir (test)';
 
   @override
-  String get cabinOperation_error_rfidScanFailed => 'L\'armoire n\'a pas pu être analysée par RFID. Vérifiez la connexion du lecteur et réessayez';
+  String get cabinOperation_error_rfidScanFailed =>
+      'L\'armoire n\'a pas pu être analysée par RFID. Vérifiez la connexion du lecteur et réessayez';
 
   @override
   String get operationBanner_notPlacedTitle => 'Médicament non placé';
@@ -4157,16 +3855,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le tiroir a été fermé. Vous pouvez annuler ou continuer là où vous vous êtes arrêté';
 
   @override
-  String get cabinOperation_hint_ready =>
-      'Prêt — vous pouvez terminer l\'opération';
+  String get cabinOperation_hint_ready => 'Prêt — vous pouvez terminer l\'opération';
 
   @override
   String get intake_hint_extraPlacement =>
       'Un médicament qui ne devrait pas se trouver dans la cabine a été chargé, veuillez le retirer.';
 
   @override
-  String get intake_hint_takeItems =>
-      'Prenez les médicaments, puis terminez l\'opération';
+  String get intake_hint_takeItems => 'Prenez les médicaments, puis terminez l\'opération';
 
   @override
   String get cabinOperation_action_completeGeneric => 'Terminer l\'opération';
@@ -4222,16 +3918,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refill_error_retry => 'Vous pouvez réessayer.';
 
   @override
-  String get unload_hint_waitingClose =>
-      'Enregistré — fermez le tiroir pour terminer le déchargement';
+  String get unload_hint_waitingClose => 'Enregistré — fermez le tiroir pour terminer le déchargement';
 
   @override
-  String get unload_hint_closedEarly =>
-      'Le tiroir s\'est fermé prématurément — vous pouvez réessayer ou annuler';
+  String get unload_hint_closedEarly => 'Le tiroir s\'est fermé prématurément — vous pouvez réessayer ou annuler';
 
   @override
-  String get unload_hint_readyToComplete =>
-      'Appuyez sur le bouton pour terminer le déchargement';
+  String get unload_hint_readyToComplete => 'Appuyez sur le bouton pour terminer le déchargement';
 
   @override
   String get unload_label_unloaded => 'Déchargé';
@@ -4261,8 +3954,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wizard_backButton => 'Retour';
 
   @override
-  String get wizard_testCabinConnectionButton =>
-      'Tester la connexion de la cabine';
+  String get wizard_testCabinConnectionButton => 'Tester la connexion de la cabine';
 
   @override
   String get wizard_testingInProgress => 'Test en cours…';
@@ -4278,8 +3970,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'établir une connexion. Vérifiez les paramètres du port.';
 
   @override
-  String get wizard_testRfidConnectionButton =>
-      'Tester la connexion de l\'antenne';
+  String get wizard_testRfidConnectionButton => 'Tester la connexion de l\'antenne';
 
   @override
   String wizard_rfidFirmwareInfo(String firmwareVersion, Object power) {
@@ -4306,12 +3997,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wizard_drawerCountRangeHint => '1 à 5 tiroirs';
 
   @override
-  String get wizard_sameConfigToggleLabel =>
-      'Tous les tiroirs ont la même structure';
+  String get wizard_sameConfigToggleLabel => 'Tous les tiroirs ont la même structure';
 
   @override
-  String get wizard_sameConfigToggleOnDesc =>
-      'Tous les tiroirs utilisent la même configuration de lignes/colonnes';
+  String get wizard_sameConfigToggleOnDesc => 'Tous les tiroirs utilisent la même configuration de lignes/colonnes';
 
   @override
   String get wizard_sameConfigToggleOffDesc =>
@@ -4333,33 +4022,23 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get wizard_serviceDetailsLoadError =>
-      'Impossible de charger les détails du service.';
+  String get wizard_serviceDetailsLoadError => 'Impossible de charger les détails du service.';
 
   @override
-  String get wizard_stationDetailsLoadError =>
-      'Impossible de charger les détails de la station.';
+  String get wizard_stationDetailsLoadError => 'Impossible de charger les détails de la station.';
 
   @override
-  String get wizard_stationsLoadErrorFallback =>
-      'Impossible de charger les stations.';
+  String get wizard_stationsLoadErrorFallback => 'Impossible de charger les stations.';
 
   @override
-  String get wizard_noStationsFoundMessage =>
-      'Aucune station enregistrée n\'a été trouvée.';
+  String get wizard_noStationsFoundMessage => 'Aucune station enregistrée n\'a été trouvée.';
 
   @override
-  String get wizard_noRoomsDefinedMessage =>
-      'Aucune chambre n\'est définie pour cette station.';
+  String get wizard_noRoomsDefinedMessage => 'Aucune chambre n\'est définie pour cette station.';
 
   @override
   String wizard_selectedRoomCountBadge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count chambres',
-      one: '$count chambre',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count chambres', one: '$count chambre');
     return '$_temp0';
   }
 
@@ -4373,16 +4052,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une étiquette autre que les médicaments sélectionnés a été placée, veuillez la retirer';
 
   @override
-  String get refill_hint_placeItems =>
-      'Placez les médicaments, puis terminez l\'opération';
+  String get refill_hint_placeItems => 'Placez les médicaments, puis terminez l\'opération';
 
   @override
   String get appException_networkUnavailable =>
       'Impossible de se connecter au serveur. Vérifiez votre connexion réseau.';
 
   @override
-  String get appException_timeout =>
-      'Le serveur n\'a pas répondu. Veuillez réessayer.';
+  String get appException_timeout => 'Le serveur n\'a pas répondu. Veuillez réessayer.';
 
   @override
   String appException_serviceError5xx(Object statusCode) {
@@ -4395,12 +4072,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get appException_malformedData =>
-      'Des données inattendues ont été reçues du serveur.';
+  String get appException_malformedData => 'Des données inattendues ont été reçues du serveur.';
 
   @override
-  String get appException_emptyResponse =>
-      'Le serveur a renvoyé une réponse vide.';
+  String get appException_emptyResponse => 'Le serveur a renvoyé une réponse vide.';
 
   @override
   String appException_validationField(String field) {
@@ -4408,19 +4083,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get appException_validationGeneric =>
-      'Les informations saisies sont invalides.';
+  String get appException_validationGeneric => 'Les informations saisies sont invalides.';
 
   @override
-  String get appException_mapping =>
-      'Une erreur s\'est produite lors du traitement des données.';
+  String get appException_mapping => 'Une erreur s\'est produite lors du traitement des données.';
 
   @override
   String get appException_cache => 'Impossible de lire les données locales.';
 
   @override
-  String get appException_staleCache =>
-      'Impossible d\'accéder aux données à jour. Veuillez vérifier la connexion.';
+  String get appException_staleCache => 'Impossible d\'accéder aux données à jour. Veuillez vérifier la connexion.';
 
   @override
   String appException_notFoundWithType(String resourceType) {
@@ -4431,48 +4103,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appException_notFoundGeneric => 'Enregistrement introuvable.';
 
   @override
-  String get appException_unexpected =>
-      'Une erreur inattendue s\'est produite. Veuillez réessayer.';
+  String get appException_unexpected => 'Une erreur inattendue s\'est produite. Veuillez réessayer.';
 
   @override
   String get appException_serialPort =>
       'Impossible de se connecter au port série. Veuillez contacter le service technique.';
 
   @override
-  String get appException_custom =>
-      'Une erreur inconnue s\'est produite. Veuillez réessayer plus tard.';
+  String get appException_custom => 'Une erreur inconnue s\'est produite. Veuillez réessayer plus tard.';
 
   @override
   String get dataError_emptyResponse => 'Le serveur a renvoyé une réponse vide';
 
   @override
-  String get appException_cameraRecording =>
-      'L\'enregistrement de la caméra n\'a pas pu être effectué.';
+  String get appException_cameraRecording => 'L\'enregistrement de la caméra n\'a pas pu être effectué.';
 
   @override
   String get appException_cameraSetup => 'La configuration de la caméra n\'a pas pu être terminée.';
 
   @override
-  String get appException_fingerprint =>
-      'L\'empreinte digitale n\'a pas pu être lue.';
+  String get appException_fingerprint => 'L\'empreinte digitale n\'a pas pu être lue.';
 
   @override
   String get appException_printer => 'Le reçu n\'a pas pu être imprimé.';
 
   @override
-  String get dataError_malformedResponse =>
-      'La réponse n\'a pas pu être traitée';
+  String get dataError_malformedResponse => 'La réponse n\'a pas pu être traitée';
 
   @override
   String get dataError_requestTimeout => 'La requête a expiré';
 
   @override
-  String get dataError_networkUnavailable =>
-      'Impossible de se connecter au réseau';
+  String get dataError_networkUnavailable => 'Impossible de se connecter au réseau';
 
   @override
-  String get dataError_genericApiError =>
-      'Nous avons rencontré une erreur. Veuillez réessayer plus tard.';
+  String get dataError_genericApiError => 'Nous avons rencontré une erreur. Veuillez réessayer plus tard.';
 
   @override
   String get dataError_requestCancelled => 'La requête a été annulée';
@@ -4481,115 +4146,89 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dataError_envelopeErrorFallback => 'Erreur';
 
   @override
-  String get authError_invalidTokenResponse =>
-      'Une réponse de jeton invalide a été reçue du serveur';
+  String get authError_invalidTokenResponse => 'Une réponse de jeton invalide a été reçue du serveur';
 
   @override
-  String get authError_userInfoFetchFailed =>
-      'Impossible de récupérer les informations utilisateur';
+  String get authError_userInfoFetchFailed => 'Impossible de récupérer les informations utilisateur';
 
   @override
-  String get authError_userInfoEmpty =>
-      'Les informations utilisateur renvoyées étaient vides';
+  String get authError_userInfoEmpty => 'Les informations utilisateur renvoyées étaient vides';
 
   @override
   String get authError_genericLoginError => 'Une erreur s\'est produite';
 
   @override
-  String get authError_invalidCredentialsMock =>
-      'Nom d\'utilisateur ou mot de passe incorrect.';
+  String get authError_invalidCredentialsMock => 'Nom d\'utilisateur ou mot de passe incorrect.';
 
   @override
-  String get dataGuard_deleteActiveIngredientIdEmpty =>
-      'L\'ID du principe actif à supprimer ne peut pas être vide';
+  String get dataGuard_deleteActiveIngredientIdEmpty => 'L\'ID du principe actif à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteBranchIdEmpty =>
-      'L\'ID de la spécialité à supprimer ne peut pas être vide';
+  String get dataGuard_deleteBranchIdEmpty => 'L\'ID de la spécialité à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteCabinIdEmpty =>
-      'L\'ID de la cabine à supprimer ne peut pas être vide';
+  String get dataGuard_deleteCabinIdEmpty => 'L\'ID de la cabine à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteDosageFormIdEmpty =>
-      'L\'ID de la forme posologique à supprimer ne peut pas être vide';
+  String get dataGuard_deleteDosageFormIdEmpty => 'L\'ID de la forme posologique à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteDrugClassIdEmpty =>
-      'L\'ID de la classe de médicament à supprimer ne peut pas être vide';
+  String get dataGuard_deleteDrugClassIdEmpty => 'L\'ID de la classe de médicament à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteFirmIdEmpty =>
-      'L\'ID de l\'entreprise à supprimer ne peut pas être vide';
+  String get dataGuard_deleteFirmIdEmpty => 'L\'ID de l\'entreprise à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteDrugTypeIdEmpty =>
-      'L\'ID du type de médicament à supprimer ne peut pas être vide';
+  String get dataGuard_deleteDrugTypeIdEmpty => 'L\'ID du type de médicament à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteHospitalizationIdEmpty =>
-      'L\'ID de l\'admission à supprimer ne peut pas être vide';
+  String get dataGuard_deleteHospitalizationIdEmpty => 'L\'ID de l\'admission à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteKitIdEmpty =>
-      'L\'ID du kit à supprimer ne peut pas être vide';
+  String get dataGuard_deleteKitIdEmpty => 'L\'ID du kit à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteKitContentIdEmpty =>
-      'L\'ID du contenu du kit à supprimer ne peut pas être vide';
+  String get dataGuard_deleteKitContentIdEmpty => 'L\'ID du contenu du kit à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteMaterialTypeIdEmpty =>
-      'L\'ID du type de matériel à supprimer ne peut pas être vide';
+  String get dataGuard_deleteMaterialTypeIdEmpty => 'L\'ID du type de matériel à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteMedicineIdEmpty =>
-      'L\'ID du médicament à supprimer ne peut pas être vide';
+  String get dataGuard_deleteMedicineIdEmpty => 'L\'ID du médicament à supprimer ne peut pas être vide';
 
   @override
   String get dataGuard_activeServiceRequired =>
       'Un service actif doit être sélectionné pour lister les médicaments libres';
 
   @override
-  String get dataGuard_deletePatientIdEmpty =>
-      'L\'ID du patient à supprimer ne peut pas être vide';
+  String get dataGuard_deletePatientIdEmpty => 'L\'ID du patient à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteRoleIdEmpty =>
-      'L\'ID du rôle à supprimer ne peut pas être vide';
+  String get dataGuard_deleteRoleIdEmpty => 'L\'ID du rôle à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteServiceIdEmpty =>
-      'L\'ID du service à supprimer ne peut pas être vide';
+  String get dataGuard_deleteServiceIdEmpty => 'L\'ID du service à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteStationIdEmpty =>
-      'L\'ID de la station à supprimer ne peut pas être vide';
+  String get dataGuard_deleteStationIdEmpty => 'L\'ID de la station à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteUnitIdEmpty =>
-      'L\'ID de l\'unité à supprimer ne peut pas être vide';
+  String get dataGuard_deleteUnitIdEmpty => 'L\'ID de l\'unité à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteWarehouseIdEmpty =>
-      'L\'ID de l\'entrepôt à supprimer ne peut pas être vide';
+  String get dataGuard_deleteWarehouseIdEmpty => 'L\'ID de l\'entrepôt à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_deleteWarningIdEmpty =>
-      'L\'ID de l\'avertissement à supprimer ne peut pas être vide';
+  String get dataGuard_deleteWarningIdEmpty => 'L\'ID de l\'avertissement à supprimer ne peut pas être vide';
 
   @override
-  String get dataGuard_updatePatientIdEmpty =>
-      'L\'ID du patient à mettre à jour ne peut pas être vide';
+  String get dataGuard_updatePatientIdEmpty => 'L\'ID du patient à mettre à jour ne peut pas être vide';
 
   @override
-  String get dataGuard_updateHospitalizationIdEmpty =>
-      'L\'ID de l\'admission à mettre à jour ne peut pas être vide';
+  String get dataGuard_updateHospitalizationIdEmpty => 'L\'ID de l\'admission à mettre à jour ne peut pas être vide';
 
   @override
-  String get dataGuard_dosageFormNameRequired =>
-      'Le nom de la forme galénique est requis';
+  String get dataGuard_dosageFormNameRequired => 'Le nom de la forme galénique est requis';
 
   @override
   String get dataGuard_roleNameRequired => 'Le nom du rôle est requis';
@@ -4598,20 +4237,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dataGuard_branchNameRequired => 'Le nom de la branche est requis';
 
   @override
-  String get dataGuard_warehouseNameRequired =>
-      'Le nom de l\'entrepôt est requis';
+  String get dataGuard_warehouseNameRequired => 'Le nom de l\'entrepôt est requis';
 
   @override
-  String get dataGuard_warningTextRequired =>
-      'Le texte de l\'avertissement est requis';
+  String get dataGuard_warningTextRequired => 'Le texte de l\'avertissement est requis';
 
   @override
-  String get dataGuard_activeIngredientNameRequired =>
-      'Le champ nom est requis';
+  String get dataGuard_activeIngredientNameRequired => 'Le champ nom est requis';
 
   @override
-  String get core_genericErrorRetryMessage =>
-      'Une erreur s\'est produite. Veuillez réessayer plus tard.';
+  String get core_genericErrorRetryMessage => 'Une erreur s\'est produite. Veuillez réessayer plus tard.';
 
   @override
   String get core_genericErrorShortMessage => 'Une erreur s\'est produite.';
@@ -4653,12 +4288,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get fileExport_saveCancelledMessage =>
-      'L\'enregistrement du fichier a été annulé';
+  String get fileExport_saveCancelledMessage => 'L\'enregistrement du fichier a été annulé';
 
   @override
-  String get fileExport_excelCreateFailedMessage =>
-      'Impossible de créer le fichier Excel';
+  String get fileExport_excelCreateFailedMessage => 'Impossible de créer le fichier Excel';
 
   @override
   String fileExport_excelExportFailedMessage(Object error) {
@@ -4678,31 +4311,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinCore_activeCabinNotFound => 'Aucune cabine active trouvée';
 
   @override
-  String get cabinCore_mobileCabinDesignNotFound =>
-      'Conception de cabine mobile introuvable';
+  String get cabinCore_mobileCabinDesignNotFound => 'Conception de cabine mobile introuvable';
 
   @override
-  String get cabinCore_cabinDesignNotFound =>
-      'Conception de cabine introuvable';
+  String get cabinCore_cabinDesignNotFound => 'Conception de cabine introuvable';
 
   @override
-  String get cabinCore_createdButIdMissing =>
-      'La cabine a été créée mais son ID n\'a pas pu être récupéré.';
+  String get cabinCore_createdButIdMissing => 'La cabine a été créée mais son ID n\'a pas pu être récupéré.';
 
   @override
-  String get cabinCore_definitionsNotFound =>
-      'Les définitions n\'ont pas pu être récupérées.';
+  String get cabinCore_definitionsNotFound => 'Les définitions n\'ont pas pu être récupérées.';
 
   @override
   String get cabinCore_noCardsFound => 'Aucune carte n\'a été trouvée.';
 
   @override
-  String get cabinCore_noMatchingDrawerFound =>
-      'Aucun tiroir correspondant n\'a été trouvé.';
+  String get cabinCore_noMatchingDrawerFound => 'Aucun tiroir correspondant n\'a été trouvé.';
 
   @override
-  String get cabinCore_designDataNotFound =>
-      'Aucune donnée trouvée à enregistrer.';
+  String get cabinCore_designDataNotFound => 'Aucune donnée trouvée à enregistrer.';
 
   @override
   String get cabinCore_targetDrawerNotFound => 'Tiroir/case cible introuvable';
@@ -4729,11 +4356,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinAssignmentList_fillLevelColumn => 'Niveau de remplissage';
 
   @override
-  String cabinAssignmentList_cubicLocationLabel(
-    Object drawer,
-    Object column,
-    Object row,
-  ) {
+  String cabinAssignmentList_cubicLocationLabel(Object drawer, Object column, Object row) {
     return 'Tiroir $drawer - Colonne $column - Ligne $row';
   }
 
@@ -4777,8 +4400,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une erreur s\'est produite lors de la création de l\'ordonnance. Veuillez réessayer plus tard.';
 
   @override
-  String get prescriptionCore_rfidTagNotFoundInReader =>
-      'Aucune étiquette RFID trouvée dans la zone du lecteur.';
+  String get prescriptionCore_rfidTagNotFoundInReader => 'Aucune étiquette RFID trouvée dans la zone du lecteur.';
 
   @override
   String prescriptionCore_rfidReadErrorWithDetail(Object error) {
@@ -4786,20 +4408,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get prescriptionCore_actionApproveTitle =>
-      'Approuver les demandes sélectionnées';
+  String get prescriptionCore_actionApproveTitle => 'Approuver les demandes sélectionnées';
 
   @override
-  String get prescriptionCore_actionCancelTitle =>
-      'Annuler les demandes sélectionnées';
+  String get prescriptionCore_actionCancelTitle => 'Annuler les demandes sélectionnées';
 
   @override
-  String get prescriptionCore_actionRejectTitle =>
-      'Rejeter les demandes sélectionnées';
+  String get prescriptionCore_actionRejectTitle => 'Rejeter les demandes sélectionnées';
 
   @override
-  String get prescriptionCore_actionRejectAfterApproveTitle =>
-      'Rejeter les demandes sélectionnées';
+  String get prescriptionCore_actionRejectAfterApproveTitle => 'Rejeter les demandes sélectionnées';
 
   @override
   String get tableCore_roleNameColumn => 'Nom du rôle';
@@ -4871,8 +4489,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableCore_stationDrugColumn => 'Médicament';
 
   @override
-  String get tableCore_stationConsumableWarehouseColumn =>
-      'Entrepôt de consommables médicaux';
+  String get tableCore_stationConsumableWarehouseColumn => 'Entrepôt de consommables médicaux';
 
   @override
   String get tableCore_stationConsumableColumn => 'Consommable médical';
@@ -4884,15 +4501,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableCore_hospitalizationProtocolNoColumn => 'N° de protocole';
 
   @override
-  String get tableCore_hospitalizationNationalIdColumn =>
-      'N° d\'identité nationale';
+  String get tableCore_hospitalizationNationalIdColumn => 'N° d\'identité nationale';
 
   @override
   String get tableCore_hospitalizationPatientColumn => 'Patient';
 
   @override
-  String get tableCore_patientRowNationalIdColumn =>
-      'Identité nationale du patient';
+  String get tableCore_patientRowNationalIdColumn => 'Identité nationale du patient';
 
   @override
   String get tableCore_patientRowFullNameColumn => 'Nom complet';
@@ -4925,8 +4540,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableCore_stockTransactionQuantityColumn => 'Quantité';
 
   @override
-  String get tableCore_stockTransactionPreviousQuantityColumn =>
-      'Quantité avant mouvement';
+  String get tableCore_stockTransactionPreviousQuantityColumn => 'Quantité avant mouvement';
 
   @override
   String get tableCore_stockTransactionActorColumn => 'Effectué par';
@@ -4953,12 +4567,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableCore_prescriptionApplicationUserColumn => 'Appliqué par';
 
   @override
-  String get tableCore_prescriptionAppliedQuantityColumn =>
-      'Quantité appliquée';
+  String get tableCore_prescriptionAppliedQuantityColumn => 'Quantité appliquée';
 
   @override
-  String get tableCore_prescriptionApplicationDateColumn =>
-      'Date d\'application';
+  String get tableCore_prescriptionApplicationDateColumn => 'Date d\'application';
 
   @override
   String get tableCore_prescriptionReturnUserColumn => 'Retourné par';
@@ -4979,8 +4591,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableCore_prescriptionDestructionUserColumn => 'Détruit par';
 
   @override
-  String get tableCore_prescriptionDestructionDateColumn =>
-      'Date de destruction';
+  String get tableCore_prescriptionDestructionDateColumn => 'Date de destruction';
 
   @override
   String get tableCore_prescriptionStatusColumn => 'Statut';
@@ -5010,8 +4621,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_warningSubjectWaste => 'Perte';
 
   @override
-  String get enumCore_warningSubjectInconsistencyResolution =>
-      'Résolution d\'incohérence';
+  String get enumCore_warningSubjectInconsistencyResolution => 'Résolution d\'incohérence';
 
   @override
   String get enumCore_warningSubjectDisposal => 'Élimination';
@@ -5086,8 +4696,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_prescriptionTypeWhite => 'Ordonnance blanche';
 
   @override
-  String get enumCore_prescriptionTypeSerumWhite =>
-      'Sérum (ordonnance blanche)';
+  String get enumCore_prescriptionTypeSerumWhite => 'Sérum (ordonnance blanche)';
 
   @override
   String get enumCore_prescriptionTypeRed => 'Ordonnance rouge';
@@ -5114,8 +4723,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_refillListStatusCompleted => 'Terminé';
 
   @override
-  String get enumCore_refillListStatusPartiallyCompleted =>
-      'Partiellement terminé';
+  String get enumCore_refillListStatusPartiallyCompleted => 'Partiellement terminé';
 
   @override
   String get enumCore_fillingTypeMinimum => 'Minimum';
@@ -5127,8 +4735,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_fillingTypeMaximum => 'Maximum';
 
   @override
-  String get enumCore_patientFilterOrderTimeReached =>
-      'Heure de commande atteinte';
+  String get enumCore_patientFilterOrderTimeReached => 'Heure de commande atteinte';
 
   @override
   String get enumCore_patientFilterAll => 'Tous les patients';
@@ -5143,8 +4750,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_patientFilterReturnable => 'Retour possible';
 
   @override
-  String get enumCore_patientFilterWasteDisposable =>
-      'Perte/élimination possible';
+  String get enumCore_patientFilterWasteDisposable => 'Perte/élimination possible';
 
   @override
   String get enumCore_cabinTypeStandard => 'Armoire Maître';
@@ -5207,27 +4813,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_cabinInventoryTypeDisposalOperationLabel => 'Élimination';
 
   @override
-  String get enumCore_cabinInventoryTypeRefillListOperationLabel =>
-      'Remplissage';
+  String get enumCore_cabinInventoryTypeRefillListOperationLabel => 'Remplissage';
 
   @override
-  String get enumCore_cabinInventoryTypeRefillTitle =>
-      'Remplissage de médicament';
+  String get enumCore_cabinInventoryTypeRefillTitle => 'Remplissage de médicament';
 
   @override
-  String get enumCore_cabinInventoryTypeRefillListTitle =>
-      'Liste de remplissage de médicament';
+  String get enumCore_cabinInventoryTypeRefillListTitle => 'Liste de remplissage de médicament';
 
   @override
   String get enumCore_cabinInventoryTypeCensusTitle => 'Comptage de médicament';
 
   @override
-  String get enumCore_cabinInventoryTypeDisposalTitle =>
-      'Élimination de médicament';
+  String get enumCore_cabinInventoryTypeDisposalTitle => 'Élimination de médicament';
 
   @override
-  String get enumCore_cabinInventoryTypeUnloadTitle =>
-      'Déchargement de médicament';
+  String get enumCore_cabinInventoryTypeUnloadTitle => 'Déchargement de médicament';
 
   @override
   String get enumCore_cabinInventoryTypeIntakeTitle => 'Prise de médicament';
@@ -5239,66 +4840,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_cabinInventoryTypeRefillListButtonText => 'Remplir';
 
   @override
-  String get enumCore_cabinInventoryTypeCensusButtonText =>
-      'Effectuer le comptage';
+  String get enumCore_cabinInventoryTypeCensusButtonText => 'Effectuer le comptage';
 
   @override
   String get enumCore_cabinInventoryTypeDisposalButtonText => 'Éliminer';
 
   @override
-  String get enumCore_cabinInventoryTypeUnloadButtonText =>
-      'Décharger le médicament';
+  String get enumCore_cabinInventoryTypeUnloadButtonText => 'Décharger le médicament';
 
   @override
-  String get enumCore_cabinInventoryTypeIntakeButtonText =>
-      'Prendre le médicament';
+  String get enumCore_cabinInventoryTypeIntakeButtonText => 'Prendre le médicament';
 
   @override
-  String get enumCore_cabinInventoryTypeRefillFieldText =>
-      'Quantité de remplissage';
+  String get enumCore_cabinInventoryTypeRefillFieldText => 'Quantité de remplissage';
 
   @override
-  String get enumCore_cabinInventoryTypeRefillListFieldText =>
-      'Quantité de remplissage';
+  String get enumCore_cabinInventoryTypeRefillListFieldText => 'Quantité de remplissage';
 
   @override
-  String get enumCore_cabinInventoryTypeCensusFieldText =>
-      'Quantité de comptage';
+  String get enumCore_cabinInventoryTypeCensusFieldText => 'Quantité de comptage';
 
   @override
-  String get enumCore_cabinInventoryTypeDisposalFieldText =>
-      'Quantité d\'élimination';
+  String get enumCore_cabinInventoryTypeDisposalFieldText => 'Quantité d\'élimination';
 
   @override
-  String get enumCore_cabinInventoryTypeUnloadFieldText =>
-      'Quantité de déchargement';
+  String get enumCore_cabinInventoryTypeUnloadFieldText => 'Quantité de déchargement';
 
   @override
   String get enumCore_cabinInventoryTypeIntakeFieldText => 'Quantité de prise';
 
   @override
-  String get enumCore_cabinInventoryTypeRefillSequentialText =>
-      'Démarrer le remplissage automatique';
+  String get enumCore_cabinInventoryTypeRefillSequentialText => 'Démarrer le remplissage automatique';
 
   @override
-  String get enumCore_cabinInventoryTypeRefillListSequentialText =>
-      'Démarrer le remplissage automatique';
+  String get enumCore_cabinInventoryTypeRefillListSequentialText => 'Démarrer le remplissage automatique';
 
   @override
-  String get enumCore_cabinInventoryTypeCensusSequentialText =>
-      'Démarrer le comptage automatique';
+  String get enumCore_cabinInventoryTypeCensusSequentialText => 'Démarrer le comptage automatique';
 
   @override
-  String get enumCore_cabinInventoryTypeDisposalSequentialText =>
-      'Démarrer l\'élimination automatique';
+  String get enumCore_cabinInventoryTypeDisposalSequentialText => 'Démarrer l\'élimination automatique';
 
   @override
-  String get enumCore_cabinInventoryTypeUnloadSequentialText =>
-      'Démarrer le déchargement automatique';
+  String get enumCore_cabinInventoryTypeUnloadSequentialText => 'Démarrer le déchargement automatique';
 
   @override
-  String get enumCore_cabinInventoryTypeIntakeSequentialText =>
-      'Démarrer la prise automatique';
+  String get enumCore_cabinInventoryTypeIntakeSequentialText => 'Démarrer la prise automatique';
 
   @override
   String get enumCore_permissionCan => 'Peut';
@@ -5373,8 +4960,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_confirmButton => 'Confirmer';
 
   @override
-  String get common_viewInPreparationMessage =>
-      'Cette vue est en cours de préparation...';
+  String get common_viewInPreparationMessage => 'Cette vue est en cours de préparation...';
 
   @override
   String get common_warningTitle => 'Avertissement !';
@@ -5383,8 +4969,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dialog_deleteTitle => 'Suppression';
 
   @override
-  String get dialog_deleteDefaultMessage =>
-      'Êtes-vous sûr de vouloir supprimer cet élément ?';
+  String get dialog_deleteDefaultMessage => 'Êtes-vous sûr de vouloir supprimer cet élément ?';
 
   @override
   String dialog_deleteItemMessage(String itemName) {
@@ -5399,8 +4984,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez des modifications non enregistrées. Si vous quittez, ces modifications seront perdues.';
 
   @override
-  String get dialog_exitConfirmMessageNoChanges =>
-      'Êtes-vous sûr de vouloir quitter cette page ?';
+  String get dialog_exitConfirmMessageNoChanges => 'Êtes-vous sûr de vouloir quitter cette page ?';
 
   @override
   String get dialog_confirmDiscardButton => 'Oui, annuler';
@@ -5409,29 +4993,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dialog_logoutTitle => 'Se déconnecter';
 
   @override
-  String get dialog_logoutMessage =>
-      'Êtes-vous sûr de vouloir vous déconnecter de votre compte ?';
+  String get dialog_logoutMessage => 'Êtes-vous sûr de vouloir vous déconnecter de votre compte ?';
 
   @override
   String get dialog_exitTitle => 'Quitter';
 
   @override
-  String get dialog_exitMessage =>
-      'Les modifications non enregistrées peuvent être perdues.';
+  String get dialog_exitMessage => 'Les modifications non enregistrées peuvent être perdues.';
 
   @override
   String get dialog_saveTitle => 'Enregistrer';
 
   @override
-  String get dialog_saveMessage =>
-      'Voulez-vous enregistrer les modifications ?';
+  String get dialog_saveMessage => 'Voulez-vous enregistrer les modifications ?';
 
   @override
   String get dialog_discardTitle => 'Annuler';
 
   @override
-  String get dialog_discardMessage =>
-      'Les modifications apportées seront annulées.';
+  String get dialog_discardMessage => 'Les modifications apportées seront annulées.';
 
   @override
   String get dialog_customConfirmTitle => 'Confirmation';
@@ -5680,8 +5260,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refund_deleteDialog_saveButton => 'Supprimer';
 
   @override
-  String get refund_deleteDialog_reasonLabel =>
-      'Veuillez expliquer la raison de la suppression';
+  String get refund_deleteDialog_reasonLabel => 'Veuillez expliquer la raison de la suppression';
 
   @override
   String get refund_pdf_title => 'Rapport de retour pharmacie';
@@ -5722,18 +5301,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dashboard_upcomingTreatmentsCountBadge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count planifiés',
-      one: '$count planifié',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count planifiés', one: '$count planifié');
     return '$_temp0';
   }
 
   @override
-  String get dashboard_upcomingTreatmentsEmptyTitle =>
-      'Aucun traitement planifié';
+  String get dashboard_upcomingTreatmentsEmptyTitle => 'Aucun traitement planifié';
 
   @override
   String get dashboard_upcomingTreatmentsOverdueStatus => 'en retard';
@@ -5742,12 +5315,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_drugActivityPanelTitle => 'Activité des Médicaments';
 
   @override
-  String get dashboard_drugActivityEmptyTitle =>
-      'Aucune activité pour le moment';
+  String get dashboard_drugActivityEmptyTitle => 'Aucune activité pour le moment';
 
   @override
-  String get dashboard_activitiesLoadError =>
-      'Impossible de charger l\'activité des médicaments';
+  String get dashboard_activitiesLoadError => 'Impossible de charger l\'activité des médicaments';
 
   @override
   String get dashboard_telemetryPanelTitle => 'Environnement de l\'Armoire';
@@ -5762,8 +5333,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_kpiCompletedOperationsLabel => 'Opérations Terminées';
 
   @override
-  String get dashboard_kpiPendingPrescriptionsLabel =>
-      'Prescriptions en Attente';
+  String get dashboard_kpiPendingPrescriptionsLabel => 'Prescriptions en Attente';
 
   @override
   String get dashboard_kpiCriticalAlertsLabel => 'Alertes Critiques';
@@ -5821,22 +5391,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refill_status_openingTitle => 'Ouverture du tiroir…';
 
   @override
-  String get refill_status_openingBody =>
-      'Veuillez patienter, le tiroir physique s\'ouvre.';
+  String get refill_status_openingBody => 'Veuillez patienter, le tiroir physique s\'ouvre.';
 
   @override
   String get refill_status_waitingPullTitle => 'Tirez le tiroir';
 
   @override
-  String get refill_status_waitingPullBody =>
-      'Le verrou est libéré. Tirez le tiroir pour continuer.';
+  String get refill_status_waitingPullBody => 'Le verrou est libéré. Tirez le tiroir pour continuer.';
 
   @override
   String get refill_status_openingLidTitle => 'Ouverture de la cellule…';
 
   @override
-  String get refill_status_openingLidBody =>
-      'Veuillez patienter, le couvercle de la cellule s\'ouvre.';
+  String get refill_status_openingLidBody => 'Veuillez patienter, le couvercle de la cellule s\'ouvre.';
 
   @override
   String get refill_status_stockOk => 'En stock';
@@ -5858,12 +5425,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refill_stop_confirmYes => 'Oui, arrêter';
 
   @override
-  String get enumCore_prescriptionMovementPendingApprovalLabel =>
-      'En attente d\'approbation';
+  String get enumCore_prescriptionMovementPendingApprovalLabel => 'En attente d\'approbation';
 
   @override
-  String get enumCore_prescriptionMovementPurchasePendingLabel =>
-      'En attente d\'achat';
+  String get enumCore_prescriptionMovementPurchasePendingLabel => 'En attente d\'achat';
 
   @override
   String get enumCore_prescriptionMovementAppliedLabel => 'Appliqué';
@@ -5884,31 +5449,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_prescriptionMovementRejectedLabel => 'Rejeté';
 
   @override
-  String get enumCore_prescriptionMovementFilledWaitingLabel =>
-      'En attente de remplissage';
+  String get enumCore_prescriptionMovementFilledWaitingLabel => 'En attente de remplissage';
 
   @override
-  String get enumCore_prescriptionMovementReturnPendingLabel =>
-      'Retour en attente';
+  String get enumCore_prescriptionMovementReturnPendingLabel => 'Retour en attente';
 
   @override
   String get enumCore_prescriptionMovementUnloadedLabel => 'Déchargé';
 
   @override
-  String get enumCore_prescriptionMovementShortageReportedLabel =>
-      'Pénurie signalée';
+  String get enumCore_prescriptionMovementShortageReportedLabel => 'Pénurie signalée';
 
   @override
-  String get enumCore_prescriptionMovementReplenishmentPendingLabel =>
-      'Réapprovisionnement en attente';
+  String get enumCore_prescriptionMovementReplenishmentPendingLabel => 'Réapprovisionnement en attente';
 
   @override
-  String get enumCore_prescriptionMovementPendingApprovalActorLabel =>
-      'Créé par';
+  String get enumCore_prescriptionMovementPendingApprovalActorLabel => 'Créé par';
 
   @override
-  String get enumCore_prescriptionMovementPurchasePendingActorLabel =>
-      'Rempli par';
+  String get enumCore_prescriptionMovementPurchasePendingActorLabel => 'Rempli par';
 
   @override
   String get enumCore_prescriptionMovementAppliedActorLabel => 'Appliqué par';
@@ -5929,30 +5488,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_prescriptionMovementRejectedActorLabel => 'Rejeté par';
 
   @override
-  String get enumCore_prescriptionMovementFilledWaitingActorLabel =>
-      'Approuvé par';
+  String get enumCore_prescriptionMovementFilledWaitingActorLabel => 'Approuvé par';
 
   @override
-  String get enumCore_prescriptionMovementReturnPendingActorLabel =>
-      'Retour demandé par';
+  String get enumCore_prescriptionMovementReturnPendingActorLabel => 'Retour demandé par';
 
   @override
   String get enumCore_prescriptionMovementUnloadedActorLabel => 'Déchargé par';
 
   @override
-  String get enumCore_prescriptionMovementShortageReportedActorLabel =>
-      'Pénurie signalée par';
+  String get enumCore_prescriptionMovementShortageReportedActorLabel => 'Pénurie signalée par';
 
   @override
-  String get enumCore_prescriptionMovementReplenishmentPendingActorLabel =>
-      'Réapprovisionnement approuvé par';
+  String get enumCore_prescriptionMovementReplenishmentPendingActorLabel => 'Réapprovisionnement approuvé par';
 
   @override
   String get enumCore_prescriptionMovementRedirectedLabel => 'Redirigé';
 
   @override
-  String get enumCore_prescriptionMovementRedirectedActorLabel =>
-      'Redirigé par';
+  String get enumCore_prescriptionMovementRedirectedActorLabel => 'Redirigé par';
 
   @override
   String get enumCore_prescriptionMovementRedirectedActionLabel => 'A redirigé';
@@ -5961,8 +5515,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_prescriptionMovementPendingApprovalActionLabel => 'Créé';
 
   @override
-  String get enumCore_prescriptionMovementPurchasePendingActionLabel =>
-      'Rempli';
+  String get enumCore_prescriptionMovementPurchasePendingActionLabel => 'Rempli';
 
   @override
   String get enumCore_prescriptionMovementAppliedActionLabel => 'Appliqué';
@@ -5983,23 +5536,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_prescriptionMovementRejectedActionLabel => 'Rejeté';
 
   @override
-  String get enumCore_prescriptionMovementFilledWaitingActionLabel =>
-      'Approuvé';
+  String get enumCore_prescriptionMovementFilledWaitingActionLabel => 'Approuvé';
 
   @override
-  String get enumCore_prescriptionMovementReturnPendingActionLabel =>
-      'Retour demandé';
+  String get enumCore_prescriptionMovementReturnPendingActionLabel => 'Retour demandé';
 
   @override
   String get enumCore_prescriptionMovementUnloadedActionLabel => 'Déchargé';
 
   @override
-  String get enumCore_prescriptionMovementShortageReportedActionLabel =>
-      'Pénurie signalée';
+  String get enumCore_prescriptionMovementShortageReportedActionLabel => 'Pénurie signalée';
 
   @override
-  String get enumCore_prescriptionMovementReplenishmentPendingActionLabel =>
-      'Réapprovisionnement approuvé';
+  String get enumCore_prescriptionMovementReplenishmentPendingActionLabel => 'Réapprovisionnement approuvé';
 
   @override
   String get userAuth_table_firstNameColumn => 'Prénom';
@@ -6092,30 +5641,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authorization_table_isDeletedColumn => 'Supprimé';
 
   @override
-  String get authorization_table_extraAuthCountColumn =>
-      'Autorisation supplémentaire';
+  String get authorization_table_extraAuthCountColumn => 'Autorisation supplémentaire';
 
   @override
   String get authorization_summary_viewDetailsTooltip => 'Voir les détails';
 
   @override
-  String get authorization_summary_dialogTitle =>
-      'Résumé des autorisations utilisateur';
+  String get authorization_summary_dialogTitle => 'Résumé des autorisations utilisateur';
 
   @override
   String get authorization_summary_roleMenusTitle => 'Menus autorisés par rôle';
 
   @override
-  String get authorization_summary_roleMenusEmptyLabel =>
-      'Aucune autorisation par rôle';
+  String get authorization_summary_roleMenusEmptyLabel => 'Aucune autorisation par rôle';
 
   @override
-  String get authorization_summary_extraMenusTitle =>
-      'Menus supplémentaires autorisés';
+  String get authorization_summary_extraMenusTitle => 'Menus supplémentaires autorisés';
 
   @override
-  String get authorization_summary_extraMenusEmptyLabel =>
-      'Aucune autorisation supplémentaire';
+  String get authorization_summary_extraMenusEmptyLabel => 'Aucune autorisation supplémentaire';
 
   @override
   String get cabinTemperature_table_dateColumn => 'Date';
@@ -6124,12 +5668,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinTemperature_table_cabinColumn => 'Armoire';
 
   @override
-  String get cabinTemperature_table_insideTempColumn =>
-      'Température intérieure';
+  String get cabinTemperature_table_insideTempColumn => 'Température intérieure';
 
   @override
-  String get cabinTemperature_table_outsideTempColumn =>
-      'Température extérieure';
+  String get cabinTemperature_table_outsideTempColumn => 'Température extérieure';
 
   @override
   String get cabinTemperature_table_humidityColumn => 'Humidité';
@@ -6141,8 +5683,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinTemperature_action_showAll => 'Tout afficher';
 
   @override
-  String get cabinTemperature_currentStationNotFoundError =>
-      'Aucune station active n\'a pu être trouvée';
+  String get cabinTemperature_currentStationNotFoundError => 'Aucune station active n\'a pu être trouvée';
 
   @override
   String get expiredItems_table_barcodeColumn => 'Code-barres';
@@ -6266,16 +5807,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unappliedPrescription_table_patientColumn => 'Patient';
 
   @override
-  String get unappliedPrescription_table_hospitalizationCodeColumn =>
-      'Code d\'admission';
+  String get unappliedPrescription_table_hospitalizationCodeColumn => 'Code d\'admission';
 
   @override
-  String get unappliedPrescription_table_admissionDateColumn =>
-      'Date d\'admission';
+  String get unappliedPrescription_table_admissionDateColumn => 'Date d\'admission';
 
   @override
-  String get unappliedPrescription_table_prescriptionDateColumn =>
-      'Date de prescription';
+  String get unappliedPrescription_table_prescriptionDateColumn => 'Date de prescription';
 
   @override
   String get unappliedPrescription_table_pendingCountColumn => 'En attente';
@@ -6290,16 +5828,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unappliedPrescription_overdueTable_doseColumn => 'Dose';
 
   @override
-  String get unappliedPrescription_overdueTable_scheduledTimeColumn =>
-      'Heure prévue';
+  String get unappliedPrescription_overdueTable_scheduledTimeColumn => 'Heure prévue';
 
   @override
-  String get unappliedPrescription_overdueTable_applicationTimeColumn =>
-      'Heure d\'administration';
+  String get unappliedPrescription_overdueTable_applicationTimeColumn => 'Heure d\'administration';
 
   @override
-  String get unappliedPrescription_overdueTable_appliedByColumn =>
-      'Administré par';
+  String get unappliedPrescription_overdueTable_appliedByColumn => 'Administré par';
 
   @override
   String get unappliedPrescription_overdueTable_delayColumn => 'Retard';
@@ -6310,10 +5845,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String unappliedPrescription_overdueTable_delayHoursMinutes(
-    int hours,
-    int minutes,
-  ) {
+  String unappliedPrescription_overdueTable_delayHoursMinutes(int hours, int minutes) {
     return '$hours h $minutes min';
   }
 
@@ -6380,8 +5912,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsView_debugNav => 'Débogage';
 
   @override
-  String get settingsView_sectionComingSoon =>
-      'Le contenu de cette section sera bientôt disponible.';
+  String get settingsView_sectionComingSoon => 'Le contenu de cette section sera bientôt disponible.';
 
   @override
   String get census_mode_allCabin => 'Toute la cabine';
@@ -6404,8 +5935,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get census_action_stop => 'Arrêter';
 
   @override
-  String get census_stop_confirmTitle =>
-      'Voulez-vous vraiment arrêter l\'inventaire ?';
+  String get census_stop_confirmTitle => 'Voulez-vous vraiment arrêter l\'inventaire ?';
 
   @override
   String get census_stop_confirmMessage =>
@@ -6424,15 +5954,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get census_status_openingLidTitle => 'Ouverture de la case';
 
   @override
-  String get census_status_openingLidBody =>
-      'Veuillez patienter, la case s\'ouvre';
+  String get census_status_openingLidBody => 'Veuillez patienter, la case s\'ouvre';
 
   @override
   String get census_status_openingTitle => 'Ouverture du tiroir';
 
   @override
-  String get census_status_openingBody =>
-      'Veuillez patienter, le tiroir s\'ouvre';
+  String get census_status_openingBody => 'Veuillez patienter, le tiroir s\'ouvre';
 
   @override
   String get census_action_nextCell => 'Case suivante';
@@ -6441,8 +5969,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get census_action_completeCensus => 'Terminer l\'inventaire';
 
   @override
-  String get census_error_queueTitle =>
-      'Une erreur s\'est produite pendant l\'inventaire';
+  String get census_error_queueTitle => 'Une erreur s\'est produite pendant l\'inventaire';
 
   @override
   String get census_error_queueMessage =>
@@ -6506,8 +6033,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get masterDrawer_status_openingLidTitle => 'Ouverture du Compartiment';
 
   @override
-  String get masterDrawer_status_waitingCloseTitle =>
-      'Veuillez Fermer le Tiroir';
+  String get masterDrawer_status_waitingCloseTitle => 'Veuillez Fermer le Tiroir';
 
   @override
   String get masterDrawer_status_failedTitle => 'Un Problème est Survenu';
@@ -6516,8 +6042,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get masterDrawer_status_openingTitle => 'Ouverture du Tiroir';
 
   @override
-  String get masterDrawer_stop_waitingCloseTitle =>
-      'Veuillez Fermer le Tiroir Ouvert';
+  String get masterDrawer_stop_waitingCloseTitle => 'Veuillez Fermer le Tiroir Ouvert';
 
   @override
   String get masterDrawer_stop_waitingCloseSubtitle =>
@@ -6543,9 +6068,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String intake_hint_mergedFromMultiplePrescriptions(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -6561,12 +6084,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refund_hint_searchMedicine => 'Rechercher un médicament';
 
   @override
-  String get refund_hint_selectPatientFirst =>
-      'Sélectionnez d\'abord un patient';
+  String get refund_hint_selectPatientFirst => 'Sélectionnez d\'abord un patient';
 
   @override
-  String get refund_hint_noMedicineFound =>
-      'Aucun médicament remboursable trouvé';
+  String get refund_hint_noMedicineFound => 'Aucun médicament remboursable trouvé';
 
   @override
   String get refund_action_nextCell => 'Cellule suivante';
@@ -6612,12 +6133,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refund_error_endProcess => 'Terminer le processus';
 
   @override
-  String get refund_error_amountZero =>
-      'La quantité à retourner ne peut pas être 0';
+  String get refund_error_amountZero => 'La quantité à retourner ne peut pas être 0';
 
   @override
-  String get refund_error_amountExceedsMax =>
-      'Le montant du retour ne peut pas dépasser la quantité reçue';
+  String get refund_error_amountExceedsMax => 'Le montant du retour ne peut pas dépasser la quantité reçue';
 
   @override
   String refund_label_progress(int done, int total) {
@@ -6628,12 +6147,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get waste_hint_searchMedicine => 'Rechercher un médicament';
 
   @override
-  String get waste_hint_selectPatientFirst =>
-      'Sélectionnez un patient pour continuer';
+  String get waste_hint_selectPatientFirst => 'Sélectionnez un patient pour continuer';
 
   @override
-  String get waste_hint_noMedicineFound =>
-      'Aucun médicament à jeter/détruire trouvé';
+  String get waste_hint_noMedicineFound => 'Aucun médicament à jeter/détruire trouvé';
 
   @override
   String waste_label_availableAmount(String amount) {
@@ -6644,16 +6161,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get waste_error_amountZero => 'La quantité ne peut pas être 0.';
 
   @override
-  String get waste_error_wastageAmountExceeded =>
-      'La quantité à gaspiller ne peut pas dépasser la quantité reçue.';
+  String get waste_error_wastageAmountExceeded => 'La quantité à gaspiller ne peut pas dépasser la quantité reçue.';
 
   @override
-  String get waste_error_destructionAmountExceeded =>
-      'La quantité à détruire ne peut pas dépasser la quantité reçue.';
+  String get waste_error_destructionAmountExceeded => 'La quantité à détruire ne peut pas dépasser la quantité reçue.';
 
   @override
-  String get waste_success_operationCompleted =>
-      'Opération de gaspillage/destruction réussie.';
+  String get waste_success_operationCompleted => 'Opération de gaspillage/destruction réussie.';
 
   @override
   String get witnessDialog_title => 'Vérification du témoin';
@@ -6662,8 +6176,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get witnessDialog_usernameLabel => 'Nom d\'utilisateur';
 
   @override
-  String get witnessDialog_usernameRequired =>
-      'Le nom d\'utilisateur est requis';
+  String get witnessDialog_usernameRequired => 'Le nom d\'utilisateur est requis';
 
   @override
   String get witnessDialog_passwordLabel => 'Mot de passe';
@@ -6675,14 +6188,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get witnessDialog_confirmButton => 'Confirmer';
 
   @override
-  String get witnessDialog_anyoneInfo =>
-      'N\'importe quel utilisateur peut témoigner pour cet élément.';
+  String get witnessDialog_anyoneInfo => 'N\'importe quel utilisateur peut témoigner pour cet élément.';
 
   @override
   String witnessDialog_authorizedWitnesses(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(locale: localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -6695,8 +6205,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get witnessDialog_error_selfWitness =>
-      'Vous ne pouvez pas témoigner de votre propre opération.';
+  String get witnessDialog_error_selfWitness => 'Vous ne pouvez pas témoigner de votre propre opération.';
 
   @override
   String witnessDialog_success_confirmed(String witnessName) {
@@ -6717,8 +6226,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get unload_hint_searchMedicine =>
-      'Rechercher un médicament ou un code-barres';
+  String get unload_hint_searchMedicine => 'Rechercher un médicament ou un code-barres';
 
   @override
   String get unload_hint_noMedicineFound => 'Aucun médicament trouvé';
@@ -6790,34 +6298,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get destruction_action_nextCell => 'Cellule suivante';
 
   @override
-  String get destruction_action_completeDestruction =>
-      'Terminer la destruction';
+  String get destruction_action_completeDestruction => 'Terminer la destruction';
 
   @override
-  String get waste_hint_notAuthorized =>
-      'Vous n\'êtes pas autorisé à détruire ce médicament';
+  String get waste_hint_notAuthorized => 'Vous n\'êtes pas autorisé à détruire ce médicament';
 
   @override
   String get intake_action_checkEquivalent => 'Vérifier l\'équivalent';
 
   @override
-  String get intake_hint_noEquivalentFound =>
-      'Aucun médicament équivalent trouvé';
+  String get intake_hint_noEquivalentFound => 'Aucun médicament équivalent trouvé';
 
   @override
   String get intake_label_equivalentOptions => 'Équivalents disponibles';
 
   @override
-  String get intake_hint_searchingOtherStations =>
-      'Recherche dans d\'autres armoires...';
+  String get intake_hint_searchingOtherStations => 'Recherche dans d\'autres armoires...';
 
   @override
-  String get intake_hint_noStockAnywhere =>
-      'Ce médicament est introuvable dans toutes les armoires';
+  String get intake_hint_noStockAnywhere => 'Ce médicament est introuvable dans toutes les armoires';
 
   @override
-  String get intake_label_otherStationOptions =>
-      'Disponible dans d\'autres armoires';
+  String get intake_label_otherStationOptions => 'Disponible dans d\'autres armoires';
 
   @override
   String get intake_action_redirect => 'Rediriger';
@@ -6864,20 +6366,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le retour a été effectué. Veuillez placer le médicament dans la boîte de retour.';
 
   @override
-  String get refund_error_amountExceeded =>
-      'La quantité à retourner ne peut pas dépasser la quantité reçue';
+  String get refund_error_amountExceeded => 'La quantité à retourner ne peut pas dépasser la quantité reçue';
 
   @override
-  String get refund_error_genericCheckFailed =>
-      'Une erreur s\'est produite. Veuillez réessayer plus tard.';
+  String get refund_error_genericCheckFailed => 'Une erreur s\'est produite. Veuillez réessayer plus tard.';
 
   @override
   String get refund_error_returnDrawerNotDefined =>
       'Le tiroir de retour n\'est pas défini. Veuillez le définir dans l\'écran de conception de la cabine.';
 
   @override
-  String get refund_error_completeFailed =>
-      'Une erreur s\'est produite lors du retour.';
+  String get refund_error_completeFailed => 'Une erreur s\'est produite lors du retour.';
 
   @override
   String get cabin_returnDrawerName => 'Tiroir de retour';
@@ -6886,8 +6385,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabin_returnDrawerView => 'Boîte de retour';
 
   @override
-  String get cabin_returnDrawerViewTitle =>
-      'Ce tiroir est désigné comme boîte de retour';
+  String get cabin_returnDrawerViewTitle => 'Ce tiroir est désigné comme boîte de retour';
 
   @override
   String get cabin_returnDrawerViewSubtitle =>
@@ -6938,8 +6436,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_returnDrawer_toggleLabel => 'Tiroir de retour';
 
   @override
-  String get cabinDesign_returnDrawer_toggleHint =>
-      'Ce tiroir sera réservé aux opérations de retour';
+  String get cabinDesign_returnDrawer_toggleHint => 'Ce tiroir sera réservé aux opérations de retour';
 
   @override
   String cabinDesign_returnDrawer_currentInfo(String address) {
@@ -6961,8 +6458,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_position_swapButton => 'Échanger la position';
 
   @override
-  String get cabinDesign_position_resetButton =>
-      'Annuler le changement d\'ordre';
+  String get cabinDesign_position_resetButton => 'Annuler le changement d\'ordre';
 
   @override
   String cabinDesign_position_selectTargetBanner(String address) {
@@ -6987,8 +6483,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_position_sameTypeConfirmTitle =>
-      'Tiroirs du même type';
+  String get cabinDesign_position_sameTypeConfirmTitle => 'Tiroirs du même type';
 
   @override
   String cabinDesign_position_sameTypeConfirmMessage(String addresses) {
@@ -6996,8 +6491,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_position_sameTypeConfirmButton =>
-      'Je les ai échangés, enregistrer';
+  String get cabinDesign_position_sameTypeConfirmButton => 'Je les ai échangés, enregistrer';
 
   @override
   String get cabinDesign_replace_scanButton => 'Scanner l\'armoire';
@@ -7006,19 +6500,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_replace_sectionTitle => 'Remplacement de tiroir';
 
   @override
-  String cabinDesign_replace_changeItem(
-    String address,
-    String oldType,
-    String newType,
-  ) {
+  String cabinDesign_replace_changeItem(String address, String oldType, String newType) {
     return '$address · $oldType → $newType';
   }
 
   @override
-  String cabinDesign_replace_blockerWithStock(
-    String medicineName,
-    String quantity,
-  ) {
+  String cabinDesign_replace_blockerWithStock(String medicineName, String quantity) {
     return '$medicineName · stock : $quantity';
   }
 
@@ -7036,8 +6523,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le nouveau tiroir sera appliqué à la conception de l\'armoire lors de l\'enregistrement.';
 
   @override
-  String get cabinDesign_replace_noChangeInfo =>
-      'Scan terminé ; aucun changement de tiroir détecté.';
+  String get cabinDesign_replace_noChangeInfo => 'Scan terminé ; aucun changement de tiroir détecté.';
 
   @override
   String get cabinDesign_replace_addressMismatchError =>
@@ -7056,8 +6542,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Des affectations ou du stock ont été trouvés dans le tiroir remplacé. Videz le tiroir et supprimez ses affectations, puis scannez à nouveau.';
 
   @override
-  String get cabinDesign_mobile_layoutSectionTitle =>
-      'Disposition des rangées / cases';
+  String get cabinDesign_mobile_layoutSectionTitle => 'Disposition des rangées / cases';
 
   @override
   String get cabinDesign_mobile_rowCountLabel => 'Nombre de rangées';
@@ -7110,8 +6595,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'La disposition interne d\'une armoire à sérum n\'est pas lue depuis la carte ; définissez ici ses tiroirs et la disposition du matériel.';
 
   @override
-  String get cabinDesign_serum_equipmentLayoutTitle =>
-      'Disposition du matériel';
+  String get cabinDesign_serum_equipmentLayoutTitle => 'Disposition du matériel';
 
   @override
   String cabinDesign_serum_drawerBadge(int index) {
@@ -7135,8 +6619,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_serum_lockToggleLabel => 'Verrou électromagnétique';
 
   @override
-  String get cabinDesign_serum_takeGiveToggleLabel =>
-      'Bouton Prendre-Rendre actif ?';
+  String get cabinDesign_serum_takeGiveToggleLabel => 'Bouton Prendre-Rendre actif ?';
 
   @override
   String get cabinDesign_serum_takeGiveRequiresLockHint =>
@@ -7197,8 +6680,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_serum_capacityFullWarning =>
-      'Étagère pleine, impossible d\'ajouter un plateau';
+  String get cabinDesign_serum_capacityFullWarning => 'Étagère pleine, impossible d\'ajouter un plateau';
 
   @override
   String get cabinDesign_serum_leftLabel => 'Gauche';
@@ -7207,8 +6689,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_serum_rightLabel => 'Droite';
 
   @override
-  String get cabinDesign_noSelectionHint =>
-      'Sélectionnez un tiroir pour voir ses détails.';
+  String get cabinDesign_noSelectionHint => 'Sélectionnez un tiroir pour voir ses détails.';
 
   @override
   String get cabinDesign_scanButton => 'Scanner l\'appareil';
@@ -7229,12 +6710,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unload_segment_returnBox => 'Boîte de Retour';
 
   @override
-  String get unload_hint_noDrawerMedicineFound =>
-      'Aucun médicament trouvé dans le tiroir de retour';
+  String get unload_hint_noDrawerMedicineFound => 'Aucun médicament trouvé dans le tiroir de retour';
 
   @override
-  String get unload_hint_noBoxMedicineFound =>
-      'Aucun médicament trouvé dans la boîte de retour';
+  String get unload_hint_noBoxMedicineFound => 'Aucun médicament trouvé dans la boîte de retour';
 
   @override
   String get unload_fieldReturnedBy => 'Retourné Par';
@@ -7243,12 +6722,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unload_action_startDrawerUnload => 'Démarrer le Vidage du Tiroir';
 
   @override
-  String get unload_action_completeBoxUnload =>
-      'Terminer le Vidage de la Boîte';
+  String get unload_action_completeBoxUnload => 'Terminer le Vidage de la Boîte';
 
   @override
-  String get unload_label_drawerInProgress =>
-      'Vidage du Tiroir de Retour en Cours';
+  String get unload_label_drawerInProgress => 'Vidage du Tiroir de Retour en Cours';
 
   @override
   String get unload_action_stopConfirmTitle => 'Arrêter le Vidage du Tiroir ?';
@@ -7261,20 +6738,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unload_action_stopConfirmYes => 'Oui, Arrêter';
 
   @override
-  String get unload_action_completeDrawerUnload =>
-      'Terminer le Vidage du Tiroir';
+  String get unload_action_completeDrawerUnload => 'Terminer le Vidage du Tiroir';
 
   @override
-  String get masterDrawer_error_managerNotFound =>
-      'Carte de gestion introuvable. Vérifiez la connexion de l\'armoire.';
+  String get masterDrawer_error_managerNotFound => 'Carte de gestion introuvable. Vérifiez la connexion de l\'armoire.';
 
   @override
   String get masterDrawer_error_managerConnectFailed =>
       'Impossible de se connecter à l\'armoire. Vérifiez la connexion et réessayez.';
 
   @override
-  String get masterDrawer_error_lockOpenFailed =>
-      'Le verrou du tiroir n\'a pas pu être ouvert. Vérifiez le matériel.';
+  String get masterDrawer_error_lockOpenFailed => 'Le verrou du tiroir n\'a pas pu être ouvert. Vérifiez le matériel.';
 
   @override
   String get masterDrawer_error_lidOpenFailed =>
@@ -7293,16 +6767,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le tiroir a été fermé de manière inattendue pendant son utilisation. Veuillez le rouvrir et réessayer.';
 
   @override
-  String get masterDrawer_error_trayUnlockFailed =>
-      'Le verrou du plateau n\'a pas pu être libéré.';
+  String get masterDrawer_error_trayUnlockFailed => 'Le verrou du plateau n\'a pas pu être libéré.';
 
   @override
   String get masterDrawer_error_trayBusy =>
       'Un autre plateau de cette étagère est sorti. Repoussez-le d\'abord, puis réessayez.';
 
   @override
-  String get masterDrawer_error_traySensorLost =>
-      'L\'état du plateau ne peut pas être lu.';
+  String get masterDrawer_error_traySensorLost => 'L\'état du plateau ne peut pas être lu.';
 
   @override
   String get masterDrawer_tray_openingTitle => 'Déverrouillage du plateau';
@@ -7319,8 +6791,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une fois le plateau repoussé, le plateau suivant est déverrouillé.';
 
   @override
-  String get masterDrawer_status_completingTitle =>
-      'Finalisation de votre opération';
+  String get masterDrawer_status_completingTitle => 'Finalisation de votre opération';
 
   @override
   String get masterDrawer_status_completingSubtitle => 'Veuillez patienter';
@@ -7334,8 +6805,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_cabinList_addCabinButton =>
-      'Définir une Nouvelle Armoire';
+  String get cabinDesign_cabinList_addCabinButton => 'Définir une Nouvelle Armoire';
 
   @override
   String get cabinDesign_cabinList_noPortLabel => 'Aucun Port';
@@ -7354,8 +6824,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_newCabin_saveAndScanButton => 'Enregistrer et Scanner';
 
   @override
-  String get cabinDesign_newCabin_invalidAddressError =>
-      'L\'adresse sélectionnée n\'est pas valide.';
+  String get cabinDesign_newCabin_invalidAddressError => 'L\'adresse sélectionnée n\'est pas valide.';
 
   @override
   String get cabinDesign_basicSettings_rescanButton => 'Rescanner';
@@ -7419,8 +6888,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinOperation_openShelfEmpty =>
-      'Aucun médicament n\'est encore affecté à cette étagère.';
+  String get cabinOperation_openShelfEmpty => 'Aucun médicament n\'est encore affecté à cette étagère.';
 
   @override
   String cabinOperation_serumTrayTitle(int shelfNo, int stepNo) {
@@ -7500,15 +6968,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assignment_edit_minQuantityLabel => 'Quantité Minimale';
 
   @override
-  String get assignment_edit_minQuantityHint =>
-      'Une commande est suggérée en dessous de ce niveau';
+  String get assignment_edit_minQuantityHint => 'Une commande est suggérée en dessous de ce niveau';
 
   @override
   String get assignment_edit_criticalQuantityLabel => 'Quantité Critique';
 
   @override
-  String get assignment_edit_criticalQuantityHint =>
-      'Une alerte critique est déclenchée à ce niveau';
+  String get assignment_edit_criticalQuantityHint => 'Une alerte critique est déclenchée à ce niveau';
 
   @override
   String get assignment_edit_maxQuantityLabel => 'Quantité Maximale';
@@ -7517,20 +6983,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assignment_edit_maxQuantityHint => 'Capacité maximale de la case';
 
   @override
-  String get assignment_edit_quantityMissingError =>
-      'Saisissez les quantités min, critique et max';
+  String get assignment_edit_quantityMissingError => 'Saisissez les quantités min, critique et max';
 
   @override
-  String get assignment_edit_minNotPositiveError =>
-      'Le min doit être supérieur à 0';
+  String get assignment_edit_minNotPositiveError => 'Le min doit être supérieur à 0';
 
   @override
-  String get assignment_edit_maxBelowMinError =>
-      'Le max ne peut pas être inférieur au min';
+  String get assignment_edit_maxBelowMinError => 'Le max ne peut pas être inférieur au min';
 
   @override
-  String get assignment_edit_criticalOutOfRangeError =>
-      'Le critique doit être compris entre le min et le max';
+  String get assignment_edit_criticalOutOfRangeError => 'Le critique doit être compris entre le min et le max';
 
   @override
   String get assignment_edit_removeLink => 'Supprimer l\'Attribution';
@@ -7577,8 +7039,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get assignment_edit_equivalentMedicinesSegment =>
-      'Médicaments équivalents';
+  String get assignment_edit_equivalentMedicinesSegment => 'Médicaments équivalents';
 
   @override
   String get assignment_edit_allMedicinesSegment => 'Tous les médicaments';
@@ -7617,8 +7078,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationStock_printButton => 'Imprimer';
 
   @override
-  String get stationStock_printHint =>
-      'Sélectionnez des médicaments dans la liste pour imprimer';
+  String get stationStock_printHint => 'Sélectionnez des médicaments dans la liste pour imprimer';
 
   @override
   String stationStock_printTitle(String stationName) {
@@ -7638,8 +7098,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationStock_print_quantityColumn => 'Quantité';
 
   @override
-  String get urgentPatient_intakeCompletedMessage =>
-      'Prise en charge du patient urgent terminée';
+  String get urgentPatient_intakeCompletedMessage => 'Prise en charge du patient urgent terminée';
 
   @override
   String get urgentPatient_intakeCompletedDescription =>
@@ -7676,16 +7135,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get directedOrders_table_cancelledNo => 'Active';
 
   @override
-  String get unscannedBarcodes_action_showScanned =>
-      'Afficher les codes scannés';
+  String get unscannedBarcodes_action_showScanned => 'Afficher les codes scannés';
 
   @override
-  String get unscannedBarcodes_action_showDeleted =>
-      'Afficher les codes supprimés';
+  String get unscannedBarcodes_action_showDeleted => 'Afficher les codes supprimés';
 
   @override
-  String get unscannedBarcodes_action_showUnscanned =>
-      'Afficher les codes non scannés';
+  String get unscannedBarcodes_action_showUnscanned => 'Afficher les codes non scannés';
 
   @override
   String get unscannedBarcodes_action_enableWarning => 'Activer l\'alerte';
@@ -7752,8 +7208,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unscannedBarcodes_scanButton => 'Scanner le code QR';
 
   @override
-  String get unscannedBarcodes_alertEmptyTitle =>
-      'Plus aucun code QR non scanné';
+  String get unscannedBarcodes_alertEmptyTitle => 'Plus aucun code QR non scanné';
 
   @override
   String get unscannedBarcodes_detailTooltip => 'Voir les détails';
@@ -7765,24 +7220,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unscannedBarcodes_detail_orderTimeLabel => 'Heure de l\'ordre';
 
   @override
-  String get unscannedBarcodes_detail_prescribedQuantityLabel =>
-      'Quantité prescrite';
+  String get unscannedBarcodes_detail_prescribedQuantityLabel => 'Quantité prescrite';
 
   @override
-  String get unscannedBarcodes_detail_appliedQuantityLabel =>
-      'Quantité administrée';
+  String get unscannedBarcodes_detail_appliedQuantityLabel => 'Quantité administrée';
 
   @override
-  String get unscannedBarcodes_detail_applicationDateLabel =>
-      'Date d\'administration';
+  String get unscannedBarcodes_detail_applicationDateLabel => 'Date d\'administration';
 
   @override
-  String get unscannedBarcodes_detail_deleteDescriptionLabel =>
-      'Motif de suppression';
+  String get unscannedBarcodes_detail_deleteDescriptionLabel => 'Motif de suppression';
 
   @override
-  String get unscannedBarcodes_detail_orderDescriptionLabel =>
-      'Note de l\'ordre';
+  String get unscannedBarcodes_detail_orderDescriptionLabel => 'Note de l\'ordre';
 
   @override
   String dashboard_expiringAlertTooltip(int count) {
@@ -7807,35 +7257,29 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get dashboard_expiringAlertDialogTitle =>
-      'Médicaments bientôt périmés';
+  String get dashboard_expiringAlertDialogTitle => 'Médicaments bientôt périmés';
 
   @override
-  String get dashboard_expiringAlertDialogSubtitle =>
-      'Stocks de cabine dont la date d\'expiration approche';
+  String get dashboard_expiringAlertDialogSubtitle => 'Stocks de cabine dont la date d\'expiration approche';
 
   @override
-  String get dashboard_expiringAlertEmptyTitle =>
-      'Plus aucun médicament bientôt périmé';
+  String get dashboard_expiringAlertEmptyTitle => 'Plus aucun médicament bientôt périmé';
 
   @override
-  String get dashboard_orderedNotLoadedAlertDialogTitle =>
-      'Matériaux hors cabine';
+  String get dashboard_orderedNotLoadedAlertDialogTitle => 'Matériaux hors cabine';
 
   @override
   String get dashboard_orderedNotLoadedAlertDialogSubtitle =>
       'Matériaux commandés sans stock dans les cabines de la station';
 
   @override
-  String get dashboard_orderedNotLoadedAlertEmptyTitle =>
-      'Plus aucun matériau hors cabine';
+  String get dashboard_orderedNotLoadedAlertEmptyTitle => 'Plus aucun matériau hors cabine';
 
   @override
   String get urgentPatientTermination_listTitle => 'Patients urgents';
 
   @override
-  String get urgentPatientTermination_selectHint =>
-      'Sélectionnez un patient urgent pour continuer';
+  String get urgentPatientTermination_selectHint => 'Sélectionnez un patient urgent pour continuer';
 
   @override
   String get urgentPatientTermination_takenMedicinesTitle => 'Médicaments pris';
@@ -7867,12 +7311,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get urgentPatientTermination_medicineTakenChip => 'Médicament pris';
 
   @override
-  String get urgentPatientTermination_medicineNotTakenChip =>
-      'Aucun médicament';
+  String get urgentPatientTermination_medicineNotTakenChip => 'Aucun médicament';
 
   @override
-  String get urgentPatientTermination_noMedicineEmptyTitle =>
-      'Aucun médicament n\'a été pris pour ce dossier urgent';
+  String get urgentPatientTermination_noMedicineEmptyTitle => 'Aucun médicament n\'a été pris pour ce dossier urgent';
 
   @override
   String get urgentPatientTermination_noMedicineEmptyDescription =>
@@ -7897,8 +7339,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refillList_hint_searchList => 'Rechercher des listes';
 
   @override
-  String get refillList_hint_noLists =>
-      'Aucune liste de réapprovisionnement trouvée pour cette station';
+  String get refillList_hint_noLists => 'Aucune liste de réapprovisionnement trouvée pour cette station';
 
   @override
   String get refillList_badge_cancelled => 'Annulée';
@@ -7912,12 +7353,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get refillList_hint_selectListFirst =>
-      'Sélectionnez une liste à gauche pour la remplir';
+  String get refillList_hint_selectListFirst => 'Sélectionnez une liste à gauche pour la remplir';
 
   @override
-  String get refillList_hint_noRows =>
-      'Aucun enregistrement trouvé dans cette liste';
+  String get refillList_hint_noRows => 'Aucun enregistrement trouvé dans cette liste';
 
   @override
   String get refillList_action_startFilling => 'Commencer le remplissage';
@@ -7938,15 +7377,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fault_activeListTitle => 'CASES EN PANNE / EN MAINTENANCE';
 
   @override
-  String get fault_activeListEmpty =>
-      'Aucune case en panne ou en maintenance dans cette cabine';
+  String get fault_activeListEmpty => 'Aucune case en panne ou en maintenance dans cette cabine';
 
   @override
   String get fault_assignedMedicineLabel => 'MÉDICAMENT ASSIGNÉ';
 
   @override
-  String get fault_noAssignedMedicine =>
-      'Aucun médicament assigné à cette case';
+  String get fault_noAssignedMedicine => 'Aucun médicament assigné à cette case';
 
   @override
   String get fault_createRecordButton => 'Créer l\'enregistrement';
@@ -7964,16 +7401,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinAssignmentList_replaceTooltip => 'Remplacer Le Médicament';
 
   @override
-  String get unload_replaceMedicine_dialogTitle =>
-      'Sélectionner Un Médicament Équivalent';
+  String get unload_replaceMedicine_dialogTitle => 'Sélectionner Un Médicament Équivalent';
 
   @override
-  String get unload_replaceMedicine_allMedicinesButton =>
-      'Liste De Tous Les Médicaments';
+  String get unload_replaceMedicine_allMedicinesButton => 'Liste De Tous Les Médicaments';
 
   @override
-  String get intake_qrCode_dialogTitle =>
-      'Scanner les codes QR des médicaments';
+  String get intake_qrCode_dialogTitle => 'Scanner les codes QR des médicaments';
 
   @override
   String intake_qrCode_fieldHint(int index) {
@@ -7984,8 +7418,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_qrCode_skipButton => 'Continuer sans scanner';
 
   @override
-  String get intake_qrCode_submitErrorFallback =>
-      'Le code QR n\'a pas pu être enregistré pour ce médicament.';
+  String get intake_qrCode_submitErrorFallback => 'Le code QR n\'a pas pu être enregistré pour ce médicament.';
 
   @override
   String waste_label_groupRecordCount(int count) {
@@ -8014,8 +7447,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger les informations de service pour cette station.';
 
   @override
-  String get stationAccess_deniedTitle =>
-      'Aucune autorisation pour cette station';
+  String get stationAccess_deniedTitle => 'Aucune autorisation pour cette station';
 
   @override
   String get stationAccess_deniedDescription =>
@@ -8035,8 +7467,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationAccess_logoutButton => 'Se déconnecter';
 
   @override
-  String get stationAccess_verifyErrorTitle =>
-      'Impossible de vérifier l\'accès à la station';
+  String get stationAccess_verifyErrorTitle => 'Impossible de vérifier l\'accès à la station';
 
   @override
   String get stationAccess_verifyErrorDescription =>
@@ -8046,7 +7477,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationAccess_notRegisteredTitle => 'Cet appareil n\'est rattaché à aucune station';
 
   @override
-  String get stationAccess_notRegisteredDescription => 'Aucune station correspondant à l\'adresse de cet appareil n\'a été trouvée sur le serveur. Refaites l\'installation pour utiliser cet appareil.';
+  String get stationAccess_notRegisteredDescription =>
+      'Aucune station correspondant à l\'adresse de cet appareil n\'a été trouvée sur le serveur. Refaites l\'installation pour utiliser cet appareil.';
 
   @override
   String get stationAccess_goToSetupButton => 'Aller à l\'installation';
@@ -8065,15 +7497,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_changeServiceButton => 'Changer de service';
 
   @override
-  String get myPatients_activeHospitalizationsPanelTitle =>
-      'Hospitalisations actives';
+  String get myPatients_activeHospitalizationsPanelTitle => 'Hospitalisations actives';
 
   @override
   String get myPatients_myPatientsPanelTitle => 'Mes patients';
 
   @override
-  String get myPatients_emptyTitle =>
-      'You don\'t have any assigned patients yet.';
+  String get myPatients_emptyTitle => 'You don\'t have any assigned patients yet.';
 
   @override
   String get myPatients_emptyDescription =>
@@ -8105,8 +7535,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get masterDrawer_status_openedTitle => 'Tiroir ouvert';
 
   @override
-  String get masterDrawer_status_openedSubtitle =>
-      'Prenez le médicament, fermez le tiroir — c\'est tout.';
+  String get masterDrawer_status_openedSubtitle => 'Prenez le médicament, fermez le tiroir — c\'est tout.';
 
   @override
   String get masterDrawer_status_openedPill => 'Surveillance de la fermeture';
@@ -8115,36 +7544,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get masterDrawer_status_workingPill => 'En cours';
 
   @override
-  String get masterDrawer_status_closureMonitoredPill =>
-      'Détection de la fermeture';
+  String get masterDrawer_status_closureMonitoredPill => 'Détection de la fermeture';
 
   @override
-  String get masterDrawer_status_openingSubtitle =>
-      'Ouverture du tiroir, veuillez patienter.';
+  String get masterDrawer_status_openingSubtitle => 'Ouverture du tiroir, veuillez patienter.';
 
   @override
-  String get masterDrawer_status_lockOpeningSubtitle =>
-      'Déverrouillage, veuillez patienter.';
+  String get masterDrawer_status_lockOpeningSubtitle => 'Déverrouillage, veuillez patienter.';
 
   @override
-  String get masterDrawer_status_devicePreparingSubtitle =>
-      'Préparation de l\'appareil.';
+  String get masterDrawer_status_devicePreparingSubtitle => 'Préparation de l\'appareil.';
 
   @override
-  String get masterDrawer_status_waitingPullSubtitle =>
-      'Tirez le tiroir pour l\'ouvrir.';
+  String get masterDrawer_status_waitingPullSubtitle => 'Tirez le tiroir pour l\'ouvrir.';
 
   @override
-  String get masterDrawer_status_openingLidSubtitle =>
-      'Ouverture du couvercle.';
+  String get masterDrawer_status_openingLidSubtitle => 'Ouverture du couvercle.';
 
   @override
   String get masterDrawer_status_waitingCloseSubtitle =>
       'Si vous avez pris le médicament, vous pouvez fermer le tiroir.';
 
   @override
-  String get masterDrawer_status_failedSubtitle =>
-      'Une erreur s\'est produite, veuillez réessayer.';
+  String get masterDrawer_status_failedSubtitle => 'Une erreur s\'est produite, veuillez réessayer.';
 
   @override
   String refund_appliedDateLabel(String date) {
@@ -8166,24 +7588,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refund_directReturnPharmacyConfirmTitle => 'Retour à la pharmacie';
 
   @override
-  String refund_directReturnPharmacyConfirmMessage(
-    String medicineName,
-    String quantity,
-    String unit,
-  ) {
+  String refund_directReturnPharmacyConfirmMessage(String medicineName, String quantity, String unit) {
     return '$quantity $unit de $medicineName seront retournés à la pharmacie. Ne remettez pas le médicament dans l\'armoire ; mettez-le de côté pour le remettre à la pharmacie. Le retour sera finalisé après votre confirmation.';
   }
 
   @override
-  String get refund_directReturnReturnBoxConfirmTitle =>
-      'Retour dans la boîte de retour';
+  String get refund_directReturnReturnBoxConfirmTitle => 'Retour dans la boîte de retour';
 
   @override
-  String refund_directReturnReturnBoxConfirmMessage(
-    String medicineName,
-    String quantity,
-    String unit,
-  ) {
+  String refund_directReturnReturnBoxConfirmMessage(String medicineName, String quantity, String unit) {
     return '$quantity $unit de $medicineName seront retournés dans la boîte de retour. Ne mettez pas le médicament dans un tiroir ; déposez-le dans la boîte de retour. Le retour sera finalisé après votre confirmation.';
   }
 
@@ -8197,8 +7610,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refund_showToDrawerTooltip => 'Afficher les retours en tiroir';
 
   @override
-  String get refund_showToReturnBoxTooltip =>
-      'Afficher les retours en boîte de retour';
+  String get refund_showToReturnBoxTooltip => 'Afficher les retours en boîte de retour';
 
   @override
   String get common_noPatientSelectedEmptyTitle => 'Aucun patient sélectionné';
@@ -8228,8 +7640,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les pertes et destructions s\'effectuent par patient. Lorsque vous sélectionnez un patient dans la liste de gauche, les médicaments pouvant être enregistrés en perte ou destruction pour ce patient s\'affichent ici.';
 
   @override
-  String get refillList_selectionEmptyTitle =>
-      'Aucune liste de remplissage sélectionnée';
+  String get refillList_selectionEmptyTitle => 'Aucune liste de remplissage sélectionnée';
 
   @override
   String get refillList_selectionEmptyDescription =>
@@ -8256,8 +7667,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinExecution_stopButton => 'Arrêter';
 
   @override
-  String get cabinExecution_saveAndNextButton =>
-      'Enregistrer et tiroir suivant';
+  String get cabinExecution_saveAndNextButton => 'Enregistrer et tiroir suivant';
 
   @override
   String get cabinExecution_saveAndFinishButton => 'Enregistrer et terminer';
@@ -8284,16 +7694,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinExecution_takeGive_matched =>
-      'La valeur correspond, vous pouvez terminer l’étape.';
+  String get cabinExecution_takeGive_matched => 'La valeur correspond, vous pouvez terminer l’étape.';
 
   @override
   String get cabinExecution_takeGive_staleValue =>
       'La valeur précédente est affichée — saisissez à nouveau la quantité avec les boutons.';
 
   @override
-  String get cabinExecution_takeGive_reading =>
-      'Lecture de la valeur Prendre-Rendre…';
+  String get cabinExecution_takeGive_reading => 'Lecture de la valeur Prendre-Rendre…';
 
   @override
   String get cabinExecution_takeGive_mismatchError =>
@@ -8322,8 +7730,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinEntryTable_miadPlaceholder => 'Choisir une date';
 
   @override
-  String get cabinEntryCard_miadRequired =>
-      'La date de péremption est obligatoire lorsqu\'une quantité est saisie';
+  String get cabinEntryCard_miadRequired => 'La date de péremption est obligatoire lorsqu\'une quantité est saisie';
 
   @override
   String get refillList_panelTitle => 'Listes de remplissage';
@@ -8361,12 +7768,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String common_quantityRatioWithMeasure(
-    String current,
-    String max,
-    String dose,
-    String unit,
-  ) {
+  String common_quantityRatioWithMeasure(String current, String max, String dose, String unit) {
     return '$current/$max unités  × $dose $unit';
   }
 
@@ -8374,8 +7776,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinEntry_takeLabel => 'À prélever';
 
   @override
-  String get cabinEntry_blindCountHint =>
-      'Comptez les unités dans la case et saisissez la quantité';
+  String get cabinEntry_blindCountHint => 'Comptez les unités dans la case et saisissez la quantité';
 
   @override
   String get tableCore_stationTransactionDateColumn => 'Date de transaction';
@@ -8408,8 +7809,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableCore_stationTransactionPatientColumn => 'Patient';
 
   @override
-  String get tableCore_stationTransactionProtocolCodeColumn =>
-      'N° de protocole';
+  String get tableCore_stationTransactionProtocolCodeColumn => 'N° de protocole';
 
   @override
   String get tableCore_stationTransactionPerformedByColumn => 'Effectué par';
@@ -8484,36 +7884,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableCore_stationEmptyCompartmentOccupiedColumn => 'Occupé';
 
   @override
-  String get tableCore_stationEmptyCompartmentDetailLocationColumn =>
-      'Emplacement';
+  String get tableCore_stationEmptyCompartmentDetailLocationColumn => 'Emplacement';
 
   @override
-  String get tableCore_stationEmptyCompartmentDetailCompartmentCountColumn =>
-      'Nombre d\'emplacements';
+  String get tableCore_stationEmptyCompartmentDetailCompartmentCountColumn => 'Nombre d\'emplacements';
 
   @override
-  String get tableCore_stationEmptyCompartmentDetailStepCountColumn =>
-      'Nombre de niveaux';
+  String get tableCore_stationEmptyCompartmentDetailStepCountColumn => 'Nombre de niveaux';
 
   @override
-  String get report_stationEmptyCompartment_detailTooltip =>
-      'Voir les emplacements vides';
+  String get report_stationEmptyCompartment_detailTooltip => 'Voir les emplacements vides';
 
   @override
-  String get report_stationEmptyCompartment_detailDialogTitle =>
-      'Détail des emplacements vides';
+  String get report_stationEmptyCompartment_detailDialogTitle => 'Détail des emplacements vides';
 
   @override
-  String get report_stationEmptyCompartment_detailsSectionTitle =>
-      'Emplacements vides';
+  String get report_stationEmptyCompartment_detailsSectionTitle => 'Emplacements vides';
 
   @override
   String get report_stationEmptyCompartment_detailsLoadError =>
       'Impossible de charger le détail des emplacements vides.';
 
   @override
-  String get report_stationEmptyCompartment_detailsEmpty =>
-      'Aucun emplacement vide dans ce tiroir.';
+  String get report_stationEmptyCompartment_detailsEmpty => 'Aucun emplacement vide dans ce tiroir.';
 
   @override
   String get tableCore_inertMaterialStationColumn => 'Station';
@@ -8549,22 +7942,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableCore_authorizationBreakdownStationColumn => 'Station';
 
   @override
-  String get report_authorizationBreakdown_orderlessType =>
-      'Prise sans ordonnance';
+  String get report_authorizationBreakdown_orderlessType => 'Prise sans ordonnance';
 
   @override
   String get report_authorizationBreakdown_freeAccessType => 'Accès libre';
 
   @override
-  String get report_stationTransaction_detailDialogTitle =>
-      'Détail de l\'opération';
+  String get report_stationTransaction_detailDialogTitle => 'Détail de l\'opération';
 
   @override
   String get report_stationTransaction_detailTooltip => 'Voir le détail';
 
   @override
-  String get report_stationTransaction_stepsSectionTitle =>
-      'Détail des emplacements';
+  String get report_stationTransaction_stepsSectionTitle => 'Détail des emplacements';
 
   @override
   String report_stationTransaction_stepsSummary(int count) {
@@ -8578,12 +7968,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get report_stationTransaction_stepsLoadError =>
-      'Impossible de charger le détail des emplacements.';
+  String get report_stationTransaction_stepsLoadError => 'Impossible de charger le détail des emplacements.';
 
   @override
-  String get report_stationTransaction_stepsEmpty =>
-      'Aucun détail d\'emplacement pour cette opération.';
+  String get report_stationTransaction_stepsEmpty => 'Aucun détail d\'emplacement pour cette opération.';
 
   @override
   String get enumCore_stationTransactionTypeRefill => 'Remplissage';
@@ -8595,16 +7983,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enumCore_stationTransactionTypeRefund => 'Retour';
 
   @override
-  String get enumCore_stationTransactionTypeCountExcess =>
-      'Excédent d\'inventaire';
+  String get enumCore_stationTransactionTypeCountExcess => 'Excédent d\'inventaire';
 
   @override
-  String get enumCore_stationTransactionTypeCountShortage =>
-      'Manque d\'inventaire';
+  String get enumCore_stationTransactionTypeCountShortage => 'Manque d\'inventaire';
 
   @override
-  String get enumCore_stationTransactionTypeCountConsistent =>
-      'Inventaire conforme';
+  String get enumCore_stationTransactionTypeCountConsistent => 'Inventaire conforme';
 
   @override
   String get enumCore_stationTransactionTypeMaterialPurchasing => 'Prélèvement';
@@ -8641,8 +8026,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une fois le couvercle fermé, l\'étape est terminée et la case suivante s\'ouvre.';
 
   @override
-  String get masterDrawer_lid_failedTitle =>
-      'L\'opération du couvercle n\'a pas pu être terminée';
+  String get masterDrawer_lid_failedTitle => 'L\'opération du couvercle n\'a pas pu être terminée';
 
   @override
   String get masterDrawer_lid_retryButton => 'Réessayer';
@@ -8651,12 +8035,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get masterDrawer_lid_skipButton => 'Ignorer cette case';
 
   @override
-  String get masterDrawer_lid_acknowledgeClosedButton =>
-      'J\'ai fermé le couvercle';
+  String get masterDrawer_lid_acknowledgeClosedButton => 'J\'ai fermé le couvercle';
 
   @override
-  String get masterDrawer_lid_sensorLostHint =>
-      'Si la connexion revient, l\'opération reprendra automatiquement.';
+  String get masterDrawer_lid_sensorLostHint => 'Si la connexion revient, l\'opération reprendra automatiquement.';
 
   @override
   String get qrScan_dialogTitle => 'Scanner le code QR';
@@ -8694,8 +8076,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get qrScan_scanPromptTitle =>
-      'Présentez le code QR de la boîte au lecteur';
+  String get qrScan_scanPromptTitle => 'Présentez le code QR de la boîte au lecteur';
 
   @override
   String get qrScan_scanPromptBody =>
@@ -8713,8 +8094,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get qrScan_multiPromptBody =>
-      'Chaque boîte a un code QR unique ; ne scannez pas deux fois la même boîte.';
+  String get qrScan_multiPromptBody => 'Chaque boîte a un code QR unique ; ne scannez pas deux fois la même boîte.';
 
   @override
   String get qrScan_scannedCodeLabel => 'Code QR scanné';
@@ -8781,8 +8161,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get qrScan_mismatchTitle =>
-      'Le code QR ne correspond pas à ce médicament';
+  String get qrScan_mismatchTitle => 'Le code QR ne correspond pas à ce médicament';
 
   @override
   String get qrScan_mismatchBody =>
@@ -8812,8 +8191,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get qrScan_submitErrorTitle =>
-      'Les codes QR n\'ont pas pu être envoyés';
+  String get qrScan_submitErrorTitle => 'Les codes QR n\'ont pas pu être envoyés';
 
   @override
   String get qrScan_resubmitButton => 'Renvoyer';
@@ -8857,8 +8235,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get intake_hint_overdueNotPermitted =>
-      'Aucune autorisation pour les médicaments en retard';
+  String get intake_hint_overdueNotPermitted => 'Aucune autorisation pour les médicaments en retard';
 
   @override
   String get intake_overdue_dialogTitle => 'Prise de médicaments en retard';
@@ -8895,12 +8272,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_overdue_statusPending => 'Motif en attente';
 
   @override
-  String get intake_overdue_tapToCustomizeHint =>
-      'Touchez un médicament pour saisir un motif différent.';
+  String get intake_overdue_tapToCustomizeHint => 'Touchez un médicament pour saisir un motif différent.';
 
   @override
-  String get intake_overdue_sharedEditorTitle =>
-      'Motif commun pour tous les médicaments';
+  String get intake_overdue_sharedEditorTitle => 'Motif commun pour tous les médicaments';
 
   @override
   String intake_overdue_sharedEditorSubtitle(int count) {
@@ -8924,8 +8299,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_overdue_presetsLabel => 'Motifs prédéfinis';
 
   @override
-  String get intake_overdue_presetsEmpty =>
-      'Aucun motif prédéfini pour le moment.';
+  String get intake_overdue_presetsEmpty => 'Aucun motif prédéfini pour le moment.';
 
   @override
   String get intake_overdue_newBadge => 'NOUVEAU';
@@ -8937,8 +8311,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_overdue_descriptionLabel => 'Motif';
 
   @override
-  String get intake_overdue_descriptionPlaceholder =>
-      'Ex. : Patient en examen, administré à son retour…';
+  String get intake_overdue_descriptionPlaceholder => 'Ex. : Patient en examen, administré à son retour…';
 
   @override
   String get intake_overdue_hintPresetSelected =>
@@ -8950,12 +8323,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get intake_overdue_hintAlreadyPreset =>
-      'Ce motif figure déjà dans la liste prédéfinie.';
+  String get intake_overdue_hintAlreadyPreset => 'Ce motif figure déjà dans la liste prédéfinie.';
 
   @override
-  String get intake_overdue_hintCanSave =>
-      'Si vous l\'utilisez souvent, ajoutez-le aux motifs prédéfinis.';
+  String get intake_overdue_hintCanSave => 'Si vous l\'utilisez souvent, ajoutez-le aux motifs prédéfinis.';
 
   @override
   String intake_overdue_hintDefault(int min) {
@@ -8971,12 +8342,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get intake_overdue_progressComplete =>
-      'Motifs saisis pour tous les médicaments';
+  String get intake_overdue_progressComplete => 'Motifs saisis pour tous les médicaments';
 
   @override
-  String get intake_overdue_auditNote =>
-      'Les motifs sont enregistrés avec l\'utilisateur et l\'heure.';
+  String get intake_overdue_auditNote => 'Les motifs sont enregistrés avec l\'utilisateur et l\'heure.';
 
   @override
   String get intake_overdue_cancelButton => 'Annuler';
@@ -8985,8 +8354,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_overdue_confirmButton => 'Confirmer et continuer';
 
   @override
-  String get intake_overdue_descriptionRequiredError =>
-      'Un motif est requis pour les médicaments en retard.';
+  String get intake_overdue_descriptionRequiredError => 'Un motif est requis pour les médicaments en retard.';
 
   @override
   String get cabinOperation_noEntryInstruction =>
@@ -9026,11 +8394,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String refund_qr_insufficientIntakeCodes(
-    String medicine,
-    int required,
-    int available,
-  ) {
+  String refund_qr_insufficientIntakeCodes(String medicine, int required, int available) {
     return '$medicine : $required boîtes à retourner, mais seulement $available scannées lors de la prise. Réduisez la quantité retournée.';
   }
 
@@ -9065,8 +8429,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get movement_chart_typeDistributionTitle => 'Répartition par type';
 
   @override
-  String get movement_chart_topMaterialsTitle =>
-      'Matériels les plus mouvementés';
+  String get movement_chart_topMaterialsTitle => 'Matériels les plus mouvementés';
 
   @override
   String get movement_chart_cabinDistributionTitle => 'Mouvements par cabine';
@@ -9091,8 +8454,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get movement_emptyTitle => 'Aucun mouvement trouvé';
 
   @override
-  String get movement_emptyDescription =>
-      'Aucun mouvement de stock pour la période et les filtres sélectionnés.';
+  String get movement_emptyDescription => 'Aucun mouvement de stock pour la période et les filtres sélectionnés.';
 
   @override
   String movement_truncatedWarning(int count) {
@@ -9100,8 +8462,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get movement_loadErrorMessage =>
-      'Impossible de charger les mouvements de stock.';
+  String get movement_loadErrorMessage => 'Impossible de charger les mouvements de stock.';
 
   @override
   String get stationStock_drugColumn => 'Médicament';
@@ -9145,16 +8506,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_load_stationNotFoundError =>
-      'Impossible de récupérer les informations de la station.';
+  String get cabinDesign_load_stationNotFoundError => 'Impossible de récupérer les informations de la station.';
 
   @override
-  String get cabinDesign_load_noCabinsError =>
-      'Aucune cabine n\'est définie pour cette station.';
+  String get cabinDesign_load_noCabinsError => 'Aucune cabine n\'est définie pour cette station.';
 
   @override
-  String get cabinDesign_load_cabinIdMissingError =>
-      'La cabine sélectionnée n\'a pas d\'identifiant.';
+  String get cabinDesign_load_cabinIdMissingError => 'La cabine sélectionnée n\'a pas d\'identifiant.';
 
   @override
   String get cabinDesign_newCabin_typeLabel => 'Type de cabine';
@@ -9170,12 +8528,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraList_cabinCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cabines',
-      one: '1 cabine',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count cabines', one: '1 cabine');
     return '$_temp0';
   }
 
@@ -9215,8 +8568,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_camera_passwordLabel => 'Mot de passe';
 
   @override
-  String get cabinDesign_camera_passwordKeepHint =>
-      'Laisser vide pour conserver le mot de passe actuel';
+  String get cabinDesign_camera_passwordKeepHint => 'Laisser vide pour conserver le mot de passe actuel';
 
   @override
   String get cabinDesign_camera_streamLabel => 'Flux d\'enregistrement';
@@ -9228,8 +8580,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_camera_streamSub => 'Flux secondaire (taille réduite)';
 
   @override
-  String get cabinDesign_camera_cabinsLabel =>
-      'Cabines couvertes par la caméra';
+  String get cabinDesign_camera_cabinsLabel => 'Cabines couvertes par la caméra';
 
   @override
   String cabinDesign_camera_cabinAssignedTo(String name) {
@@ -9240,19 +8591,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_camera_enabledLabel => 'Enregistrer les opérations';
 
   @override
-  String get cabinDesign_camera_enabledHint =>
-      'Désactivée, la caméra reste définie mais n\'enregistre pas.';
+  String get cabinDesign_camera_enabledHint => 'Désactivée, la caméra reste définie mais n\'enregistre pas.';
 
   @override
   String get cabinDesign_camera_testButton => 'Tester la connexion';
 
   @override
-  String get cabinDesign_camera_testRequiredHint =>
-      'Effectuez un test de connexion avant d\'enregistrer.';
+  String get cabinDesign_camera_testRequiredHint => 'Effectuez un test de connexion avant d\'enregistrer.';
 
   @override
-  String get cabinDesign_camera_testStale =>
-      'Les paramètres ont changé. Testez à nouveau avant d\'enregistrer.';
+  String get cabinDesign_camera_testStale => 'Les paramètres ont changé. Testez à nouveau avant d\'enregistrer.';
 
   @override
   String cabinDesign_camera_testValid(int connectMs, String mbPerMinute) {
@@ -9274,8 +8622,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_camera_testDialogTitle => 'Test de la caméra';
 
   @override
-  String get cabinDesign_camera_testInProgress =>
-      'Connexion à la caméra et enregistrement de test…';
+  String get cabinDesign_camera_testInProgress => 'Connexion à la caméra et enregistrement de test…';
 
   @override
   String get cabinDesign_camera_testConnectLabel => 'CONNEXION';
@@ -9298,32 +8645,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_camera_testRetryButton => 'Réessayer';
 
   @override
-  String get cabinDesign_camera_testAuthFailedError =>
-      'La caméra a refusé le nom d\'utilisateur ou le mot de passe.';
+  String get cabinDesign_camera_testAuthFailedError => 'La caméra a refusé le nom d\'utilisateur ou le mot de passe.';
 
   @override
   String get cabinDesign_camera_testUnreachableError =>
       'Impossible de joindre la caméra. Vérifiez l\'adresse IP, le port et la connexion réseau.';
 
   @override
-  String get cabinDesign_camera_testTimeoutError =>
-      'La caméra n\'a pas répondu à temps.';
+  String get cabinDesign_camera_testTimeoutError => 'La caméra n\'a pas répondu à temps.';
 
   @override
   String get cabinDesign_camera_testFfmpegMissingError =>
       'Composant d\'enregistrement (ffmpeg) introuvable sur cet appareil.';
 
   @override
-  String get cabinDesign_camera_passwordRequiredError =>
-      'Saisissez le mot de passe de la caméra.';
+  String get cabinDesign_camera_passwordRequiredError => 'Saisissez le mot de passe de la caméra.';
 
   @override
-  String get cabinDesign_camera_nameRequiredError =>
-      'Saisissez un nom de caméra.';
+  String get cabinDesign_camera_nameRequiredError => 'Saisissez un nom de caméra.';
 
   @override
-  String get cabinDesign_camera_invalidHostError =>
-      'Saisissez une adresse IP valide.';
+  String get cabinDesign_camera_invalidHostError => 'Saisissez une adresse IP valide.';
 
   @override
   String cabinDesign_camera_duplicateHostError(String name) {
@@ -9331,16 +8673,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_camera_invalidPortError =>
-      'Le port doit être compris entre 1 et 65535.';
+  String get cabinDesign_camera_invalidPortError => 'Le port doit être compris entre 1 et 65535.';
 
   @override
-  String get cabinDesign_camera_usernameRequiredError =>
-      'Saisissez le nom d\'utilisateur de la caméra.';
+  String get cabinDesign_camera_usernameRequiredError => 'Saisissez le nom d\'utilisateur de la caméra.';
 
   @override
-  String get cabinDesign_camera_noCabinSelectedError =>
-      'Sélectionnez au moins une cabine.';
+  String get cabinDesign_camera_noCabinSelectedError => 'Sélectionnez au moins une cabine.';
 
   @override
   String cabinDesign_camera_cabinAlreadyAssignedError(String name) {
@@ -9348,12 +8687,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_camera_saveFailedError =>
-      'La caméra n\'a pas pu être enregistrée.';
+  String get cabinDesign_camera_saveFailedError => 'La caméra n\'a pas pu être enregistrée.';
 
   @override
   String cabinDesign_cameraSetup_defaultName(int index) {
-    return 'Caméra ${index}';
+    return 'Caméra $index';
   }
 
   @override
@@ -9378,7 +8716,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_cameraSetup_emptyTitle => 'Aucune caméra trouvée sur le réseau';
 
   @override
-  String get cabinDesign_cameraSetup_emptyHint => 'Vérifiez que la caméra est alimentée et reliée au réseau de cet ordinateur, puis relancez la recherche. Une caméra peut mettre 1 à 2 minutes à apparaître après sa mise sous tension. Vous pouvez aussi saisir son adresse IP.';
+  String get cabinDesign_cameraSetup_emptyHint =>
+      'Vérifiez que la caméra est alimentée et reliée au réseau de cet ordinateur, puis relancez la recherche. Une caméra peut mettre 1 à 2 minutes à apparaître après sa mise sous tension. Vous pouvez aussi saisir son adresse IP.';
 
   @override
   String get cabinDesign_cameraSetup_manualEntryButton => 'Saisir l\'adresse IP';
@@ -9390,7 +8729,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_cameraSetup_checkButton => 'Vérifier';
 
   @override
-  String get cabinDesign_cameraSetup_selectCameraHint => 'Sélectionnez une caméra dans la liste, ou saisissez son adresse IP et vérifiez-la.';
+  String get cabinDesign_cameraSetup_selectCameraHint =>
+      'Sélectionnez une caméra dans la liste, ou saisissez son adresse IP et vérifiez-la.';
 
   @override
   String get cabinDesign_cameraSetup_statusNew => 'Nouvelle';
@@ -9400,7 +8740,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraSetup_statusDefinedAs(String name) {
-    return 'Définie : ${name}';
+    return 'Définie : $name';
   }
 
   @override
@@ -9408,20 +8748,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraSetup_differentSubnetError(String ip) {
-    return 'La caméra (${ip}) est sur un autre réseau que cet ordinateur. Branchez-la sur la carte réseau réservée à la caméra, ou donnez à cet ordinateur une adresse du même réseau.';
+    return 'La caméra ($ip) est sur un autre réseau que cet ordinateur. Branchez-la sur la carte réseau réservée à la caméra, ou donnez à cet ordinateur une adresse du même réseau.';
   }
 
   @override
-  String get cabinDesign_cameraSetup_duplicateIpWarning => 'Plusieurs appareils utilisent cette adresse IP. Attribuez une autre adresse à cette caméra ci-dessous, ou branchez les caméras une par une.';
+  String get cabinDesign_cameraSetup_duplicateIpWarning =>
+      'Plusieurs appareils utilisent cette adresse IP. Attribuez une autre adresse à cette caméra ci-dessous, ou branchez les caméras une par une.';
 
   @override
-  String get cabinDesign_cameraSetup_newCameraInfo => 'Cette caméra est configurée pour la première fois. Le mot de passe choisi devient celui de l\'administrateur de la caméra ; conservez-le dans les registres de l\'établissement. Pour l\'enregistrement, PharMed crée sur la caméra un compte distinct limité au visionnage.';
+  String get cabinDesign_cameraSetup_newCameraInfo =>
+      'Cette caméra est configurée pour la première fois. Le mot de passe choisi devient celui de l\'administrateur de la caméra ; conservez-le dans les registres de l\'établissement. Pour l\'enregistrement, PharMed crée sur la caméra un compte distinct limité au visionnage.';
 
   @override
-  String get cabinDesign_cameraSetup_existingCameraInfo => 'Cette caméra a déjà été activée. Saisissez son compte administrateur ; PharMed créera un compte distinct en lecture seule pour l\'enregistrement.';
+  String get cabinDesign_cameraSetup_existingCameraInfo =>
+      'Cette caméra a déjà été activée. Saisissez son compte administrateur ; PharMed créera un compte distinct en lecture seule pour l\'enregistrement.';
 
   @override
-  String get cabinDesign_cameraSetup_manualCameraInfo => 'Cet appareil ne prend pas en charge la configuration automatique. Saisissez un compte de la caméra autorisé à voir la vidéo.';
+  String get cabinDesign_cameraSetup_manualCameraInfo =>
+      'Cet appareil ne prend pas en charge la configuration automatique. Saisissez un compte de la caméra autorisé à voir la vidéo.';
 
   @override
   String get cabinDesign_cameraSetup_adminPasswordLabel => 'Mot de passe administrateur';
@@ -9451,11 +8795,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_cameraSetup_changeIpLabel => 'Changer l\'adresse IP';
 
   @override
-  String get cabinDesign_cameraSetup_changeIpHint => 'La caméra reçoit une adresse fixe sur ce réseau et redémarre (environ 1 minute).';
+  String get cabinDesign_cameraSetup_changeIpHint =>
+      'La caméra reçoit une adresse fixe sur ce réseau et redémarre (environ 1 minute).';
 
   @override
   String cabinDesign_cameraSetup_defaultIpWarning(String ip) {
-    return 'La caméra est à son adresse d\'usine (${ip}). Si une autre caméra doit être ajoutée, attribuez-lui une autre adresse.';
+    return 'La caméra est à son adresse d\'usine ($ip). Si une autre caméra doit être ajoutée, attribuez-lui une autre adresse.';
   }
 
   @override
@@ -9469,14 +8814,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String cabinDesign_cameraSetup_connectionSummary(String username) {
-    return 'Compte d\'enregistrement : ${username}';
+    return 'Compte d\'enregistrement : $username';
   }
 
   @override
   String get cabinDesign_cameraSetup_reconfigureButton => 'Reconfigurer la connexion';
 
   @override
-  String get cabinDesign_cameraSetup_reconfigureHint => 'Si la caméra a été remplacée, son mot de passe modifié ou si elle a été réinitialisée.';
+  String get cabinDesign_cameraSetup_reconfigureHint =>
+      'Si la caméra a été remplacée, son mot de passe modifié ou si elle a été réinitialisée.';
 
   @override
   String get cabinDesign_cameraSetup_cancelReconfigureButton => 'Annuler';
@@ -9503,55 +8849,66 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_cameraSetup_stepSave => 'Enregistrement';
 
   @override
-  String get cabinDesign_cameraSetup_discoveryFailedError => 'La recherche réseau a échoué. Si l\'outil SADP est ouvert, fermez-le et réessayez, ou saisissez l\'adresse IP.';
+  String get cabinDesign_cameraSetup_discoveryFailedError =>
+      'La recherche réseau a échoué. Si l\'outil SADP est ouvert, fermez-le et réessayez, ou saisissez l\'adresse IP.';
 
   @override
-  String get cabinDesign_cameraSetup_unreachableError => 'La caméra est injoignable. Vérifiez qu\'elle est alimentée et sur le même réseau que cet ordinateur.';
+  String get cabinDesign_cameraSetup_unreachableError =>
+      'La caméra est injoignable. Vérifiez qu\'elle est alimentée et sur le même réseau que cet ordinateur.';
 
   @override
-  String get cabinDesign_cameraSetup_notSupportedError => 'Cet appareil ne prend pas en charge la configuration automatique.';
+  String get cabinDesign_cameraSetup_notSupportedError =>
+      'Cet appareil ne prend pas en charge la configuration automatique.';
 
   @override
-  String get cabinDesign_cameraSetup_alreadyActivatedError => 'La caméra est déjà activée. Saisissez le nom d\'utilisateur et le mot de passe administrateur.';
+  String get cabinDesign_cameraSetup_alreadyActivatedError =>
+      'La caméra est déjà activée. Saisissez le nom d\'utilisateur et le mot de passe administrateur.';
 
   @override
-  String get cabinDesign_cameraSetup_notActivatedError => 'La caméra n\'est pas activée (elle a peut-être été réinitialisée). Définissez un nouveau mot de passe administrateur.';
+  String get cabinDesign_cameraSetup_notActivatedError =>
+      'La caméra n\'est pas activée (elle a peut-être été réinitialisée). Définissez un nouveau mot de passe administrateur.';
 
   @override
-  String get cabinDesign_cameraSetup_passwordRejectedError => 'La caméra a refusé ce mot de passe. Choisissez-en un plus robuste.';
+  String get cabinDesign_cameraSetup_passwordRejectedError =>
+      'La caméra a refusé ce mot de passe. Choisissez-en un plus robuste.';
 
   @override
-  String get cabinDesign_cameraSetup_authFailedError => 'La caméra n\'a pas accepté le nom d\'utilisateur ou le mot de passe administrateur.';
+  String get cabinDesign_cameraSetup_authFailedError =>
+      'La caméra n\'a pas accepté le nom d\'utilisateur ou le mot de passe administrateur.';
 
   @override
-  String get cabinDesign_cameraSetup_accountLockedError => 'Les connexions à la caméra sont temporairement bloquées après trop d\'échecs. Patientez quelques minutes puis réessayez.';
+  String get cabinDesign_cameraSetup_accountLockedError =>
+      'Les connexions à la caméra sont temporairement bloquées après trop d\'échecs. Patientez quelques minutes puis réessayez.';
 
   @override
   String cabinDesign_cameraSetup_ipInUseError(String ip) {
-    return 'Un autre appareil du réseau utilise ${ip}. Choisissez une autre adresse.';
+    return 'Un autre appareil du réseau utilise $ip. Choisissez une autre adresse.';
   }
 
   @override
   String cabinDesign_cameraSetup_ipChangeTimeoutError(String ip) {
-    return 'La caméra ne répond pas à ${ip}. Attendez la fin du redémarrage, puis relancez la recherche.';
+    return 'La caméra ne répond pas à $ip. Attendez la fin du redémarrage, puis relancez la recherche.';
   }
 
   @override
-  String get cabinDesign_cameraSetup_unexpectedError => 'La caméra a renvoyé une réponse inattendue. Réessayez ; si le problème persiste, réinitialisez la caméra.';
+  String get cabinDesign_cameraSetup_unexpectedError =>
+      'La caméra a renvoyé une réponse inattendue. Réessayez ; si le problème persiste, réinitialisez la caméra.';
 
   @override
   String get cabinDesign_cameraSetup_invalidIpError => 'Saisissez une adresse IP valide.';
 
   @override
-  String get cabinDesign_cameraSetup_ipNotInSubnetError => 'La nouvelle adresse doit être sur le même réseau que la caméra.';
+  String get cabinDesign_cameraSetup_ipNotInSubnetError =>
+      'La nouvelle adresse doit être sur le même réseau que la caméra.';
 
   @override
   String cabinDesign_cameraSetup_ipTakenByCameraError(String name) {
-    return 'Cette adresse est utilisée par la caméra « ${name} ».';
+    return 'Cette adresse est utilisée par la caméra « $name ».';
   }
 
   @override
-  String get cabinDesign_cameraSetup_reconfigureRequiredError => 'Les informations de connexion de la caméra sont absentes sur cet ordinateur. Utilisez « Reconfigurer la connexion ».';
+  String get cabinDesign_cameraSetup_reconfigureRequiredError =>
+      'Les informations de connexion de la caméra sont absentes sur cet ordinateur. Utilisez « Reconfigurer la connexion ».';
 
   @override
   String get common_closeButton => 'Fermer';
@@ -9581,8 +8938,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get fingerprint_settings_noneEnrolled =>
-      'Vous n\'avez encore aucune empreinte enregistrée';
+  String get fingerprint_settings_noneEnrolled => 'Vous n\'avez encore aucune empreinte enregistrée';
 
   @override
   String get fingerprint_settings_enrollButton => 'Enregistrer des empreintes';
@@ -9591,8 +8947,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fingerprint_settings_manageButton => 'Gérer les empreintes';
 
   @override
-  String get fingerprint_settings_loginRequired =>
-      'Connectez-vous d\'abord pour enregistrer des empreintes.';
+  String get fingerprint_settings_loginRequired => 'Connectez-vous d\'abord pour enregistrer des empreintes.';
 
   @override
   String get fingerprint_settings_simulatedNotice =>
@@ -9631,8 +8986,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun port série trouvé. Vérifiez que le convertisseur est branché puis actualisez la liste.';
 
   @override
-  String get printer_settings_noPrintersWarning =>
-      'Aucune imprimante Windows installée.';
+  String get printer_settings_noPrintersWarning => 'Aucune imprimante Windows installée.';
 
   @override
   String get printer_settings_connectionUsb => 'USB';
@@ -9646,7 +9000,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get printer_settings_noUsbPrintersWarning => 'Aucune imprimante USB trouvée. Vérifiez que l\'imprimante est allumée et que son câble USB est branché, puis actualisez la liste.';
+  String get printer_settings_noUsbPrintersWarning =>
+      'Aucune imprimante USB trouvée. Vérifiez que l\'imprimante est allumée et que son câble USB est branché, puis actualisez la liste.';
 
   @override
   String get printer_settings_showAdvancedButton => 'Paramètres de connexion avancés';
@@ -9667,15 +9022,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get printer_settings_removeButton => 'Retirer l\'imprimante';
 
   @override
-  String get printer_settings_savedMessage =>
-      'Réglage de l\'imprimante enregistré.';
+  String get printer_settings_savedMessage => 'Réglage de l\'imprimante enregistré.';
 
   @override
   String get printer_settings_removedMessage => 'Imprimante retirée.';
 
   @override
-  String get printer_settings_testSuccessMessage =>
-      'Reçu de test envoyé à l\'imprimante.';
+  String get printer_settings_testSuccessMessage => 'Reçu de test envoyé à l\'imprimante.';
 
   @override
   String get printer_settings_notConfiguredNotice =>
@@ -9699,8 +9052,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de se connecter à l\'imprimante. Vérifiez qu\'elle est allumée, que son câble est branché et la sélection dans Paramètres › Imprimante.';
 
   @override
-  String get printer_error_writeFailed =>
-      'Le reçu n\'a pas pu être envoyé à l\'imprimante.';
+  String get printer_error_writeFailed => 'Le reçu n\'a pas pu être envoyé à l\'imprimante.';
 
   @override
   String get printer_error_timeout => 'L\'imprimante n\'a pas répondu à temps.';
@@ -9712,8 +9064,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get printer_error_invalidDocument => 'Il n\'y a rien à imprimer.';
 
   @override
-  String get printer_error_unexpected =>
-      'Une erreur inattendue s\'est produite lors de l\'impression du reçu.';
+  String get printer_error_unexpected => 'Une erreur inattendue s\'est produite lors de l\'impression du reçu.';
 
   @override
   String get printer_testReceipt_title => 'Test d\'imprimante';
@@ -9755,8 +9106,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get printer_receipt_itemCountLabel => 'Total des articles';
 
   @override
-  String get printer_receipt_inventoryTitle =>
-      'LISTE D\'INVENTAIRE DE LA STATION';
+  String get printer_receipt_inventoryTitle => 'LISTE D\'INVENTAIRE DE LA STATION';
 
   @override
   String get printer_receipt_cabinStockTitle => 'LISTE DU STOCK DE L\'ARMOIRE';
@@ -9785,19 +9135,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fingerprint_enroll_passwordLabel => 'Mot de passe';
 
   @override
-  String get fingerprint_enroll_passwordRequired =>
-      'Le mot de passe ne peut pas être vide';
+  String get fingerprint_enroll_passwordRequired => 'Le mot de passe ne peut pas être vide';
 
   @override
   String get fingerprint_enroll_verifyButton => 'Vérifier';
 
   @override
-  String get fingerprint_enroll_passwordWrong =>
-      'Le mot de passe n\'a pas pu être vérifié';
+  String get fingerprint_enroll_passwordWrong => 'Le mot de passe n\'a pas pu être vérifié';
 
   @override
-  String get fingerprint_enroll_consentTitle =>
-      'Information sur les données biométriques';
+  String get fingerprint_enroll_consentTitle => 'Information sur les données biométriques';
 
   @override
   String get fingerprint_enroll_consentBody =>
@@ -9826,8 +9173,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fingerprint_enroll_statusNotEnrolled => 'Non enregistré';
 
   @override
-  String get fingerprint_enroll_selectFingerHint =>
-      'Sélectionnez le doigt à enregistrer';
+  String get fingerprint_enroll_selectFingerHint => 'Sélectionnez le doigt à enregistrer';
 
   @override
   String fingerprint_enroll_sampleProgress(int current, int total) {
@@ -9835,15 +9181,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get fingerprint_enroll_placeFinger =>
-      'Posez votre doigt sur le lecteur';
+  String get fingerprint_enroll_placeFinger => 'Posez votre doigt sur le lecteur';
 
   @override
   String get fingerprint_enroll_liftFinger => 'Retirez votre doigt';
 
   @override
-  String get fingerprint_enroll_fingerReady =>
-      'Lectures terminées. N\'oubliez pas d\'enregistrer.';
+  String get fingerprint_enroll_fingerReady => 'Lectures terminées. N\'oubliez pas d\'enregistrer.';
 
   @override
   String get fingerprint_enroll_startButton => 'Démarrer la lecture';
@@ -9885,12 +9229,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get fingerprint_enroll_saveSuccess =>
-      'Vos empreintes ont été enregistrées';
+  String get fingerprint_enroll_saveSuccess => 'Vos empreintes ont été enregistrées';
 
   @override
-  String get fingerprint_enroll_livenessOffWarning =>
-      'Ce lecteur ne détecte pas les faux doigts.';
+  String get fingerprint_enroll_livenessOffWarning => 'Ce lecteur ne détecte pas les faux doigts.';
 
   @override
   String get fingerprint_enroll_scannerRetryButton => 'Réessayer';
@@ -9941,16 +9283,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fingerprint_finger_littleShort => 'Auriculaire';
 
   @override
-  String get fingerprint_error_libraryNotFound =>
-      'Logiciel du lecteur introuvable';
+  String get fingerprint_error_libraryNotFound => 'Logiciel du lecteur introuvable';
 
   @override
-  String get fingerprint_error_deviceNotFound =>
-      'Lecteur d\'empreintes introuvable';
+  String get fingerprint_error_deviceNotFound => 'Lecteur d\'empreintes introuvable';
 
   @override
-  String get fingerprint_error_deviceDisconnected =>
-      'Le lecteur a été déconnecté';
+  String get fingerprint_error_deviceDisconnected => 'Le lecteur a été déconnecté';
 
   @override
   String get fingerprint_error_notOpen => 'Le lecteur n\'est pas prêt';
@@ -9965,38 +9304,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fingerprint_error_cancelled => 'Lecture annulée';
 
   @override
-  String get fingerprint_error_fingerOnSensor =>
-      'Retirez votre doigt puis reposez-le';
+  String get fingerprint_error_fingerOnSensor => 'Retirez votre doigt puis reposez-le';
 
   @override
-  String get fingerprint_error_fakeFinger =>
-      'Le doigt n\'a pas pu être vérifié, réessayez';
+  String get fingerprint_error_fakeFinger => 'Le doigt n\'a pas pu être vérifié, réessayez';
 
   @override
-  String get fingerprint_error_lowQuality =>
-      'Qualité insuffisante : centrez votre doigt et appuyez légèrement';
+  String get fingerprint_error_lowQuality => 'Qualité insuffisante : centrez votre doigt et appuyez légèrement';
 
   @override
-  String get fingerprint_error_extractionFailed =>
-      'L\'empreinte n\'a pas pu être traitée, réessayez';
+  String get fingerprint_error_extractionFailed => 'L\'empreinte n\'a pas pu être traitée, réessayez';
 
   @override
   String get fingerprint_error_sensorDirty => 'Nettoyez la surface du lecteur';
 
   @override
-  String get fingerprint_error_unexpected =>
-      'Une erreur inattendue du lecteur est survenue';
+  String get fingerprint_error_unexpected => 'Une erreur inattendue du lecteur est survenue';
 
   @override
   String get fingerprint_login_divider => 'ou empreinte';
 
   @override
-  String get fingerprint_login_opening =>
-      'Préparation du lecteur d\'empreintes…';
+  String get fingerprint_login_opening => 'Préparation du lecteur d\'empreintes…';
 
   @override
-  String get fingerprint_login_hint =>
-      'Posez votre doigt sur le lecteur pour vous connecter';
+  String get fingerprint_login_hint => 'Posez votre doigt sur le lecteur pour vous connecter';
 
   @override
   String get fingerprint_login_checking => 'Vérification de l\'empreinte…';
@@ -10005,12 +9337,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fingerprint_login_success => 'Connexion réussie';
 
   @override
-  String get fingerprint_login_serviceUnavailable =>
-      'Le service de connexion par empreinte n\'est pas encore prêt';
+  String get fingerprint_login_serviceUnavailable => 'Le service de connexion par empreinte n\'est pas encore prêt';
 
   @override
-  String get fingerprint_login_scannerUnavailable =>
-      'Lecteur d\'empreintes indisponible';
+  String get fingerprint_login_scannerUnavailable => 'Lecteur d\'empreintes indisponible';
 
   @override
   String fingerprint_login_cooldown(int seconds) {
@@ -10027,8 +9357,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinSelection_stripTitle => 'Cabines';
 
   @override
-  String get cabinSelection_stripHint =>
-      'Touchez une cabine pour voir son agencement';
+  String get cabinSelection_stripHint => 'Touchez une cabine pour voir son agencement';
 
   @override
   String cabinSelection_selectedCountBadge(int count) {
@@ -10039,8 +9368,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinAssignmentList_cabinColumn => 'Cabine';
 
   @override
-  String get unload_hint_noReturnDrawerInCabin =>
-      'Aucun tiroir de retour n\'est défini dans cette cabine';
+  String get unload_hint_noReturnDrawerInCabin => 'Aucun tiroir de retour n\'est défini dans cette cabine';
 
   @override
   String get dateFilter_startTime => 'Heure de début';
@@ -10052,12 +9380,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tableCore_stationTransactionTimeColumn => 'Heure';
 
   @override
-  String get tableCore_stationTransactionBeforeQuantityColumn =>
-      'Quantité avant';
+  String get tableCore_stationTransactionBeforeQuantityColumn => 'Quantité avant';
 
   @override
-  String get tableCore_stationTransactionRfidTagColumn =>
-      'N° d\'étiquette RFID';
+  String get tableCore_stationTransactionRfidTagColumn => 'N° d\'étiquette RFID';
 
   @override
   String get authorization_table_isActiveColumn => 'Actif';
@@ -10075,8 +9401,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get patientInventory_table_medicineCodeColumn => 'N° du médicament';
 
   @override
-  String get tableCore_unorderedLoadedMaterialMedicineCodeColumn =>
-      'N° du médicament';
+  String get tableCore_unorderedLoadedMaterialMedicineCodeColumn => 'N° du médicament';
 
   @override
   String get hospitalStock_table_barcodeColumn => 'Code-barres';
@@ -10116,8 +9441,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun médicament dans la liste. Cochez des médicaments à gauche puis appuyez sur « Ajouter la sélection ».';
 
   @override
-  String get refillList_form_noCandidates =>
-      'Aucun médicament trouvé pour ce type';
+  String get refillList_form_noCandidates => 'Aucun médicament trouvé pour ce type';
 
   @override
   String get refillList_form_clearListButton => 'Vider la liste';
@@ -10147,8 +9471,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refillList_printTooltip => 'Imprimer';
 
   @override
-  String get refillList_print_noDetails =>
-      'Cette liste ne contient aucun médicament à imprimer';
+  String get refillList_print_noDetails => 'Cette liste ne contient aucun médicament à imprimer';
 
   @override
   String get refillList_print_stationLabel => 'Station';
@@ -10163,7 +9486,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_serum_lidCountLabel => 'Nombre de portes';
 
   @override
-  String get cabinDesign_serum_lidCountHint => 'Il s\'agit d\'une armoire à sérum autonome. Le nombre de portes ne peut pas être lu depuis la carte ; sélectionnez le nombre de portes de l\'armoire et poursuivez l\'enregistrement.';
+  String get cabinDesign_serum_lidCountHint =>
+      'Il s\'agit d\'une armoire à sérum autonome. Le nombre de portes ne peut pas être lu depuis la carte ; sélectionnez le nombre de portes de l\'armoire et poursuivez l\'enregistrement.';
 
   @override
   String cabinDesign_serum_lidLabel(int lidNo) {
@@ -10192,7 +9516,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinDesign_serum_lidHasAssignmentsError => 'Cette porte a des affectations de médicaments ; supprimez-les avant de la supprimer.';
+  String get cabinDesign_serum_lidHasAssignmentsError =>
+      'Cette porte a des affectations de médicaments ; supprimez-les avant de la supprimer.';
 
   @override
   String cabinOperation_openShelfDeleteRemovedOthersWarning(int count) {
@@ -10287,10 +9612,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_serum_compartmentIncreaseTooltip => 'Ajouter un compartiment';
 
   @override
-  String get cabinDesign_serum_compartmentsHint => 'Les plateaux d\'une étagère sans verrou peuvent être divisés de l\'avant vers l\'arrière. Chaque compartiment contient un médicament.';
+  String get cabinDesign_serum_compartmentsHint =>
+      'Les plateaux d\'une étagère sans verrou peuvent être divisés de l\'avant vers l\'arrière. Chaque compartiment contient un médicament.';
 
   @override
-  String get cabinDesign_serum_compartmentsRequireUnlockHint => 'Les compartiments ne sont disponibles que sur les étagères sans verrou.';
+  String get cabinDesign_serum_compartmentsRequireUnlockHint =>
+      'Les compartiments ne sont disponibles que sur les étagères sans verrou.';
 
   @override
   String get cabinDesign_serum_frontLabel => 'Avant';
@@ -10315,10 +9642,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinOperation_trayCompartmentsAssignHint => 'Sélectionnez un compartiment pour attribuer ou modifier son médicament. Le compartiment 1 est à l\'avant.';
+  String get cabinOperation_trayCompartmentsAssignHint =>
+      'Sélectionnez un compartiment pour attribuer ou modifier son médicament. Le compartiment 1 est à l\'avant.';
 
   @override
-  String get cabinOperation_trayCompartmentsSelectHint => 'Sélectionnez les compartiments à traiter. Le compartiment 1 est à l\'avant.';
+  String get cabinOperation_trayCompartmentsSelectHint =>
+      'Sélectionnez les compartiments à traiter. Le compartiment 1 est à l\'avant.';
 
   @override
   String assignment_idle_serumCompartmentLocationLabel(String shelf, String tray, String compartment) {

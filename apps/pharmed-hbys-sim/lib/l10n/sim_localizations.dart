@@ -14,11 +14,56 @@ import 'sim_localizations_tr.dart';
 /// Callers can lookup localized strings with an instance of SimLocalizations
 /// returned by `SimLocalizations.of(context)`.
 ///
-/// Generated from `lib/l10n/app_*.arb` (see `l10n.yaml`); regenerate with
-/// `flutter gen-l10n` inside `apps/pharmed-hbys-sim`.
+/// Applications need to include `SimLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/sim_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: SimLocalizations.localizationsDelegates,
+///   supportedLocales: SimLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the SimLocalizations.supportedLocales
+/// property.
 abstract class SimLocalizations {
-  SimLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  SimLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -26,25 +71,27 @@ abstract class SimLocalizations {
     return Localizations.of<SimLocalizations>(context, SimLocalizations)!;
   }
 
-  static const LocalizationsDelegate<SimLocalizations> delegate =
-      _SimLocalizationsDelegate();
+  static const LocalizationsDelegate<SimLocalizations> delegate = _SimLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fr'),
-    Locale('tr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fr'), Locale('tr')];
 
   /// No description provided for @app_displayName.
   ///
@@ -409,7 +456,7 @@ abstract class SimLocalizations {
   /// No description provided for @patientBrowser_noResults.
   ///
   /// In en, this message translates to:
-  /// **'No patients found for "{query}".'**
+  /// **'No patients found for \"{query}\".'**
   String patientBrowser_noResults(String query);
 
   /// No description provided for @patientBrowser_nameColumn.
@@ -493,13 +540,13 @@ abstract class SimLocalizations {
   /// No description provided for @patient_motherNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Mother's Name'**
+  /// **'Mother\'s Name'**
   String get patient_motherNameLabel;
 
   /// No description provided for @patient_fatherNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Father's Name'**
+  /// **'Father\'s Name'**
   String get patient_fatherNameLabel;
 
   /// No description provided for @patient_addressLabel.
@@ -1011,11 +1058,9 @@ abstract class SimLocalizations {
   /// In en, this message translates to:
   /// **'dose'**
   String get prescriptionItems_doseCaption;
-
 }
 
-class _SimLocalizationsDelegate
-    extends LocalizationsDelegate<SimLocalizations> {
+class _SimLocalizationsDelegate extends LocalizationsDelegate<SimLocalizations> {
   const _SimLocalizationsDelegate();
 
   @override
@@ -1024,8 +1069,7 @@ class _SimLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'fr', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'fr', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_SimLocalizationsDelegate old) => false;
