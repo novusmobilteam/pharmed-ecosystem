@@ -38,12 +38,14 @@ class _LoginModalState extends State<LoginModal> {
   final _formKey = GlobalKey<FormState>();
   final _userCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  final _cardCtrl = TextEditingController();
   bool loginWithUsername = true;
 
   @override
   void dispose() {
     _userCtrl.dispose();
     _passCtrl.dispose();
+    _cardCtrl.dispose();
     super.dispose();
   }
 
@@ -55,13 +57,15 @@ class _LoginModalState extends State<LoginModal> {
     });
   }
 
-  Future<void> _submitWithBadge(String? cardData) async {
-    if (widget.onLoginWithBadge != null && cardData != null) {
-      await widget.onLoginWithBadge!(cardData, (msg) {
-        if (!mounted) return;
-        MessageUtils.showErrorSnackbar(context, msg);
-      });
-    }
+  Future<void> _submitWithBadge() async {
+    if (widget.onLoginWithBadge == null) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final cardData = _cardCtrl.text.trim();
+    if (cardData.isEmpty) return;
+    await widget.onLoginWithBadge!(cardData, (msg) {
+      if (!mounted) return;
+      MessageUtils.showErrorSnackbar(context, msg);
+    });
   }
 
   void _changeLoginMethod(int index) {
@@ -155,17 +159,18 @@ class _LoginModalState extends State<LoginModal> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MedTextInputField(
+          controller: _cardCtrl,
           onChanged: (_) {},
           autoFocus: true,
           hint: context.l10n.user_badgeCardHint,
           validator: Validators.cannotBlankValidator,
-          onFieldSubmitted: _submitWithBadge,
+          onFieldSubmitted: (_) => _submitWithBadge(),
         ),
         const SizedBox(height: 12),
         MedButton(
           label: context.l10n.auth_loginButton,
           isLoading: widget.isLoading,
-          onPressed: widget.isLoading ? null : _submit,
+          onPressed: widget.isLoading ? null : _submitWithBadge,
         ),
       ],
     );
