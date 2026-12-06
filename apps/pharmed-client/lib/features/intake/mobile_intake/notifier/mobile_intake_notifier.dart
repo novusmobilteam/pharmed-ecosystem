@@ -439,7 +439,8 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
         'insideThreshold': _insideThreshold,
         // Saha ayarı için: çıkan/giren etiketlerin önce → sonra RSSI'ları.
         'rssi': {
-          for (final epc in {...result.baselineLostEpcs, ...result.placedEpcs}) epc: '${_preRssi[epc]} → ${after[epc]}',
+          for (final epc in {...result.baselineLostEpcs, ...result.placedEpcs})
+            epc: '${_preRssi[epc]} → ${after[epc]}',
         },
         'anomalies': [for (final a in anomalies) '${a.kind.name}:${a.epcs.length}'],
       },
