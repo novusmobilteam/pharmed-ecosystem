@@ -396,7 +396,7 @@
       }
     }
   },
-  "pharmedClinical_readOnlyLabel": "Dossiers PharMed (lecture seule)",
+  "pharmedClinical_readOnlyLabel": "Dossiers PharMed",
   "pharmedClinical_emptyText": "Aucune hospitalisation pour ce patient dans PharMed.",
   "pharmedClinical_dischargedLabel": "Sortie le {date}",
   "@pharmedClinical_dischargedLabel": {
@@ -467,6 +467,45 @@
   "admissionEdit_syncButton": "Transférer la mise à jour",
   "admissionEdit_noIdError": "L'hospitalisation n'a pas d'id ; mise à jour impossible.",
   "clinical_busy_syncHospitalization": "Mise à jour de l'hospitalisation dans PharMed…",
+  "pharmedEdit_info": "L'hospitalisation est mise à jour dans PharMed.",
+  "pharmedEdit_infoMirrored": "L'hospitalisation est mise à jour dans PharMed ; la modification est aussi appliquée au dossier de ce système.",
+  "pharmedEdit_mirroredMessage": "Hospitalisation {code} mise à jour dans PharMed et dans ce système.",
+  "@pharmedEdit_mirroredMessage": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "pharmedEdit_mirrorFailedError": "Hospitalisation {code} mise à jour dans PharMed mais pas dans ce système : {message}",
+  "@pharmedEdit_mirrorFailedError": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "pharmedEdit_outOfSyncWarning": "Le dossier de ce système a un service, une chambre, un lit ou un médecin différent.",
+  "pharmedEdit_mirrorButton": "Appliquer à ce système",
+  "pharmedEdit_mirrorSuccess": "Hospitalisation {code} appliquée à ce système.",
+  "@pharmedEdit_mirrorSuccess": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "pharmedEdit_mirrorCheckError": "Impossible de vérifier le dossier de ce système : {message}",
+  "@pharmedEdit_mirrorCheckError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionForm_header": "{name} · Hospitalisation {code} · {service} · {date}",
   "@prescriptionForm_header": {
     "placeholders": {

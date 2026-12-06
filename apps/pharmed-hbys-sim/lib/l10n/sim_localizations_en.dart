@@ -462,7 +462,7 @@ class SimLocalizationsEn extends SimLocalizations {
   }
 
   @override
-  String get pharmedClinical_readOnlyLabel => 'PharMed records (read-only)';
+  String get pharmedClinical_readOnlyLabel => 'PharMed records';
 
   @override
   String get pharmedClinical_emptyText => 'No admissions for this patient in PharMed.';
@@ -551,6 +551,40 @@ class SimLocalizationsEn extends SimLocalizations {
 
   @override
   String get clinical_busy_syncHospitalization => 'Updating admission in PharMed…';
+
+  @override
+  String get pharmedEdit_info => 'The admission is updated in PharMed.';
+
+  @override
+  String get pharmedEdit_infoMirrored =>
+      'The admission is updated in PharMed; the change is applied to this system\'s record as well.';
+
+  @override
+  String pharmedEdit_mirroredMessage(Object code) {
+    return 'Admission $code updated in PharMed and in this system.';
+  }
+
+  @override
+  String pharmedEdit_mirrorFailedError(Object code, String message) {
+    return 'Admission $code was updated in PharMed but not in this system: $message';
+  }
+
+  @override
+  String get pharmedEdit_outOfSyncWarning =>
+      'This system\'s record of the admission has a different service, room, bed or doctor.';
+
+  @override
+  String get pharmedEdit_mirrorButton => 'Apply to this system';
+
+  @override
+  String pharmedEdit_mirrorSuccess(Object code) {
+    return 'Admission $code applied to this system.';
+  }
+
+  @override
+  String pharmedEdit_mirrorCheckError(String message) {
+    return 'Could not check this system\'s record: $message';
+  }
 
   @override
   String prescriptionForm_header(String name, Object code, String service, String date) {

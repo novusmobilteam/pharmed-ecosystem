@@ -864,7 +864,7 @@ abstract class SimLocalizations {
   /// No description provided for @pharmedClinical_readOnlyLabel.
   ///
   /// In en, this message translates to:
-  /// **'PharMed records (read-only)'**
+  /// **'PharMed records'**
   String get pharmedClinical_readOnlyLabel;
 
   /// No description provided for @pharmedClinical_emptyText.
@@ -1016,6 +1016,54 @@ abstract class SimLocalizations {
   /// In en, this message translates to:
   /// **'Updating admission in PharMed…'**
   String get clinical_busy_syncHospitalization;
+
+  /// No description provided for @pharmedEdit_info.
+  ///
+  /// In en, this message translates to:
+  /// **'The admission is updated in PharMed.'**
+  String get pharmedEdit_info;
+
+  /// No description provided for @pharmedEdit_infoMirrored.
+  ///
+  /// In en, this message translates to:
+  /// **'The admission is updated in PharMed; the change is applied to this system\'s record as well.'**
+  String get pharmedEdit_infoMirrored;
+
+  /// No description provided for @pharmedEdit_mirroredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission {code} updated in PharMed and in this system.'**
+  String pharmedEdit_mirroredMessage(Object code);
+
+  /// No description provided for @pharmedEdit_mirrorFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission {code} was updated in PharMed but not in this system: {message}'**
+  String pharmedEdit_mirrorFailedError(Object code, String message);
+
+  /// No description provided for @pharmedEdit_outOfSyncWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This system\'s record of the admission has a different service, room, bed or doctor.'**
+  String get pharmedEdit_outOfSyncWarning;
+
+  /// No description provided for @pharmedEdit_mirrorButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to this system'**
+  String get pharmedEdit_mirrorButton;
+
+  /// No description provided for @pharmedEdit_mirrorSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission {code} applied to this system.'**
+  String pharmedEdit_mirrorSuccess(Object code);
+
+  /// No description provided for @pharmedEdit_mirrorCheckError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check this system\'s record: {message}'**
+  String pharmedEdit_mirrorCheckError(String message);
 
   /// No description provided for @prescriptionForm_header.
   ///

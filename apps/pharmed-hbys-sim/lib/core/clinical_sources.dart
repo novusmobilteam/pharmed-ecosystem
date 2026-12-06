@@ -670,7 +670,73 @@ class ReferenceNames {
   }
 }
 
-/// PharMed'deki yatış / reçete / kalemler (salt okunur; PharMed hastaları sekmesi).
+/// PharMed'de düzenlenen yatışı simülatördeki karşılığına yansıtır — aktarımın
+/// tersi. Eşleştirme aynı anahtarlarla: hasta → TC, yatış → yatış kodu.
+/// Karşılık yoksa (ör. hasta PharMed'de doğrudan açılmış) bir şey yapmaz.
+class DemoMirrorService {
+  DemoMirrorService({required DemoPatientRepository patients, required DemoClinicalRepository clinical})
+    : _patients = patients,
+      _clinical = clinical;
+
+  final DemoPatientRepository _patients;
+  final DemoClinicalRepository _clinical;
+
+  /// PharMed hastasının simülatördeki yatışları, yatış koduna göre.
+  Future<Result<Map<int, Hospitalization>>> hospitalizationsOf(Patient pharmedPatient) async {
+    final tc = pharmedPatient.tcNo?.trim();
+    if (tc == null || tc.isEmpty) return const Result.ok({});
+    final rp = await _patients.findByTcNo(tc);
+    if (rp.isError) return Result.error(_err(rp));
+    final demo = rp.data?.firstOrNull;
+    if (demo == null) return const Result.ok({});
+    final rh = await _clinical.hospitalizationsOf(demo);
+    if (rh.isError) return Result.error(_err(rh));
+    return Result.ok({
+      for (final h in rh.data ?? const <Hospitalization>[])
+        if (h.code != null) h.code!: h.copyWith(patient: h.patient?.tcNo == null ? demo : h.patient),
+    });
+  }
+
+  /// PharMed yatışının servis / oda / yatak / doktor / yatış tarihi / açıklama /
+  /// bebek alanlarını simülatördeki karşılığına yazar. Karşılık yoksa `false`.
+  Future<Result<bool>> syncHospitalization(Patient pharmedPatient, Hospitalization pharmed) async {
+    final code = pharmed.code;
+    if (code == null) return const Result.ok(false);
+    final rm = await hospitalizationsOf(pharmedPatient);
+    if (rm.isError) return Result.error(_err(rm));
+    final demo = rm.data?[code];
+    if (demo?.id == null) return const Result.ok(false);
+
+    final updated = await _clinical.updateHospitalization(
+      Hospitalization(
+        id: demo!.id,
+        code: demo.code,
+        patient: demo.patient,
+        physicalService: pharmed.physicalService,
+        physicalServiceId: pharmed.physicalService?.id ?? pharmed.physicalServiceId,
+        inpatientService: pharmed.inpatientService,
+        inpatientServiceId: pharmed.inpatientService?.id ?? pharmed.inpatientServiceId,
+        doctor: pharmed.doctor,
+        roomId: pharmed.roomId ?? pharmed.room?.id,
+        bedId: pharmed.bedId ?? pharmed.bed?.id,
+        admissionDate: pharmed.admissionDate,
+        description: pharmed.description,
+        isBaby: pharmed.isBaby,
+        exitDate: demo.exitDate,
+      ),
+    );
+    if (updated.isError) return Result.error(_err(updated));
+    return const Result.ok(true);
+  }
+
+  AppException _err(Result<Object?> r) => r.when<AppException>(
+    ok: (_) => CustomException(message: simL10n().common_unexpectedError),
+    error: (e) => e,
+  );
+}
+
+/// PharMed'deki yatış / reçete / kalemler (PharMed hastaları sekmesi; yatış
+/// düzenleme dışında salt okunur).
 class PharmedClinicalRepository {
   PharmedClinicalRepository({
     required PharmedClinicalLookupDataSource lookup,

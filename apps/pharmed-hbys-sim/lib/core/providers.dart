@@ -139,15 +139,28 @@ final referenceNamesProvider = Provider<ReferenceNames>((ref) {
   return ReferenceNames(services: ref.read(serviceRepositoryProvider), users: ref.read(userRepositoryProvider));
 });
 
+/// PharMed yatış servisi (`/Patient/hospitalization`): aktarım ve PharMed
+/// sekmesindeki yatış düzenleme.
+final pharmedHospitalizationRepositoryProvider = Provider<IHospitalizationRepository>((ref) {
+  return HospitalizationRepositoryImpl(
+    dataSource: HospitalizationRemoteDataSource(apiManager: ref.read(apiManagerProvider)),
+    mapper: HospitalizationMapper(),
+  );
+});
+
+/// PharMed'de yapılan yatış değişikliğini simülatördeki kayda yansıtır.
+final demoMirrorProvider = Provider<DemoMirrorService>((ref) {
+  return DemoMirrorService(
+    patients: ref.read(demoPatientRepositoryProvider),
+    clinical: ref.read(demoClinicalRepositoryProvider),
+  );
+});
+
 /// PharMed'e hasta / yatış / reçete aktarımı.
 final pharmedTransferProvider = Provider<PharmedTransferService>((ref) {
-  final api = ref.read(apiManagerProvider);
   return PharmedTransferService(
     patients: ref.read(pharmedPatientSourceProvider),
-    hospitalizations: HospitalizationRepositoryImpl(
-      dataSource: HospitalizationRemoteDataSource(apiManager: api),
-      mapper: HospitalizationMapper(),
-    ),
+    hospitalizations: ref.read(pharmedHospitalizationRepositoryProvider),
     prescriptions: ref.read(pharmedPrescriptionRepositoryProvider),
     lookup: ref.read(pharmedClinicalLookupProvider),
   );

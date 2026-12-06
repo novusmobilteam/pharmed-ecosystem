@@ -6,19 +6,56 @@ import '../../core/clinical_sources.dart';
 import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../l10n/l10n.dart';
+import 'admission_dialog.dart';
 import 'clinical_section.dart' show EmptyState;
 import 'prescription_items_dialog.dart';
 import 'prescription_status.dart';
 
-/// PharMed hastasının yatışları ve reçeteleri (salt okunur). Aktarılan
-/// kayıtların PharMed'e doğru gittiğini görmek için.
+/// PharMed hastasının yatışları ve reçeteleri. Aktarılan kayıtların PharMed'e doğru
+/// gittiğini görmek için; yatış burada da düzenlenebilir (servis / oda / yatak) ve
+/// değişiklik simülatördeki karşılığına (TC + yatış kodu) yansıtılır.
 class PharmedClinicalNotifier extends ChangeNotifier {
-  PharmedClinicalNotifier({required this.patient, required PharmedClinicalRepository repository, required this.names})
-    : _repo = repository;
+  PharmedClinicalNotifier({
+    required this.patient,
+    required PharmedClinicalRepository repository,
+    required DemoMirrorService mirror,
+    required this.names,
+  }) : _repo = repository,
+       _mirror = mirror;
 
   final Patient patient;
   final PharmedClinicalRepository _repo;
+  final DemoMirrorService _mirror;
   final ReferenceNames names;
+
+  /// Yatış kodu → simülatördeki karşılığı.
+  Map<int, Hospitalization> _demoHosps = const {};
+
+  bool _busy = false;
+  bool get busy => _busy;
+
+  /// PharMed yatışının simülatördeki karşılığı; yoksa null.
+  Hospitalization? demoHospitalization(Hospitalization pharmed) => _demoHosps[pharmed.code];
+
+  /// Simülatördeki karşılığın servis / oda / yatak / doktoru farklı mı?
+  bool demoOutOfSync(Hospitalization pharmed) {
+    final d = demoHospitalization(pharmed);
+    return d != null && hospitalizationPlacementDiffers(d, pharmed);
+  }
+
+  /// PharMed yatışını simülatördeki karşılığına yazar, ardından yeniler.
+  /// Hata mesajı ya da null.
+  Future<String?> mirror(Hospitalization pharmed) async {
+    if (_busy) return simL10n().clinical_otherOperationError;
+    _busy = true;
+    _notify();
+    final r = await _mirror.syncHospitalization(patient, pharmed);
+    if (_disposed) return null;
+    _busy = false;
+    _notify();
+    await load();
+    return r.when(ok: (_) => null, error: (e) => e.message);
+  }
 
   Map<Hospitalization, List<Prescription>> _tree = const {};
   Map<Hospitalization, List<Prescription>> get tree => _tree;
@@ -80,8 +117,19 @@ class PharmedClinicalNotifier extends ChangeNotifier {
       );
     }
 
+    var demoHosps = const <int, Hospitalization>{};
+    if (tree.isNotEmpty) {
+      final rm = await _mirror.hospitalizationsOf(patient);
+      if (_disposed) return;
+      rm.when(
+        ok: (m) => demoHosps = m,
+        error: (e) => _error ??= simL10n().pharmedEdit_mirrorCheckError(e.message),
+      );
+    }
+
     _tree = tree;
     _items = items;
+    _demoHosps = demoHosps;
     _loading = false;
     _notify();
   }
@@ -134,6 +182,7 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
     final n = PharmedClinicalNotifier(
       patient: widget.patient,
       repository: ref.read(pharmedClinicalRepositoryProvider),
+      mirror: ref.read(demoMirrorProvider),
       names: ref.read(referenceNamesProvider),
     );
     // Build sırasında bildirim yapılmasın diye ilk kareden sonra yükle.
@@ -147,6 +196,51 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
   void dispose() {
     _n.dispose();
     super.dispose();
+  }
+
+  void _snack(String text, {bool error = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(text), backgroundColor: error ? Theme.of(context).colorScheme.error : null),
+    );
+  }
+
+  /// PharMed'de servis / oda / yatak değişikliği (manager'daki yatış düzenleme ile
+  /// aynı servis); simülatörde karşılığı varsa oraya da yansıtılır.
+  Future<void> _edit(Hospitalization ph) async {
+    final s = context.sim;
+    final mirrored = _n.demoHospitalization(ph) != null;
+    final updated = await AdmissionDialog.show(
+      context,
+      widget.patient,
+      hospitalization: ph,
+      updater: ref.read(pharmedHospitalizationRepositoryProvider).updateHospitalization,
+      info: mirrored ? s.pharmedEdit_infoMirrored : s.pharmedEdit_info,
+    );
+    if (updated == null || !mounted) return;
+    final code = updated.code ?? '-';
+    if (!mirrored) {
+      _snack(context.sim.admissionEdit_syncedMessage(code));
+      await _n.load();
+      return;
+    }
+    final err = await _n.mirror(updated);
+    if (!mounted) return;
+    if (err == null) {
+      _snack(context.sim.pharmedEdit_mirroredMessage(code));
+    } else {
+      _snack(context.sim.pharmedEdit_mirrorFailedError(code, err), error: true);
+    }
+  }
+
+  Future<void> _mirror(Hospitalization ph) async {
+    final err = await _n.mirror(ph);
+    if (!mounted) return;
+    if (err == null) {
+      _snack(context.sim.pharmedEdit_mirrorSuccess(ph.code ?? '-'));
+    } else {
+      _snack(context.sim.pharmedEdit_mirrorFailedError(ph.code ?? '-', err), error: true);
+    }
   }
 
   @override
@@ -170,12 +264,12 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
                 ),
                 IconButton(
                   tooltip: s.common_refreshTooltip,
-                  onPressed: n.loading ? null : n.load,
+                  onPressed: n.loading || n.busy ? null : n.load,
                   icon: const Icon(Icons.refresh, size: 20),
                 ),
               ],
             ),
-            if (n.loading) const LinearProgressIndicator(minHeight: 2) else const SizedBox(height: 2),
+            if (n.loading || n.busy) const LinearProgressIndicator(minHeight: 2) else const SizedBox(height: 2),
             if (n.error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
@@ -228,10 +322,40 @@ class _PharmedClinicalViewState extends ConsumerState<PharmedClinicalView> {
                 _Badge(text: 'PharMed Id ${h.id ?? '-'}', color: discharged ? theme.colorScheme.outline : Colors.green.shade700),
               ],
             ),
+            if (n.demoOutOfSync(h))
+              Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.fromLTRB(10, 2, 4, 2),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.sync_problem, size: 18, color: Colors.amber.shade800),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(s.pharmedEdit_outOfSyncWarning, style: theme.textTheme.bodySmall)),
+                    TextButton(
+                      onPressed: n.busy || n.loading ? null : () => _mirror(h),
+                      child: Text(s.pharmedEdit_mirrorButton),
+                    ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 10),
             if (prescriptions.isEmpty)
               Text(s.common_noPrescriptions, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
             for (final p in prescriptions) _prescriptionRow(context, p),
+            // Taburcu yatış düzenlenmez.
+            if (!discharged)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: n.busy || n.loading ? null : () => _edit(h),
+                  icon: const Icon(Icons.swap_horiz, size: 18),
+                  label: Text(s.admissionEdit_button),
+                ),
+              ),
           ],
         ),
       ),

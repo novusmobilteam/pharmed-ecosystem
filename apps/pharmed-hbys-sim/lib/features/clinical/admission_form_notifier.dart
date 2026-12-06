@@ -12,15 +12,18 @@ import '../../core/clinical_sources.dart';
 /// [existing] verilirse düzenleme modudur (servis / oda / yatak değişikliği):
 /// alanlar mevcut yatışla dolar, oda/yatak listeleri yüklenip seçim geri yüklenir
 /// (manager'daki `_loadRoomsAndRestoreBed` gibi); kaydetme `PUT` ile yapılır,
-/// yatış kodu değişmez.
+/// yatış kodu değişmez. Kayıt varsayılan olarak simülatöre yapılır; [updater]
+/// verilirse ona (PharMed sekmesinde PharMed yatış servisi).
 class AdmissionFormNotifier extends ChangeNotifier {
   AdmissionFormNotifier({
     required this.patient,
     required IServiceRepository serviceRepository,
     required DemoClinicalRepository demoRepository,
     this.existing,
+    Future<Result<void>> Function(Hospitalization)? updater,
   }) : _services = serviceRepository,
-       _demo = demoRepository {
+       _demo = demoRepository,
+       _updater = updater {
     final h = existing;
     if (h != null) {
       physicalService = h.physicalService ?? (h.physicalServiceId != null ? HospitalService(id: h.physicalServiceId) : null);
@@ -35,6 +38,7 @@ class AdmissionFormNotifier extends ChangeNotifier {
   final Patient patient;
   final IServiceRepository _services;
   final DemoClinicalRepository _demo;
+  final Future<Result<void>> Function(Hospitalization)? _updater;
 
   /// Düzenlenen yatış; null → yeni yatış.
   final Hospitalization? existing;
@@ -192,11 +196,12 @@ class AdmissionFormNotifier extends ChangeNotifier {
   Future<Hospitalization?> _update(Hospitalization old) async {
     final desc = description?.trim() ?? '';
     // copyWith servis id alanlarını taşımadığı için yatış yeniden kurulur; kod,
-    // hasta ve çıkış tarihi korunur.
+    // çıkış tarihi ve PharMed'e özgü alanlar (renk, acil, bekleyen adet) korunur.
+    // Hasta formun hastasıdır (tam kayıt; listeden gelen yatışta yalnızca id olabilir).
     final hosp = Hospitalization(
       id: old.id,
       code: old.code,
-      patient: old.patient ?? patient,
+      patient: patient,
       physicalService: physicalService,
       physicalServiceId: physicalService?.id,
       inpatientService: inpatientService,
@@ -208,12 +213,16 @@ class AdmissionFormNotifier extends ChangeNotifier {
       bedId: bed?.id,
       admissionDate: admissionDate,
       exitDate: old.exitDate,
+      waitingQuantity: old.waitingQuantity,
+      lastApproveDate: old.lastApproveDate,
+      colorId: old.colorId,
+      isUrgent: old.isUrgent,
       // Boş açıklama da gönderilir ki silinebilsin.
       description: desc.isEmpty && (old.description?.isNotEmpty ?? false) ? '' : (desc.isEmpty ? null : desc),
       isBaby: isBaby,
     );
 
-    final res = await _demo.updateHospitalization(hosp);
+    final res = await (_updater ?? _demo.updateHospitalization)(hosp);
     if (_disposed) return null;
     submitting = false;
     final ok = res.when(
