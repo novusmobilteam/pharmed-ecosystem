@@ -343,10 +343,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     final expectedResult = await _getCabinExpectedEpcs.call(ready.cabinId);
     String? errorMessage;
     expectedResult.when(
-      ok: (value) => _expectedMap = {
-        for (final e in value)
-          if (e.rfidTag case final tag?) tag: e,
-      },
+      ok: (value) => _expectedMap = {for (final e in value) ?e.rfidTag: e},
       error: (e) => errorMessage = e.message,
     );
     if (errorMessage != null) {

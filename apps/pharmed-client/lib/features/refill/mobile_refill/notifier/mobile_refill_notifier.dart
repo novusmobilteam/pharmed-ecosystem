@@ -372,10 +372,7 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     final expectedResult = await _getCabinExpectedEpcs.call(ready.cabinId);
     String? errorMessage;
     expectedResult.when(
-      ok: (value) => _expectedMap = {
-        for (final e in value)
-          if (e.rfidTag case final tag?) tag: e,
-      },
+      ok: (value) => _expectedMap = {for (final e in value) ?e.rfidTag: e},
       error: (e) => errorMessage = e.message,
     );
     if (errorMessage != null) {
@@ -681,16 +678,4 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
     _expectedMap = const <String, CabinExpectedEpc>{};
     _environmentEpcs = const {};
   }
-
-  /// Sarmalayıcı state'in [ready] alanını günceller (ör. RFID'siz ilaç için
-  /// manuel işaretleme); sarmalanmamış Ready'i doğrudan döner. Diğer
-  /// state'ler değişmeden döner.
-  MobileRefillState _withReady(MobileRefillState s, MobileRefillReady ready) => switch (s) {
-    MobileRefillReady _ => ready,
-    MobileRefillDrawerOpening _ => MobileRefillDrawerOpening(ready: ready),
-    MobileRefillSaving _ => MobileRefillSaving(ready: ready),
-    MobileRefillVerifying _ => MobileRefillVerifying(ready: ready),
-    MobileRefillAnomaly(:final anomalies) => MobileRefillAnomaly(ready: ready, anomalies: anomalies),
-    _ => s,
-  };
 }

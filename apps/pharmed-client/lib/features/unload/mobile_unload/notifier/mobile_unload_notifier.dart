@@ -320,10 +320,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
     final expectedResult = await _getCabinExpectedEpcs.call(ready.cabinId);
     String? errorMessage;
     expectedResult.when(
-      ok: (value) => _expectedMap = {
-        for (final e in value)
-          if (e.rfidTag case final tag?) tag: e,
-      },
+      ok: (value) => _expectedMap = {for (final e in value) ?e.rfidTag: e},
       error: (e) => errorMessage = e.message,
     );
     if (errorMessage != null) {
@@ -676,5 +673,4 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
     MobileUnloadAnomaly(:final anomalies) => MobileUnloadAnomaly(ready: ready, anomalies: anomalies),
     _ => s,
   };
-
 }

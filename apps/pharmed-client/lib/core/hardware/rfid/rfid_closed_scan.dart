@@ -125,14 +125,10 @@ class ForeignTagResolution {
 
 /// SWREQ-CLI-RFID-SCAN-006
 ForeignTagResolution resolveForeignTags(Set<String> foreign, List<PrescriptionItem> items) {
-  final byTag = {
-    for (final i in items)
-      if (i.rfidTag case final tag? when (i.medicineId ?? i.medicine?.id) != null) tag: i,
+  final byTag = <String, PrescriptionItem>{
+    for (final i in items.where((i) => (i.medicineId ?? i.medicine?.id) != null)) ?i.rfidTag: i,
   };
-  final resolved = {
-    for (final epc in foreign)
-      if (byTag[epc] case final item?) epc: item,
-  };
+  final resolved = <String, PrescriptionItem>{for (final epc in foreign) epc: ?byTag[epc]};
   return ForeignTagResolution(resolved: resolved, unresolved: foreign.difference(resolved.keys.toSet()));
 }
 

@@ -349,10 +349,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     final expectedResult = await _getCabinExpectedEpcs.call(ready.cabinId);
     String? errorMessage;
     expectedResult.when(
-      ok: (value) => _expectedMap = {
-        for (final e in value)
-          if (e.rfidTag case final tag?) tag: e,
-      },
+      ok: (value) => _expectedMap = {for (final e in value) ?e.rfidTag: e},
       error: (e) => errorMessage = e.message,
     );
     if (errorMessage != null) {
@@ -686,5 +683,4 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     MobileIntakeAnomaly(:final anomalies) => MobileIntakeAnomaly(ready: ready, anomalies: anomalies),
     _ => s,
   };
-
 }
