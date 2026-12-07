@@ -27,7 +27,10 @@ class AuthProviders {
             receiveTimeout: Duration(milliseconds: config.receiveTimeoutMs),
             headers: {'Content-Type': 'application/json'},
           ),
-        );
+        )
+        // [SWREQ-NET-006] Login ve token yenileme istekleri de loglanır (#452);
+        // parola, token ve kart değeri maskelenir.
+        ..interceptors.add(NetworkLogInterceptor());
       },
     ),
 

@@ -111,6 +111,29 @@ void main() {
       expect(text, isNot(contains('2026-001')));
       expect(text, contains('"quantity":1'));
     });
+
+    // #452 — giriş istekleri de loglanır; kimlik bilgileri açık metin girmez.
+    test('login, yaka kartı ve parmak izi gövdelerinde kimlik bilgisi maskelenir', () {
+      final login = LogRedactor.compact({
+        'email': 'hemsire@hastane.org',
+        'password': 'Gizli123!',
+        'macAddress': 'dev-uuid-1',
+      })!;
+      expect(login, isNot(contains('hemsire@hastane.org')));
+      expect(login, isNot(contains('Gizli123!')));
+      expect(login, contains('dev-uuid-1'));
+
+      final badge = LogRedactor.compact({'manageCardValue': '0012345678', 'macAddress': 'dev-uuid-1'})!;
+      expect(badge, isNot(contains('0012345678')));
+
+      final fingerprint = LogRedactor.compact({
+        'sample': {'template': 'QUJDREVG', 'quality': 80},
+      })!;
+      expect(fingerprint, isNot(contains('QUJDREVG')));
+
+      final refresh = LogRedactor.compact({'refreshToken': 'rt-abc'})!;
+      expect(refresh, isNot(contains('rt-abc')));
+    });
   });
 
   group('MedLogger', () {
