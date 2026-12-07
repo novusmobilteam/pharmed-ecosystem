@@ -93,8 +93,8 @@ class AuthNotifier extends Notifier<AuthState> {
         _markDashboardAccessed();
       },
       error: (failure) {
-        final rawMsg = failure is ServiceException ? failure.message : null;
-        final msg = rawMsg ?? contextlessL10n().auth_genericError;
+        // #450 — ServiceException'da sunucunun/repo'nun mesajı, diğerlerinde tipe özgü metin.
+        final msg = failure is ServiceException ? failure.message : failure.userMessage;
         state = AuthError(message: msg, showLockedDashboard: locked);
         onError(msg);
       },
@@ -115,8 +115,8 @@ class AuthNotifier extends Notifier<AuthState> {
         _markDashboardAccessed();
       },
       error: (failure) {
-        final rawMsg = failure is ServiceException ? failure.message : null;
-        final msg = rawMsg ?? contextlessL10n().auth_genericError;
+        // #450 — ServiceException'da sunucunun/repo'nun mesajı, diğerlerinde tipe özgü metin.
+        final msg = failure is ServiceException ? failure.message : failure.userMessage;
         state = AuthError(message: msg, showLockedDashboard: locked);
         onError(msg);
       },

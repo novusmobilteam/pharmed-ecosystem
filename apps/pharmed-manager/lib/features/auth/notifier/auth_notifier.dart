@@ -100,7 +100,8 @@ class AuthNotifier extends ChangeNotifier {
         _markDashboardAccessed();
       },
       error: (failure) {
-        final msg = failure is ServiceException ? failure.message : contextlessL10n().auth_genericError;
+        // #450 — ServiceException'da sunucunun/repo'nun mesajı, diğerlerinde tipe özgü metin.
+        final msg = failure is ServiceException ? failure.message : failure.userMessage;
         _setState(AuthError(message: msg));
         onError(msg);
       },

@@ -97,6 +97,11 @@ class AuthRepositoryImpl implements IAuthRepository {
       return Result.ok(AuthToken(accessToken: token, user: appUser));
     } on DioException catch (e) {
       return Result.error(ServiceException(message: _parseDioError(e), statusCode: e.response?.statusCode ?? 0));
+    } on AppException catch (e) {
+      // #450 — bilinçli fırlatılan hata (ör. _parseTokens'ın ServiceException'ı)
+      // mesajıyla birlikte iletilir; genel catch'e düşüp yutulmaz.
+      _logLoginFailure(e);
+      return Result.error(e);
     } catch (e, st) {
       // #351 — ham exception metni kullanıcıya gösterilmez; ayrıntı logda.
       MedLogger.error(
@@ -156,6 +161,11 @@ class AuthRepositoryImpl implements IAuthRepository {
       return Result.ok(AuthToken(accessToken: token, user: appUser));
     } on DioException catch (e) {
       return Result.error(ServiceException(message: _parseDioError(e), statusCode: e.response?.statusCode ?? 0));
+    } on AppException catch (e) {
+      // #450 — bilinçli fırlatılan hata (ör. _parseTokens'ın ServiceException'ı)
+      // mesajıyla birlikte iletilir; genel catch'e düşüp yutulmaz.
+      _logLoginFailure(e);
+      return Result.error(e);
     } catch (e, st) {
       // #351 — ham exception metni kullanıcıya gösterilmez; ayrıntı logda.
       MedLogger.error(
@@ -176,6 +186,11 @@ class AuthRepositoryImpl implements IAuthRepository {
       return await _completeLogin(tokens);
     } on DioException catch (e) {
       return Result.error(ServiceException(message: _parseDioError(e), statusCode: e.response?.statusCode ?? 0));
+    } on AppException catch (e) {
+      // #450 — bilinçli fırlatılan hata (ör. _parseTokens'ın ServiceException'ı)
+      // mesajıyla birlikte iletilir; genel catch'e düşüp yutulmaz.
+      _logLoginFailure(e);
+      return Result.error(e);
     } catch (e, st) {
       // #351 — ham exception metni kullanıcıya gösterilmez; ayrıntı logda.
       MedLogger.error(
@@ -302,18 +317,70 @@ class AuthRepositoryImpl implements IAuthRepository {
 
   // ── Hata parse ────────────────────────────────────────────────
 
-  String _parseDioError(DioException e) {
-    try {
-      final data = e.response?.data;
-      if (data is Map<String, dynamic>) {
-        // ApiError yapısı: { "error": "...", "message": "..." }
-        final error = data['error'] as String?;
-        final message = data['message'] as String?;
-        return error ?? message ?? contextlessL10n().authError_genericLoginError;
-      }
-    } catch (_) {
-      // Bilinçli: Gövde beklenen biçimde değilse aşağıdaki genel mesaja düşülür.
-    }
-    return e.message ?? contextlessL10n().authError_genericLoginError;
+  void _logLoginFailure(AppException e) {
+    MedLogger.warn(
+      unit: _unit,
+      swreq: 'SWREQ-DATA-AUTH-003',
+      message: 'Oturum işlemi başarısız',
+      context: {'type': e.runtimeType.toString(), 'message': e.message},
+    );
   }
+
+  /// [SWREQ-DATA-AUTH-003] Kullanıcıya gösterilecek giriş hatası metni (#450).
+  /// Önce sunucunun gövdedeki mesajı; yoksa hata tipine / status koduna göre
+  /// anlamlı bir metin. Dio'nun İngilizce teknik mesajı gösterilmez (logda var).
+  String _parseDioError(DioException e) {
+    final serverMessage = serverErrorMessage(e.response?.data);
+    if (serverMessage != null) return serverMessage;
+
+    final l10n = contextlessL10n();
+    final status = e.response?.statusCode;
+    return switch (e.type) {
+      DioExceptionType.connectionError => l10n.appException_networkUnavailable,
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout => l10n.appException_timeout,
+      _ when status != null && status >= 500 => l10n.appException_serviceError5xx(status),
+      _ when status != null => l10n.appException_serviceErrorOther(status),
+      _ => l10n.authError_genericLoginError,
+    };
+  }
+}
+
+/// Hata gövdesinden sunucunun mesajını çıkarır; bulamazsa null (#450).
+///
+/// Desteklenen biçimler:
+/// - ApiError / ApiResponse: `{ "error": "..." }`, `{ "message": "..." }`
+/// - ASP.NET ProblemDetails: `{ "title": "...", "detail": "...", "errors": { "Alan": ["..."] } }`
+/// - `errors` liste olarak: `["..."]` ya da `[{ "message": "..." }]`
+/// - Kısa düz metin gövde (HTML değilse)
+String? serverErrorMessage(Object? data) {
+  String? text(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
+
+  String? fromErrors(Object? errors) {
+    if (errors is Map) {
+      for (final v in errors.values) {
+        final m = text(v) ?? (v is List ? fromErrors(v) : null);
+        if (m != null) return m;
+      }
+    } else if (errors is List) {
+      for (final v in errors) {
+        final m = text(v) ?? (v is Map ? text(v['message']) ?? text(v['errorMessage']) : null);
+        if (m != null) return m;
+      }
+    }
+    return null;
+  }
+
+  if (data is String) {
+    final t = text(data);
+    if (t == null || t.startsWith('<') || t.length > 300) return null;
+    return t;
+  }
+  if (data is! Map) return null;
+  return text(data['error']) ??
+      text(data['message']) ??
+      text(data['detail']) ??
+      fromErrors(data['errors']) ??
+      text(data['title']);
 }
