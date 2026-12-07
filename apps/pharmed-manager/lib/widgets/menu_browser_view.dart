@@ -1,6 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
+/// Menü adını aktif dile göre döner (sidebar ile aynı kaynak: `names`).
+/// Çok dilli isim yoksa mapper'ın ürettiği `label`'a (appName/TR) düşer.
+extension _MenuDisplayName on MenuItem {
+  String displayName(BuildContext context, {String fallback = ''}) {
+    final localized = localizedName(Localizations.localeOf(context)).trim();
+    if (localized.isNotEmpty) return localized;
+    final legacy = (label ?? name ?? '').trim();
+    return legacy.isNotEmpty ? legacy : fallback;
+  }
+}
+
 class MenuBrowserView extends StatefulWidget {
   const MenuBrowserView({
     super.key,
@@ -31,7 +42,8 @@ class _MenuBrowserViewState extends State<MenuBrowserView> {
 
   List<MenuItem> get _filteredParents {
     if (_searchQuery.isEmpty) return _parents;
-    return _parents.where((m) => (m.label ?? '').toLowerCase().contains(_searchQuery.toLowerCase())).toList();
+    final query = _searchQuery.toLowerCase();
+    return _parents.where((m) => m.displayName(context).toLowerCase().contains(query)).toList();
   }
 
   int _countSelected(MenuItem category) {
@@ -253,7 +265,7 @@ class _CategoryItem extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    category.name ?? '-',
+                    category.displayName(context, fallback: '-'),
                     style: MedTextStyles.bodyMd(
                       color: isActive ? MedColors.blue : MedColors.text2,
                       weight: isActive ? FontWeight.w600 : FontWeight.w500,
@@ -371,7 +383,7 @@ class _ContentPanel extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text((activeParent!.label ?? '').toUpperCase(), style: MedTextStyles.titleSm()),
+                Text(activeParent!.displayName(context).toUpperCase(), style: MedTextStyles.titleSm()),
                 InkWell(
                   onTap: () => onCategoryToggled(activeParent!),
                   borderRadius: MedRadius.smAll,
@@ -476,7 +488,7 @@ class _MenuCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      item.label ?? context.l10n.common_unknownName,
+                      item.displayName(context, fallback: context.l10n.common_unknownName),
                       style: MedTextStyles.bodyMd(
                         color: isSelected ? MedColors.blue : MedColors.text,
                         weight: isSelected ? FontWeight.w600 : FontWeight.w500,
