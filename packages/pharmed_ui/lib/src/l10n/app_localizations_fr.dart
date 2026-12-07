@@ -3611,7 +3611,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_okButton => 'OK';
 
   @override
-  String get cabinPatientPicker_searchHint => 'Rechercher un patient, une chambre, un lit ou un service...';
+  String get cabinPatientPicker_searchHint => 'Rechercher un patient, un n° de protocole, une chambre, un lit ou un service...';
 
   @override
   String get common_unknownPatientFallback => 'Patient inconnu';

@@ -2330,7 +2330,7 @@
   },
   "common_okButton": "OK",
   "@common_okButton": {},
-  "cabinPatientPicker_searchHint": "Rechercher un patient, une chambre, un lit ou un service...",
+  "cabinPatientPicker_searchHint": "Rechercher un patient, un n° de protocole, une chambre, un lit ou un service...",
   "@cabinPatientPicker_searchHint": {},
   "common_unknownPatientFallback": "Patient inconnu",
   "@common_unknownPatientFallback": {},

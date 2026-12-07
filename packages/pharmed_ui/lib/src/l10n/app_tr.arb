@@ -4678,7 +4678,7 @@
   "@common_okButton": {
     "description": "Generic OK/dismiss button label used to close a dialog or banner"
   },
-  "cabinPatientPicker_searchHint": "Hasta, oda, yatak veya servis ara...",
+  "cabinPatientPicker_searchHint": "Hasta, protokol no, oda, yatak veya servis ara...",
   "@cabinPatientPicker_searchHint": {
     "description": "Search field hint text in the cabin patient picker list"
   },
