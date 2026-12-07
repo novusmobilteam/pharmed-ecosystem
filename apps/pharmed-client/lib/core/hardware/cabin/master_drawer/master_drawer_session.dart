@@ -72,6 +72,10 @@ abstract class IMasterDrawerSession implements Listenable {
   /// itildikten sonra da sıradaki alt birim/kapanışa kadar okunmaya devam eder.
   TrayKeypadReading? get trayKeypad;
 
+  /// Aktif avadanlık şu an dışarıda (çekili, `s:02`) mı. Al-Ver girişi
+  /// yalnızca bu sırada yapılabilir — itmede sayaç silinir (#448).
+  bool get isTrayPulled;
+
   /// Al-Ver tuş değerini periyodu beklemeden hemen okur (izleniyorsa) —
   /// avadanlık itildiği anda karar verilirken son değerin kaçmaması için.
   Future<void> refreshTrayKeypad();
@@ -541,9 +545,15 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
         .listen(_onTrayStatus, onError: (Object _) => _onTrayReadError());
   }
 
+  @override
+  bool get isTrayPulled => _lastTrayStatus == TrayLockStatus.pulled;
+
   void _onTrayStatus(TrayLockStatus status) {
     _trayReadErrors = 0;
+    final wasPulled = isTrayPulled;
     _lastTrayStatus = status;
+    // Çekili ↔ değil geçişi stage değiştirmez; Al-Ver uyarısı için ayrıca bildirilir.
+    if (wasPulled != isTrayPulled) notifyListeners();
 
     switch (status) {
       case TrayLockStatus.unlocked:

@@ -40,6 +40,7 @@ abstract interface class CabinQueueController implements Listenable {
   // ── Al-Ver doğrulaması (serum, alım/iade) ──
   int? get takeGiveExpected;
   TrayKeypadReading? get takeGiveReading;
+  bool get isTakeGiveTrayPulled;
   bool get isTakeGiveSatisfied;
 }
 

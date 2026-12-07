@@ -122,6 +122,9 @@ mixin MasterDrawerExecutionMixin on ChangeNotifier {
   /// Aktif avadanlığın Al-Ver tuş değeri (izleniyorsa).
   TrayKeypadReading? get trayKeypad => drawerSession.trayKeypad;
 
+  /// Aktif serum avadanlığı şu an çekili mi.
+  bool get isTrayPulled => drawerSession.isTrayPulled;
+
   /// Al-Ver tuş değerini hemen yeniden okur (izleniyorsa).
   Future<void> refreshTrayKeypad() => drawerSession.refreshTrayKeypad();
 

@@ -7708,6 +7708,44 @@ class AppLocalizationsFr extends AppLocalizations {
       'La valeur Prendre-Rendre ne correspond pas à la quantité attendue. Rien n’a été enregistré ; le plateau est de nouveau déverrouillé.';
 
   @override
+  String cabinExecution_takeGive_wrongValue(int expected) {
+    return 'La quantité saisie ne correspond pas aux $expected pcs attendues.';
+  }
+
+  @override
+  String get cabinExecution_takeGive_mismatchTitle => 'Quantité Prendre-Rendre différente';
+
+  @override
+  String get cabinExecution_takeGive_mismatchMessage => 'Le plateau a été remis en place alors que la quantité saisie avec les boutons Prendre-Rendre différait de la prise prévue. La prise sera enregistrée avec la quantité saisie et l’écart sera signalé comme une incohérence.';
+
+  @override
+  String get cabinExecution_takeGive_plannedLabel => 'Prévu';
+
+  @override
+  String get cabinExecution_takeGive_enteredLabel => 'Saisi (Prendre-Rendre)';
+
+  @override
+  String cabinExecution_takeGive_shortage(int count) {
+    return '$count pcs en moins';
+  }
+
+  @override
+  String cabinExecution_takeGive_excess(int count) {
+    return '$count pcs en trop';
+  }
+
+  @override
+  String get cabinExecution_takeGive_completeButton => 'Terminer la prise';
+
+  @override
+  String cabinExecution_takeGive_enterBeforePush(int expected) {
+    return 'Saisissez la quantité prise avec les boutons Prendre-Rendre avant de remettre le plateau en place (prévu : $expected pcs).';
+  }
+
+  @override
+  String get cabinExecution_takeGive_noEntryNote => 'Aucune valeur n’a été saisie avec les boutons Prendre-Rendre. La prise sera enregistrée à 0 pcs.';
+
+  @override
   String get cabinExecution_errorSkipButton => 'Passer au tiroir suivant';
 
   @override

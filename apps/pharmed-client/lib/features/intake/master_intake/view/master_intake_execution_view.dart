@@ -31,6 +31,18 @@ class MasterIntakeExecutionView extends ConsumerWidget {
       await execution.finishQrCodes();
     });
 
+    // Al-Ver farkı dialog'u (#448) — avadanlık, girilen miktar planlanandan
+    // farklıyken itildi. Kuyruk onaya kadar askıda; tek aksiyon "Tamamla".
+    ref.listen(masterIntakeExecutionNotifierProvider.select((n) => n.takeGiveMismatch), (previous, next) {
+      if (previous != null || next == null) return;
+      showIntakeTakeGiveMismatchDialog(
+        context,
+        mismatch: next,
+        medicineName: execution.currentTarget?.assignment.medicine?.name,
+        onComplete: execution.confirmTakeGiveMismatch,
+      );
+    });
+
     return CabinOperationExecutionView(
       controller: execution,
       stationContext: stationContext,
