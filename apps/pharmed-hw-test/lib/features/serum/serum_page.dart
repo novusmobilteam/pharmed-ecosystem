@@ -579,8 +579,8 @@ class _SerumPageState extends ConsumerState<SerumPage> {
     );
   }
 
-  /// 8 alanlık raf şeridi. Avadanlıklar fiziksel sırayla SAĞDAN SOLA dizilir:
-  /// listedeki ilk avadanlık en sağdadır.
+  /// 8 alanlık raf şeridi. Avadanlıklar fiziksel sırayla SOLDAN SAĞA dizilir:
+  /// listedeki ilk avadanlık en soldadır (port 1), boş alan sağda kalır.
   Widget _shelfStrip(SerumTargetDef t, SerumLidDef l, SerumShelfLayout s, bool connected) {
     const height = 76.0;
     if (s.isOpenShelf) {
@@ -601,11 +601,16 @@ class _SerumPageState extends ConsumerState<SerumPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          for (var i = 0; i < s.trays.length; i++)
+            Expanded(
+              flex: s.trays[i].size.areaSize,
+              child: _trayTile(t, l, s, i, ports[i], connected),
+            ),
           if (s.remainingArea > 0)
             Expanded(
               flex: s.remainingArea,
               child: Container(
-                margin: const EdgeInsets.only(right: MedSpacing.xs),
+                margin: const EdgeInsets.only(left: MedSpacing.xs),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   border: Border.all(color: MedColors.border),
@@ -616,11 +621,6 @@ class _SerumPageState extends ConsumerState<SerumPage> {
                   style: hintStyle(fontSize: 12),
                 ),
               ),
-            ),
-          for (var i = s.trays.length - 1; i >= 0; i--)
-            Expanded(
-              flex: s.trays[i].size.areaSize,
-              child: _trayTile(t, l, s, i, ports[i], connected),
             ),
         ],
       ),

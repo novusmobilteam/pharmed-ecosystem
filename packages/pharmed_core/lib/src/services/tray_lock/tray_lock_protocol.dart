@@ -110,8 +110,8 @@ abstract final class TrayLockProtocol {
   static const int maxMask = 0xFF;
 
   /// Avadanlığın kapladığı alanların Al-Ver maskesi: [firstArea]'dan
-  /// başlayıp [areaSize] göz. Göz numarası FİZİKSEL alan numarasıdır (sağdan
-  /// sola 1-8), port numarası DEĞİL. Örn. 5. alandan başlayan 4 alanlık
+  /// başlayıp [areaSize] göz. Göz numarası FİZİKSEL alan numarasıdır (soldan
+  /// sağa 1-8), port numarası DEĞİL. Örn. 5. alandan başlayan 4 alanlık
   /// avadanlık → gözler 5-8 → `0xF0`.
   static int maskFor({required int firstArea, required int areaSize}) {
     if (firstArea < minPort || firstArea > maxPort) {

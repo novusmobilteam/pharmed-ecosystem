@@ -5,7 +5,7 @@
 //     Açma client ile aynı servis metoduyla yapılır (openMasterSerumDrawer).
 //   • Avadanlık kilit kartı: `<iSS:PHHX>` protokolü v1.r1 (TrayLockProtocol,
 //     #403), satır seçimi gerekmez. Kart ID = raf sırası, port = avadanlığın
-//     sağdan sola sırası (portlar boşluksuz), HH = avadanlığın kapladığı
+//     soldan sağa sırası (portlar boşluksuz), HH = avadanlığın kapladığı
 //     fiziksel alanların Al-Ver maskesi (SerumTrayAddress kuralı).
 
 import 'package:pharmed_core/pharmed_core.dart';

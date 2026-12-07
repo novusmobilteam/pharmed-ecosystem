@@ -108,7 +108,7 @@ abstract final class SerumRules {
   };
 
   /// Raftaki avadanlıkların kilit portları, [shelf.trays] sırasıyla
-  /// (sağdan sola; port = sıra, boşluksuz 1..n). Client'taki [SerumTrayAddress.resolve] kuralı kullanılır:
+  /// (soldan sağa; port = sıra, boşluksuz 1..n). Client'taki [SerumTrayAddress.resolve] kuralı kullanılır:
   /// kayıtsız avadanlıklara geçici numara verilip adres çözülür.
   static List<int> trayPorts(SerumShelfLayout shelf) {
     if (shelf.isOpenShelf) return const [];
@@ -151,7 +151,7 @@ abstract final class SerumRules {
         '${sizeLabel(shelf.trays[i].size)}${shelf.isLocked ? ' (port ${ports[i]})' : ''}',
     ].join(', ');
     return 'Raf ${shelf.orderNo}: ${shelf.isLocked ? 'kilitli, kart ${lockCardId(shelf).toString().padLeft(2, '0')}' : 'kilitsiz'}'
-        ' — sağdan sola: $trays';
+        ' — soldan sağa: $trays';
   }
 }
 

@@ -79,7 +79,7 @@ class SerumTrayDTO {
   /// Yeni kayıtta null — JSON'a hiç yazılmaz.
   final int? id;
 
-  /// Raftaki sıra — sağdan sola 1, 2, 3…
+  /// Raftaki sıra — soldan sağa 1, 2, 3…
   final int stepNo;
 
   /// SerumTraySize.id — 1 küçük, 2 orta, 3 büyük, 4 açık raf.

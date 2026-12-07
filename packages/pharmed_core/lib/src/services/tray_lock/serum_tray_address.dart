@@ -39,13 +39,13 @@ final class SerumTrayAddress {
   ///
   /// EŞLEME KURALLARI (backend port dönmediği sürece yerleşimden hesaplanır):
   ///   - deviceId = raf sırası (orderNo; Raf 1 en üst → kart 01)
-  ///   - port     = avadanlığın raftaki SIRASI (sağdan sola 1'den başlar).
+  ///   - port     = avadanlığın raftaki SIRASI (soldan sağa 1'den başlar).
   ///                Avadanlıklar portlara boşluksuz, yan yana bağlıdır;
   ///                avadanlık boyutu port atlatmaz.
-  ///     Örn. sağdan sola [büyük, orta, küçük] → portlar 1, 2, 3;
+  ///     Örn. soldan sağa [büyük, orta, küçük] → portlar 1, 2, 3;
   ///          [orta, orta, küçük ×4] → portlar 1-6.
   ///   - alverMask = avadanlığın kapladığı FİZİKSEL alanların gözleri
-  ///                 (alanlar sağdan sola 1..8). Port ile göz artık aynı
+  ///                 (alanlar soldan sağa 1..8). Port ile göz artık aynı
   ///                 numara değildir.
   ///     Örn. [büyük, orta, küçük] → 0x0F, 0x30, 0x40;
   ///          [orta, orta, küçük ×4] → 0x03, 0x0C, 0x10, 0x20, 0x40, 0x80.

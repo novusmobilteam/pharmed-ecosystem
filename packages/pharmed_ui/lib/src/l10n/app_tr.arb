@@ -8548,7 +8548,7 @@
   },
   "assignment_idle_serumLocationLabel": "Serum — Raf {shelf}, A-{tray}",
   "@assignment_idle_serumLocationLabel": {
-    "description": "Location label for a serum cabinet tray assignment in the assignments table: shelf number (1 = top) and the tray's position on that shelf counted right to left",
+    "description": "Location label for a serum cabinet tray assignment in the assignments table: shelf number (1 = top) and the tray's position on that shelf counted left to right",
     "placeholders": {
       "shelf": { "type": "int" },
       "tray": { "type": "int" }
