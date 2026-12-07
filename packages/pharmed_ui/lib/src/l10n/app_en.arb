@@ -2571,7 +2571,7 @@
   },
   "common_okButton": "OK",
   "@common_okButton": {},
-  "cabinPatientPicker_searchHint": "Search patient, room, bed, or service...",
+  "cabinPatientPicker_searchHint": "Search patient, protocol no, room, bed, or service...",
   "@cabinPatientPicker_searchHint": {},
   "common_unknownPatientFallback": "Unknown Patient",
   "@common_unknownPatientFallback": {},

@@ -6774,7 +6774,7 @@ abstract class AppLocalizations {
   /// No description provided for @cabinPatientPicker_searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search patient, room, bed, or service...'**
+  /// **'Search patient, protocol no, room, bed, or service...'**
   String get cabinPatientPicker_searchHint;
 
   /// No description provided for @common_unknownPatientFallback.

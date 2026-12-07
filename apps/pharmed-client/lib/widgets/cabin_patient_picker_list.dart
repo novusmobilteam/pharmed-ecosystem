@@ -15,7 +15,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 /// - [assignments] boş gelirse [EmptyStateWidget] gösterilir.
 /// - [assignments] dolu ama arama sonucu boşsa "eşleşen hasta bulunamadı"
 ///   mesajı gösterilir.
-/// - Arama; hasta adı, oda, yatak ve servis alanlarını kapsar
+/// - Arama; hasta adı, protokol no, oda, yatak ve servis alanlarını kapsar
 ///   (büyük/küçük harf duyarsız, kısmi eşleşme).
 /// - Bir ögeye dokunulduğunda [onSelected] tetiklenir ve karar
 ///   tamamen çağıran tarafa bırakılır.
@@ -60,7 +60,7 @@ class _CabinPatientPickerListState extends State<CabinPatientPickerList> {
     super.dispose();
   }
 
-  /// Hasta adı, oda, yatak ve servis alanlarında kısmi eşleşme uygular.
+  /// Hasta adı, protokol no, oda, yatak ve servis alanlarında kısmi eşleşme uygular.
   ///
   /// Sorgu boşsa tüm liste döner. Büyük/küçük harf duyarsızdır.
   List<BedAssignment> get _filtered {
@@ -76,6 +76,7 @@ class _CabinPatientPickerListState extends State<CabinPatientPickerList> {
         patient?.fullName,
         patient?.name,
         patient?.surname,
+        patient?.protocolNo,
         room?.name,
         a.bed?.name,
         serviceName,

@@ -3584,7 +3584,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get common_okButton => 'Tamam';
 
   @override
-  String get cabinPatientPicker_searchHint => 'Hasta, oda, yatak veya servis ara...';
+  String get cabinPatientPicker_searchHint => 'Hasta, protokol no, oda, yatak veya servis ara...';
 
   @override
   String get common_unknownPatientFallback => 'Bilinmeyen Hasta';
