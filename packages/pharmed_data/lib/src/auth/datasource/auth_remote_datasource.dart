@@ -68,8 +68,9 @@ class AuthRemoteDataSource implements IAuthRemoteDataSource {
 
   @override
   Future<AuthSessionTokens> loginWithBadge({required String cardData, String? macAddress}) async {
+    // Kart bilgisi yalnızca body'de gider; URL'de (ve erişim loglarında) yer almaz.
     final response = await _dio.post<Map<String, dynamic>>(
-      '/Login/loginManageCard/$cardData',
+      '/Login/loginManageCard',
       data: {'manageCardValue': cardData, if (macAddress != null) 'macAddress': macAddress},
     );
 
