@@ -14121,6 +14121,54 @@ abstract class AppLocalizations {
   /// **'The take-give value does not match the expected quantity. Nothing was saved; the tray is being unlocked again.'**
   String get cabinExecution_takeGive_mismatchError;
 
+  /// No description provided for @cabinExecution_takeGive_wrongValue.
+  ///
+  /// In en, this message translates to:
+  /// **'The entered quantity does not match the expected {expected} pcs.'**
+  String cabinExecution_takeGive_wrongValue(int expected);
+
+  /// No description provided for @cabinExecution_takeGive_mismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take-Give Quantity Differs'**
+  String get cabinExecution_takeGive_mismatchTitle;
+
+  /// No description provided for @cabinExecution_takeGive_mismatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The tray was pushed back while the quantity entered with the take-give buttons differed from the planned intake. The intake will be saved with the entered quantity and the difference will be reported as an inconsistency.'**
+  String get cabinExecution_takeGive_mismatchMessage;
+
+  /// No description provided for @cabinExecution_takeGive_plannedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get cabinExecution_takeGive_plannedLabel;
+
+  /// No description provided for @cabinExecution_takeGive_enteredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered with take-give'**
+  String get cabinExecution_takeGive_enteredLabel;
+
+  /// No description provided for @cabinExecution_takeGive_shortage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pcs short'**
+  String cabinExecution_takeGive_shortage(int count);
+
+  /// No description provided for @cabinExecution_takeGive_excess.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pcs extra'**
+  String cabinExecution_takeGive_excess(int count);
+
+  /// No description provided for @cabinExecution_takeGive_completeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Intake'**
+  String get cabinExecution_takeGive_completeButton;
+
   /// No description provided for @cabinExecution_errorSkipButton.
   ///
   /// In en, this message translates to:

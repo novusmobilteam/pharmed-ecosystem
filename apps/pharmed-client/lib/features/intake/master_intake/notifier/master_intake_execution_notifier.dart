@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_client/core/hardware/cabin/master_drawer/master_drawer_session.dart';
 import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_ui/pharmed_ui.dart';
 
 import '../../../../core/hardware/hardware.dart';
 import '../../../../core/mixins/mixins.dart';
 import '../../../../core/providers/providers.dart';
 import '../../../../widgets/cabin_operation_execution/cabin_operation_execution.dart';
 import 'intake_plan_merger.dart';
+import 'intake_take_give.dart';
 
 // [SWREQ-CLI-MINTAKE-002] [IEC 62304 §5.5]
 // Master kabin alımının donanım yürütme fazı. Kuyruk, durdurma, hata
@@ -24,6 +26,10 @@ import 'intake_plan_merger.dart';
 //   - [SWREQ-CLI-MINTAKE-003] Aynı ilacın aynı gözden alınan kalemleri
 //     (farklı order saatleri) tek hedeftir; kayıt yine kalem bazında atılır
 //     (bkz. IntakePlanMerger).
+//   - [SWREQ-CLI-MINTAKE-004] Al-Ver aktif serum avadanlığı (#448): girilen
+//     miktar beklenenle eşleşmeden avadanlık itilirse kuyruk onay dialoguyla
+//     askıya alınır; kullanıcı onaylayınca alım GİRİLEN miktarla kaydedilir
+//     (fark backend'de tutarsızlık hareketine düşer).
 //
 // Sınıf: Class B
 
@@ -80,6 +86,10 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   @override
   bool get completesOnPhysicalClose => true;
 
+  /// Alımda Al-Ver farkı kullanıcı onayıyla girilen miktarla kaydedilir (#448).
+  @override
+  bool get completesTakeGiveMismatchOnConfirm => true;
+
   /// Alımda SKT girilmez (CabinOperationMode.intake.requiresMiad == false)
   /// — alan hiç çizilmediği için değeri anlamsız.
   @override
@@ -110,7 +120,9 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
     if (plan == null) return const [];
     final assignment = target.assignment;
     final medicine = assignment.medicine ?? plan.item.medicine;
-    final quantity = plan.details.fold<double>(0, (sum, d) => sum + d.dosePiece);
+    // Al-Ver farkı onaylandıysa fişe fiilen alınan (girilen) miktar basılır.
+    final quantity =
+        confirmedTakeGiveQuantity?.toDouble() ?? plan.details.fold<double>(0, (sum, d) => sum + d.dosePiece);
     return [
       OperationReceiptLine(
         medicineName: medicine?.name ?? '—',
@@ -226,16 +238,38 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
         if (_savedItemIds.contains(m.item.id)) ...m.details.map((d) => d.stockId),
     };
 
-    for (final plan in group.members) {
+    // Al-Ver farkı onaylandı (#448): alım miktarı = girilen miktar, kalem
+    // detaylarına sırayla dağıtılır. Onay yoksa plandaki dozlar.
+    final confirmed = confirmedTakeGiveQuantity;
+    final doses = confirmed == null
+        ? null
+        : distributeTakeGiveQuantity([
+            for (final m in group.members) [for (final d in m.details) d.dosePiece],
+          ], confirmed.toDouble());
+
+    for (final (memberIndex, plan) in group.members.indexed) {
       if (_savedItemIds.contains(plan.item.id)) continue;
       final details = [
-        for (final d in plan.details)
+        for (final (detailIndex, d) in plan.details.indexed)
           IntakeDetail(
             stockId: d.stockId,
-            dosePiece: d.dosePiece,
+            dosePiece: doses?[memberIndex][detailIndex] ?? d.dosePiece,
             censusQuantity: countedStocks.add(d.stockId) ? countByStock[d.stockId] : null,
           ),
       ];
+      if (doses != null) {
+        MedLogger.info(
+          unit: LogUnit.cabin,
+          swreq: 'SWREQ-CLI-MINTAKE-004',
+          message: 'Alım Al-Ver ile girilen miktarla kaydediliyor',
+          context: {
+            'prescriptionDetailId': plan.item.id,
+            'planned': [for (final d in plan.details) d.dosePiece],
+            'entered': [for (final d in details) d.dosePiece],
+            'confirmedTotal': confirmed,
+          },
+        );
+      }
       if (!await _savePlan(plan, details)) return false;
       _savedItemIds.add(plan.item.id);
     }

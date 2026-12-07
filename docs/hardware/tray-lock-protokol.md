@@ -180,6 +180,10 @@ Kilit kartı ile Al-Ver kartı arasındaki UART protokolü (9600 8N1). PC bu kar
 - **Serum akışı:** kilitler serbest → serum kapağı açılır → `k` → `o` (hedef port + maske) → çekme (`s:02`) → `+`/`−` ile sayım (`t`) → yerine itme (`s:03`) → `c` ile port kapatma (`s:00`) → sonraki avadanlık ya da kapak kapanır → `x`.
 - **Tek avadanlık, tek işlem:** Aynı anda yalnızca bir avadanlık açılır. Avadanlık itildiğinde işlemi tamamlanır; uygulama aynı avadanlığın tekrar çekilmeyeceğini varsayar. Bu yüzden Al-Ver sayısı aktif avadanlığa aittir ve göz başına ayrı sayı tutulmaz.
 - **Al-Ver sayısının okunması:** Sayaç açmada ve çekmede sıfırlanır, itmede silinir. Client, `t`'yi **yalnızca avadanlık çekiliyken (`s:02`)** okur. İtme sonrasında okunan `00` son değeri ezmez. Sıfırdan farklı bir değerden `00`'a düşüş, avadanlık hâlâ çekiliyken bir sonraki okumada teyit edilmeden uygulanmaz (itme ile durum okuması arasındaki pencere). Doğrulamada referans her açılışta 0'dır (`TrayKeypadReading.fresh`).
+- **Al-Ver farkı (#448):** Kullanıcı miktarı avadanlık **çekiliyken** girer; itmeden sonra giriş yapılamaz (sayaç silinir). İtme anında değer beklenenle eşleşirse hedef otomatik tamamlanır. Eşleşmezse:
+  - **Alım:** kuyruk onay dialoguyla askıya alınır (planlanan / girilen / fark). Tek aksiyon "Alımı Tamamla": alım **girilen miktarla** kaydedilir (`dosePiece`), fark backend'de tutarsızlık hareketine düşer.
+  - **İade:** kayıt yapılmaz, aynı avadanlık yeniden açılır.
+  - Al-Ver göstergesi: eşleşti → yeşil, girilmiş ama farklı → kırmızı, henüz girilmedi → sarı.
 - **Close doğrulaması:** Kart başka porta giden `c`'ye de `/okkk\` döndüğü için `closePort` / `cancelUnlock`, `c` sonrası portu `s` ile sorgular. `s:00` görülmezse `TrayLockFailure.closeNotConfirmed` döner.
 - **Yarım kalan işlem:** Kart aktif portu döndürmez; gerekirse portlar `1`–`8` tek tek `s` ile sorgulanarak bulunur.
 - **`s` kilidin fiziksel durumunu göstermez.** Kartın o porttaki işlem durumunu gösterir. `k` ya da `x` sonrası her zaman `s:00` döner.

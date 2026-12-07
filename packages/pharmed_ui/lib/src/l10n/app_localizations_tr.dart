@@ -7613,6 +7613,36 @@ class AppLocalizationsTr extends AppLocalizations {
       'Al-Ver değeri beklenen miktarla eşleşmiyor. Kayıt yapılmadı, avadanlık yeniden açılıyor.';
 
   @override
+  String cabinExecution_takeGive_wrongValue(int expected) {
+    return 'Girilen miktar beklenen $expected adetle eşleşmiyor.';
+  }
+
+  @override
+  String get cabinExecution_takeGive_mismatchTitle => 'Al-Ver Miktarı Farklı';
+
+  @override
+  String get cabinExecution_takeGive_mismatchMessage => 'Avadanlık, Al-Ver ile girilen miktar planlanan alım miktarından farklıyken yerine itildi. Alım girilen miktarla kaydedilecek ve fark tutarsızlık hareketi olarak raporlanacak.';
+
+  @override
+  String get cabinExecution_takeGive_plannedLabel => 'Planlanan';
+
+  @override
+  String get cabinExecution_takeGive_enteredLabel => 'Al-Ver ile girilen';
+
+  @override
+  String cabinExecution_takeGive_shortage(int count) {
+    return '$count adet eksik';
+  }
+
+  @override
+  String cabinExecution_takeGive_excess(int count) {
+    return '$count adet fazla';
+  }
+
+  @override
+  String get cabinExecution_takeGive_completeButton => 'Alımı Tamamla';
+
+  @override
   String get cabinExecution_errorSkipButton => 'Sonraki Çekmeceye Geç';
 
   @override

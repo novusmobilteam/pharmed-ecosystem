@@ -2,6 +2,8 @@
 // Serum avadanlığında Al-Ver doğrulaması: kilit kartındaki Al-Ver tuş
 // değerini beklenen adetle birlikte gösterir. Eşleşme kuralı kuyruk
 // mixin'inde (isTakeGiveSatisfied) — bu widget yalnızca durumu yansıtır.
+// Renk (#448): eşleşti → yeşil; tuşlarla girilmiş ama farklı → kırmızı;
+// henüz girilmedi / okunuyor → sarı.
 //
 // Sınıf: Class B
 
@@ -28,8 +30,13 @@ class CabinTakeGiveVerificationBar extends StatelessWidget {
     // Önceki işlemden kalan değer beklenenle aynı olabilir — dokunulmadıkça geçerli değil.
     final isStale = reading != null && !reading.hasChanged && reading.value == expected;
 
+    // Kullanıcı bu açılışta tuşlarla bir değer girdi ama beklenenden farklı.
+    final isWrong = reading != null && reading.hasChanged && !isMatched;
+
     final (Color accent, Color background, IconData icon) = isMatched
         ? (MedColors.green, MedColors.greenLight, PhosphorIcons.checkCircle(PhosphorIconsStyle.fill))
+        : isWrong
+        ? (MedColors.red, MedColors.redLight, PhosphorIcons.xCircle(PhosphorIconsStyle.fill))
         : (MedColors.amber, MedColors.amberLight, PhosphorIcons.warning());
 
     final String status = reading == null
@@ -38,6 +45,8 @@ class CabinTakeGiveVerificationBar extends StatelessWidget {
         ? l10n.cabinExecution_takeGive_matched
         : isStale
         ? l10n.cabinExecution_takeGive_staleValue
+        : isWrong
+        ? l10n.cabinExecution_takeGive_wrongValue(expected)
         : l10n.cabinExecution_takeGive_instruction(expected);
 
     return Container(

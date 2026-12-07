@@ -7670,6 +7670,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'The take-give value does not match the expected quantity. Nothing was saved; the tray is being unlocked again.';
 
   @override
+  String cabinExecution_takeGive_wrongValue(int expected) {
+    return 'The entered quantity does not match the expected $expected pcs.';
+  }
+
+  @override
+  String get cabinExecution_takeGive_mismatchTitle => 'Take-Give Quantity Differs';
+
+  @override
+  String get cabinExecution_takeGive_mismatchMessage => 'The tray was pushed back while the quantity entered with the take-give buttons differed from the planned intake. The intake will be saved with the entered quantity and the difference will be reported as an inconsistency.';
+
+  @override
+  String get cabinExecution_takeGive_plannedLabel => 'Planned';
+
+  @override
+  String get cabinExecution_takeGive_enteredLabel => 'Entered with take-give';
+
+  @override
+  String cabinExecution_takeGive_shortage(int count) {
+    return '$count pcs short';
+  }
+
+  @override
+  String cabinExecution_takeGive_excess(int count) {
+    return '$count pcs extra';
+  }
+
+  @override
+  String get cabinExecution_takeGive_completeButton => 'Complete Intake';
+
+  @override
   String get cabinExecution_errorSkipButton => 'Skip to Next Drawer';
 
   @override
