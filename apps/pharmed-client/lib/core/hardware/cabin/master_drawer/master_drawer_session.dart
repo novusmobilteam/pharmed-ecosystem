@@ -195,7 +195,12 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
 
   // ── Al-Ver tuş değeri ─────────────────────────────────────────────────────
 
-  static const _keypadPollInterval = Duration(milliseconds: 700);
+  /// Avadanlık çekiliyken `t` okuma aralığı (#458). Kullanıcı son tuşa basıp
+  /// hemen iterse değer kaçmasın diye kısa tutulur — itmede sayaç silinir.
+  /// `t` cevabı ~100–190 ms sürdüğünden okumalar pratikte art arda yapılır;
+  /// in-flight guard aynı anda tek okuma bırakır, `s` okumalarıyla seri hat
+  /// sırayla paylaşılır.
+  static const _keypadPollInterval = Duration(milliseconds: 200);
 
   Timer? _keypadTimer;
   bool _keypadReadInFlight = false;
