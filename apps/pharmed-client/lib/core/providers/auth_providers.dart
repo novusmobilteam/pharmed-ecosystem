@@ -27,7 +27,10 @@ final plainDioProvider = Provider<Dio>((ref) {
       receiveTimeout: Duration(milliseconds: config.receiveTimeoutMs),
       headers: {'Content-Type': 'application/json'},
     ),
-  );
+  )
+  // [SWREQ-NET-006] Login / yaka kartı / parmak izi / token yenileme istekleri de
+  // loglanır (#452); parola, token, kart değeri ve parmak izi şablonu maskelenir.
+  ..interceptors.add(NetworkLogInterceptor());
 });
 
 // ── Auth datasource'ları ──────────────────────────────────────────

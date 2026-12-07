@@ -37,7 +37,7 @@ abstract final class LogPrivacy {
     // nesnesindeki adres [_personOnlyKeys] ile maskelenir)
     'phone', 'phonenumber', 'gsm', 'email',
     // Kurum içi kimlik
-    'protocolno', 'registrationnumber', 'managercard', 'cardno', 'badgeno',
+    'protocolno', 'registrationnumber', 'managercard', 'managecardvalue', 'cardno', 'badgeno',
     // Sağlık
     'weigh', 'weight', 'height', 'diagnosis', 'tani',
   };
