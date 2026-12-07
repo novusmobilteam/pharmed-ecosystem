@@ -98,7 +98,11 @@ class _LoginModalState extends State<LoginModal> {
                 ),
               Padding(
                 padding: const EdgeInsets.all(22),
-                child: loginWithUsername ? _loginWithUsernameView() : _loginWithBadge(),
+                // İki görünüm aynı widget yapısında; key olmadan sekme değişince alanların
+                // State'i (ve controller'ı) yeniden kullanılır (#440).
+                child: loginWithUsername
+                    ? KeyedSubtree(key: const ValueKey('login-username'), child: _loginWithUsernameView())
+                    : KeyedSubtree(key: const ValueKey('login-badge'), child: _loginWithBadge()),
               ),
               if (widget.footer != null)
                 Padding(padding: const EdgeInsets.fromLTRB(22, 0, 22, 22), child: widget.footer),
