@@ -105,11 +105,22 @@ class AuthRemoteDataSource implements IAuthRemoteDataSource {
     final data = body?['data'];
 
     if (data is! String || data.isEmpty) {
+      // #450 — 200 dönüp zarfta başarısızlık bildiren yanıt: sunucunun mesajı gösterilir.
+      final serverMessage = body?['isSuccess'] == false ? _envelopeMessage(body!) : null;
+      if (serverMessage != null) throw ServiceException(message: serverMessage, statusCode: 200);
       throw ServiceException(message: contextlessL10n().authError_invalidTokenResponse, statusCode: 500);
     }
 
     final refresh = body?['refreshToken'];
     return AuthSessionTokens(accessToken: data, refreshToken: refresh is String && refresh.isNotEmpty ? refresh : null);
+  }
+
+  String? _envelopeMessage(Map<String, dynamic> body) {
+    for (final key in const ['message', 'error']) {
+      final v = body[key];
+      if (v is String && v.trim().isNotEmpty) return v.trim();
+    }
+    return null;
   }
 
   /// Servise giden gövdeyi konsola basar — YALNIZCA debug build'de çalışır
