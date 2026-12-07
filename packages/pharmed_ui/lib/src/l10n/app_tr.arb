@@ -5366,6 +5366,10 @@
   "@appException_fingerprint": {
     "description": "User-facing message for FingerprintException (fingerprint scanner could not be opened, or could not capture or process a fingerprint)"
   },
+  "appException_certificate": "Sunucunun güvenlik sertifikası doğrulanamadı. Bilgisayarın tarih/saatini kontrol edin veya teknik servise başvurun.",
+  "@appException_certificate": {
+    "description": "User-facing message when the TLS handshake fails because the server certificate cannot be verified (missing root/intermediate CA on the machine, wrong system clock)"
+  },
   "appException_printer": "Fiş yazdırılamadı.",
   "@appException_printer": {
     "description": "User-facing message for PrinterException (thermal receipt printer is not configured, could not be reached, or the receipt could not be sent)"

@@ -4125,6 +4125,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appException_fingerprint => 'L\'empreinte digitale n\'a pas pu être lue.';
 
   @override
+  String get appException_certificate =>
+      'Le certificat de sécurité du serveur n\'a pas pu être vérifié. Vérifiez la date et l\'heure de l\'ordinateur ou contactez le support technique.';
+
+  @override
   String get appException_printer => 'Le reçu n\'a pas pu être imprimé.';
 
   @override

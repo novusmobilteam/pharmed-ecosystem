@@ -7653,6 +7653,12 @@ abstract class AppLocalizations {
   /// **'The fingerprint could not be read.'**
   String get appException_fingerprint;
 
+  /// No description provided for @appException_certificate.
+  ///
+  /// In en, this message translates to:
+  /// **'The server's security certificate could not be verified. Check the computer's date and time or contact technical support.'**
+  String get appException_certificate;
+
   /// No description provided for @appException_printer.
   ///
   /// In en, this message translates to:

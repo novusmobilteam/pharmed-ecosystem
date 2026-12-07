@@ -3030,6 +3030,8 @@
   },
   "appException_fingerprint": "The fingerprint could not be read.",
   "@appException_fingerprint": {},
+  "appException_certificate": "The server's security certificate could not be verified. Check the computer's date and time or contact technical support.",
+  "@appException_certificate": {},
   "appException_printer": "The receipt could not be printed.",
   "@appException_printer": {},
   "@dataError_emptyResponse": {},

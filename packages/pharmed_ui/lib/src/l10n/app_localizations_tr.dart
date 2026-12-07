@@ -4087,6 +4087,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appException_fingerprint => 'Parmak izi okunamadı.';
 
   @override
+  String get appException_certificate =>
+      'Sunucunun güvenlik sertifikası doğrulanamadı. Bilgisayarın tarih/saatini kontrol edin veya teknik servise başvurun.';
+
+  @override
   String get appException_printer => 'Fiş yazdırılamadı.';
 
   @override

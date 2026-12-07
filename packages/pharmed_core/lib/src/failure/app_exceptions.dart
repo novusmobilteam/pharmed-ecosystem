@@ -40,6 +40,7 @@ sealed class AppException implements Exception {
   /// `service.server_error`, `rule.FILL_CAPACITY_EXCEEDED`, `printer.paperOut`.
   /// Loglarda ve log panelinde bununla aranır/gruplanır; değiştirilmez.
   String get code => switch (this) {
+    NetworkUnavailableException(certificate: true) => 'net.certificate',
     NetworkUnavailableException() => 'net.unavailable',
     TimeoutException() => 'net.timeout',
     ServiceException(:final statusCode) => switch (statusCode) {
@@ -89,6 +90,7 @@ sealed class AppException implements Exception {
 
   /// true → aynı işlemi tekrar denemek anlamlı (kısa süreli altyapı hatası).
   bool get retryable => switch (this) {
+    NetworkUnavailableException(certificate: true) => false,
     NetworkUnavailableException() || TimeoutException() => true,
     ServiceException(:final statusCode) => statusCode >= 500,
     _ => false,
@@ -112,7 +114,11 @@ sealed class AppException implements Exception {
 
 /// Ağa hiç ulaşılamadı — WiFi yok, DNS çözümlenemiyor
 final class NetworkUnavailableException extends AppException {
-  const NetworkUnavailableException({required super.message, this.requestId, super.cause});
+  const NetworkUnavailableException({required super.message, this.requestId, this.certificate = false, super.cause});
+
+  /// TLS el sıkışması / sunucu sertifikası doğrulanamadı (#456). Tekrar denemek
+  /// çözmez; makinenin sertifika deposu ya da sunucu zinciri düzeltilmelidir.
+  final bool certificate;
 
   /// İsteğin `X-Request-Id`'si (logdaki `req`).
   final String? requestId;
@@ -306,6 +312,7 @@ final class PrinterException extends AppException {
 extension AppExceptionUiMessage on AppException {
   String get userMessage {
     return switch (this) {
+      NetworkUnavailableException(certificate: true) => contextlessL10n().appException_certificate,
       NetworkUnavailableException() => contextlessL10n().appException_networkUnavailable,
       TimeoutException() => contextlessL10n().appException_timeout,
       ServiceException(:final statusCode, :final message) =>

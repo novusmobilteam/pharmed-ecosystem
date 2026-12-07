@@ -18,6 +18,8 @@
 // Bu çapraz-bağımlılık değil — auth akışının zorunlu ikinci adımı.
 // Sınıf: Class B
 
+import 'dart:io' show TlsException;
+
 import 'package:dio/dio.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_data/pharmed_data.dart';
@@ -336,6 +338,7 @@ class AuthRepositoryImpl implements IAuthRepository {
     final l10n = contextlessL10n();
     final status = e.response?.statusCode;
     return switch (e.type) {
+      _ when e.error is TlsException => l10n.appException_certificate,
       DioExceptionType.connectionError => l10n.appException_networkUnavailable,
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
