@@ -104,9 +104,14 @@ class _MedTextInputFieldState extends State<MedTextInputField> {
   Widget build(BuildContext context) {
     final style = InputFieldTheme.of(context);
 
+    // Değerin doğruluk kaynağı controller'dır (#451): alan yeniden oluşturulduğunda
+    // (ör. giriş ekranında sekme değişimi) ya da controller'a koddan metin
+    // yazıldığında FormField'ın kendi değeri geride kalabilir; validator her zaman
+    // controller'daki güncel metinle çalışır.
+    final validator = widget.validator;
     return FormField<String>(
-      initialValue: widget.initialValue,
-      validator: widget.validator,
+      initialValue: _controller.text,
+      validator: validator == null ? null : (_) => validator(_controller.text),
       autovalidateMode: widget.autovalidateMode,
       builder: (field) {
         return MedInputDecorator(
