@@ -12,8 +12,8 @@ import 'package:pharmed_core/pharmed_core.dart';
 ///   Raf (1-3)      → DrawerUnit  (`cabinDrawrs[]`, kilit = `toolType`)
 ///   Avadanlık      → DrawerCell  (`cabinDrawrDetails[]`, boyut = `toolSize`)
 ///
-/// SIRA KURALI: [trays] SAĞDAN SOLA fiziksel sıradadır — ilk avadanlık en
-/// sağdadır, `stepNo = index + 1`. Port numarası client'ta tutulmaz; backend üretir.
+/// SIRA KURALI: [trays] SOLDAN SAĞA fiziksel sıradadır — ilk avadanlık en
+/// soldadır, `stepNo = index + 1` (#436; 07.12.2026'dan önce sağdan solaydı). Port numarası client'ta tutulmaz; backend üretir.
 class SerumShelfLayout {
   const SerumShelfLayout({
     this.id,

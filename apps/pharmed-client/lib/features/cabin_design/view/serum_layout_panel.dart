@@ -285,7 +285,7 @@ class _SerumShelfBody extends StatelessWidget {
         const SizedBox(height: MedSpacing.xl),
         ],
 
-        // ── Üstten görünüm (sağdan sola dolum) ───────────────────────
+        // ── Üstten görünüm (soldan sağa dolum) ───────────────────────
         Container(
           padding: MedSpacing.insetMd,
           decoration: BoxDecoration(
@@ -325,19 +325,19 @@ class _SerumShelfBody extends StatelessWidget {
                 height: hasCompartments ? 40 + maxCompartments * 12.0 : 56,
                 child: Row(
                   children: [
-                    if (shelf.remainingArea > 0)
-                      Expanded(
-                        flex: shelf.remainingArea,
-                        child: Padding(padding: const EdgeInsets.only(right: 3), child: _EmptyAreaBlock()),
-                      ),
-                    // sağdan sola: ilk eklenen en sağda → reversed render
-                    for (final tray in shelf.trays.reversed)
+                    // soldan sağa: ilk eklenen en solda, boş alan sağda kalır.
+                    for (final tray in shelf.trays)
                       Expanded(
                         flex: tray.size.areaSize,
                         child: Padding(
                           padding: const EdgeInsets.only(right: 3),
                           child: _TrayBlock(tray: tray),
                         ),
+                      ),
+                    if (shelf.remainingArea > 0)
+                      Expanded(
+                        flex: shelf.remainingArea,
+                        child: Padding(padding: const EdgeInsets.only(right: 3), child: _EmptyAreaBlock()),
                       ),
                   ],
                 ),

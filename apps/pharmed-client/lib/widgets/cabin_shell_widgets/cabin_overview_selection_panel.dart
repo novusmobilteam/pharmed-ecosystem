@@ -402,8 +402,8 @@ class _DrawerView extends StatelessWidget {
 }
 
 /// Serum çekmecesi: 3 raf alt alta (Raf 1 en üst), her rafta avadanlıklar
-/// kapladıkları alan oranında (1/2/4 / 8) ve SAĞDAN SOLA dizilir — ilk
-/// avadanlık en sağda. [onTrayTap] verilirse avadanlıklar seçilebilir.
+/// kapladıkları alan oranında (1/2/4 / 8) ve SOLDAN SAĞA dizilir — ilk
+/// avadanlık en solda. [onTrayTap] verilirse avadanlıklar seçilebilir.
 class _SerumShelvesView extends StatelessWidget {
   const _SerumShelvesView({
     required this.group,
@@ -486,14 +486,9 @@ class _SerumShelvesView extends StatelessWidget {
       );
     }
 
-    // trays[0] en sağdadır → ters sırayla çizilir, boş alan solda kalır.
-    final indexed = shelf.trays.indexed.toList().reversed;
-    return Row(
-      spacing: _spacing,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (shelf.remainingArea > 0)
-          Expanded(
+    // trays[0] en soldadır → sırayla çizilir, boş alan sağda kalır.
+    final emptyArea = shelf.remainingArea > 0
+        ? Expanded(
             flex: shelf.remainingArea,
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -502,8 +497,13 @@ class _SerumShelvesView extends StatelessWidget {
                 border: Border.all(color: MedColors.border2),
               ),
             ),
-          ),
-        for (final (i, tray) in indexed)
+          )
+        : null;
+    return Row(
+      spacing: _spacing,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, tray) in shelf.trays.indexed)
           Expanded(
             flex: tray.size.areaSize,
             child: _SerumTrayCell(
@@ -525,6 +525,7 @@ class _SerumShelvesView extends StatelessWidget {
               onTap: _tapHandler(shelf, tray),
             ),
           ),
+        if (emptyArea != null) emptyArea,
       ],
     );
   }

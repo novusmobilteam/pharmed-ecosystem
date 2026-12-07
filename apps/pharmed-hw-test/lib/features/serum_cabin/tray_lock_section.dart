@@ -986,7 +986,7 @@ class _TrayLockSectionState extends ConsumerState<TrayLockSection> {
         children: [
           const Text(
             'Arıza teşhisi için ham komutlar. Kart ID = rafın kilit kartı, port = avadanlığın kart üzerindeki '
-            'portu (en sağdan 1). Raf tanımına göre kilit testleri ve akış testi Serum sayfasındadır.',
+            'portu (en soldan 1). Raf tanımına göre kilit testleri ve akış testi Serum sayfasındadır.',
           ),
           const SizedBox(height: 12),
 
