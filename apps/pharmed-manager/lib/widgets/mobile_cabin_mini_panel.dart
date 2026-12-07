@@ -9,7 +9,7 @@ import 'package:pharmed_manager/core/core.dart';
 /// - Çekmece, gerçek satır × göz yapısıyla çizilir (`drawCabinMobile`; sıralama
 ///   mapper'da yapılır).
 /// - Gözde ilaç adı yerine atanan hastanın baş harfleri yazar (bir göz = bir
-///   hasta); tam ad tooltip'te.
+///   hasta); tam ad tooltip'te. Yatakta hasta yoksa atanmış oda/yatak yazar.
 class MobileCabinMiniPanel extends StatelessWidget {
   const MobileCabinMiniPanel({
     super.key,
@@ -152,6 +152,8 @@ class _MobileMiniCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final patient = assignment?.hospitalization?.patient;
+    final room = assignment?.bed?.room?.name;
+    final bed = assignment?.bed?.name;
     // Atama var ama yatış/hasta bilgisi eksikse yine dolu sayılır.
     final bool isEmpty = assignment == null;
     final fault = faultStatus;
@@ -177,10 +179,18 @@ class _MobileMiniCell extends StatelessWidget {
         ? MedColors.text3
         : MedColors.text;
 
-    final label = isEmpty ? '–' : (patient?.initials ?? '?');
-    final tooltip = isEmpty
-        ? context.l10n.drawerStatus_empty
-        : [?patient?.fullName, ?assignment?.bed?.name].join(' · ');
+    // Hasta yoksa (yatak boş) gözde atanmış oda/yatak gösterilir; o da yoksa '?'.
+    final String label;
+    if (isEmpty) {
+      label = '–';
+    } else if (patient != null) {
+      label = patient.initials;
+    } else if (room != null || bed != null) {
+      label = [?room, ?bed].join('\n');
+    } else {
+      label = '?';
+    }
+    final tooltip = isEmpty ? context.l10n.drawerStatus_empty : [?patient?.fullName, ?room, ?bed].join(' · ');
 
     return Tooltip(
       message: tooltip,
@@ -202,8 +212,11 @@ class _MobileMiniCell extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
-                maxLines: 1,
-                style: MedTextStyles.monoSm(color: textColor).copyWith(fontWeight: FontWeight.w700),
+                maxLines: patient == null ? 2 : 1,
+                textAlign: TextAlign.center,
+                style: MedTextStyles.monoSm(
+                  color: textColor,
+                ).copyWith(fontWeight: patient == null ? FontWeight.w500 : FontWeight.w700),
               ),
             ),
           ),
