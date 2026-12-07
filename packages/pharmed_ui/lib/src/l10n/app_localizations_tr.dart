@@ -7643,6 +7643,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinExecution_takeGive_completeButton => 'Alımı Tamamla';
 
   @override
+  String cabinExecution_takeGive_enterBeforePush(int expected) {
+    return 'Avadanlığı itmeden önce aldığınız miktarı Al-Ver tuşlarıyla girin (planlanan: $expected adet).';
+  }
+
+  @override
+  String get cabinExecution_takeGive_noEntryNote => 'Al-Ver tuşlarıyla hiç giriş yapılmadı. Alım 0 adet olarak kaydedilecek.';
+
+  @override
   String get cabinExecution_errorSkipButton => 'Sonraki Çekmeceye Geç';
 
   @override

@@ -55,7 +55,7 @@ enum QueueFinishReason { completed, stoppedByUser, abortedAfterError }
 
 /// Avadanlık, Al-Ver değeri beklenenden farklıyken yerine itildi (#448).
 final class TakeGiveMismatch {
-  const TakeGiveMismatch({required this.expected, required this.entered});
+  const TakeGiveMismatch({required this.expected, required this.entered, required this.hasEntry});
 
   /// Planlanan (Al-Ver ile girilmesi beklenen) adet.
   final int expected;
@@ -63,11 +63,15 @@ final class TakeGiveMismatch {
   /// Kullanıcının Al-Ver tuşlarıyla girdiği adet.
   final int entered;
 
+  /// Kullanıcı bu açılışta Al-Ver tuşlarına hiç dokundu mu. false ise
+  /// [entered] 0'dır — gerçekten hiç alınmamış olabilir ya da giriş unutulmuştur.
+  final bool hasEntry;
+
   /// Girilen − beklenen: eksikte negatif, fazlada pozitif.
   int get difference => entered - expected;
 
   @override
-  String toString() => 'TakeGiveMismatch(expected: $expected, entered: $entered)';
+  String toString() => 'TakeGiveMismatch(expected: $expected, entered: $entered, hasEntry: $hasEntry)';
 }
 
 mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends DrawerJobTarget>
@@ -307,6 +311,10 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
 
   /// Aktif avadanlığın Al-Ver tuş değeri (izleniyorsa).
   TrayKeypadReading? get takeGiveReading => trayKeypad;
+
+  /// Al-Ver doğrulaması gereken avadanlık şu an çekili — giriş bu sırada
+  /// yapılmalı, itmede sayaç silinir (#448).
+  bool get isTakeGiveTrayPulled => takeGiveExpected != null && isTrayPulled;
 
   /// Doğrulama yoksa her zaman true; varsa tuş değeri eşleşmeli ve kullanıcı
   /// bu açılışta tuşlara dokunmuş olmalı.
@@ -573,8 +581,9 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
     if (!_currentTargetSaved && !isTakeGiveSatisfied && completesTakeGiveMismatchOnConfirm && expected != null) {
       final reading = trayKeypad;
       // Dokunulmamış sayaç 0'dır (v1.r1 her açılışta sıfırlar).
-      final entered = (reading == null || !reading.hasChanged) ? 0 : reading.value;
-      _takeGiveMismatch = TakeGiveMismatch(expected: expected, entered: entered);
+      final hasEntry = reading != null && reading.hasChanged;
+      final entered = (reading != null && reading.hasChanged) ? reading.value : 0;
+      _takeGiveMismatch = TakeGiveMismatch(expected: expected, entered: entered, hasEntry: hasEntry);
       MedLogger.warn(
         unit: LogUnit.cabin,
         swreq: 'SWREQ-CLI-DRAWER-QUEUE-MIXIN-001',

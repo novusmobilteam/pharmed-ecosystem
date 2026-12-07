@@ -106,6 +106,13 @@ class IntakeTakeGiveMismatchDialog extends StatelessWidget {
                   ),
                 ],
               ),
+              if (!mismatch.hasEntry) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.cabinExecution_takeGive_noEntryNote,
+                  style: MedTextStyles.bodyMd(color: MedColors.red).copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
               const SizedBox(height: 12),
               Container(
                 padding: MedSpacing.insetMd,

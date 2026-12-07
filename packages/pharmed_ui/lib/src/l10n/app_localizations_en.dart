@@ -7700,6 +7700,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinExecution_takeGive_completeButton => 'Complete Intake';
 
   @override
+  String cabinExecution_takeGive_enterBeforePush(int expected) {
+    return 'Enter the quantity you took with the take-give buttons before pushing the tray back (planned: $expected pcs).';
+  }
+
+  @override
+  String get cabinExecution_takeGive_noEntryNote => 'No value was entered with the take-give buttons. The intake will be saved as 0 pcs.';
+
+  @override
   String get cabinExecution_errorSkipButton => 'Skip to Next Drawer';
 
   @override

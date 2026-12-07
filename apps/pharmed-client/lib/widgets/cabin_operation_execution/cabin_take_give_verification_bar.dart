@@ -4,16 +4,26 @@
 // mixin'inde (isTakeGiveSatisfied) — bu widget yalnızca durumu yansıtır.
 // Renk (#448): eşleşti → yeşil; tuşlarla girilmiş ama farklı → kırmızı;
 // henüz girilmedi / okunuyor → sarı.
+// Dikkat uyarısı (#448): avadanlık çekili ve tuşlara hâlâ dokunulmadıysa
+// kısa bir süre sonra çubuk nabız gibi yanıp söner ve "itmeden önce girin"
+// uyarısı büyür — itmede sayaç silindiği için giriş gözden kaçmamalı.
 //
 // Sınıf: Class B
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-class CabinTakeGiveVerificationBar extends StatelessWidget {
-  const CabinTakeGiveVerificationBar({super.key, required this.expected, required this.reading});
+class CabinTakeGiveVerificationBar extends StatefulWidget {
+  const CabinTakeGiveVerificationBar({
+    super.key,
+    required this.expected,
+    required this.reading,
+    this.isTrayPulled = false,
+  });
 
   /// Kullanıcının Al-Ver tuşlarıyla girmesi gereken adet.
   final int expected;
@@ -21,10 +31,73 @@ class CabinTakeGiveVerificationBar extends StatelessWidget {
   /// Son okunan tuş değeri — ilk okuma gelene kadar null.
   final TrayKeypadReading? reading;
 
+  /// Avadanlık şu an çekili (Al-Ver girişi yapılabilir durumda).
+  final bool isTrayPulled;
+
+  /// Avadanlık çekili ve giriş yokken dikkat uyarısının başlamasına kadar geçen süre.
+  static const attentionDelay = Duration(seconds: 3);
+
+  @override
+  State<CabinTakeGiveVerificationBar> createState() => _CabinTakeGiveVerificationBarState();
+}
+
+class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerificationBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+  Timer? _attentionTimer;
+  bool _attention = false;
+
+  /// Avadanlık çekili ama tuşlara bu açılışta hiç dokunulmadı.
+  bool get _awaitingEntry => widget.isTrayPulled && !(widget.reading?.hasChanged ?? false);
+
+  @override
+  void initState() {
+    super.initState();
+    _syncAttention();
+  }
+
+  @override
+  void didUpdateWidget(covariant CabinTakeGiveVerificationBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncAttention();
+  }
+
+  void _syncAttention() {
+    if (!_awaitingEntry) {
+      _attentionTimer?.cancel();
+      _attentionTimer = null;
+      if (_attention) {
+        _attention = false;
+        _pulse
+          ..stop()
+          ..value = 0;
+      }
+      return;
+    }
+    if (_attention || _attentionTimer != null) return;
+    _attentionTimer = Timer(CabinTakeGiveVerificationBar.attentionDelay, () {
+      _attentionTimer = null;
+      if (!mounted || !_awaitingEntry) return;
+      setState(() => _attention = true);
+      _pulse.repeat(reverse: true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _attentionTimer?.cancel();
+    _pulse.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final reading = this.reading;
+    final expected = widget.expected;
+    final reading = widget.reading;
     final isMatched = reading?.matches(expected) ?? false;
 
     // Önceki işlemden kalan değer beklenenle aynı olabilir — dokunulmadıkça geçerli değil.
@@ -39,7 +112,9 @@ class CabinTakeGiveVerificationBar extends StatelessWidget {
         ? (MedColors.red, MedColors.redLight, PhosphorIcons.xCircle(PhosphorIconsStyle.fill))
         : (MedColors.amber, MedColors.amberLight, PhosphorIcons.warning());
 
-    final String status = reading == null
+    final String status = _attention
+        ? l10n.cabinExecution_takeGive_enterBeforePush(expected)
+        : reading == null
         ? l10n.cabinExecution_takeGive_reading
         : isMatched
         ? l10n.cabinExecution_takeGive_matched
@@ -49,16 +124,26 @@ class CabinTakeGiveVerificationBar extends StatelessWidget {
         ? l10n.cabinExecution_takeGive_wrongValue(expected)
         : l10n.cabinExecution_takeGive_instruction(expected);
 
-    return Container(
-      padding: MedSpacing.insetLg,
-      decoration: BoxDecoration(
-        color: background,
-        border: Border.all(color: accent, width: 1.5),
-        borderRadius: MedRadius.mdAll,
-      ),
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (context, child) {
+        final t = _attention ? _pulse.value : 0.0;
+        return Container(
+          padding: MedSpacing.insetLg,
+          decoration: BoxDecoration(
+            color: Color.lerp(background, MedColors.amberLight, t),
+            border: Border.all(color: accent, width: 1.5 + 1.5 * t),
+            borderRadius: MedRadius.mdAll,
+            boxShadow: _attention
+                ? [BoxShadow(color: accent.withValues(alpha: 0.35 * t), blurRadius: 14 * t, spreadRadius: 2 * t)]
+                : null,
+          ),
+          child: child,
+        );
+      },
       child: Row(
         children: [
-          Icon(icon, size: 22, color: accent),
+          Icon(icon, size: _attention ? 28 : 22, color: accent),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -67,7 +152,12 @@ class CabinTakeGiveVerificationBar extends StatelessWidget {
               children: [
                 Text(l10n.cabinExecution_takeGive_title, style: MedTextStyles.titleSm(color: MedColors.text)),
                 const SizedBox(height: 2),
-                Text(status, style: MedTextStyles.bodySm(color: MedColors.text2)),
+                Text(
+                  status,
+                  style: _attention
+                      ? MedTextStyles.titleSm(color: MedColors.text)
+                      : MedTextStyles.bodySm(color: MedColors.text2),
+                ),
               ],
             ),
           ),

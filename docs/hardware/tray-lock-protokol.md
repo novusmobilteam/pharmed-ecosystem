@@ -184,6 +184,7 @@ Kilit kartı ile Al-Ver kartı arasındaki UART protokolü (9600 8N1). PC bu kar
   - **Alım:** kuyruk onay dialoguyla askıya alınır (planlanan / girilen / fark). Tek aksiyon "Alımı Tamamla": alım **girilen miktarla** kaydedilir (`dosePiece`), fark backend'de tutarsızlık hareketine düşer.
   - **İade:** kayıt yapılmaz, aynı avadanlık yeniden açılır.
   - Al-Ver göstergesi: eşleşti → yeşil, girilmiş ama farklı → kırmızı, henüz girilmedi → sarı.
+  - Avadanlık çekili ve tuşlara 3 sn boyunca dokunulmadıysa gösterge nabız gibi yanıp söner ve "itmeden önce girin" uyarısı büyür. Hiç alım yapılmadıysa 0 geçerli bir giriştir; bu durumda dialog ayrıca "hiç giriş yapılmadı, alım 0 adet kaydedilecek" notunu gösterir.
 - **Close doğrulaması:** Kart başka porta giden `c`'ye de `/okkk\` döndüğü için `closePort` / `cancelUnlock`, `c` sonrası portu `s` ile sorgular. `s:00` görülmezse `TrayLockFailure.closeNotConfirmed` döner.
 - **Yarım kalan işlem:** Kart aktif portu döndürmez; gerekirse portlar `1`–`8` tek tek `s` ile sorgulanarak bulunur.
 - **`s` kilidin fiziksel durumunu göstermez.** Kartın o porttaki işlem durumunu gösterir. `k` ya da `x` sonrası her zaman `s:00` döner.

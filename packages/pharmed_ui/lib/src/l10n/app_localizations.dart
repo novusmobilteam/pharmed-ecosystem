@@ -14169,6 +14169,18 @@ abstract class AppLocalizations {
   /// **'Complete Intake'**
   String get cabinExecution_takeGive_completeButton;
 
+  /// No description provided for @cabinExecution_takeGive_enterBeforePush.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the quantity you took with the take-give buttons before pushing the tray back (planned: {expected} pcs).'**
+  String cabinExecution_takeGive_enterBeforePush(int expected);
+
+  /// No description provided for @cabinExecution_takeGive_noEntryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No value was entered with the take-give buttons. The intake will be saved as 0 pcs.'**
+  String get cabinExecution_takeGive_noEntryNote;
+
   /// No description provided for @cabinExecution_errorSkipButton.
   ///
   /// In en, this message translates to:

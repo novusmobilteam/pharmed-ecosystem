@@ -7738,6 +7738,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinExecution_takeGive_completeButton => 'Terminer la prise';
 
   @override
+  String cabinExecution_takeGive_enterBeforePush(int expected) {
+    return 'Saisissez la quantité prise avec les boutons Prendre-Rendre avant de remettre le plateau en place (prévu : $expected pcs).';
+  }
+
+  @override
+  String get cabinExecution_takeGive_noEntryNote => 'Aucune valeur n’a été saisie avec les boutons Prendre-Rendre. La prise sera enregistrée à 0 pcs.';
+
+  @override
   String get cabinExecution_errorSkipButton => 'Passer au tiroir suivant';
 
   @override

@@ -214,7 +214,11 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (takeGiveExpected != null) ...[
-              CabinTakeGiveVerificationBar(expected: takeGiveExpected, reading: controller.takeGiveReading),
+              CabinTakeGiveVerificationBar(
+                expected: takeGiveExpected,
+                reading: controller.takeGiveReading,
+                isTrayPulled: controller.isTakeGiveTrayPulled,
+              ),
               const SizedBox(height: 12),
             ],
             Expanded(
