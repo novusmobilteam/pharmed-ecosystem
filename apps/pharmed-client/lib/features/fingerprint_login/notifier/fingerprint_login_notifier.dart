@@ -9,6 +9,8 @@
 //   3. capture() → şablon servise gönderilir; eşleştirme sunucuda yapılır (FP-103).
 //   4. Art arda [maxFailedAttempts] başarısız eşleşmeden sonra [cooldown] boyunca dinleme durur (FP-105).
 //   5. Uzun süre parmak gelmezse dinleme durur ('idle'); okuyucu boşuna meşgul edilmez.
+//   6. Mock okuyucu her okumada kendiliğinden parmak döndürdüğü için otomatik dinlenmez:
+//      panel 'idle' açılır, kullanıcı "Dinle" dediğinde tek deneme yapılıp 'idle'a dönülür (#438).
 //
 // Şablonlar yalnızca bellekte tutulur, loglanmaz.
 //
@@ -100,15 +102,23 @@ class FingerprintLoginNotifier extends ChangeNotifier {
 
   // ─────────────────────────────────────────────────────────────────────
 
+  /// Mock okuyucu kendiliğinden parmak üretir; sürekli dinlenirse sürekli giriş denenir.
+  bool get _isMockScanner => scannerInfo?.vendor == 'mock';
+
   /// Okuyucuyu açar ve dinlemeye başlar. Zaten çalışıyorsa bir şey yapmaz.
-  Future<void> start() async {
+  /// Mock okuyucuda yalnızca kullanıcı başlattığında ([userInitiated]) tek deneme yapılır.
+  Future<void> start({bool userInitiated = false}) async {
     if (_running || _disposed || status == FingerprintLoginStatus.cooldown) return;
     _running = true;
     _stopRequested = false;
     lastCaptureFailure = null;
     try {
       if (!await _ensureOpen()) return;
-      await _loop();
+      if (_isMockScanner && !userInitiated) {
+        _set(FingerprintLoginStatus.idle);
+        return;
+      }
+      await _loop(singleAttempt: _isMockScanner);
     } finally {
       _running = false;
     }
@@ -139,7 +149,7 @@ class FingerprintLoginNotifier extends ChangeNotifier {
     );
   }
 
-  Future<void> _loop() async {
+  Future<void> _loop({bool singleAttempt = false}) async {
     var idleTimeouts = 0;
 
     while (!_disposed && !_stopRequested) {
@@ -217,6 +227,10 @@ class FingerprintLoginNotifier extends ChangeNotifier {
       }
       if (error == null) {
         // Başka bir giriş sürüyor ya da tamamlandı — sessizce dinlemeye dön.
+        if (singleAttempt) {
+          _set(FingerprintLoginStatus.idle);
+          return;
+        }
         continue;
       }
 
@@ -235,6 +249,10 @@ class FingerprintLoginNotifier extends ChangeNotifier {
       );
       if (failedAttempts >= maxFailedAttempts) {
         _startCooldown();
+        return;
+      }
+      if (singleAttempt) {
+        _set(FingerprintLoginStatus.idle);
         return;
       }
       _notify();
@@ -288,7 +306,7 @@ class FingerprintLoginNotifier extends ChangeNotifier {
   Future<void> retry() async {
     if (_running || status == FingerprintLoginStatus.cooldown) return;
     message = null;
-    await start();
+    await start(userInitiated: true);
   }
 
   // ─────────────────────────────────────────────────────────────────────
