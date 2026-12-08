@@ -7705,7 +7705,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cabinExecution_takeGive_noEntryNote => 'No value was entered with the take-give buttons. The intake will be saved as 0 pcs.';
+  String get cabinExecution_takeGive_noEntryNote => 'No value was entered with the take-give buttons. If you did take the medicine, this item will still appear as not taken.';
+
+  @override
+  String get cabinExecution_takeGive_zeroMessage => 'The tray was pushed back with 0 entered on the take-give buttons. This item will be treated as not taken: no intake will be saved and the order stays open.';
+
+  @override
+  String get cabinExecution_takeGive_continueButton => 'Continue';
 
   @override
   String get cabinExecution_errorSkipButton => 'Skip to Next Drawer';

@@ -41,6 +41,17 @@ mixin MasterDrawerExecutionMixin on ChangeNotifier {
     final current = drawerSession.stage;
     _lastStage = current;
 
+    // Session stage değişmeden de bildirir (Al-Ver değeri, çekili/itildi…).
+    // Olaylar yalnızca GERÇEK geçişte tetiklenir — aksi halde önceki
+    // avadanlığın LidClosed'ı sıradaki hedef için yeniden işlenir (#465).
+    // Stage'ler const; aynı örnek = aynı stage.
+    if (!identical(previous, current)) _dispatchStageEvent(previous, current);
+
+    onStageChanged(previous, current);
+    notifyListeners();
+  }
+
+  void _dispatchStageEvent(MasterDrawerStage? previous, MasterDrawerStage current) {
     switch (current) {
       case MasterDrawerOpened():
         // SADECE ana çekmece yeni fiziksel olarak açıldıysa tetiklenir.
@@ -59,9 +70,6 @@ mixin MasterDrawerExecutionMixin on ChangeNotifier {
       default:
         break;
     }
-
-    onStageChanged(previous, current);
-    notifyListeners();
   }
 
   /// Ana çekmece fiziksel olarak (yeniden değil, İLK KEZ) açıldı.

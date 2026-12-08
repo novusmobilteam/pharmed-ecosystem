@@ -439,6 +439,9 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
 
   @override
   Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false}) async {
+    // Önce stage: izleme sıfırlanırken yapılan bildirimler önceki avadanlığın
+    // LidClosed'ı üzerinden yeni hedefe ulaşmasın (#465).
+    _setStage(const MasterDrawerOpeningLid());
     _cancelLidWatch();
     _cancelTrayWatch();
     _cancelKeypadWatch();
@@ -446,7 +449,6 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
     _lastSubUnitIsTray = true;
     _lastWatchKeypad = watchKeypad;
 
-    _setStage(const MasterDrawerOpeningLid());
     // `k` hata alsa bile gönderilmiş olabilir — bitişte serbest bırakılacaklara ekle.
     _energizedTrayDevices.add(address.deviceId);
     try {
