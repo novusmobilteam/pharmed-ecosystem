@@ -1,6 +1,10 @@
 export 'dto/inconsistency_dto.dart';
+export 'dto/mobile_excess_stock_dto.dart';
 export 'domain/entity/inconsistency.dart';
 export 'domain/entity/inconsistency_detail.dart';
+export 'domain/entity/mobile_excess_stock.dart';
 export 'domain/repository/i_inconsistency_repository.dart';
 export 'domain/usecase/get_inconsistencies_usecase.dart';
 export 'domain/usecase/solve_inconsistency_usecase.dart';
+export 'domain/usecase/get_mobile_excess_stocks_usecase.dart';
+export 'domain/usecase/unload_mobile_excess_stocks_usecase.dart';

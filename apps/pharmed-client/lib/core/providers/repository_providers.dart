@@ -86,6 +86,13 @@ final prescriptionRepositoryProvider = Provider<IPrescriptionRepository>((ref) {
   };
 });
 
+final inconsistencyRepositoryProvider = Provider<IInconsistencyRepository>((ref) {
+  return InconsistencyRepositoryImpl(
+    dataSource: ref.read(inconsistencyRemoteDataSourceProvider),
+    mapper: InconsistencyMapper(),
+  );
+});
+
 final stationRepositoryProvider = Provider<IStationRepository>((ref) {
   return switch (FlavorConfig.instance.flavor) {
     AppFlavor.mock => MockStationRepository(),

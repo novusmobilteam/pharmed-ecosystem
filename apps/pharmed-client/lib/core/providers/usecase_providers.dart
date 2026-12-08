@@ -434,6 +434,14 @@ final getUnreadQrCodesUseCaseProvider = Provider((ref) {
   return GetUnreadQrcodesUsecase(ref.read(dashboardRepositoryProvider));
 });
 
+final getMobileExcessStocksUseCaseProvider = Provider((ref) {
+  return GetMobileExcessStocksUseCase(ref.read(inconsistencyRepositoryProvider));
+});
+
+final unloadMobileExcessStocksUseCaseProvider = Provider((ref) {
+  return UnloadMobileExcessStocksUseCase(ref.read(inconsistencyRepositoryProvider));
+});
+
 final saveSensorValuesUseCaseProvider = Provider<SaveSensorValuesUseCase>(
   (ref) =>
       SaveSensorValuesUseCase(ref.read(cabinTemperatureRepositoryProvider), ref.read(getCurrentStationUseCaseProvider)),

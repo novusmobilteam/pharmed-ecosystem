@@ -30,6 +30,8 @@ class DashboardAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.user,
     this.unreadQrCount = 0,
     this.onUnreadQrTap,
+    this.excessStockCount = 0,
+    this.onExcessStockTap,
     this.expiringCount = 0,
     this.onExpiringTap,
     this.orderedNotLoadedCount = 0,
@@ -56,6 +58,10 @@ class DashboardAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// gösterilmez.
   final int unreadQrCount;
   final VoidCallback? onUnreadQrTap;
+
+  /// Mobil kabin fazla stok tutarsızlık sayısı (#470).
+  final int excessStockCount;
+  final VoidCallback? onExcessStockTap;
 
   /// SKT'si yaklaşan stok sayısı. 0 → buton gösterilmez.
   final int expiringCount;
@@ -251,6 +257,18 @@ class _DashboardAppBarState extends State<DashboardAppBar> {
                 tooltip: context.l10n.dashboard_expiringAlertTooltip(widget.expiringCount),
                 count: widget.expiringCount,
                 onTap: _lockAware(widget.onExpiringTap),
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
+          if (widget.isLoggedIn && widget.excessStockCount > 0) ...[
+            Opacity(
+              opacity: actionOpacity,
+              child: _AlertIconButton(
+                icon: PhosphorIcons.tag(),
+                tooltip: context.l10n.excessStock_alertTooltip(widget.excessStockCount),
+                count: widget.excessStockCount,
+                onTap: _lockAware(widget.onExcessStockTap),
               ),
             ),
             const SizedBox(width: 10),

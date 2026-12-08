@@ -48,4 +48,26 @@ class InconsistencyRemoteDataSource extends BaseRemoteDataSource {
       body: {'inconsistencyId': inconsistencyId, 'description': description},
     );
   }
+
+  /// İşlem yapılan mobil kabine ait fazla stok tutarsızlıkları (#470).
+  Future<Result<List<MobileExcessStockDto>>> getMobileExcessStocks() async {
+    final res = await fetchRequest<List<MobileExcessStockDto>>(
+      path: '/CabinDrawrStock/mobileExcessStock',
+      parser: BaseRemoteDataSource.listParser(MobileExcessStockDto.fromJson),
+      successLog: 'Mobil kabin fazla stok tutarsızlıkları getirildi',
+      emptyLog: 'Mobil kabin fazla stok tutarsızlığı yok',
+    );
+    return res.when(ok: (data) => Result.ok(data ?? const []), error: Result.error);
+  }
+
+  /// Kabinden çıkarılan fazla stok kayıtlarını kapatır; body: inconsistencyId listesi (#470).
+  Future<Result<void>> unloadMobileExcessStocks(List<int> inconsistencyIds) {
+    return postRequest<void>(
+      path: '/CabinDrawrStock/mobileExcessStock/unload',
+      idempotent: true,
+      body: inconsistencyIds,
+      parser: BaseRemoteDataSource.voidParser(),
+      successLog: 'Mobil kabin fazla stok kayıtları kapatıldı',
+    );
+  }
 }

@@ -21,6 +21,7 @@ final dashboardNotifierProvider = ChangeNotifierProvider<DashboardNotifier>((ref
     getDrugActivities: ref.read(getDrugActivitiesUseCaseProvider),
     getUnappliedPrescriptions: ref.read(getUnappliedPrescriptionsUseCaseProvider),
     getUnreadQrCodes: ref.read(getUnreadQrCodesUseCaseProvider),
+    getMobileExcessStocks: ref.read(getMobileExcessStocksUseCaseProvider),
     getExpiringStocks: ref.read(getExpiringStocksUseCaseProvider),
     getOrderedNotLoadedMaterials: ref.read(getOrderedNotLoadedMaterialsUseCaseProvider),
     getCurrentStation: ref.read(getCurrentStationUseCaseProvider),
@@ -39,6 +40,7 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
     required GetDrugActivitiesUseCase getDrugActivities,
     required GetDashboardUnappliedPrescriptionsUseCase getUnappliedPrescriptions,
     required GetUnreadQrcodesUsecase getUnreadQrCodes,
+    required GetMobileExcessStocksUseCase getMobileExcessStocks,
     required GetExpiringStocksUseCase getExpiringStocks,
     required GetOrderedNotLoadedMaterialsUseCase getOrderedNotLoadedMaterials,
     required GetCurrentStationUseCase getCurrentStation,
@@ -52,6 +54,7 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
        _getDrugActivities = getDrugActivities,
        _getUnapplied = getUnappliedPrescriptions,
        _getUnreadQrCodes = getUnreadQrCodes,
+       _getMobileExcessStocks = getMobileExcessStocks,
        _getExpiringStocks = getExpiringStocks,
        _getOrderedNotLoadedMaterials = getOrderedNotLoadedMaterials,
        _getCurrentStation = getCurrentStation,
@@ -66,6 +69,7 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
   final GetDrugActivitiesUseCase _getDrugActivities;
   final GetDashboardUnappliedPrescriptionsUseCase _getUnapplied;
   final GetUnreadQrcodesUsecase _getUnreadQrCodes;
+  final GetMobileExcessStocksUseCase _getMobileExcessStocks;
   final GetExpiringStocksUseCase _getExpiringStocks;
   final GetOrderedNotLoadedMaterialsUseCase _getOrderedNotLoadedMaterials;
   final GetCurrentStationUseCase _getCurrentStation;
@@ -124,6 +128,16 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
   List<PrescriptionItem> get unreadQrCodes => _unreadQrCodes;
 
   final OperationKey fetchUnreadQrCodesKey = OperationKey.custom('fetch-unread-qr-codes');
+
+  /// [SWREQ-CLI-EXCESS-001] Mobil kabine işlem dışı konan ilaç (fazla stok)
+  /// tutarsızlıkları (#470). Boşsa app bar'da uyarı gösterilmez. Yalnızca
+  /// mobil kabin cihazında ve oturum açıkken çekilir.
+  List<MobileExcessStock> _mobileExcessStocks = const [];
+  List<MobileExcessStock> get mobileExcessStocks => _mobileExcessStocks;
+
+  /// Mobil kabinin görsel verisi (fazla stok çözümünde çekmece → port için).
+  CabinVisualizerData? get mobileCabinVisualizerData =>
+      _cabinVisualizerDataByCabin.entries.firstWhereOrNull((e) => e.key.type == CabinType.mobile)?.value;
 
   /// [SWREQ-UI-DASH-ALERT-001] SKT'si yaklaşan kabin stokları. Boşsa app bar'da
   /// uyarı gösterilmez. İstasyon bazlıdır (sunucu istasyonu cihazdan çözer).
@@ -387,6 +401,7 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
       ),
       refreshUnreadQrCodes(),
       refreshStockAlerts(),
+      refreshMobileExcessStocks(),
     ]);
   }
 
@@ -454,6 +469,31 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
         notifyListeners();
       },
     );
+  }
+
+  /// Mobil kabin fazla stok tutarsızlıklarını yeniler (#470). Periyodik
+  /// yenilemeye ek olarak giriş sonrası, bir mobil kabin işlemi bitince ve
+  /// çözüm dialog'u kapanınca çağrılır.
+  Future<void> refreshMobileExcessStocks() async {
+    if (currentUser == null || _deviceMode != CabinType.mobile) {
+      clearMobileExcessStocks();
+      return;
+    }
+    await execute(
+      OperationKey.custom('fetch-mobile-excess-stocks'),
+      operation: () => _getMobileExcessStocks.call(),
+      onData: (data) {
+        _mobileExcessStocks = currentUser == null ? const [] : data;
+        notifyListeners();
+      },
+    );
+  }
+
+  /// Oturum kapanınca çağrılır.
+  void clearMobileExcessStocks() {
+    if (_mobileExcessStocks.isEmpty) return;
+    _mobileExcessStocks = const [];
+    notifyListeners();
   }
 
   /// Oturum kapanınca çağrılır — uyarı bir sonraki kullanıcıya taşınmasın.
