@@ -173,6 +173,18 @@ class MasterRefundExecutionNotifier extends ChangeNotifier
       return false;
     }
 
+    // Al-Ver ile 0 onaylandı — kullanıcı hiçbir şey iade etmedi; kayıt
+    // atılmaz, kalemler iade edilmemiş kalır (#473).
+    if (confirmedTakeGiveQuantity == 0) {
+      MedLogger.info(
+        unit: LogUnit.cabin,
+        swreq: 'SWREQ-CLI-MREFUND-EXEC-001',
+        message: 'Al-Ver ile 0 onaylandı — iade kaydı atlanıyor',
+        context: {'itemIds': [for (final i in items) i.id]},
+      );
+      return true;
+    }
+
     for (final item in items) {
       if (_completedItemIds.contains(item.id)) continue;
 

@@ -7639,43 +7639,22 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get cabinExecution_takeGive_mismatchTitle => 'Al-Ver Miktarı Farklı';
-
-  @override
-  String get cabinExecution_takeGive_mismatchMessage => 'Avadanlık, Al-Ver ile girilen miktar planlanan alım miktarından farklıyken yerine itildi. Alım girilen miktarla kaydedilecek ve fark tutarsızlık hareketi olarak raporlanacak.';
-
-  @override
-  String get cabinExecution_takeGive_plannedLabel => 'Planlanan';
-
-  @override
-  String get cabinExecution_takeGive_enteredLabel => 'Al-Ver ile girilen';
-
-  @override
-  String cabinExecution_takeGive_shortage(int count) {
-    return '$count adet eksik';
-  }
-
-  @override
-  String cabinExecution_takeGive_excess(int count) {
-    return '$count adet fazla';
-  }
-
-  @override
-  String get cabinExecution_takeGive_completeButton => 'Alımı Tamamla';
-
-  @override
   String cabinExecution_takeGive_enterBeforePush(int expected) {
     return 'Avadanlığı itmeden önce aldığınız miktarı Al-Ver tuşlarıyla girin (planlanan: $expected adet).';
   }
 
   @override
-  String get cabinExecution_takeGive_noEntryNote => 'Al-Ver tuşlarıyla hiç giriş yapılmadı. İlaç aldıysanız bu kalem yine de alınmamış görünecek.';
-
-  @override
-  String get cabinExecution_takeGive_zeroMessage => 'Avadanlık, Al-Ver ile 0 girilerek yerine itildi. Bu kalem alınmamış sayılacak: alım kaydedilmeyecek ve order açık kalacak.';
-
-  @override
   String get cabinExecution_takeGive_continueButton => 'Devam Et';
+
+  @override
+  String cabinExecution_takeGive_heldWrong(int expected) {
+    return 'Avadanlık farklı miktarla itildi. Al-Ver tuşlarıyla tam olarak $expected adet girin; doğru miktar girilince işlem tamamlanır.';
+  }
+
+  @override
+  String cabinExecution_takeGive_heldZero(int expected) {
+    return 'Avadanlık 0 ile itildi. Hiç işlem yapmadıysanız Devam Et\'e basın; yaptıysanız Al-Ver tuşlarıyla $expected adet girin.';
+  }
 
   @override
   String get cabinExecution_errorSkipButton => 'Sonraki Çekmeceye Geç';

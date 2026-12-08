@@ -63,5 +63,41 @@ void main() {
       );
       expect(find.text(AppLocalizationsTr().cabinExecution_takeGive_matched), findsOneWidget);
     });
+
+    testWidgets('yanlış değerle itilip bekletiliyor: doğru miktarı girin, buton yok (#473)', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          CabinTakeGiveVerificationBar(
+            expected: 3,
+            reading: TrayKeypadReading.fresh(0).withValue(1),
+            isHeldPushed: true,
+          ),
+        ),
+      );
+      await tester.pump();
+      final l10n = AppLocalizationsTr();
+      expect(find.text(l10n.cabinExecution_takeGive_heldWrong(3)), findsOneWidget);
+      expect(find.text(l10n.cabinExecution_takeGive_continueButton), findsNothing);
+    });
+
+    testWidgets('0 ile itilip bekletiliyor: Devam Et çağrılır (#473)', (tester) async {
+      var continued = 0;
+      await tester.pumpWidget(
+        _host(
+          CabinTakeGiveVerificationBar(
+            expected: 3,
+            reading: TrayKeypadReading.fresh(0),
+            isHeldPushed: true,
+            onContinueWithoutEntry: () => continued++,
+          ),
+        ),
+      );
+      await tester.pump();
+      final l10n = AppLocalizationsTr();
+      expect(find.text(l10n.cabinExecution_takeGive_heldZero(3)), findsOneWidget);
+      await tester.tap(find.text(l10n.cabinExecution_takeGive_continueButton));
+      await tester.pump();
+      expect(continued, 1);
+    });
   });
 }

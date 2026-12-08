@@ -218,6 +218,10 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
                 expected: takeGiveExpected,
                 reading: controller.takeGiveReading,
                 isTrayPulled: controller.isTakeGiveTrayPulled,
+                isHeldPushed: controller.isTakeGiveHeldPushed,
+                onContinueWithoutEntry: controller.canContinueWithoutTakeGive
+                    ? controller.continueWithoutTakeGive
+                    : null,
               ),
               const SizedBox(height: 12),
             ],

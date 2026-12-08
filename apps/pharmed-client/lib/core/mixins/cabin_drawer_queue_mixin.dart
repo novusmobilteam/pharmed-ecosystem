@@ -27,15 +27,13 @@
 // AL-VER DOĞRULAMASI (target.takeGiveExpectedQuantity != null):
 //   Raf ve ilaç ayarı açıksa (alım/iade) avadanlığın Al-Ver tuş değeri
 //   izlenir; değer beklenen adetle eşleşmeden ve kullanıcı bu açılışta
-//   tuşlara dokunmadan hedef "Tamamla" ile TAMAMLANAMAZ. Eşleşmeden
-//   yerine itilirse:
-//     - varsayılan (iade): kayıt yapılmaz, uyarı gösterilir ve aynı
-//       avadanlığın kilidi yeniden açılır;
-//     - [completesTakeGiveMismatchOnConfirm] (alım, #448): kuyruk
-//       [takeGiveMismatch] ile askıya alınır, View onay dialogu gösterir;
-//       kullanıcı [confirmTakeGiveMismatch] ile hedefi GİRİLEN miktarla
-//       tamamlar ([confirmedTakeGiveQuantity]) — fark tutarsızlığa düşer.
-//   Al-Ver girişi avadanlık ÇEKİLİYKEN yapılır: v1.r1'de itmede sayaç silinir.
+//   tuşlara dokunmadan hedef "Tamamla" ile TAMAMLANAMAZ. Kullanıcı tam
+//   olarak planlanan adedi almalıdır — farklı miktarla tamamlama yoktur.
+//   Eşleşmeden yerine itilirse (#473) avadanlığın portu KAPATILMAZ
+//   ([isTakeGiveHeldPushed]): Al-Ver okunmaya devam eder, kullanıcı doğru
+//   değeri girince port kapatılır ve hedef tamamlanır. Değer 0 ise
+//   (hiç alınmadı) kullanıcı [continueWithoutTakeGive] ile kayıt atmadan
+//   sıradakine geçebilir ([confirmedTakeGiveQuantity] = 0).
 //
 // İŞLEM AKIŞI (#343): startQueue bir MedLogger akışı başlatır, kuyruk biterken
 // (ya da ekran kapanırken) akış kapanır. Aradaki her log, ağ isteği ve kamera
@@ -52,27 +50,6 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import '../hardware/hardware.dart';
 
 enum QueueFinishReason { completed, stoppedByUser, abortedAfterError }
-
-/// Avadanlık, Al-Ver değeri beklenenden farklıyken yerine itildi (#448).
-final class TakeGiveMismatch {
-  const TakeGiveMismatch({required this.expected, required this.entered, required this.hasEntry});
-
-  /// Planlanan (Al-Ver ile girilmesi beklenen) adet.
-  final int expected;
-
-  /// Kullanıcının Al-Ver tuşlarıyla girdiği adet.
-  final int entered;
-
-  /// Kullanıcı bu açılışta Al-Ver tuşlarına hiç dokundu mu. false ise
-  /// [entered] 0'dır — gerçekten hiç alınmamış olabilir ya da giriş unutulmuştur.
-  final bool hasEntry;
-
-  /// Girilen − beklenen: eksikte negatif, fazlada pozitif.
-  int get difference => entered - expected;
-
-  @override
-  String toString() => 'TakeGiveMismatch(expected: $expected, entered: $entered, hasEntry: $hasEntry)';
-}
 
 mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends DrawerJobTarget>
     on ChangeNotifier, MasterDrawerExecutionMixin {
@@ -283,7 +260,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
     _currentIndex = jobIndex;
     _currentTargetIndex = targetIndex;
     _currentTargetSaved = false;
-    _resetTakeGiveMismatch();
+    _confirmedTakeGiveQuantity = null;
     _isSaving = false;
     notifyListeners();
 
@@ -312,9 +289,16 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
   /// Aktif avadanlığın Al-Ver tuş değeri (izleniyorsa).
   TrayKeypadReading? get takeGiveReading => trayKeypad;
 
-  /// Al-Ver doğrulaması gereken avadanlık şu an çekili — giriş bu sırada
-  /// yapılmalı, itmede sayaç silinir (#448).
+  /// Al-Ver doğrulaması gereken avadanlık şu an çekili (#448).
   bool get isTakeGiveTrayPulled => takeGiveExpected != null && isTrayPulled;
+
+  /// Avadanlık Al-Ver değeri eşleşmeden itildi; port açık bekletiliyor,
+  /// doğru değer bekleniyor (#473).
+  bool get isTakeGiveHeldPushed => takeGiveExpected != null && isTrayHeldPushed;
+
+  /// Bekletilen avadanlıkta Al-Ver değeri 0 — kullanıcı hiç almadıysa
+  /// [continueWithoutTakeGive] ile geçebilir (#473).
+  bool get canContinueWithoutTakeGive => isTakeGiveHeldPushed && (trayKeypad?.value ?? 0) == 0;
 
   /// Doğrulama yoksa her zaman true; varsa tuş değeri eşleşmeli ve kullanıcı
   /// bu açılışta tuşlara dokunmuş olmalı.
@@ -324,51 +308,33 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
     return trayKeypad?.matches(expected) ?? false;
   }
 
-  /// true: Al-Ver değeri eşleşmeden itilen avadanlıkta hedef, kullanıcı
-  /// onayıyla GİRİLEN miktarla tamamlanır (alım, #448). false (varsayılan):
-  /// kayıt yapılmaz, aynı avadanlık yeniden açılır (iade).
-  @protected
-  bool get completesTakeGiveMismatchOnConfirm => false;
-
-  TakeGiveMismatch? _takeGiveMismatch;
-
-  /// Dolu olduğu sürece kuyruk askıda — View onay dialogu gösterir,
-  /// kullanıcı [confirmTakeGiveMismatch] ile devam eder.
-  TakeGiveMismatch? get takeGiveMismatch => _takeGiveMismatch;
-
   int? _confirmedTakeGiveQuantity;
 
-  /// Kullanıcının onayladığı, beklenenden farklı Al-Ver miktarı — aktif
-  /// hedefin kaydı bu miktarla yapılmalıdır. Onay yoksa null (kayıt plana
-  /// göre). Yeni hedef açılırken sıfırlanır.
+  /// Kullanıcı Al-Ver ile 0 girip "hiç almadım, devam et" dediyse 0 —
+  /// aktif hedef için kayıt atılmamalıdır (#473). Aksi halde null. Yeni
+  /// hedef açılırken sıfırlanır.
   @protected
   int? get confirmedTakeGiveQuantity => _confirmedTakeGiveQuantity;
 
-  void _resetTakeGiveMismatch() {
-    _takeGiveMismatch = null;
-    _confirmedTakeGiveQuantity = null;
-  }
+  /// Avadanlık itilince port açık bekletilsin mi (#473): hedef henüz
+  /// kaydedilmedi ve Al-Ver değeri beklenenle eşleşmiyor.
+  bool _shouldHoldPushedTray() =>
+      isExecuting && !_currentTargetSaved && _confirmedTakeGiveQuantity == null && !isTakeGiveSatisfied;
 
-  /// [takeGiveMismatch] dialogunda "Tamamla": hedef girilen miktarla kaydedilir,
-  /// kuyruk sıradaki avadanlığa/hedefe geçer.
-  Future<void> confirmTakeGiveMismatch() async {
-    final mismatch = _takeGiveMismatch;
+  /// Bekletilen avadanlıkta Al-Ver 0 iken "Devam Et": hedef kaydedilmeden
+  /// (hiç alınmadı) port kapatılır, kuyruk sıradakine geçer (#473).
+  void continueWithoutTakeGive() {
     final target = currentTarget;
-    if (mismatch == null || target == null || !isExecuting) return;
-
+    if (!canContinueWithoutTakeGive || target == null) return;
     MedLogger.info(
       unit: LogUnit.cabin,
       swreq: 'SWREQ-CLI-DRAWER-QUEUE-MIXIN-001',
-      message: 'Al-Ver farkı kullanıcı tarafından onaylandı — girilen miktarla kaydediliyor',
-      context: {'expected': mismatch.expected, 'entered': mismatch.entered, 'tray': target.serumTray?.toString()},
+      message: 'Al-Ver 0 — kullanıcı hiç almadığını onayladı, kayıt atılmadan devam ediliyor',
+      context: {'expected': target.takeGiveExpectedQuantity, 'tray': target.serumTray?.toString()},
     );
-    _takeGiveMismatch = null;
-    _confirmedTakeGiveQuantity = mismatch.entered;
+    _confirmedTakeGiveQuantity = 0;
     notifyListeners();
-
-    final completed = await _completeTargetAfterPhysicalClose(target, then: advanceCubicLid);
-    if (!completed) return;
-    await advanceCubicLid();
+    releaseHeldTray();
   }
 
   /// Job açık çekmecede alt birim (kübik kapak / serum avadanlığı) bazında mı ilerliyor.
@@ -379,9 +345,12 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
   /// açılacak bir şey yok — serum kapağı zaten açık.
   Future<void> _openSubUnit(TJob job, TTarget target) async {
     _currentTargetSaved = false;
-    _resetTakeGiveMismatch();
+    _confirmedTakeGiveQuantity = null;
     final tray = target.serumTray;
-    if (tray != null) return openSerumTray(tray, watchKeypad: target.takeGiveExpectedQuantity != null);
+    if (tray != null) {
+      final watchKeypad = target.takeGiveExpectedQuantity != null;
+      return openSerumTray(tray, watchKeypad: watchKeypad, holdWhenPushed: watchKeypad ? _shouldHoldPushedTray : null);
+    }
     if (job.isKubik) return openCubicLid(target.assignment, awaitLidClose: completesOnPhysicalClose);
   }
 
@@ -573,29 +542,15 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
   }
 
   Future<void> _continueAfterLidClosed(TTarget target) async {
-    // Avadanlık Al-Ver değeri eşleşmeden yerine itildi.
-    if (!_currentTargetSaved && !isTakeGiveSatisfied) await refreshTrayKeypad();
+    // Al-Ver ile 0 onaylandı (hiç alınmadı) — hedef kayıtsız tamamlanır;
+    // kayıt hook'ları confirmedTakeGiveQuantity == 0'da servisi çağırmaz (#473).
+    final zeroConfirmed = _confirmedTakeGiveQuantity == 0;
 
-    // Alım (#448): kuyruk askıya alınır, kullanıcı girilen miktarla tamamlar.
-    final expected = target.takeGiveExpectedQuantity;
-    if (!_currentTargetSaved && !isTakeGiveSatisfied && completesTakeGiveMismatchOnConfirm && expected != null) {
-      final reading = trayKeypad;
-      // Dokunulmamış sayaç 0'dır (v1.r1 her açılışta sıfırlar).
-      final hasEntry = reading != null && reading.hasChanged;
-      final entered = (reading != null && reading.hasChanged) ? reading.value : 0;
-      _takeGiveMismatch = TakeGiveMismatch(expected: expected, entered: entered, hasEntry: hasEntry);
-      MedLogger.warn(
-        unit: LogUnit.cabin,
-        swreq: 'SWREQ-CLI-DRAWER-QUEUE-MIXIN-001',
-        message: 'Al-Ver değeri eşleşmeden avadanlık itildi — kullanıcı onayı bekleniyor',
-        context: {'expected': expected, 'entered': entered, 'reading': reading?.toString(), 'tray': target.serumTray?.toString()},
-      );
-      isSaving = false;
-      return;
-    }
-
-    // İade: kayıt yapılmaz, aynı avadanlık yeniden açılır.
-    if (!_currentTargetSaved && !isTakeGiveSatisfied) {
+    // Normalde eşleşmeyen avadanlık session'da bekletilir ve buraya ancak
+    // doğru değerle gelinir (#473). Bekletme devreye girmediyse (ör. Al-Ver
+    // okuması kopuk) eski güvenli yol: kayıt yok, aynı avadanlık yeniden açılır.
+    if (!_currentTargetSaved && !zeroConfirmed && !isTakeGiveSatisfied) await refreshTrayKeypad();
+    if (!_currentTargetSaved && !zeroConfirmed && !isTakeGiveSatisfied) {
       final job = currentJob;
       MedLogger.warn(
         unit: LogUnit.cabin,
@@ -753,7 +708,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
     _currentIndex = 0;
     _currentTargetIndex = 0;
     _currentTargetSaved = false;
-    _resetTakeGiveMismatch();
+    _confirmedTakeGiveQuantity = null;
     _blockedResume = null;
     _isSaving = false;
     _failure = null;

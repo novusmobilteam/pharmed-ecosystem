@@ -14157,71 +14157,29 @@ abstract class AppLocalizations {
   /// **'The entered quantity does not match the expected {expected} pcs.'**
   String cabinExecution_takeGive_wrongValue(int expected);
 
-  /// No description provided for @cabinExecution_takeGive_mismatchTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Take-Give Quantity Differs'**
-  String get cabinExecution_takeGive_mismatchTitle;
-
-  /// No description provided for @cabinExecution_takeGive_mismatchMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The tray was pushed back while the quantity entered with the take-give buttons differed from the planned intake. The intake will be saved with the entered quantity and the difference will be reported as an inconsistency.'**
-  String get cabinExecution_takeGive_mismatchMessage;
-
-  /// No description provided for @cabinExecution_takeGive_plannedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned'**
-  String get cabinExecution_takeGive_plannedLabel;
-
-  /// No description provided for @cabinExecution_takeGive_enteredLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Entered with take-give'**
-  String get cabinExecution_takeGive_enteredLabel;
-
-  /// No description provided for @cabinExecution_takeGive_shortage.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} pcs short'**
-  String cabinExecution_takeGive_shortage(int count);
-
-  /// No description provided for @cabinExecution_takeGive_excess.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} pcs extra'**
-  String cabinExecution_takeGive_excess(int count);
-
-  /// No description provided for @cabinExecution_takeGive_completeButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete Intake'**
-  String get cabinExecution_takeGive_completeButton;
-
   /// No description provided for @cabinExecution_takeGive_enterBeforePush.
   ///
   /// In en, this message translates to:
   /// **'Enter the quantity you took with the take-give buttons before pushing the tray back (planned: {expected} pcs).'**
   String cabinExecution_takeGive_enterBeforePush(int expected);
 
-  /// No description provided for @cabinExecution_takeGive_noEntryNote.
-  ///
-  /// In en, this message translates to:
-  /// **'No value was entered with the take-give buttons. If you did take the medicine, this item will still appear as not taken.'**
-  String get cabinExecution_takeGive_noEntryNote;
-
-  /// No description provided for @cabinExecution_takeGive_zeroMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The tray was pushed back with 0 entered on the take-give buttons. This item will be treated as not taken: no intake will be saved and the order stays open.'**
-  String get cabinExecution_takeGive_zeroMessage;
-
   /// No description provided for @cabinExecution_takeGive_continueButton.
   ///
   /// In en, this message translates to:
   /// **'Continue'**
   String get cabinExecution_takeGive_continueButton;
+
+  /// No description provided for @cabinExecution_takeGive_heldWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The tray was pushed back with a different quantity. Enter exactly {expected} pcs with the take-give buttons; the operation completes once the correct quantity is entered.'**
+  String cabinExecution_takeGive_heldWrong(int expected);
+
+  /// No description provided for @cabinExecution_takeGive_heldZero.
+  ///
+  /// In en, this message translates to:
+  /// **'The tray was pushed back with 0. If you did not take or return anything, press Continue; otherwise enter {expected} pcs with the take-give buttons.'**
+  String cabinExecution_takeGive_heldZero(int expected);
 
   /// No description provided for @cabinExecution_errorSkipButton.
   ///
