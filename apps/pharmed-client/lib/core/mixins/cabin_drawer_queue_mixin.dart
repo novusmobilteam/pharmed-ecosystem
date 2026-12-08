@@ -30,9 +30,10 @@
 //   tuşlara dokunmadan hedef "Tamamla" ile TAMAMLANAMAZ. Kullanıcı tam
 //   olarak planlanan adedi almalıdır — farklı miktarla tamamlama yoktur.
 //   Eşleşmeden yerine itilirse (#475) kayıt atılmaz, aynı avadanlık yeniden
-//   açılır ([takeGiveRetryEntered] = itildiğindeki değer); kart sayacı
-//   sıfırladığı için kullanıcı avadanlığı çekip sayıyı baştan girer. Döngü
-//   doğru değer girilene kadar sürer. 0 ile itildiyse yeniden açılan
+//   açılır ([takeGiveRetryEntered] = itildiğindeki değer). Al-Ver kartı
+//   sayacı ancak başka avadanlık açılınca sıfırladığından okuma korunur
+//   (#479); kullanıcı avadanlığı çekip değeri düzeltir. Döngü doğru değer
+//   girilip itilene kadar sürer. 0 ile itildiyse yeniden açılan
 //   avadanlık çekilmeden [continueWithoutTakeGive] ile açma iptal edilir,
 //   hedef kayıtsız tamamlanır ([confirmedTakeGiveQuantity] = 0).
 //
@@ -359,11 +360,13 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
   /// Hedefin alt birimini açar: kilitli serum avadanlığı ya da kübik kapak
   /// (kuyruğun politikasına göre izlenerek). Kilitsiz serum avadanlığında
   /// açılacak bir şey yok — serum kapağı zaten açık.
-  Future<void> _openSubUnit(TJob job, TTarget target) async {
+  Future<void> _openSubUnit(TJob job, TTarget target, {bool carryKeypad = false}) async {
     _currentTargetSaved = false;
     _confirmedTakeGiveQuantity = null;
     final tray = target.serumTray;
-    if (tray != null) return openSerumTray(tray, watchKeypad: target.takeGiveExpectedQuantity != null);
+    if (tray != null) {
+      return openSerumTray(tray, watchKeypad: target.takeGiveExpectedQuantity != null, carryKeypad: carryKeypad);
+    }
     if (job.isKubik) return openCubicLid(target.assignment, awaitLidClose: completesOnPhysicalClose);
   }
 
@@ -580,7 +583,9 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
       );
       _takeGiveRetryEntered = entered;
       isSaving = false;
-      if (job != null) await _openSubUnit(job, target);
+      // Kart aynı avadanlıkta sayacı sıfırlamaz (#479) — okuma korunur,
+      // kullanıcı değeri düzeltir.
+      if (job != null) await _openSubUnit(job, target, carryKeypad: true);
       return;
     }
 

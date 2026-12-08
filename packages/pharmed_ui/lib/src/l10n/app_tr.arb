@@ -10336,15 +10336,15 @@
 "@cabinExecution_takeGive_continueButton": {
   "description": "Button on the take-give bar when the serum tray was pushed back with 0 entered; continues the queue without saving a record for the item"
 },
-"cabinExecution_takeGive_retryWrong": "Girilen miktar ({entered}) farklıydı, avadanlık yeniden açıldı. Avadanlığı çekip Al-Ver tuşlarıyla tam olarak {expected} adet girin.",
+"cabinExecution_takeGive_retryWrong": "Girilen miktar ({entered}) farklıydı, avadanlık yeniden açıldı. Avadanlığı çekip Al-Ver tuşlarıyla değeri {expected} adede düzeltin.",
 "@cabinExecution_takeGive_retryWrong": {
-  "description": "Shown on the take-give bar after the serum tray was pushed back with a wrong value and reopened; the user must pull it and enter the expected quantity from scratch",
+  "description": "Shown on the take-give bar after the serum tray was pushed back with a wrong value and reopened; the counter continues, so the user pulls it and corrects the value to the expected quantity",
   "placeholders": {
     "entered": { "type": "int" },
     "expected": { "type": "int" }
   }
 },
-"cabinExecution_takeGive_retryZero": "Avadanlık 0 ile itildi ve yeniden açıldı. Hiç işlem yapmadıysanız Devam Et'e basın; yaptıysanız avadanlığı çekip {expected} adet girin.",
+"cabinExecution_takeGive_retryZero": "Avadanlık 0 ile itildi ve yeniden açıldı. Hiç işlem yapmadıysanız Devam Et'e basın; yaptıysanız avadanlığı çekip değeri {expected} adede getirin.",
 "@cabinExecution_takeGive_retryZero": {
   "description": "Shown on the take-give bar after the serum tray was pushed back with 0 and reopened; the user can continue without saving or pull it and enter the expected quantity",
   "placeholders": {
