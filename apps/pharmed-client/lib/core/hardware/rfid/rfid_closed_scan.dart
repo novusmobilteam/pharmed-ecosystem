@@ -21,6 +21,8 @@
 //
 // Sınıf: Class B
 
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -236,53 +238,183 @@ List<RfidAnomaly> buildRfidAnomalies({
   if (foreignTag.isNotEmpty) RfidAnomaly(kind: RfidAnomalyKind.foreignTag, epcs: foreignTag),
 ];
 
-/// Kabine konan yabancı etiketleri hastanın reçete satırlarından çözer.
-/// Fazla stok bildirimi ilaç (materialId) ister; etiketi hiçbir satırda
-/// bulunmayan EPC'ler için bildirim gönderilemez ([ForeignTagResolution.unresolved]).
-class ForeignTagResolution {
-  const ForeignTagResolution({required this.resolved, required this.unresolved});
+/// Olağan dışı hareket işlemin tamamlanmasını engeller mi? (#467)
+///
+/// Kabine işlem dışı ilaç konması ([RfidAnomalyKind.foreignTag]) ve kabinden
+/// işlem dışı ilaç alınması ([RfidAnomalyKind.unplannedRemoval]) engeller:
+/// kullanıcı "Bu haliyle tamamla" diyemez, yalnızca çekmeceyi açıp düzeltebilir.
+/// Düzeltmeye [kRfidAnomalyAutoCompleteDelay] içinde başlamazsa işlem
+/// otomatik tamamlanır ve tutarsızlık bildirimleri gider.
+/// Konmayan / alınmayan taahhüt engellemez (kullanıcı vazgeçmiş olabilir).
+///
+/// SWREQ-CLI-RFID-SCAN-008
+bool rfidAnomalyBlocks(RfidAnomalyKind kind) => switch (kind) {
+  RfidAnomalyKind.foreignTag || RfidAnomalyKind.unplannedRemoval => true,
+  RfidAnomalyKind.notPlaced || RfidAnomalyKind.notRemoved => false,
+};
 
-  final Map<String, PrescriptionItem> resolved;
-  final Set<String> unresolved;
+/// Listede tamamlamayı engelleyen bir hareket var mı? (#467)
+bool rfidAnomaliesBlock(List<RfidAnomaly> anomalies) => anomalies.any((a) => rfidAnomalyBlocks(a.kind));
+
+/// Engelleyen harekette kullanıcı düzeltmeye bu süre içinde başlamazsa
+/// ("Çekmeceyi aç ve düzelt"e basmazsa) işlem otomatik tamamlanır (#467).
+const kRfidAnomalyAutoCompleteDelay = Duration(seconds: 10);
+
+/// Engelleyen olağan dışı harekette otomatik tamamlama geri sayımı (#467).
+///
+/// [arm] engelleyen hareket varsa sayacı kurar ve bitiş anını döner (UI geri
+/// sayımı için); yoksa `null`. Süre dolunca hareketler loglanır ve
+/// `onExpire` çağrılır. Kullanıcı düzeltmeye başlayınca, işlem iptal
+/// edilince ya da notifier kapanınca [disarm] çağrılmalıdır.
+///
+/// SWREQ-CLI-RFID-SCAN-008
+class RfidAnomalyAutoComplete {
+  RfidAnomalyAutoComplete({required this.unit, this.delay = kRfidAnomalyAutoCompleteDelay});
+
+  final String unit;
+  final Duration delay;
+  Timer? _timer;
+
+  bool get isArmed => _timer?.isActive ?? false;
+
+  DateTime? arm(List<RfidAnomaly> anomalies, Future<void> Function() onExpire) {
+    disarm();
+    if (!rfidAnomaliesBlock(anomalies)) return null;
+    _timer = Timer(delay, () {
+      _timer = null;
+      MedLogger.warn(
+        unit: unit,
+        swreq: 'SWREQ-CLI-RFID-SCAN-008',
+        message: 'Olağan dışı hareket düzeltilmedi; süre dolunca işlem otomatik tamamlandı',
+        context: {
+          'delaySeconds': delay.inSeconds,
+          for (final a in anomalies) a.kind.name: a.epcs.toList(),
+        },
+      );
+      unawaited(onExpire());
+    });
+    return DateTime.now().add(delay);
+  }
+
+  void disarm() {
+    _timer?.cancel();
+    _timer = null;
+  }
 }
 
+/// Kabine konan yabancı etiketlerin ilaca çözümü (#420, #467).
+///
+/// Fazla stok bildirimi ilaç (materialId) ister:
+/// - [resolved]: ilaca bağlanan etiketler (hastanın kendi satırı, kabinin
+///   etiket listesi ya da servis → başka hastanın ilacı).
+/// - [unregistered]: hiçbir ilaca atanmamış etiketler; bildirim gönderilemez (#468).
+/// - [failed]: servis sorgusu başarısız; ilaç bilinmiyor, bildirim gönderilemez.
+class ForeignTagResolution {
+  const ForeignTagResolution({required this.resolved, this.unregistered = const {}, this.failed = const {}});
+
+  static const empty = ForeignTagResolution(resolved: {});
+
+  final Map<String, PrescriptionItem> resolved;
+  final Set<String> unregistered;
+  final Set<String> failed;
+
+  /// İlaca bağlanamayan (bildirimi gönderilemeyecek) etiketler.
+  Set<String> get unresolved => {...unregistered, ...failed};
+}
+
+int? _medicineIdOf(PrescriptionItem i) => i.medicineId ?? i.medicine?.id;
+
+/// Yabancı etiketleri eldeki verilerden çözer: önce hastanın reçete
+/// satırları ([items]), sonra kabinin etiket listesi ([cabinTags]).
+/// Bulunamayanlar [ForeignTagResolution.unregistered] olarak döner.
+///
 /// SWREQ-CLI-RFID-SCAN-006
-ForeignTagResolution resolveForeignTags(Set<String> foreign, List<PrescriptionItem> items) {
-  final byTag = <String, PrescriptionItem>{
-    for (final i in items.where((i) => (i.medicineId ?? i.medicine?.id) != null)) ?i.rfidTag: i,
-  };
-  final resolved = <String, PrescriptionItem>{for (final epc in foreign) epc: ?byTag[epc]};
-  return ForeignTagResolution(resolved: resolved, unresolved: foreign.difference(resolved.keys.toSet()));
+ForeignTagResolution resolveForeignTags(
+  Set<String> foreign,
+  List<PrescriptionItem> items, {
+  Map<String, CabinExpectedEpc> cabinTags = const {},
+}) {
+  final resolved = <String, PrescriptionItem>{};
+  for (final epc in foreign) {
+    final fromItems = items.firstWhereOrNull((i) => i.rfidTag == epc && _medicineIdOf(i) != null);
+    if (fromItems != null) {
+      resolved[epc] = fromItems;
+      continue;
+    }
+    final tag = cabinTags[epc];
+    final fromCabin = tag?.prescriptionItem;
+    if (fromCabin != null && _medicineIdOf(fromCabin) != null) {
+      resolved[epc] = fromCabin;
+    } else if (tag?.cabinStock?.materialId != null) {
+      resolved[epc] = PrescriptionItem(id: tag!.prescriptionItemId, medicineId: tag.cabinStock!.materialId, rfidTag: epc);
+    }
+  }
+  return ForeignTagResolution(resolved: resolved, unregistered: foreign.difference(resolved.keys.toSet()));
+}
+
+/// [resolveForeignTags] ile çözülemeyen etiketleri servise sorar
+/// (`GET Prescription/detail/byRfidTag/{epc}`) (#467). Başka hastanın
+/// ilacı böylece bulunur; servis `null` dönerse etiket kayıtsızdır.
+///
+/// SWREQ-CLI-RFID-SCAN-008
+Future<ForeignTagResolution> resolveForeignTagsWithLookup({
+  required Set<String> foreign,
+  required List<PrescriptionItem> items,
+  required Map<String, CabinExpectedEpc> cabinTags,
+  required Future<Result<PrescriptionItem?>> Function(String epc) lookup,
+  required String unit,
+}) async {
+  if (foreign.isEmpty) return ForeignTagResolution.empty;
+  final local = resolveForeignTags(foreign, items, cabinTags: cabinTags);
+  final resolved = {...local.resolved};
+  final unregistered = <String>{};
+  final failed = <String>{};
+  for (final epc in local.unregistered) {
+    final r = await lookup(epc);
+    switch (r) {
+      case Ok(value: final PrescriptionItem item) when _medicineIdOf(item) != null:
+        resolved[epc] = item;
+      case Ok():
+        unregistered.add(epc);
+      case Error(:final error):
+        failed.add(epc);
+        MedLogger.warn(
+          unit: unit,
+          swreq: 'SWREQ-CLI-RFID-SCAN-008',
+          message: 'Yabancı etiket servisten sorgulanamadı',
+          context: {'epc': epc, 'error': error.message},
+        );
+    }
+  }
+  return ForeignTagResolution(resolved: resolved, unregistered: unregistered, failed: failed);
 }
 
 /// Yabancı etiketler için fazla stok bildirimi gönderir (kayıt sonrası,
-/// fire-and-forget). Çözülemeyen etiketler loglanır.
+/// fire-and-forget). İlaca bağlanamayanlar loglanır (#468).
 ///
 /// SWREQ-CLI-RFID-SCAN-006
 Future<void> reportForeignTagsAsExcess({
-  required Set<String> foreign,
-  required List<PrescriptionItem> items,
+  required ForeignTagResolution resolution,
   required int? hospitalizationId,
   required CabinInventoryType type,
   required ReportExcessStockUseCase reportExcess,
   required String unit,
 }) async {
-  if (foreign.isEmpty) return;
-  final resolution = resolveForeignTags(foreign, items);
   if (resolution.unresolved.isNotEmpty) {
     MedLogger.warn(
       unit: unit,
       swreq: 'SWREQ-CLI-RFID-SCAN-006',
       message: 'Yabancı etiket ilaca çözülemedi, fazla stok bildirimi gönderilemedi',
-      context: {'epcs': resolution.unresolved.toList()},
+      context: {'unregistered': resolution.unregistered.toList(), 'lookupFailed': resolution.failed.toList()},
     );
   }
   for (final MapEntry(key: epc, value: item) in resolution.resolved.entries) {
     final r = await reportExcess(
       params: ReportExcessStockParams(
         hospitalizationId: hospitalizationId,
-        medicineId: item.medicineId ?? item.medicine?.id,
+        medicineId: _medicineIdOf(item),
         quantity: item.dosePiece ?? 1,
+        rfidCardTag: epc,
       ),
       type: type,
     );

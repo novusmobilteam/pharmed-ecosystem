@@ -19,7 +19,8 @@ FooterContent _censusFooter(
     MobileCensusSuccess() => l10n.cabinOperation_hint_completed,
     MobileCensusError() => l10n.cabinOperation_hint_error,
     MobileCensusVerifying() => l10n.cabinOperation_hint_verifying,
-    MobileCensusAnomaly() => l10n.cabinOperation_hint_anomaly,
+    MobileCensusAnomaly(:final blocksCompletion) =>
+      blocksCompletion ? l10n.cabinOperation_hint_anomalyBlocking : l10n.cabinOperation_hint_anomaly,
     MobileCensusDrawerOpening(:final ready) when !ready.baselineCompleted => l10n.cabinOperation_hint_scanningBeforeOpen,
     _ => switch (drawerStage) {
       MobileDrawerOpened() => l10n.cabinOperation_hint_doThenClose,
@@ -33,6 +34,10 @@ FooterContent _censusFooter(
     MobileCensusSuccess() => [FooterActions.dismiss(notifier.dismissSuccess)],
     MobileCensusSaving() => [FooterActions.saving()],
     MobileCensusError() => [FooterActions.retry(notifier.retryComplete)],
+    // Engelleyen harekette yalnızca düzeltme; süre dolunca otomatik tamamlanır (#467).
+    MobileCensusAnomaly(blocksCompletion: true) => [
+      FooterActions.primary(l10n.cabinOperation_action_openAndFix, notifier.openToFix),
+    ],
     MobileCensusAnomaly() => [
       FooterActions.secondary(l10n.cabinOperation_action_completeAsIs, notifier.completeAsIs),
       const SizedBox(width: 10),

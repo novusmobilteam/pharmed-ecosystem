@@ -291,6 +291,17 @@ class PrescriptionRemoteDataSource extends BaseRemoteDataSource {
     return await putRequest(path: path, parser: BaseRemoteDataSource.voidParser());
   }
 
+  /// RFID etiketinin bağlı olduğu reçete satırını getirir (#467).
+  /// Etiket hiçbir satıra bağlı değilse `null` (boş veri) ya da 404 döner.
+  Future<Result<PrescriptionItemDto?>> getPrescriptionItemByRfidTag(String epc) {
+    return fetchRequest(
+      path: '$_base/detail/byRfidTag/${Uri.encodeComponent(epc)}',
+      parser: BaseRemoteDataSource.singleParser(PrescriptionItemDto.fromJson),
+      successLog: 'RFID etiketinin reçete satırı getirildi',
+      emptyLog: 'RFID etiketi bir reçete satırına bağlı değil',
+    );
+  }
+
   Future<Result<void>> deleteRfidTag({required int prescriptionItemId}) async {
     final path = '$_base/detail/$prescriptionItemId/rfidCardTag';
     return await deleteRequest(path: path, parser: BaseRemoteDataSource.voidParser());

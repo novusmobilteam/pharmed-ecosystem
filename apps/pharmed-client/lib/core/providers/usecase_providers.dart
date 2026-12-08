@@ -340,6 +340,10 @@ final reportExcessStockUseCaseProvider = Provider((ref) {
   return ReportExcessStockUseCase(ref.read(cabinStockRepositoryProvider));
 });
 
+final getPrescriptionItemByRfidTagUseCaseProvider = Provider((ref) {
+  return GetPrescriptionItemByRfidTagUseCase(ref.read(prescriptionRepositoryProvider));
+});
+
 final getIntakeItemsUseCaseProvider = Provider((ref) {
   return GetIntakeItemsUseCase(
     intakeRepository: ref.read(intakeRepositoryProvider),

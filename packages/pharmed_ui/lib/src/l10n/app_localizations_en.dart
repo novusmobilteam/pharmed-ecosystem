@@ -3819,7 +3819,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String operationBanner_unplannedRemovalMessage(int count) {
-    return '$count medicine(s) outside the operation were removed from the cabin. If you complete as is, a missing-stock report is sent.';
+    return '$count medicine(s) outside the operation were removed from the cabin. Open the drawer and put them back.';
   }
 
   @override
@@ -3827,12 +3827,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String operationBanner_foreignTagMessage(int count) {
-    return '$count medicine(s) outside the operation were placed in the cabin. If you complete as is, an excess-stock report is sent.';
+    return '$count medicine(s) outside the operation were placed in the cabin. Open the drawer and remove them, then continue.';
   }
 
   @override
   String operationBanner_foreignTagUnresolved(int count) {
-    return '$count tag(s) matched no medicine; no report can be sent for them.';
+    return 'The medicine for $count tag(s) could not be identified.';
+  }
+
+  @override
+  String get cabinOperation_hint_anomalyBlocking => 'Unexpected movement detected. Open the drawer and fix it';
+
+  @override
+  String get operationBanner_autoCompleteTitle => 'The operation will be completed if not fixed';
+
+  @override
+  String operationBanner_autoCompleteMessage(int seconds) {
+    return 'If you don\'t open the drawer to fix it, the operation will be completed as is in $seconds s and an inconsistency record will be created.';
+  }
+
+  @override
+  String operationBanner_foreignTagItem(String medicine, String patient) {
+    return '$medicine · $patient';
+  }
+
+  @override
+  String operationBanner_foreignTagUnregistered(String epc) {
+    return 'Tag not assigned to any medicine · $epc';
   }
 
   @override
