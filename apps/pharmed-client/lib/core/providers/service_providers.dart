@@ -37,9 +37,8 @@ final trayLockServiceProvider = Provider<ITrayLockService>((ref) {
   };
 });
 
+/// RFID, `HARDWARE=mock` iken `RFID_REAL=true` ile tek başına gerçek yapılabilir
+/// (bkz. [HardwareConfig.isRfidReal]).
 final rfidServiceProvider = Provider<IRfidService>((ref) {
-  return switch (HardwareConfig.mode) {
-    HardwareMode.mock => MockRfidService(),
-    HardwareMode.real => RfidService(),
-  };
+  return HardwareConfig.isRfidReal ? RfidService() : MockRfidService();
 });

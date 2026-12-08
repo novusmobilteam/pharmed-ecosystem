@@ -10,6 +10,10 @@
 //   --dart-define=HARDWARE=real   Kabin sürümü: cihazlar gerçek
 //
 // Verilmezse flavor'a göre: prod → real, dev / mock → mock.
+//
+//   --dart-define=RFID_REAL=true  HARDWARE=mock iken yalnızca RFID okuyucu
+//                                 gerçek olur (mobil kabini bilgisayarda
+//                                 gerçek okuyucuyla test etmek için).
 // Derleme zamanında belirlenir, çalışırken değişmez.
 //
 // Sınıf: Class B
@@ -34,6 +38,12 @@ abstract final class HardwareConfig {
   };
 
   static bool get isMock => mode == HardwareMode.mock;
+
+  static const _rfidReal = bool.fromEnvironment('RFID_REAL');
+
+  /// RFID okuyucu gerçek mi. `HARDWARE=real`'de her zaman; `HARDWARE=mock`'ta
+  /// yalnızca `RFID_REAL=true` verilirse (çekmeceler sahte, okuyucu gerçek).
+  static bool get isRfidReal => mode == HardwareMode.real || _rfidReal;
 
   /// Loglarda ve ekrandaki sürüm etiketinde görünen kısa ad: `dev-pc`, `dev-kabin`, `prod`.
   static String get variant {
