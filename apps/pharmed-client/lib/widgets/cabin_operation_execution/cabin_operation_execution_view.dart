@@ -218,7 +218,7 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
                 expected: takeGiveExpected,
                 reading: controller.takeGiveReading,
                 isTrayPulled: controller.isTakeGiveTrayPulled,
-                isHeldPushed: controller.isTakeGiveHeldPushed,
+                retryEntered: controller.takeGiveRetryEntered,
                 onContinueWithoutEntry: controller.canContinueWithoutTakeGive
                     ? controller.continueWithoutTakeGive
                     : null,

@@ -29,11 +29,12 @@
 //   izlenir; değer beklenen adetle eşleşmeden ve kullanıcı bu açılışta
 //   tuşlara dokunmadan hedef "Tamamla" ile TAMAMLANAMAZ. Kullanıcı tam
 //   olarak planlanan adedi almalıdır — farklı miktarla tamamlama yoktur.
-//   Eşleşmeden yerine itilirse (#473) avadanlığın portu KAPATILMAZ
-//   ([isTakeGiveHeldPushed]): Al-Ver okunmaya devam eder, kullanıcı doğru
-//   değeri girince port kapatılır ve hedef tamamlanır. Değer 0 ise
-//   (hiç alınmadı) kullanıcı [continueWithoutTakeGive] ile kayıt atmadan
-//   sıradakine geçebilir ([confirmedTakeGiveQuantity] = 0).
+//   Eşleşmeden yerine itilirse (#475) kayıt atılmaz, aynı avadanlık yeniden
+//   açılır ([takeGiveRetryEntered] = itildiğindeki değer); kart sayacı
+//   sıfırladığı için kullanıcı avadanlığı çekip sayıyı baştan girer. Döngü
+//   doğru değer girilene kadar sürer. 0 ile itildiyse yeniden açılan
+//   avadanlık çekilmeden [continueWithoutTakeGive] ile açma iptal edilir,
+//   hedef kayıtsız tamamlanır ([confirmedTakeGiveQuantity] = 0).
 //
 // İŞLEM AKIŞI (#343): startQueue bir MedLogger akışı başlatır, kuyruk biterken
 // (ya da ekran kapanırken) akış kapanır. Aradaki her log, ağ isteği ve kamera
@@ -260,7 +261,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
     _currentIndex = jobIndex;
     _currentTargetIndex = targetIndex;
     _currentTargetSaved = false;
-    _confirmedTakeGiveQuantity = null;
+    _resetTakeGiveForTarget();
     _isSaving = false;
     notifyListeners();
 
@@ -292,13 +293,21 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
   /// Al-Ver doğrulaması gereken avadanlık şu an çekili (#448).
   bool get isTakeGiveTrayPulled => takeGiveExpected != null && isTrayPulled;
 
-  /// Avadanlık Al-Ver değeri eşleşmeden itildi; port açık bekletiliyor,
-  /// doğru değer bekleniyor (#473).
-  bool get isTakeGiveHeldPushed => takeGiveExpected != null && isTrayHeldPushed;
+  int? _takeGiveRetryEntered;
 
-  /// Bekletilen avadanlıkta Al-Ver değeri 0 — kullanıcı hiç almadıysa
-  /// [continueWithoutTakeGive] ile geçebilir (#473).
-  bool get canContinueWithoutTakeGive => isTakeGiveHeldPushed && (trayKeypad?.value ?? 0) == 0;
+  /// Aktif hedefin avadanlığı yanlış Al-Ver değeriyle itilip yeniden
+  /// açıldıysa, itildiğindeki değer (#475). Aksi halde null. Hedef
+  /// değişince sıfırlanır.
+  int? get takeGiveRetryEntered => takeGiveExpected == null ? null : _takeGiveRetryEntered;
+
+  /// 0 ile itilip yeniden açılan avadanlık henüz çekilmedi — kullanıcı hiç
+  /// almadıysa [continueWithoutTakeGive] ile geçebilir (#475).
+  bool get canContinueWithoutTakeGive =>
+      isExecuting &&
+      !_isSaving &&
+      takeGiveRetryEntered == 0 &&
+      !isTrayPulled &&
+      (drawerStage is MasterDrawerOpened || drawerStage is MasterDrawerWaitingForLidClose);
 
   /// Doğrulama yoksa her zaman true; varsa tuş değeri eşleşmeli ve kullanıcı
   /// bu açılışta tuşlara dokunmuş olmalı.
@@ -311,19 +320,19 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
   int? _confirmedTakeGiveQuantity;
 
   /// Kullanıcı Al-Ver ile 0 girip "hiç almadım, devam et" dediyse 0 —
-  /// aktif hedef için kayıt atılmamalıdır (#473). Aksi halde null. Yeni
+  /// aktif hedef için kayıt atılmamalıdır (#475). Aksi halde null. Yeni
   /// hedef açılırken sıfırlanır.
   @protected
   int? get confirmedTakeGiveQuantity => _confirmedTakeGiveQuantity;
 
-  /// Avadanlık itilince port açık bekletilsin mi (#473): hedef henüz
-  /// kaydedilmedi ve Al-Ver değeri beklenenle eşleşmiyor.
-  bool _shouldHoldPushedTray() =>
-      isExecuting && !_currentTargetSaved && _confirmedTakeGiveQuantity == null && !isTakeGiveSatisfied;
+  void _resetTakeGiveForTarget() {
+    _confirmedTakeGiveQuantity = null;
+    _takeGiveRetryEntered = null;
+  }
 
-  /// Bekletilen avadanlıkta Al-Ver 0 iken "Devam Et": hedef kaydedilmeden
-  /// (hiç alınmadı) port kapatılır, kuyruk sıradakine geçer (#473).
-  void continueWithoutTakeGive() {
+  /// 0 ile itilip yeniden açılan avadanlıkta "Devam Et": açma `c` ile iptal
+  /// edilir, hedef kayıt atılmadan (hiç alınmadı) tamamlanır (#475).
+  Future<void> continueWithoutTakeGive() async {
     final target = currentTarget;
     if (!canContinueWithoutTakeGive || target == null) return;
     MedLogger.info(
@@ -332,9 +341,16 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
       message: 'Al-Ver 0 — kullanıcı hiç almadığını onayladı, kayıt atılmadan devam ediliyor',
       context: {'expected': target.takeGiveExpectedQuantity, 'tray': target.serumTray?.toString()},
     );
+    // LidClosed cancelSerumTray içinde üretilir — _continueAfterLidClosed
+    // bu değeri görmeli, bu yüzden iptalden ÖNCE set edilir.
     _confirmedTakeGiveQuantity = 0;
     notifyListeners();
-    releaseHeldTray();
+    final cancelled = await cancelSerumTray();
+    if (!cancelled && identical(currentTarget, target)) {
+      // Avadanlık bu arada çekildi ya da iptal doğrulanamadı — akış sürer.
+      _confirmedTakeGiveQuantity = null;
+      notifyListeners();
+    }
   }
 
   /// Job açık çekmecede alt birim (kübik kapak / serum avadanlığı) bazında mı ilerliyor.
@@ -347,10 +363,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
     _currentTargetSaved = false;
     _confirmedTakeGiveQuantity = null;
     final tray = target.serumTray;
-    if (tray != null) {
-      final watchKeypad = target.takeGiveExpectedQuantity != null;
-      return openSerumTray(tray, watchKeypad: watchKeypad, holdWhenPushed: watchKeypad ? _shouldHoldPushedTray : null);
-    }
+    if (tray != null) return openSerumTray(tray, watchKeypad: target.takeGiveExpectedQuantity != null);
     if (job.isKubik) return openCubicLid(target.assignment, awaitLidClose: completesOnPhysicalClose);
   }
 
@@ -543,26 +556,30 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
 
   Future<void> _continueAfterLidClosed(TTarget target) async {
     // Al-Ver ile 0 onaylandı (hiç alınmadı) — hedef kayıtsız tamamlanır;
-    // kayıt hook'ları confirmedTakeGiveQuantity == 0'da servisi çağırmaz (#473).
+    // kayıt hook'ları confirmedTakeGiveQuantity == 0'da servisi çağırmaz (#475).
     final zeroConfirmed = _confirmedTakeGiveQuantity == 0;
 
-    // Normalde eşleşmeyen avadanlık session'da bekletilir ve buraya ancak
-    // doğru değerle gelinir (#473). Bekletme devreye girmediyse (ör. Al-Ver
-    // okuması kopuk) eski güvenli yol: kayıt yok, aynı avadanlık yeniden açılır.
+    // Avadanlık Al-Ver değeri eşleşmeden itildi (#475): kayıt yapılmaz, aynı
+    // avadanlık yeniden açılır; kullanıcı çekip sayıyı baştan girer.
     if (!_currentTargetSaved && !zeroConfirmed && !isTakeGiveSatisfied) await refreshTrayKeypad();
     if (!_currentTargetSaved && !zeroConfirmed && !isTakeGiveSatisfied) {
       final job = currentJob;
+      final reading = trayKeypad;
+      // Dokunulmamış sayaç 0'dır (kart her açılışta sıfırlar).
+      final entered = (reading != null && reading.hasChanged) ? reading.value : 0;
       MedLogger.warn(
         unit: LogUnit.cabin,
         swreq: 'SWREQ-CLI-DRAWER-QUEUE-MIXIN-001',
-        message: 'Al-Ver değeri eşleşmeden avadanlık itildi — kayıt yapılmadı, kilit yeniden açılıyor',
+        message: 'Al-Ver değeri eşleşmeden avadanlık itildi — kayıt yapılmadı, avadanlık yeniden açılıyor',
         context: {
           'expected': target.takeGiveExpectedQuantity,
-          'reading': trayKeypad?.toString(),
+          'entered': entered,
+          'reading': reading?.toString(),
           'tray': target.serumTray?.toString(),
         },
       );
-      setQueueFailure(const CabinValidationFailure(reason: CabinValidationReason.takeGiveMismatch));
+      _takeGiveRetryEntered = entered;
+      isSaving = false;
       if (job != null) await _openSubUnit(job, target);
       return;
     }
@@ -583,6 +600,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
       return;
     }
     _currentTargetIndex = nextTarget;
+    _resetTakeGiveForTarget();
     isSaving = false;
     notifyListeners();
     await _openSubUnit(job, job.targets[nextTarget]);
@@ -708,7 +726,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
     _currentIndex = 0;
     _currentTargetIndex = 0;
     _currentTargetSaved = false;
-    _confirmedTakeGiveQuantity = null;
+    _resetTakeGiveForTarget();
     _blockedResume = null;
     _isSaving = false;
     _failure = null;

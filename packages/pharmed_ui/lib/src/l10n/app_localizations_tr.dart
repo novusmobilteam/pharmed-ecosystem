@@ -7647,13 +7647,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinExecution_takeGive_continueButton => 'Devam Et';
 
   @override
-  String cabinExecution_takeGive_heldWrong(int expected) {
-    return 'Avadanlık farklı miktarla itildi. Al-Ver tuşlarıyla tam olarak $expected adet girin; doğru miktar girilince işlem tamamlanır.';
+  String cabinExecution_takeGive_retryWrong(int entered, int expected) {
+    return 'Girilen miktar ($entered) farklıydı, avadanlık yeniden açıldı. Avadanlığı çekip Al-Ver tuşlarıyla tam olarak $expected adet girin.';
   }
 
   @override
-  String cabinExecution_takeGive_heldZero(int expected) {
-    return 'Avadanlık 0 ile itildi. Hiç işlem yapmadıysanız Devam Et\'e basın; yaptıysanız Al-Ver tuşlarıyla $expected adet girin.';
+  String cabinExecution_takeGive_retryZero(int expected) {
+    return 'Avadanlık 0 ile itildi ve yeniden açıldı. Hiç işlem yapmadıysanız Devam Et\'e basın; yaptıysanız avadanlığı çekip $expected adet girin.';
   }
 
   @override

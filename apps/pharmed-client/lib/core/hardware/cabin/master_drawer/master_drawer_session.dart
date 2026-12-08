@@ -65,29 +65,15 @@ abstract class IMasterDrawerSession implements Listenable {
   ///
   /// [watchKeypad] true ise kilit açıldıktan sonra kartın Al-Ver tuş değeri
   /// de periyodik okunur — bkz. [trayKeypad].
-  ///
-  /// [holdWhenPushed] (#473): avadanlık yerine itildiğinde (`s:03`) true
-  /// dönerse port KAPATILMAZ (`c` gönderilmez) ve LidClosed üretilmez —
-  /// avadanlık "itildi, bekletiliyor" durumuna geçer ([isTrayHeldPushed]).
-  /// Al-Ver okunmaya devam eder; her durum okumasında yeniden sorulur, false
-  /// dönünce port kapatılır ve LidClosed üretilir. Avadanlık tekrar çekilirse
-  /// normal akışa döner. Al-Ver değeri doğru girilene kadar beklemek için.
-  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false, bool Function()? holdWhenPushed});
-
-  /// Avadanlık itildi ama [openSerumTray]'in `holdWhenPushed` koşulu yüzünden
-  /// port açık bekletiliyor (#473).
-  bool get isTrayHeldPushed;
-
-  /// Bekletilen avadanlığın portunu koşula bakmadan kapatır ve LidClosed
-  /// üretir — örn. Al-Ver ile 0 girildi, kullanıcı "devam et" dedi (#473).
-  void releaseHeldTray();
+  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false});
 
   /// Aktif avadanlığın Al-Ver tuş değeri. Yalnızca `watchKeypad: true` ile
   /// açılmış avadanlıkta ve ilk okumadan sonra dolu; avadanlık yerine
   /// itildikten sonra da sıradaki alt birim/kapanışa kadar okunmaya devam eder.
   TrayKeypadReading? get trayKeypad;
 
-  /// Aktif avadanlık şu an dışarıda (çekili, `s:02`) mı (#448).
+  /// Aktif avadanlık şu an dışarıda (çekili, `s:02`) mı. Al-Ver girişi
+  /// yalnızca bu sırada yapılabilir — itmede sayaç silinir (#448).
   bool get isTrayPulled;
 
   /// Al-Ver tuş değerini periyodu beklemeden hemen okur (izleniyorsa) —
@@ -96,6 +82,12 @@ abstract class IMasterDrawerSession implements Listenable {
 
   /// LidFailed sonrası son açılmaya çalışılan avadanlığı yeniden açar.
   Future<void> retrySerumTray();
+
+  /// Kilidi açık ama henüz ÇEKİLMEMİŞ (`s:01`) avadanlığın açmasını `c` ile
+  /// iptal eder ve LidClosed üretir — örn. Al-Ver ile 0 girilip yeniden
+  /// açılan avadanlıkta kullanıcı "hiç almadım, devam et" dedi (#475).
+  /// Avadanlık çekiliyse ya da `c` doğrulanamazsa false döner, stage değişmez.
+  Future<bool> cancelSerumTray();
 
   Future<void> reopen();
   Future<void> stop();
@@ -226,13 +218,6 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
   TrayKeypadReading? _trayKeypad;
   @override
   TrayKeypadReading? get trayKeypad => _trayKeypad;
-
-  /// #473: itilen avadanlık bu koşul true oldukça port açık bekletilir.
-  bool Function()? _holdWhenPushed;
-  bool _trayHeldPushed = false;
-
-  @override
-  bool get isTrayHeldPushed => _trayHeldPushed;
 
   MasterDrawerStage _stage = const MasterDrawerIdle();
   @override
@@ -459,18 +444,16 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
   // ════════════════════════════════════════════════════════════════
 
   @override
-  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false, bool Function()? holdWhenPushed}) async {
+  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false}) async {
     // Önce stage: izleme sıfırlanırken yapılan bildirimler önceki avadanlığın
     // LidClosed'ı üzerinden yeni hedefe ulaşmasın (#465).
     _setStage(const MasterDrawerOpeningLid());
     _cancelLidWatch();
     _cancelTrayWatch();
     _cancelKeypadWatch();
-    _trayHeldPushed = false;
     _lastTrayAddress = address;
     _lastSubUnitIsTray = true;
     _lastWatchKeypad = watchKeypad;
-    _holdWhenPushed = holdWhenPushed;
 
     // `k` hata alsa bile gönderilmiş olabilir — bitişte serbest bırakılacaklara ekle.
     _energizedTrayDevices.add(address.deviceId);
@@ -489,7 +472,35 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
   Future<void> retrySerumTray() async {
     final address = _lastTrayAddress;
     if (address == null || _stage is! MasterDrawerLidFailed) return;
-    await openSerumTray(address, watchKeypad: _lastWatchKeypad, holdWhenPushed: _holdWhenPushed);
+    await openSerumTray(address, watchKeypad: _lastWatchKeypad);
+  }
+
+  @override
+  Future<bool> cancelSerumTray() async {
+    final address = _lastTrayAddress;
+    if (address == null || _traySub == null || !_traySeenActive) return false;
+    if (_lastTrayStatus != TrayLockStatus.unlocked) return false; // çekili/itilmiş — iptal edilemez
+    try {
+      await _trayLock.cancelUnlock(deviceId: address.deviceId, port: address.port);
+    } on TrayLockException catch (e) {
+      MedLogger.warn(
+        unit: LogUnit.cabin,
+        swreq: 'SWREQ-HW-TRAY-004',
+        message: 'Açılan avadanlık iptal edilemedi',
+        context: {'address': address.toString(), 'failure': e.failure.name, 'detail': e.detail},
+      );
+      return false;
+    }
+    MedLogger.info(
+      unit: LogUnit.cabin,
+      swreq: 'SWREQ-HW-TRAY-004',
+      message: 'Açılan avadanlık çekilmeden iptal edildi (c)',
+      context: {'address': address.toString()},
+    );
+    // Bu arada başka avadanlık açıldıysa ya da izleme bittiyse stage'e dokunma.
+    if (_traySub == null || _lastTrayAddress != address) return false;
+    _onTrayReturned();
+    return true;
   }
 
   /// Kilit açıldıktan sonra Al-Ver sayacını periyodik okur.
@@ -519,14 +530,13 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
 
   Future<void> _readKeypad(SerumTrayAddress address, {bool force = false}) async {
     if (_keypadReadInFlight && !force) return;
-    // Sayaç avadanlık çekiliyken ya da itilip port açık bekletilirken (#473)
-    // okunur; itilip kapatılan avadanlıkta okunan 00 girilen değeri ezmesin.
-    if (!_keypadReadable) return;
+    // Sayaç yalnızca avadanlık çekiliyken anlamlı (itmede silinir).
+    if (_lastTrayStatus != TrayLockStatus.pulled) return;
     _keypadReadInFlight = true;
     try {
       final value = await _trayLock.getKeypadValue(deviceId: address.deviceId, port: address.port);
       if (_keypadTimer == null || _lastTrayAddress != address) return; // izleme bu arada bitti
-      if (!_keypadReadable) return; // bu arada itildi — değer silinmiş olabilir
+      if (_lastTrayStatus != TrayLockStatus.pulled) return; // bu arada itildi — değer silinmiş olabilir
       final previous = _trayKeypad;
       if (previous != null && previous.value != 0 && value == 0 && !_keypadZeroPending) {
         _keypadZeroPending = true; // bir sonraki okumada teyit edilir
@@ -550,8 +560,6 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
       _keypadReadInFlight = false;
     }
   }
-
-  bool get _keypadReadable => _lastTrayStatus == TrayLockStatus.pulled || _trayHeldPushed;
 
   void _cancelKeypadWatch() {
     _keypadTimer?.cancel();
@@ -588,21 +596,6 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
     // Çekili ↔ değil geçişi stage değiştirmez; Al-Ver uyarısı için ayrıca bildirilir.
     if (wasPulled != isTrayPulled) notifyListeners();
 
-    // #473: bekletilen avadanlık tekrar çekildi — kart sayacı sıfırlar
-    // ([GHHon]); okuma yeni bir açılış gibi baştan başlar.
-    if (_trayHeldPushed && status == TrayLockStatus.pulled) {
-      _trayHeldPushed = false;
-      _trayKeypad = null;
-      _keypadZeroPending = false;
-      MedLogger.info(
-        unit: LogUnit.cabin,
-        swreq: 'SWREQ-HW-TRAY-004',
-        message: 'Bekletilen avadanlık tekrar çekildi — Al-Ver okuması sıfırlandı',
-        context: {'address': _lastTrayAddress?.toString()},
-      );
-      notifyListeners();
-    }
-
     switch (status) {
       case TrayLockStatus.unlocked:
       case TrayLockStatus.pulled:
@@ -623,25 +616,6 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
         if (!_traySeenActive) return;
         final address = _lastTrayAddress;
         if (address == null) return;
-        // #473: koşul sağlanmadıkça port açık bekletilir — Al-Ver okunmaya
-        // devam eder, her durum okumasında yeniden sorulur.
-        if (_holdWhenPushed?.call() ?? false) {
-          if (!_trayHeldPushed) {
-            _trayHeldPushed = true;
-            MedLogger.warn(
-              unit: LogUnit.cabin,
-              swreq: 'SWREQ-HW-TRAY-004',
-              message: 'Avadanlık itildi, Al-Ver değeri beklenenle eşleşmiyor — port açık bekletiliyor',
-              context: {'address': address.toString(), 'reading': _trayKeypad?.toString()},
-            );
-            notifyListeners();
-          }
-          return;
-        }
-        if (_trayHeldPushed) {
-          _trayHeldPushed = false;
-          notifyListeners();
-        }
         unawaited(_closePushedTray(address));
 
       // 00 = boşta: iptal (c) sonrası ya da kart kendiliğinden boşa döndü.
@@ -725,27 +699,10 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
 
   void _onTrayReturned() {
     _cancelTrayWatch();
-    _trayHeldPushed = false;
     _setStage(const MasterDrawerLidClosed());
   }
 
-  @override
-  void releaseHeldTray() {
-    final address = _lastTrayAddress;
-    if (!_trayHeldPushed || address == null) return;
-    MedLogger.info(
-      unit: LogUnit.cabin,
-      swreq: 'SWREQ-HW-TRAY-004',
-      message: 'Bekletilen avadanlık kullanıcı onayıyla kapatılıyor',
-      context: {'address': address.toString(), 'reading': _trayKeypad?.toString()},
-    );
-    _trayHeldPushed = false;
-    notifyListeners();
-    unawaited(_closePushedTray(address));
-  }
-
   void _cancelTrayWatch() {
-    _trayHeldPushed = false;
     _trayUnlockTimer?.cancel();
     _trayUnlockTimer = null;
     unawaited(_traySub?.cancel());

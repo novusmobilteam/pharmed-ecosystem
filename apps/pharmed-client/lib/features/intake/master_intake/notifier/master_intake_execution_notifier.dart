@@ -25,11 +25,11 @@ import 'intake_plan_merger.dart';
 //   - [SWREQ-CLI-MINTAKE-003] Aynı ilacın aynı gözden alınan kalemleri
 //     (farklı order saatleri) tek hedeftir; kayıt yine kalem bazında atılır
 //     (bkz. IntakePlanMerger).
-//   - [SWREQ-CLI-MINTAKE-004] Al-Ver aktif serum avadanlığı (#448, #473):
+//   - [SWREQ-CLI-MINTAKE-004] Al-Ver aktif serum avadanlığı (#448, #475):
 //     kullanıcı planlanan adedi tam olarak almalıdır. Eşleşmeden itilen
-//     avadanlığın portu açık bekletilir, doğru değer girilince alım plana göre
-//     kaydedilir. 0 girilip "Devam Et" denirse kalem alınmamış kalır, kayıt
-//     atılmaz.
+//     avadanlık yeniden açılır, doğru değer girilip itilince alım plana göre
+//     kaydedilir. 0 ile itilip "Devam Et" denirse kalem alınmamış kalır,
+//     kayıt atılmaz.
 //
 // Sınıf: Class B
 
@@ -116,7 +116,7 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
     if (plan == null) return const [];
     final assignment = target.assignment;
     final medicine = assignment.medicine ?? plan.item.medicine;
-    // Al-Ver ile 0 onaylandı — alım kaydedilmedi, fişe yazılacak bir şey yok (#473).
+    // Al-Ver ile 0 onaylandı — alım kaydedilmedi, fişe yazılacak bir şey yok (#475).
     if (confirmedTakeGiveQuantity == 0) return const [];
     final quantity = plan.details.fold<double>(0, (sum, d) => sum + d.dosePiece);
     return [
@@ -143,7 +143,7 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   final Set<int> _savedItemIds = {};
 
   /// Al-Ver ile 0 onaylanıp kaydı atlanan (hiç alınmayan) kalemler —
-  /// karekod istenmez (#465, #473).
+  /// karekod istenmez (#465, #475).
   final Set<int> _notTakenItemIds = {};
 
   IntakePlanGroup? _groupOf(CabinOperationTarget target) {
@@ -231,7 +231,7 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
     }
 
     // Al-Ver ile 0 onaylandı — kullanıcı hiç almadı. Servis 0 adetli alımı
-    // reddeder (PN-E0234); kalemler alınmamış kalır, kayıt atılmaz (#473).
+    // reddeder (PN-E0234); kalemler alınmamış kalır, kayıt atılmaz (#475).
     if (confirmedTakeGiveQuantity == 0) {
       for (final plan in group.members) {
         if (_savedItemIds.contains(plan.item.id)) continue;
@@ -352,7 +352,7 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   int _qrBoxCountOf(IntakePlan plan) {
     final medicine = plan.item.medicine;
     if (medicine is! Drug || !medicine.isQrCode) return 0;
-    // Al-Ver ile 0 onaylanıp alınmayan kalemde okutulacak kutu yok (#473).
+    // Al-Ver ile 0 onaylanıp alınmayan kalemde okutulacak kutu yok (#475).
     if (_notTakenItemIds.contains(plan.item.id)) return 0;
     final amount = plan.details.fold<double>(0, (sum, d) => sum + d.dosePiece);
     return medicine.boxCountOf(amount);

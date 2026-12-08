@@ -180,13 +180,13 @@ Kilit kartı ile Al-Ver kartı arasındaki UART protokolü (9600 8N1). PC bu kar
 - **Serum akışı:** kilitler serbest → serum kapağı açılır → `k` → `o` (hedef port + maske) → çekme (`s:02`) → `+`/`−` ile sayım (`t`) → yerine itme (`s:03`) → `c` ile port kapatma (`s:00`) → sonraki avadanlık ya da kapak kapanır → `x`.
 - **Tek avadanlık, tek işlem:** Aynı anda yalnızca bir avadanlık açılır. Avadanlık itildiğinde işlemi tamamlanır; uygulama aynı avadanlığın tekrar çekilmeyeceğini varsayar. Bu yüzden Al-Ver sayısı aktif avadanlığa aittir ve göz başına ayrı sayı tutulmaz.
 - **Al-Ver sayısının okunması:** Sayaç açmada ve çekmede sıfırlanır, itmede silinir. Client, `t`'yi **yalnızca avadanlık çekiliyken (`s:02`)** ve 200 ms aralıkla okur (#458; önce 700 ms — son basış kaçabiliyordu). İtme sonrasında okunan `00` son değeri ezmez. Sıfırdan farklı bir değerden `00`'a düşüş, avadanlık hâlâ çekiliyken bir sonraki okumada teyit edilmeden uygulanmaz (itme ile durum okuması arasındaki pencere). Doğrulamada referans her açılışta 0'dır (`TrayKeypadReading.fresh`).
-- **Al-Ver doğrulaması (#448, #473):** Kullanıcı planlanan adedi **tam olarak** almalı/iade etmelidir; farklı miktarla tamamlama yoktur (alım ve iade).
+- **Al-Ver doğrulaması (#448, #475):** Kullanıcı planlanan adedi **tam olarak** almalı/iade etmelidir; farklı miktarla tamamlama yoktur (alım ve iade).
   - Avadanlık çekiliyken değer girilir; çekili ve 3 sn giriş yoksa gösterge yanıp söner ("itmeden önce girin").
-  - İtmede (`s:03`) değer eşleşirse PC `c` gönderir, hedef tamamlanır.
-  - Eşleşmezse PC **`c` göndermez**: port açık bekletilir, `t` okunmaya devam eder, gösterge yanıp sönerek doğru değeri ister. Doğru değer girilince sonraki durum okumasında `c` gönderilir ve hedef tamamlanır. Avadanlık tekrar çekilirse (`s:02`) okuma baştan başlar.
-  - Bekletmede değer 0 ise "Devam Et": `c` gönderilir, kayıt atılmaz (servis 0 adetli alımı `PN-E0234` ile reddeder); kalem alınmamış/iade edilmemiş kalır, karekod istenmez, fişe yazılmaz.
-  - Gösterge: eşleşti → yeşil, girilmiş ama farklı → kırmızı, henüz girilmedi → sarı.
-  - **Sahada doğrulanacak:** v1.r1 notuna göre itmede kart Al-Ver'e `[GHHof]` gönderip sayacı siliyor; `c` gönderilmediğinde LED'lerin yanık kalıp sayacın korunduğu ve `t`'nin bekletmede güncel değeri döndüğü (#473).
+  - İtmede (`s:03`) PC her zaman `c` gönderir (kart itmede avadanlığı kilitleyip Al-Ver'i kapatıyor — itili halde giriş yapılamıyor, saha 08.12.2026).
+  - Değer eşleşiyorsa hedef tamamlanır. Eşleşmiyorsa kayıt atılmaz ve aynı avadanlık **yeniden açılır** (`o`, aynı maske); kart sayacı açmada/çekmede sıfırladığı için kullanıcı avadanlığı çekip sayıyı **baştan** girer. Gösterge, avadanlık çekilene kadar itildiğindeki değeri ve "çekip tam N adet girin" uyarısını gösterir. Döngü doğru değer girilip itilene kadar sürer.
+  - 0 ile itildiyse yeniden açılan avadanlık çekilmeden "Devam Et": açma `c` ile iptal edilir, kayıt atılmaz (servis 0 adetli alımı `PN-E0234` ile reddeder); kalem alınmamış/iade edilmemiş kalır, karekod istenmez, fişe yazılmaz.
+  - Gösterge: eşleşti → yeşil, girilmiş ama farklı → kırmızı, henüz girilmedi → sarı, yeniden açıldı → kırmızı ve yanıp söner.
+  - #473'teki "portu açık bekletme" denendi; kart itmede kilitlediği için kaldırıldı.
 - **Close doğrulaması:** Kart başka porta giden `c`'ye de `/okkk\` döndüğü için `closePort` / `cancelUnlock`, `c` sonrası portu `s` ile sorgular. `s:00` görülmezse `TrayLockFailure.closeNotConfirmed` döner.
 - **Yarım kalan işlem:** Kart aktif portu döndürmez; gerekirse portlar `1`–`8` tek tek `s` ile sorgulanarak bulunur.
 - **`s` kilidin fiziksel durumunu göstermez.** Kartın o porttaki işlem durumunu gösterir. `k` ya da `x` sonrası her zaman `s:00` döner.
