@@ -7704,13 +7704,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinExecution_takeGive_continueButton => 'Continue';
 
   @override
-  String cabinExecution_takeGive_heldWrong(int expected) {
-    return 'The tray was pushed back with a different quantity. Enter exactly $expected pcs with the take-give buttons; the operation completes once the correct quantity is entered.';
+  String cabinExecution_takeGive_retryWrong(int entered, int expected) {
+    return 'The entered quantity ($entered) was different, so the tray was reopened. Pull the tray and enter exactly $expected pcs with the take-give buttons.';
   }
 
   @override
-  String cabinExecution_takeGive_heldZero(int expected) {
-    return 'The tray was pushed back with 0. If you did not take or return anything, press Continue; otherwise enter $expected pcs with the take-give buttons.';
+  String cabinExecution_takeGive_retryZero(int expected) {
+    return 'The tray was pushed back with 0 and has been reopened. If you did not take or return anything, press Continue; otherwise pull the tray and enter $expected pcs.';
   }
 
   @override

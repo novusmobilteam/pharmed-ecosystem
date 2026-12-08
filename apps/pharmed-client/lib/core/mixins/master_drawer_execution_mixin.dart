@@ -124,15 +124,8 @@ mixin MasterDrawerExecutionMixin on ChangeNotifier {
   /// kübikle aynıdır — yerine itilince [onLidClosed], hata [onLidRejected].
   ///
   /// [watchKeypad]: Al-Ver doğrulaması gereken avadanlıkta tuş değeri de okunur.
-  /// [holdWhenPushed]: true döndükçe itilen avadanlığın portu kapatılmaz (#473).
-  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false, bool Function()? holdWhenPushed}) =>
-      drawerSession.openSerumTray(address, watchKeypad: watchKeypad, holdWhenPushed: holdWhenPushed);
-
-  /// Avadanlık itildi ama port, Al-Ver değeri doğru girilene kadar açık bekletiliyor (#473).
-  bool get isTrayHeldPushed => drawerSession.isTrayHeldPushed;
-
-  /// Bekletilen avadanlığın portunu kapatır (LidClosed üretir) (#473).
-  void releaseHeldTray() => drawerSession.releaseHeldTray();
+  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false}) =>
+      drawerSession.openSerumTray(address, watchKeypad: watchKeypad);
 
   /// Aktif avadanlığın Al-Ver tuş değeri (izleniyorsa).
   TrayKeypadReading? get trayKeypad => drawerSession.trayKeypad;
@@ -145,6 +138,9 @@ mixin MasterDrawerExecutionMixin on ChangeNotifier {
 
   /// LidFailed sonrası aynı avadanlığın kilidini yeniden açmayı dener.
   Future<void> retrySerumTray() => drawerSession.retrySerumTray();
+
+  /// Açılıp henüz çekilmemiş avadanlığı `c` ile iptal eder (LidClosed üretir) (#475).
+  Future<bool> cancelSerumTray() => drawerSession.cancelSerumTray();
 
   /// Kapak durum sorgusu koptuğunda (lidSensorLost) kullanıcı kapağın
   /// kapalı olduğunu elle onaylar — session loglar ve LidClosed üretir.

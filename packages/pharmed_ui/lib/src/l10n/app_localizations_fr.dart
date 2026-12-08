@@ -7742,13 +7742,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinExecution_takeGive_continueButton => 'Continuer';
 
   @override
-  String cabinExecution_takeGive_heldWrong(int expected) {
-    return 'Le plateau a été remis en place avec une autre quantité. Saisissez exactement $expected pcs avec les boutons Prendre-Rendre ; l’opération se termine dès que la bonne quantité est saisie.';
+  String cabinExecution_takeGive_retryWrong(int entered, int expected) {
+    return 'La quantité saisie ($entered) était différente, le plateau a été rouvert. Tirez le plateau et saisissez exactement $expected pcs avec les boutons Prendre-Rendre.';
   }
 
   @override
-  String cabinExecution_takeGive_heldZero(int expected) {
-    return 'Le plateau a été remis en place avec 0. Si vous n’avez rien pris ni rendu, appuyez sur Continuer ; sinon saisissez $expected pcs avec les boutons Prendre-Rendre.';
+  String cabinExecution_takeGive_retryZero(int expected) {
+    return 'Le plateau a été remis en place avec 0 et a été rouvert. Si vous n’avez rien pris ni rendu, appuyez sur Continuer ; sinon tirez le plateau et saisissez $expected pcs.';
   }
 
   @override

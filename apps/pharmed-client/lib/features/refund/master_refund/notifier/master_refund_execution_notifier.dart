@@ -174,7 +174,7 @@ class MasterRefundExecutionNotifier extends ChangeNotifier
     }
 
     // Al-Ver ile 0 onaylandı — kullanıcı hiçbir şey iade etmedi; kayıt
-    // atılmaz, kalemler iade edilmemiş kalır (#473).
+    // atılmaz, kalemler iade edilmemiş kalır (#475).
     if (confirmedTakeGiveQuantity == 0) {
       MedLogger.info(
         unit: LogUnit.cabin,

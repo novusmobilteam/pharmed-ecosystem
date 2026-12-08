@@ -14169,17 +14169,17 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get cabinExecution_takeGive_continueButton;
 
-  /// No description provided for @cabinExecution_takeGive_heldWrong.
+  /// No description provided for @cabinExecution_takeGive_retryWrong.
   ///
   /// In en, this message translates to:
-  /// **'The tray was pushed back with a different quantity. Enter exactly {expected} pcs with the take-give buttons; the operation completes once the correct quantity is entered.'**
-  String cabinExecution_takeGive_heldWrong(int expected);
+  /// **'The entered quantity ({entered}) was different, so the tray was reopened. Pull the tray and enter exactly {expected} pcs with the take-give buttons.'**
+  String cabinExecution_takeGive_retryWrong(int entered, int expected);
 
-  /// No description provided for @cabinExecution_takeGive_heldZero.
+  /// No description provided for @cabinExecution_takeGive_retryZero.
   ///
   /// In en, this message translates to:
-  /// **'The tray was pushed back with 0. If you did not take or return anything, press Continue; otherwise enter {expected} pcs with the take-give buttons.'**
-  String cabinExecution_takeGive_heldZero(int expected);
+  /// **'The tray was pushed back with 0 and has been reopened. If you did not take or return anything, press Continue; otherwise pull the tray and enter {expected} pcs.'**
+  String cabinExecution_takeGive_retryZero(int expected);
 
   /// No description provided for @cabinExecution_errorSkipButton.
   ///

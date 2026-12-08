@@ -7,9 +7,10 @@
 // Dikkat uyarısı (#448): avadanlık çekili ve tuşlara hâlâ dokunulmadıysa
 // kısa bir süre sonra çubuk nabız gibi yanıp söner ve "itmeden önce girin"
 // uyarısı büyür.
-// Bekletme (#473): avadanlık yanlış değerle itildiyse port açık bekletilir;
-// çubuk yanıp söner ve doğru değerin girilmesini ister. Değer 0 ise
-// "Devam Et" ([onContinueWithoutEntry]) ile kayıt atmadan geçilebilir.
+// Yeniden açma (#475): avadanlık yanlış değerle itildiyse yeniden açılır;
+// avadanlık çekilene kadar çubuk yanıp söner, itildiğindeki değeri gösterip
+// avadanlığı çekip tam adedi girmesini ister. 0 ile itildiyse "Devam Et"
+// ([onContinueWithoutEntry]) ile kayıt atmadan geçilebilir.
 //
 // Sınıf: Class B
 
@@ -26,7 +27,7 @@ class CabinTakeGiveVerificationBar extends StatefulWidget {
     required this.expected,
     required this.reading,
     this.isTrayPulled = false,
-    this.isHeldPushed = false,
+    this.retryEntered,
     this.onContinueWithoutEntry,
   });
 
@@ -39,10 +40,10 @@ class CabinTakeGiveVerificationBar extends StatefulWidget {
   /// Avadanlık şu an çekili (Al-Ver girişi yapılabilir durumda).
   final bool isTrayPulled;
 
-  /// Avadanlık yanlış değerle itildi, port açık bekletiliyor (#473).
-  final bool isHeldPushed;
+  /// Avadanlık yanlış değerle itilip yeniden açıldıysa itildiğindeki değer (#475).
+  final int? retryEntered;
 
-  /// Bekletmede değer 0 iken "Devam Et" — null ise buton gösterilmez.
+  /// Yeniden açmada değer 0 iken "Devam Et" — null ise buton gösterilmez.
   final VoidCallback? onContinueWithoutEntry;
 
   /// Avadanlık çekili ve giriş yokken dikkat uyarısının başlamasına kadar geçen süre.
@@ -64,8 +65,9 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
   /// Avadanlık çekili ama tuşlara bu açılışta hiç dokunulmadı.
   bool get _awaitingEntry => widget.isTrayPulled && !(widget.reading?.hasChanged ?? false);
 
-  /// Hemen dikkat çekilecek durum: yanlış değerle itilip bekletiliyor.
-  bool get _held => widget.isHeldPushed;
+  /// Hemen dikkat çekilecek durum: yanlış değerle itilip yeniden açıldı,
+  /// avadanlık henüz tekrar çekilmedi.
+  bool get _held => widget.retryEntered != null && !widget.isTrayPulled;
 
   @override
   void initState() {
@@ -129,16 +131,19 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
     // Kullanıcı bu açılışta tuşlarla bir değer girdi ama beklenenden farklı.
     final isWrong = reading != null && reading.hasChanged && !isMatched;
 
-    final (Color accent, Color background, IconData icon) = isMatched
+    final (Color accent, Color background, IconData icon) = _held
+        ? (MedColors.red, MedColors.redLight, PhosphorIcons.arrowCounterClockwise(PhosphorIconsStyle.bold))
+        : isMatched
         ? (MedColors.green, MedColors.greenLight, PhosphorIcons.checkCircle(PhosphorIconsStyle.fill))
         : isWrong
         ? (MedColors.red, MedColors.redLight, PhosphorIcons.xCircle(PhosphorIconsStyle.fill))
         : (MedColors.amber, MedColors.amberLight, PhosphorIcons.warning());
 
-    final String status = _held
-        ? ((reading?.value ?? 0) == 0
-              ? l10n.cabinExecution_takeGive_heldZero(expected)
-              : l10n.cabinExecution_takeGive_heldWrong(expected))
+    final retryEntered = widget.retryEntered;
+    final String status = _held && retryEntered != null
+        ? (retryEntered == 0
+              ? l10n.cabinExecution_takeGive_retryZero(expected)
+              : l10n.cabinExecution_takeGive_retryWrong(retryEntered, expected))
         : _attention
         ? l10n.cabinExecution_takeGive_enterBeforePush(expected)
         : reading == null
@@ -190,7 +195,7 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
           ),
           const SizedBox(width: 12),
           Text(
-            '${reading?.value ?? '—'} / $expected',
+            '${_held ? widget.retryEntered : (reading?.value ?? '—')} / $expected',
             style: MedTextStyles.titleMd(color: accent).copyWith(fontFamily: MedFonts.mono),
           ),
           if (_held && widget.onContinueWithoutEntry != null) ...[
