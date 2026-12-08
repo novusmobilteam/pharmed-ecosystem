@@ -12498,5 +12498,9 @@
   "excessStock_doneSummary": "{resolved} kayıt çözüldü, {skipped} kayıt bırakıldı.",
   "@excessStock_doneSummary": {"description": "Summary after resolution: resolved and left record counts (#470)", "placeholders": {"resolved": {"type": "int"}, "skipped": {"type": "int"}}},
   "excessStock_unlocated": "{count} kaydın çekmecesi bulunamadı; bu kayıtlar manager'dan çözülmeli.",
-  "@excessStock_unlocated": {"description": "Warning: records whose drawer could not be resolved (#470)", "placeholders": {"count": {"type": "int"}}}
+  "@excessStock_unlocated": {"description": "Warning: records whose drawer could not be resolved (#470)", "placeholders": {"count": {"type": "int"}}},
+  "excessStock_action_end": "İşlemi Sonlandır",
+  "@excessStock_action_end": {"description": "Button: end the excess-stock resolution flow at any time (#470)"},
+  "excessStock_hint_endAfterStep": "İşlem sonlandırılıyor; açık çekmece varsa kapatın",
+  "@excessStock_hint_endAfterStep": {"description": "Hint: end was requested, the flow finishes when the current step (open drawer, scan, save) completes (#470)"}
 }

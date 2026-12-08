@@ -61,8 +61,8 @@ class _ExcessStockResolveDialogState extends ConsumerState<ExcessStockResolveDia
       subtitle: l10n.excessStock_dialogSubtitle,
       icon: PhosphorIcons.tag(),
       width: 820,
-      // İşlem sürerken (çekmece açık / tarama / kayıt) kapatılamaz.
-      onClose: n.isRunning ? () {} : () => Navigator.of(context).maybePop(),
+      // İşlem sürerken X = işlemi sonlandır (açık çekmece kapanınca biter).
+      onClose: n.isRunning ? n.requestEnd : () => Navigator.of(context).maybePop(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,7 +164,7 @@ class _ExcessStockResolveDialogState extends ConsumerState<ExcessStockResolveDia
     final l10n = context.l10n;
     final drawerStage = ref.watch(mobileDrawerSessionProvider.select((s) => s.stage));
 
-    final hint = switch (n.phase) {
+    final hint = n.endRequested && n.isRunning ? l10n.excessStock_hint_endAfterStep : switch (n.phase) {
       ExcessResolvePhase.scanningBefore => l10n.excessStock_hint_scanning,
       ExcessResolvePhase.drawerOpen =>
         drawerStage is MobileDrawerOpened ? l10n.excessStock_hint_drawerOpen : l10n.common_action_drawerOpening,
@@ -178,6 +178,8 @@ class _ExcessStockResolveDialogState extends ConsumerState<ExcessStockResolveDia
         : l10n.excessStock_drawerProgress((n.jobIndex + 1).clamp(1, n.jobs.length), n.jobs.length);
 
     final actions = <Widget>[
+      // İşlem her an sonlandırılabilir (SWREQ-CLI-EXCESS-003).
+      if (n.isRunning) FooterActions.secondary(l10n.excessStock_action_end, n.endRequested ? null : n.requestEnd),
       ...switch (n.phase) {
         ExcessResolvePhase.selecting => [
           FooterActions.secondary(l10n.common_closeButton, () => Navigator.of(context).maybePop()),

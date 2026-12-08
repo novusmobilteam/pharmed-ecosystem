@@ -6183,5 +6183,9 @@
   "excessStock_doneSummary": "{resolved} enregistrement(s) résolu(s), {skipped} laissé(s).",
   "@excessStock_doneSummary": {"placeholders": {"resolved": {"type": "int"}, "skipped": {"type": "int"}}},
   "excessStock_unlocated": "Le tiroir de {count} enregistrement(s) est introuvable ; résolvez-les dans le manager.",
-  "@excessStock_unlocated": {"placeholders": {"count": {"type": "int"}}}
+  "@excessStock_unlocated": {"placeholders": {"count": {"type": "int"}}},
+  "excessStock_action_end": "Terminer l'opération",
+  "@excessStock_action_end": {},
+  "excessStock_hint_endAfterStep": "Fin de l'opération ; fermez le tiroir s'il est ouvert",
+  "@excessStock_hint_endAfterStep": {}
 }

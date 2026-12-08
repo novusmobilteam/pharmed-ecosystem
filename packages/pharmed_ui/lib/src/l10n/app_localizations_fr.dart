@@ -9791,4 +9791,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String excessStock_unlocated(int count) {
     return 'Le tiroir de $count enregistrement(s) est introuvable ; résolvez-les dans le manager.';
   }
+
+  @override
+  String get excessStock_action_end => 'Terminer l\'opération';
+
+  @override
+  String get excessStock_hint_endAfterStep => 'Fin de l\'opération ; fermez le tiroir s\'il est ouvert';
 }

@@ -10,6 +10,9 @@
 //      (çekmece bazında; yarıda kalırsa yapılanlar kaybolmaz).
 //   5. Hâlâ okunan kayıt varsa kullanıcı çekmeceyi açıp tekrar dener ya da
 //      o kayıtları bırakıp sıradaki çekmeceye geçer.
+//   6. Kullanıcı işlemi her an sonlandırabilir ([requestEnd]). Çekmece açıksa
+//      kapanınca o çekmece yine doğrulanıp kaydedilir, sonra akış biter;
+//      kalan çekmeceler açılmaz.
 //
 // ADR 0001: ChangeNotifier + ApiRequestMixin. Çekmece/RFID orkestratörü
 // provider'da kurulup verilir; notifier Ref tutmaz.
@@ -141,6 +144,11 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
   /// Hata sonrası "Tekrar Dene" neyi yeniden yapacak.
   ExcessResolvePhase? _retryPhase;
 
+  /// Kullanıcı işlemi sonlandırmak istedi: sürmekte olan adım (tarama /
+  /// açık çekmece / kayıt) bitince akış sonlanır, sıradaki çekmece açılmaz.
+  bool _endRequested = false;
+  bool get endRequested => _endRequested;
+
   Map<String, int> _before = const {};
 
   // ── Seçim ──────────────────────────────────────────────────────────────
@@ -196,6 +204,7 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
     _jobIndex = 0;
     _resolvedIds.clear();
     _skippedIds.clear();
+    _endRequested = false;
 
     MedLogger.info(
       unit: LogUnit.cabin,
@@ -231,6 +240,10 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
       return;
     }
     _before = before;
+    if (_endRequested) {
+      _endNow();
+      return;
+    }
 
     _setPhase(ExcessResolvePhase.drawerOpen);
     final slots = _cabin!.slots.whereType<MobileSlotVisual>().toList();
@@ -313,6 +326,10 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
   }
 
   void _afterSave() {
+    if (_endRequested) {
+      _endNow();
+      return;
+    }
     if (_pending.isNotEmpty) {
       _setPhase(ExcessResolvePhase.stillPresent);
       return;
@@ -333,6 +350,42 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
     if (_phase != ExcessResolvePhase.stillPresent) return;
     _setPhase(ExcessResolvePhase.drawerOpen);
     await _drawer.reopen();
+  }
+
+  /// İşlemi sonlandırır (SWREQ-CLI-EXCESS-003).
+  ///
+  /// - Hata / etiket hâlâ kabinde: hemen biter; kapatılmamış kayıtlar bırakılır.
+  /// - Tarama / açık çekmece / kayıt sürüyorsa: o adım bitince biter. Açık
+  ///   çekmece kapanınca o çekmece yine doğrulanıp kaydedilir (yapılan iş
+  ///   kaybolmaz); kalan çekmeceler açılmaz.
+  Future<void> requestEnd() async {
+    if (!isRunning || _endRequested) return;
+    _endRequested = true;
+    MedLogger.info(
+      unit: LogUnit.cabin,
+      swreq: 'SWREQ-CLI-EXCESS-003',
+      message: 'Fazla stok tutarsızlık çözümü kullanıcı tarafından sonlandırıldı',
+      context: {'phase': _phase.name, 'jobIndex': _jobIndex, 'jobs': _jobs.length},
+    );
+    switch (_phase) {
+      case ExcessResolvePhase.error || ExcessResolvePhase.stillPresent:
+        _endNow();
+      default:
+        notifyListeners(); // adım bitince _endNow
+    }
+  }
+
+  /// Bekleyen kayıtları bırakılmış sayar ve akışı bitirir. Açılmamış
+  /// çekmecelerin kayıtları da bırakılmış sayılır.
+  void _endNow() {
+    _skippedIds.addAll([..._pending, ..._toSave].map((i) => i.inconsistencyId));
+    for (final job in _jobs.skip(_jobIndex + 1)) {
+      _skippedIds.addAll(job.items.map((i) => i.inconsistencyId));
+    }
+    _pending = const [];
+    _toSave = const [];
+    _errorMessage = null;
+    _finish();
   }
 
   /// Hâlâ kabinde okunan kayıtları bırakıp sıradaki çekmeceye geçer.
@@ -375,6 +428,7 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
     _unlocated = const [];
     _drawerFailure = null;
     _errorMessage = null;
+    _endRequested = false;
     _selectedIds.clear();
     _setPhase(ExcessResolvePhase.selecting);
     await load(_cabin);
@@ -396,6 +450,9 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
   }
 
   void _fail(String message, {required ExcessResolvePhase retry}) {
+    // Sonlandırma isteği hatayla kesildi: kullanıcı hatayı görür, tekrar
+    // dener ya da yeniden "Sonlandır"a basar.
+    _endRequested = false;
     _errorMessage = message;
     _retryPhase = retry;
     _setPhase(ExcessResolvePhase.error);

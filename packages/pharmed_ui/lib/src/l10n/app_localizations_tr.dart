@@ -9664,4 +9664,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String excessStock_unlocated(int count) {
     return '$count kaydın çekmecesi bulunamadı; bu kayıtlar manager\'dan çözülmeli.';
   }
+
+  @override
+  String get excessStock_action_end => 'İşlemi Sonlandır';
+
+  @override
+  String get excessStock_hint_endAfterStep => 'İşlem sonlandırılıyor; açık çekmece varsa kapatın';
 }

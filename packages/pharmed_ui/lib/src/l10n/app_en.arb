@@ -7360,5 +7360,7 @@
   "excessStock_doneSummary": "{resolved} record(s) resolved, {skipped} left.",
   "@excessStock_doneSummary": {"placeholders": {"resolved": {"type": "int"}, "skipped": {"type": "int"}}},
   "excessStock_unlocated": "The drawer of {count} record(s) could not be found; resolve them in the manager.",
-  "@excessStock_unlocated": {"placeholders": {"count": {"type": "int"}}}
+  "@excessStock_unlocated": {"placeholders": {"count": {"type": "int"}}},
+  "excessStock_action_end": "End Operation",
+  "excessStock_hint_endAfterStep": "Ending the operation; close the drawer if it is open"
 }

@@ -17750,6 +17750,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The drawer of {count} record(s) could not be found; resolve them in the manager.'**
   String excessStock_unlocated(int count);
+
+  /// No description provided for @excessStock_action_end.
+  ///
+  /// In en, this message translates to:
+  /// **'End Operation'**
+  String get excessStock_action_end;
+
+  /// No description provided for @excessStock_hint_endAfterStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending the operation; close the drawer if it is open'**
+  String get excessStock_hint_endAfterStep;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

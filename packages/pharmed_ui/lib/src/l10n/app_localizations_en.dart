@@ -9738,4 +9738,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String excessStock_unlocated(int count) {
     return 'The drawer of $count record(s) could not be found; resolve them in the manager.';
   }
+
+  @override
+  String get excessStock_action_end => 'End Operation';
+
+  @override
+  String get excessStock_hint_endAfterStep => 'Ending the operation; close the drawer if it is open';
 }
