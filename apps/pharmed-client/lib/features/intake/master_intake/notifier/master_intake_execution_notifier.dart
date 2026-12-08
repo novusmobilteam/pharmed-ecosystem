@@ -123,6 +123,8 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
     // Al-Ver farkı onaylandıysa fişe fiilen alınan (girilen) miktar basılır.
     final quantity =
         confirmedTakeGiveQuantity?.toDouble() ?? plan.details.fold<double>(0, (sum, d) => sum + d.dosePiece);
+    // Al-Ver ile 0 onaylandı — alım kaydedilmedi, fişe yazılacak bir şey yok (#465).
+    if (quantity <= 0) return const [];
     return [
       OperationReceiptLine(
         medicineName: medicine?.name ?? '—',
@@ -145,6 +147,10 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   /// Kaydı backend'e başarıyla gitmiş kalemler — birleşik hedefin kaydı
   /// yarıda hata verip tekrar denenirse aynı kalem ikinci kez kaydedilmez.
   final Set<int> _savedItemIds = {};
+
+  /// Al-Ver farkı onaylanan kalemlerde fiilen alınan miktar (itemId → adet).
+  /// Karekod kutu sayısı buna göre hesaplanır; 0 olan kalem kaydedilmez (#465).
+  final Map<int, double> _takenByItemId = {};
 
   IntakePlanGroup? _groupOf(CabinOperationTarget target) {
     final id = target.sourceId;
@@ -186,6 +192,7 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   }) {
     _groups = {for (final g in IntakePlanMerger.group(plans)) g.merged.item.id: g};
     _savedItemIds.clear();
+    _takenByItemId.clear();
     _intakeType = intakeType;
     _hospitalizationId = hospitalizationId;
     _hospitalization = hospitalization;
@@ -249,6 +256,23 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
 
     for (final (memberIndex, plan) in group.members.indexed) {
       if (_savedItemIds.contains(plan.item.id)) continue;
+
+      if (doses != null) {
+        final taken = doses[memberIndex].fold<double>(0, (sum, d) => sum + d);
+        _takenByItemId[plan.item.id] = taken;
+        // Bu kaleme Al-Ver ile hiç alım düşmedi — servis 0 adetli alımı
+        // reddeder (PN-E0234). Kalem alınmamış kalır; kayıt atılmaz (#465).
+        if (taken <= 0) {
+          MedLogger.info(
+            unit: LogUnit.cabin,
+            swreq: 'SWREQ-CLI-MINTAKE-004',
+            message: 'Al-Ver ile 0 onaylandı — kalem alınmadı, alım kaydı atlanıyor',
+            context: {'prescriptionDetailId': plan.item.id, 'confirmedTotal': confirmed},
+          );
+          continue;
+        }
+      }
+
       final details = [
         for (final (detailIndex, d) in plan.details.indexed)
           IntakeDetail(
@@ -357,7 +381,9 @@ class MasterIntakeExecutionNotifier extends ChangeNotifier
   int _qrBoxCountOf(IntakePlan plan) {
     final medicine = plan.item.medicine;
     if (medicine is! Drug || !medicine.isQrCode) return 0;
-    final amount = plan.details.fold<double>(0, (sum, d) => sum + d.dosePiece);
+    // Al-Ver farkı onaylandıysa fiilen alınan miktar kadar kutu okutulur (#465).
+    final amount = _takenByItemId[plan.item.id] ?? plan.details.fold<double>(0, (sum, d) => sum + d.dosePiece);
+    if (amount <= 0) return 0;
     return medicine.boxCountOf(amount);
   }
 

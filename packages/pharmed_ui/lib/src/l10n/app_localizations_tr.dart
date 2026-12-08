@@ -7648,7 +7648,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get cabinExecution_takeGive_noEntryNote => 'Al-Ver tuşlarıyla hiç giriş yapılmadı. Alım 0 adet olarak kaydedilecek.';
+  String get cabinExecution_takeGive_noEntryNote => 'Al-Ver tuşlarıyla hiç giriş yapılmadı. İlaç aldıysanız bu kalem yine de alınmamış görünecek.';
+
+  @override
+  String get cabinExecution_takeGive_zeroMessage => 'Avadanlık, Al-Ver ile 0 girilerek yerine itildi. Bu kalem alınmamış sayılacak: alım kaydedilmeyecek ve order açık kalacak.';
+
+  @override
+  String get cabinExecution_takeGive_continueButton => 'Devam Et';
 
   @override
   String get cabinExecution_errorSkipButton => 'Sonraki Çekmeceye Geç';

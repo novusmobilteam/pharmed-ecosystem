@@ -7743,7 +7743,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinExecution_takeGive_noEntryNote => 'Aucune valeur n’a été saisie avec les boutons Prendre-Rendre. La prise sera enregistrée à 0 pcs.';
+  String get cabinExecution_takeGive_noEntryNote => 'Aucune valeur n’a été saisie avec les boutons Prendre-Rendre. Si vous avez pris le médicament, cet élément apparaîtra quand même comme non pris.';
+
+  @override
+  String get cabinExecution_takeGive_zeroMessage => 'Le plateau a été remis en place avec 0 saisi sur les boutons Prendre-Rendre. Cet élément sera considéré comme non pris : aucune prise ne sera enregistrée et l’ordre reste ouvert.';
+
+  @override
+  String get cabinExecution_takeGive_continueButton => 'Continuer';
 
   @override
   String get cabinExecution_errorSkipButton => 'Passer au tiroir suivant';

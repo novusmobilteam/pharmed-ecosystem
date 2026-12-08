@@ -14178,8 +14178,20 @@ abstract class AppLocalizations {
   /// No description provided for @cabinExecution_takeGive_noEntryNote.
   ///
   /// In en, this message translates to:
-  /// **'No value was entered with the take-give buttons. The intake will be saved as 0 pcs.'**
+  /// **'No value was entered with the take-give buttons. If you did take the medicine, this item will still appear as not taken.'**
   String get cabinExecution_takeGive_noEntryNote;
+
+  /// No description provided for @cabinExecution_takeGive_zeroMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The tray was pushed back with 0 entered on the take-give buttons. This item will be treated as not taken: no intake will be saved and the order stays open.'**
+  String get cabinExecution_takeGive_zeroMessage;
+
+  /// No description provided for @cabinExecution_takeGive_continueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get cabinExecution_takeGive_continueButton;
 
   /// No description provided for @cabinExecution_errorSkipButton.
   ///

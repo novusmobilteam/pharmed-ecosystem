@@ -2,7 +2,8 @@
 // Al-Ver aktif serum avadanlığından alımda, girilen miktar planlanandan
 // farklıyken avadanlık itildiğinde gösterilen onay dialogu (#448). Tek
 // aksiyon "Alımı Tamamla": alım girilen miktarla kaydedilir, fark backend'de
-// tutarsızlık hareketine düşer. Dialog kapatılamaz — kuyruk onay bekler.
+// tutarsızlık hareketine düşer. 0 girildiyse kalem alınmamış sayılır, kayıt
+// atılmaz; aksiyon "Devam Et" (#465). Dialog kapatılamaz — kuyruk onay bekler.
 //
 // Sınıf: Class B
 
@@ -50,6 +51,7 @@ class IntakeTakeGiveMismatchDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final difference = mismatch.difference;
+    final isZero = mismatch.entered == 0;
     final differenceLabel = difference < 0
         ? l10n.cabinExecution_takeGive_shortage(-difference)
         : l10n.cabinExecution_takeGive_excess(difference);
@@ -83,7 +85,10 @@ class IntakeTakeGiveMismatchDialog extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Text(l10n.cabinExecution_takeGive_mismatchMessage, style: MedTextStyles.bodyMd(color: MedColors.text2)),
+              Text(
+                isZero ? l10n.cabinExecution_takeGive_zeroMessage : l10n.cabinExecution_takeGive_mismatchMessage,
+                style: MedTextStyles.bodyMd(color: MedColors.text2),
+              ),
               const SizedBox(height: 16),
               Row(
                 spacing: 12,
@@ -129,7 +134,7 @@ class IntakeTakeGiveMismatchDialog extends StatelessWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: MedButton(
-                  label: l10n.cabinExecution_takeGive_completeButton,
+                  label: isZero ? l10n.cabinExecution_takeGive_continueButton : l10n.cabinExecution_takeGive_completeButton,
                   variant: MedButtonVariant.primary,
                   suffixIcon: Icon(PhosphorIcons.check()),
                   onPressed: onComplete,

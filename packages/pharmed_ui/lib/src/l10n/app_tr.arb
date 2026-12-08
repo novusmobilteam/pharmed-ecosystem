@@ -10356,9 +10356,17 @@
     "expected": { "type": "int" }
   }
 },
-"cabinExecution_takeGive_noEntryNote": "Al-Ver tuşlarıyla hiç giriş yapılmadı. Alım 0 adet olarak kaydedilecek.",
+"cabinExecution_takeGive_noEntryNote": "Al-Ver tuşlarıyla hiç giriş yapılmadı. İlaç aldıysanız bu kalem yine de alınmamış görünecek.",
 "@cabinExecution_takeGive_noEntryNote": {
-  "description": "Extra note in the take-give mismatch dialog when the tray was pushed back without touching the take-give buttons"
+  "description": "Extra note in the take-give mismatch dialog when the tray was pushed back without touching the take-give buttons; warns that the item stays not taken"
+},
+"cabinExecution_takeGive_zeroMessage": "Avadanlık, Al-Ver ile 0 girilerek yerine itildi. Bu kalem alınmamış sayılacak: alım kaydedilmeyecek ve order açık kalacak.",
+"@cabinExecution_takeGive_zeroMessage": {
+  "description": "Body of the take-give mismatch dialog when 0 was entered: the item is treated as not taken and no intake record is sent"
+},
+"cabinExecution_takeGive_continueButton": "Devam Et",
+"@cabinExecution_takeGive_continueButton": {
+  "description": "Action of the take-give mismatch dialog when 0 was entered; continues the queue without saving an intake for the item"
 },
 "cabinExecution_errorSkipButton": "Sonraki Çekmeceye Geç",
 "@cabinExecution_errorSkipButton": {
