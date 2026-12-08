@@ -9655,4 +9655,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get user_newPasswordHint => 'Leave empty to keep the current password';
+
+  @override
+  String excessStock_alertTooltip(int count) {
+    return '$count cabin inconsistencies (excess stock)';
+  }
+
+  @override
+  String get excessStock_dialogTitle => 'Cabin Inconsistencies';
+
+  @override
+  String get excessStock_dialogSubtitle => 'Medicines placed in the cabin outside an operation. Select the ones to resolve; when the drawer opens, remove the medicine and close the drawer.';
+
+  @override
+  String get excessStock_emptyTitle => 'No inconsistencies to resolve';
+
+  @override
+  String excessStock_location(int drawer, int cell) {
+    return 'Drawer $drawer · Cell $cell';
+  }
+
+  @override
+  String get excessStock_selectAll => 'Select all';
+
+  @override
+  String excessStock_resolveButton(int count) {
+    return 'Resolve Selected ($count)';
+  }
+
+  @override
+  String get excessStock_noTag => 'No tag, cannot be verified by RFID';
+
+  @override
+  String excessStock_drawerProgress(int current, int total) {
+    return 'Drawer $current/$total';
+  }
+
+  @override
+  String get excessStock_hint_scanning => 'Scanning the cabin, please wait';
+
+  @override
+  String get excessStock_hint_drawerOpen => 'Remove the listed medicines from the drawer and close it';
+
+  @override
+  String get excessStock_hint_verifying => 'Drawer closed, scanning the cabin';
+
+  @override
+  String excessStock_hint_stillPresent(int count) {
+    return '$count medicine(s) are still read in the cabin. Open the drawer and remove them, or leave these records and continue';
+  }
+
+  @override
+  String get excessStock_action_reopen => 'Open Drawer and Remove';
+
+  @override
+  String get excessStock_action_skip => 'Leave and Continue';
+
+  @override
+  String get excessStock_action_back => 'Back to List';
+
+  @override
+  String get excessStock_status_pending => 'To remove';
+
+  @override
+  String get excessStock_status_removed => 'Removed';
+
+  @override
+  String get excessStock_status_stillPresent => 'Still in cabin';
+
+  @override
+  String get excessStock_status_skipped => 'Left';
+
+  @override
+  String get excessStock_doneTitle => 'Inconsistency resolution completed';
+
+  @override
+  String excessStock_doneSummary(int resolved, int skipped) {
+    return '$resolved record(s) resolved, $skipped left.';
+  }
+
+  @override
+  String excessStock_unlocated(int count) {
+    return 'The drawer of $count record(s) could not be found; resolve them in the manager.';
+  }
 }

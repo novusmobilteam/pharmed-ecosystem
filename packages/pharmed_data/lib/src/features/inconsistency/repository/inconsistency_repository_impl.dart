@@ -36,4 +36,34 @@ class InconsistencyRepositoryImpl implements IInconsistencyRepository {
   Future<Result<void>> solveInconsistency(int inconsistencyId, {required String description}) async {
     return await _dataSource.solveInconsistency(inconsistencyId, description: description);
   }
+
+  @override
+  Future<Result<List<MobileExcessStock>>> getMobileExcessStocks() async {
+    final res = await _dataSource.getMobileExcessStocks();
+    return res.when(
+      ok: (dtos) => Result.ok([
+        for (final d in dtos)
+          if (d.inconsistencyId != null)
+            MobileExcessStock(
+              inconsistencyId: d.inconsistencyId!,
+              cabinId: d.cabinId,
+              cabinName: d.cabinName,
+              cabinDrawerDetailId: d.cabinDrawerDetailId,
+              drawerOrderNo: d.drawerOrderNo,
+              stepNo: d.stepNo,
+              materialId: d.materialId,
+              materialName: d.materialName,
+              barcode: d.barcode,
+              rfidTag: d.rfidTag,
+              quantity: d.quantity,
+              reportedAt: d.reportedAt,
+            ),
+      ]),
+      error: Result.error,
+    );
+  }
+
+  @override
+  Future<Result<void>> unloadMobileExcessStocks(List<int> inconsistencyIds) =>
+      _dataSource.unloadMobileExcessStocks(inconsistencyIds);
 }

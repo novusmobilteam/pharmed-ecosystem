@@ -9581,4 +9581,87 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get user_newPasswordHint => 'Boş bırakılırsa şifre değişmez';
+
+  @override
+  String excessStock_alertTooltip(int count) {
+    return '$count kabin tutarsızlığı (fazla stok)';
+  }
+
+  @override
+  String get excessStock_dialogTitle => 'Kabin Tutarsızlıkları';
+
+  @override
+  String get excessStock_dialogSubtitle => 'Kabine işlem dışı konan ilaçlar. Çözmek istediklerinizi seçin; çekmece açılınca ilacı çıkarıp çekmeceyi kapatın.';
+
+  @override
+  String get excessStock_emptyTitle => 'Çözülecek tutarsızlık yok';
+
+  @override
+  String excessStock_location(int drawer, int cell) {
+    return 'Çekmece $drawer · Göz $cell';
+  }
+
+  @override
+  String get excessStock_selectAll => 'Tümünü seç';
+
+  @override
+  String excessStock_resolveButton(int count) {
+    return 'Seçilenleri Çöz ($count)';
+  }
+
+  @override
+  String get excessStock_noTag => 'Etiket yok, RFID ile doğrulanamaz';
+
+  @override
+  String excessStock_drawerProgress(int current, int total) {
+    return 'Çekmece $current/$total';
+  }
+
+  @override
+  String get excessStock_hint_scanning => 'Kabin taranıyor, lütfen bekleyin';
+
+  @override
+  String get excessStock_hint_drawerOpen => 'Listelenen ilaçları çekmeceden çıkarıp çekmeceyi kapatın';
+
+  @override
+  String get excessStock_hint_verifying => 'Çekmece kapandı, kabin taranıyor';
+
+  @override
+  String excessStock_hint_stillPresent(int count) {
+    return '$count ilaç hâlâ kabinde okunuyor. Çekmeceyi açıp çıkarın ya da bu kayıtları bırakıp devam edin';
+  }
+
+  @override
+  String get excessStock_action_reopen => 'Çekmeceyi Açıp Çıkar';
+
+  @override
+  String get excessStock_action_skip => 'Bırak ve Devam Et';
+
+  @override
+  String get excessStock_action_back => 'Listeye Dön';
+
+  @override
+  String get excessStock_status_pending => 'Çıkarılacak';
+
+  @override
+  String get excessStock_status_removed => 'Çıkarıldı';
+
+  @override
+  String get excessStock_status_stillPresent => 'Hâlâ kabinde';
+
+  @override
+  String get excessStock_status_skipped => 'Bırakıldı';
+
+  @override
+  String get excessStock_doneTitle => 'Tutarsızlık çözümü tamamlandı';
+
+  @override
+  String excessStock_doneSummary(int resolved, int skipped) {
+    return '$resolved kayıt çözüldü, $skipped kayıt bırakıldı.';
+  }
+
+  @override
+  String excessStock_unlocated(int count) {
+    return '$count kaydın çekmecesi bulunamadı; bu kayıtlar manager\'dan çözülmeli.';
+  }
 }

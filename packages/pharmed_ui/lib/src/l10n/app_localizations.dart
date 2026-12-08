@@ -17612,6 +17612,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave empty to keep the current password'**
   String get user_newPasswordHint;
+
+  /// No description provided for @excessStock_alertTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cabin inconsistencies (excess stock)'**
+  String excessStock_alertTooltip(int count);
+
+  /// No description provided for @excessStock_dialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cabin Inconsistencies'**
+  String get excessStock_dialogTitle;
+
+  /// No description provided for @excessStock_dialogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines placed in the cabin outside an operation. Select the ones to resolve; when the drawer opens, remove the medicine and close the drawer.'**
+  String get excessStock_dialogSubtitle;
+
+  /// No description provided for @excessStock_emptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No inconsistencies to resolve'**
+  String get excessStock_emptyTitle;
+
+  /// No description provided for @excessStock_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer {drawer} · Cell {cell}'**
+  String excessStock_location(int drawer, int cell);
+
+  /// No description provided for @excessStock_selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get excessStock_selectAll;
+
+  /// No description provided for @excessStock_resolveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve Selected ({count})'**
+  String excessStock_resolveButton(int count);
+
+  /// No description provided for @excessStock_noTag.
+  ///
+  /// In en, this message translates to:
+  /// **'No tag, cannot be verified by RFID'**
+  String get excessStock_noTag;
+
+  /// No description provided for @excessStock_drawerProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer {current}/{total}'**
+  String excessStock_drawerProgress(int current, int total);
+
+  /// No description provided for @excessStock_hint_scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning the cabin, please wait'**
+  String get excessStock_hint_scanning;
+
+  /// No description provided for @excessStock_hint_drawerOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the listed medicines from the drawer and close it'**
+  String get excessStock_hint_drawerOpen;
+
+  /// No description provided for @excessStock_hint_verifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer closed, scanning the cabin'**
+  String get excessStock_hint_verifying;
+
+  /// No description provided for @excessStock_hint_stillPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} medicine(s) are still read in the cabin. Open the drawer and remove them, or leave these records and continue'**
+  String excessStock_hint_stillPresent(int count);
+
+  /// No description provided for @excessStock_action_reopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Drawer and Remove'**
+  String get excessStock_action_reopen;
+
+  /// No description provided for @excessStock_action_skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave and Continue'**
+  String get excessStock_action_skip;
+
+  /// No description provided for @excessStock_action_back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to List'**
+  String get excessStock_action_back;
+
+  /// No description provided for @excessStock_status_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'To remove'**
+  String get excessStock_status_pending;
+
+  /// No description provided for @excessStock_status_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get excessStock_status_removed;
+
+  /// No description provided for @excessStock_status_stillPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Still in cabin'**
+  String get excessStock_status_stillPresent;
+
+  /// No description provided for @excessStock_status_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get excessStock_status_skipped;
+
+  /// No description provided for @excessStock_doneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inconsistency resolution completed'**
+  String get excessStock_doneTitle;
+
+  /// No description provided for @excessStock_doneSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{resolved} record(s) resolved, {skipped} left.'**
+  String excessStock_doneSummary(int resolved, int skipped);
+
+  /// No description provided for @excessStock_unlocated.
+  ///
+  /// In en, this message translates to:
+  /// **'The drawer of {count} record(s) could not be found; resolve them in the manager.'**
+  String excessStock_unlocated(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

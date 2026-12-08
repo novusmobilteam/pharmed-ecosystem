@@ -9708,4 +9708,87 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get user_newPasswordHint => 'Laisser vide pour conserver le mot de passe actuel';
+
+  @override
+  String excessStock_alertTooltip(int count) {
+    return '$count incohérence(s) d\'armoire (stock excédentaire)';
+  }
+
+  @override
+  String get excessStock_dialogTitle => 'Incohérences de l\'armoire';
+
+  @override
+  String get excessStock_dialogSubtitle => 'Médicaments placés dans l\'armoire hors opération. Sélectionnez ceux à résoudre ; à l\'ouverture du tiroir, retirez le médicament et fermez le tiroir.';
+
+  @override
+  String get excessStock_emptyTitle => 'Aucune incohérence à résoudre';
+
+  @override
+  String excessStock_location(int drawer, int cell) {
+    return 'Tiroir $drawer · Case $cell';
+  }
+
+  @override
+  String get excessStock_selectAll => 'Tout sélectionner';
+
+  @override
+  String excessStock_resolveButton(int count) {
+    return 'Résoudre la sélection ($count)';
+  }
+
+  @override
+  String get excessStock_noTag => 'Pas d\'étiquette, vérification RFID impossible';
+
+  @override
+  String excessStock_drawerProgress(int current, int total) {
+    return 'Tiroir $current/$total';
+  }
+
+  @override
+  String get excessStock_hint_scanning => 'Analyse de l\'armoire, veuillez patienter';
+
+  @override
+  String get excessStock_hint_drawerOpen => 'Retirez les médicaments listés du tiroir et fermez-le';
+
+  @override
+  String get excessStock_hint_verifying => 'Tiroir fermé, analyse de l\'armoire';
+
+  @override
+  String excessStock_hint_stillPresent(int count) {
+    return '$count médicament(s) toujours détecté(s) dans l\'armoire. Ouvrez le tiroir et retirez-les, ou laissez ces enregistrements et continuez';
+  }
+
+  @override
+  String get excessStock_action_reopen => 'Ouvrir le tiroir et retirer';
+
+  @override
+  String get excessStock_action_skip => 'Laisser et continuer';
+
+  @override
+  String get excessStock_action_back => 'Retour à la liste';
+
+  @override
+  String get excessStock_status_pending => 'À retirer';
+
+  @override
+  String get excessStock_status_removed => 'Retiré';
+
+  @override
+  String get excessStock_status_stillPresent => 'Toujours dans l\'armoire';
+
+  @override
+  String get excessStock_status_skipped => 'Laissé';
+
+  @override
+  String get excessStock_doneTitle => 'Résolution des incohérences terminée';
+
+  @override
+  String excessStock_doneSummary(int resolved, int skipped) {
+    return '$resolved enregistrement(s) résolu(s), $skipped laissé(s).';
+  }
+
+  @override
+  String excessStock_unlocated(int count) {
+    return 'Le tiroir de $count enregistrement(s) est introuvable ; résolvez-les dans le manager.';
+  }
 }

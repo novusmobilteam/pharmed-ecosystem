@@ -44,6 +44,7 @@ import '../notifier/dashboard_notifier.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/stock_alert_dialogs.dart';
 import '../widgets/unread_qr_codes_dialog.dart';
+import '../../../excess_stock/view/excess_stock_resolve_dialog.dart';
 
 part 'dashboard_route_content.dart';
 part '../widgets/cabin_telemetry_panel.dart';
@@ -93,6 +94,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       if (previousUserId != null && nextUserId == null) {
         dashboard.navigateTo('dashboard', force: true);
         dashboard.clearUnreadQrCodes();
+        dashboard.clearMobileExcessStocks();
         dashboard.clearStockAlerts();
         return;
       }
@@ -102,8 +104,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       if (nextUserId != null && nextUserId != previousUserId) {
         dashboard.reloadMenus();
         dashboard.refreshUnreadQrCodes();
+        dashboard.refreshMobileExcessStocks();
         dashboard.refreshStockAlerts();
       }
+    });
+
+    // Bir mobil kabin işlemi bitince (çekmece oturumu boşa döner) fazla stok
+    // tutarsızlıkları hemen yenilenir; periyodik yenilemeyi beklemez (#470).
+    ref.listen(mobileDrawerSessionProvider.select((s) => s.stage is MobileDrawerIdle), (wasIdle, isIdle) {
+      if (wasIdle == false && isIdle) ref.read(dashboardNotifierProvider.notifier).refreshMobileExcessStocks();
     });
 
     if (notifier.isMainDataLoading) {
@@ -149,6 +158,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       user: currentUser,
                       unreadQrCount: notifier.unreadQrCodes.length,
                       onUnreadQrTap: () => guarded(() => showUnreadQrCodesDialog(context)),
+                      excessStockCount: notifier.mobileExcessStocks.length,
+                      onExcessStockTap: () => guarded(
+                        () => showExcessStockResolveDialog(
+                          context,
+                          cabin: notifier.mobileCabinVisualizerData,
+                          onClosed: notifier.refreshMobileExcessStocks,
+                        ),
+                      ),
                       expiringCount: notifier.expiringStocks.length,
                       onExpiringTap: () => guarded(() => showExpiringStocksAlertDialog(context)),
                       orderedNotLoadedCount: notifier.orderedNotLoadedMaterials.length,

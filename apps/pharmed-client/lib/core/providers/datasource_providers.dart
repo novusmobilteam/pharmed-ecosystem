@@ -31,6 +31,10 @@ final prescriptionRemoteDataSourceProvider = Provider<PrescriptionRemoteDataSour
   return PrescriptionRemoteDataSource(apiManager: ref.read(apiManagerProvider));
 });
 
+final inconsistencyRemoteDataSourceProvider = Provider<InconsistencyRemoteDataSource>((ref) {
+  return InconsistencyRemoteDataSource(apiManager: ref.read(apiManagerProvider));
+});
+
 final stationRemoteDataSourceProvider = Provider<StationRemoteDataSource>((ref) {
   return StationRemoteDataSource(apiManager: ref.read(apiManagerProvider));
 });
