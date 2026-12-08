@@ -505,15 +505,15 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
 
   /// Kilit açıldıktan sonra Al-Ver sayacını periyodik okur.
   ///
-  /// v1.r1 (#403): kart sayacı açmada ve çekmede sıfırlar, avadanlık
-  /// itilince SİLER. Bu yüzden:
-  ///   - Sayaç yalnızca avadanlık çekiliyken (`s:02`) okunur; itildikten
-  ///     sonra okunan 00 kullanıcının girdiği değeri ezmesin.
+  /// Saha (08.12.2026, #477): kart sayacı yeni `o` ile sıfırlar; avadanlık
+  /// itildiğinde (`s:03`) ve `c` sonrasında sayaç KORUNUR (tuşlar kapanır,
+  /// değer değiştirilemez). Bu yüzden:
+  ///   - Çekiliyken (`s:02`) periyodik okunur — ekrandaki canlı değer.
+  ///   - İtme görülünce `c`'den önce bir kez kesin okuma yapılır
+  ///     ([_closePushedTray]); karar bu değerle verilir, 00 dahil.
   ///   - Referans her açılışta 0'dır ([TrayKeypadReading.fresh]).
-  ///   - Sıfırdan farklı bir değerden 00'a düşüş hemen uygulanmaz: itme ile
-  ///     durum okuması arasındaki pencerede gelen 00 silinmiş sayaç olabilir.
-  ///     Avadanlık hâlâ çekiliyken bir sonraki okuma da 00 ise uygulanır
-  ///     (kullanıcı gerçekten 0'a indirdi).
+  ///   - Çekiliyken sıfırdan farklı bir değerden 00'a düşüş bir sonraki
+  ///     okumada teyit edilir (tekil hatalı cevaba karşı).
   void _startKeypadWatch(SerumTrayAddress address) {
     _trayKeypad = null;
     _keypadZeroPending = false;
@@ -525,20 +525,24 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
   Future<void> refreshTrayKeypad() async {
     final address = _lastTrayAddress;
     if (address == null || _keypadTimer == null) return;
-    await _readKeypad(address, force: true);
+    // Sayaç itmede ve `c` sonrasında korunur (#477) — çekili değilken de kesin okunur.
+    await _readKeypad(address, force: true, settled: _lastTrayStatus != TrayLockStatus.pulled);
   }
 
-  Future<void> _readKeypad(SerumTrayAddress address, {bool force = false}) async {
+  /// [settled]: avadanlık itildi/kapandı — tuşlar kapalı, değer son haliyle
+  /// korunuyor (#477). Durum kapısı atlanır ve okunan değer (00 dahil)
+  /// teyitsiz kabul edilir.
+  Future<void> _readKeypad(SerumTrayAddress address, {bool force = false, bool settled = false}) async {
     if (_keypadReadInFlight && !force) return;
-    // Sayaç yalnızca avadanlık çekiliyken anlamlı (itmede silinir).
-    if (_lastTrayStatus != TrayLockStatus.pulled) return;
+    // Periyodik okuma yalnızca avadanlık çekiliyken (canlı değer).
+    if (!settled && _lastTrayStatus != TrayLockStatus.pulled) return;
     _keypadReadInFlight = true;
     try {
       final value = await _trayLock.getKeypadValue(deviceId: address.deviceId, port: address.port);
       if (_keypadTimer == null || _lastTrayAddress != address) return; // izleme bu arada bitti
-      if (_lastTrayStatus != TrayLockStatus.pulled) return; // bu arada itildi — değer silinmiş olabilir
+      if (!settled && _lastTrayStatus != TrayLockStatus.pulled) return; // bu arada itildi — kesin okuma ayrıca yapılır
       final previous = _trayKeypad;
-      if (previous != null && previous.value != 0 && value == 0 && !_keypadZeroPending) {
+      if (!settled && previous != null && previous.value != 0 && value == 0 && !_keypadZeroPending) {
         _keypadZeroPending = true; // bir sonraki okumada teyit edilir
         return;
       }
@@ -635,6 +639,17 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
     if (_trayClosing) return;
     _trayClosing = true;
     try {
+      // #477: tuşlar itmede kapanır ama sayaç korunur — kararın son basışı
+      // kaçırmaması için `c`'den önce kesin değer okunur.
+      if (_keypadTimer != null) {
+        await _readKeypad(address, force: true, settled: true);
+        MedLogger.info(
+          unit: LogUnit.cabin,
+          swreq: 'SWREQ-HW-TRAY-003',
+          message: 'Avadanlık itildi — Al-Ver son değeri okundu',
+          context: {'address': address.toString(), 'reading': _trayKeypad?.toString()},
+        );
+      }
       for (var attempt = 1; attempt <= 2; attempt++) {
         try {
           await _trayLock.closePort(deviceId: address.deviceId, port: address.port);

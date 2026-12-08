@@ -95,7 +95,7 @@ Köşeli parantezdeki komutlar kilit kartının Al-Ver kartına gönderdikleridi
 - Diğer bütün kilitler enerjilenir, seçilen port serbest kalır.
 - Al-Ver'e `[GHHfl]`: maskedeki LED'ler yanıp söner, butonlar kilitli, sayaç 0. → `s:01`
 - Avadanlık 50 ms kesintisiz çekilirse Al-Ver'e `[GHHon]`: maskedeki LED'ler sabit yanar, maskedeki `+`/`−` tuşları tek ortak sayacı değiştirir, sayaç 0'dan başlar. Kilit 2 sn sonra enerjilenir. → `s:02`
-- Avadanlık itilirse Al-Ver'e `[GHHof]` (maskedeki gözler kapanır, sayaç silinir). Kilit enerjisi kesilmez. → `s:03`
+- Avadanlık itilirse Al-Ver'e `[GHHof]`: maskedeki gözler ve tuşlar kapanır, avadanlık kilitlenir. **Sayaç korunur** — `t` itmeden sonra ve `c` sonrasında da son değeri döner; yalnızca yeni `o` sıfırlar (saha 08.12.2026, #477; üretici notundaki "sayaç silinir" sahada görülmedi). → `s:03`
 
 ### `c` — iptal / portu kapat (close)
 
@@ -179,7 +179,7 @@ Kilit kartı ile Al-Ver kartı arasındaki UART protokolü (9600 8N1). PC bu kar
   Rafta Al-Ver kapalı olsa da maske gönderilir: LED'ler kullanıcıya avadanlığı gösterir, sayı yok sayılır. (12.2026 öncesinde port, avadanlığın en sağdaki alanıydı ve boyuta göre port atlanıyordu; 07.12.2026'ya kadar portlar ve gözler sağdan sola sayılıyordu.)
 - **Serum akışı:** kilitler serbest → serum kapağı açılır → `k` → `o` (hedef port + maske) → çekme (`s:02`) → `+`/`−` ile sayım (`t`) → yerine itme (`s:03`) → `c` ile port kapatma (`s:00`) → sonraki avadanlık ya da kapak kapanır → `x`.
 - **Tek avadanlık, tek işlem:** Aynı anda yalnızca bir avadanlık açılır. Avadanlık itildiğinde işlemi tamamlanır; uygulama aynı avadanlığın tekrar çekilmeyeceğini varsayar. Bu yüzden Al-Ver sayısı aktif avadanlığa aittir ve göz başına ayrı sayı tutulmaz.
-- **Al-Ver sayısının okunması:** Sayaç açmada ve çekmede sıfırlanır, itmede silinir. Client, `t`'yi **yalnızca avadanlık çekiliyken (`s:02`)** ve 200 ms aralıkla okur (#458; önce 700 ms — son basış kaçabiliyordu). İtme sonrasında okunan `00` son değeri ezmez. Sıfırdan farklı bir değerden `00`'a düşüş, avadanlık hâlâ çekiliyken bir sonraki okumada teyit edilmeden uygulanmaz (itme ile durum okuması arasındaki pencere). Doğrulamada referans her açılışta 0'dır (`TrayKeypadReading.fresh`).
+- **Al-Ver sayısının okunması:** Sayaç yeni `o` ile sıfırlanır; itmede ve `c` sonrasında korunur, `k` de sıfırlamaz (saha 08.12.2026). Client, avadanlık çekiliyken (`s:02`) `t`'yi 200 ms aralıkla okur (#458; ekrandaki canlı değer). İtme (`s:03`) görülünce **`c`'den önce bir kez kesin okuma** yapar ve Al-Ver kararını bu değerle verir (00 dahil) — son basış kaçmaz (#477). Çekiliyken sıfırdan farklı bir değerden `00`'a düşüş bir sonraki okumada teyit edilir. Doğrulamada referans her açılışta 0'dır (`TrayKeypadReading.fresh`).
 - **Al-Ver doğrulaması (#448, #475):** Kullanıcı planlanan adedi **tam olarak** almalı/iade etmelidir; farklı miktarla tamamlama yoktur (alım ve iade).
   - Avadanlık çekiliyken değer girilir; çekili ve 3 sn giriş yoksa gösterge yanıp söner ("itmeden önce girin").
   - İtmede (`s:03`) PC her zaman `c` gönderir (kart itmede avadanlığı kilitleyip Al-Ver'i kapatıyor — itili halde giriş yapılamıyor, saha 08.12.2026).
@@ -205,6 +205,7 @@ Kilit kartı ile Al-Ver kartı arasındaki UART protokolü (9600 8N1). PC bu kar
 | 04.12.2026 | Avadanlık kablolaması değişti: portlar artık avadanlık sırasıyla boşluksuz (ör. 2 orta + 4 küçük → 1–6); Al-Ver gözleri fiziksel alanlarla eşleşmeye devam ediyor (#403). |
 | 04.12.2026 | Üretici protokolü v1.r1'e güncelledi (`<iSS:PHHX>`, Al-Ver göz maskesi, `noo7`, açılış satırı). Client ve hw-test v1.r1'e geçirildi (#403); saha doğrulaması bekleniyor. |
 | 07.12.2026 | Saha: LED'lerin hiç yanmaması kilit kartı ↔ Al-Ver bağlantısından çıktı; bağlantı düzeltilince `t` panelden girilen değerleri okudu (2, 7, 6, 3). Portlar ve Al-Ver gözleri artık **soldan sağa** sayılıyor (en soldaki avadanlık port 1, en soldaki alan göz 1). Client ve hw-test raf görünümleri soldan sağa çiziliyor; port/maske hesabı listedeki sıradan yapıldığı için değişmedi (#436). |
+| 08.12.2026 | Saha (kart test aracı): `s:03` ve `c` sonrasında `t` son değeri (`04`) dönmeye devam etti; yeni `o` sonrası `t:00`. `k` sayacı sıfırlamadı. İtmede kart avadanlığı kilitleyip Al-Ver tuşlarını kapatıyor — değer okunuyor ama değiştirilemiyor. Bu yüzden itili hâlde giriş bekleme (#473) kaldırıldı; yanlış değerde avadanlık yeniden açılıyor (#475); karar `c`'den önce okunan kesin değerle veriliyor (#477). |
 
 
 ## Açık noktalar
