@@ -5,10 +5,19 @@ class ReportExcessStockParams {
   final int? medicineId;
   final num? quantity;
 
-  ReportExcessStockParams({this.hospitalizationId, this.medicineId, this.quantity});
+  /// Kabine konan ilacın okunan RFID etiketi (#467). Fazla stok tutarsızlığı
+  /// client'ta bu etiketle çözülür (#470). Manuel bildirimde (etiketsiz) `null`.
+  final String? rfidCardTag;
+
+  ReportExcessStockParams({this.hospitalizationId, this.medicineId, this.quantity, this.rfidCardTag});
 
   Map<String, dynamic> toJson() {
-    return {'patientHospitalizationId': hospitalizationId, 'materialId': medicineId, 'quantity': quantity};
+    return {
+      'patientHospitalizationId': hospitalizationId,
+      'materialId': medicineId,
+      'quantity': quantity,
+      'rfidCardTag': rfidCardTag,
+    };
   }
 }
 

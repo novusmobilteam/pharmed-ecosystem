@@ -248,4 +248,11 @@ void main() {
       expect(auto.isArmed, isFalse);
     });
   });
+
+  test('fazla stok bildirimi okunan etiketi rfidCardTag ile gönderir (#467, #470)', () {
+    final json = ReportExcessStockParams(hospitalizationId: 5, medicineId: 10, quantity: 1, rfidCardTag: 'E1').toJson();
+    expect(json['rfidCardTag'], 'E1');
+    expect(json['materialId'], 10);
+    expect(ReportExcessStockParams(medicineId: 10).toJson()['rfidCardTag'], isNull);
+  });
 }

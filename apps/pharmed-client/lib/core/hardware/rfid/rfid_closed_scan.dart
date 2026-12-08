@@ -414,6 +414,7 @@ Future<void> reportForeignTagsAsExcess({
         hospitalizationId: hospitalizationId,
         medicineId: _medicineIdOf(item),
         quantity: item.dosePiece ?? 1,
+        rfidCardTag: epc,
       ),
       type: type,
     );
