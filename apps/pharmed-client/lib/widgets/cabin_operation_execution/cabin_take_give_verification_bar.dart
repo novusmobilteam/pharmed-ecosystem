@@ -6,7 +6,10 @@
 // henüz girilmedi / okunuyor → sarı.
 // Dikkat uyarısı (#448): avadanlık çekili ve tuşlara hâlâ dokunulmadıysa
 // kısa bir süre sonra çubuk nabız gibi yanıp söner ve "itmeden önce girin"
-// uyarısı büyür — itmede sayaç silindiği için giriş gözden kaçmamalı.
+// uyarısı büyür.
+// Bekletme (#473): avadanlık yanlış değerle itildiyse port açık bekletilir;
+// çubuk yanıp söner ve doğru değerin girilmesini ister. Değer 0 ise
+// "Devam Et" ([onContinueWithoutEntry]) ile kayıt atmadan geçilebilir.
 //
 // Sınıf: Class B
 
@@ -23,6 +26,8 @@ class CabinTakeGiveVerificationBar extends StatefulWidget {
     required this.expected,
     required this.reading,
     this.isTrayPulled = false,
+    this.isHeldPushed = false,
+    this.onContinueWithoutEntry,
   });
 
   /// Kullanıcının Al-Ver tuşlarıyla girmesi gereken adet.
@@ -33,6 +38,12 @@ class CabinTakeGiveVerificationBar extends StatefulWidget {
 
   /// Avadanlık şu an çekili (Al-Ver girişi yapılabilir durumda).
   final bool isTrayPulled;
+
+  /// Avadanlık yanlış değerle itildi, port açık bekletiliyor (#473).
+  final bool isHeldPushed;
+
+  /// Bekletmede değer 0 iken "Devam Et" — null ise buton gösterilmez.
+  final VoidCallback? onContinueWithoutEntry;
 
   /// Avadanlık çekili ve giriş yokken dikkat uyarısının başlamasına kadar geçen süre.
   static const attentionDelay = Duration(seconds: 3);
@@ -53,6 +64,9 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
   /// Avadanlık çekili ama tuşlara bu açılışta hiç dokunulmadı.
   bool get _awaitingEntry => widget.isTrayPulled && !(widget.reading?.hasChanged ?? false);
 
+  /// Hemen dikkat çekilecek durum: yanlış değerle itilip bekletiliyor.
+  bool get _held => widget.isHeldPushed;
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +80,15 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
   }
 
   void _syncAttention() {
+    if (_held) {
+      _attentionTimer?.cancel();
+      _attentionTimer = null;
+      if (!_attention) {
+        _attention = true;
+        _pulse.repeat(reverse: true);
+      }
+      return;
+    }
     if (!_awaitingEntry) {
       _attentionTimer?.cancel();
       _attentionTimer = null;
@@ -112,7 +135,11 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
         ? (MedColors.red, MedColors.redLight, PhosphorIcons.xCircle(PhosphorIconsStyle.fill))
         : (MedColors.amber, MedColors.amberLight, PhosphorIcons.warning());
 
-    final String status = _attention
+    final String status = _held
+        ? ((reading?.value ?? 0) == 0
+              ? l10n.cabinExecution_takeGive_heldZero(expected)
+              : l10n.cabinExecution_takeGive_heldWrong(expected))
+        : _attention
         ? l10n.cabinExecution_takeGive_enterBeforePush(expected)
         : reading == null
         ? l10n.cabinExecution_takeGive_reading
@@ -166,6 +193,15 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
             '${reading?.value ?? '—'} / $expected',
             style: MedTextStyles.titleMd(color: accent).copyWith(fontFamily: MedFonts.mono),
           ),
+          if (_held && widget.onContinueWithoutEntry != null) ...[
+            const SizedBox(width: 12),
+            MedButton(
+              label: l10n.cabinExecution_takeGive_continueButton,
+              variant: MedButtonVariant.secondary,
+              size: MedButtonSize.sm,
+              onPressed: widget.onContinueWithoutEntry,
+            ),
+          ],
         ],
       ),
     );

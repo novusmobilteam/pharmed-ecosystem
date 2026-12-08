@@ -10325,40 +10325,6 @@
     "expected": { "type": "int" }
   }
 },
-"cabinExecution_takeGive_mismatchTitle": "Al-Ver Miktarı Farklı",
-"@cabinExecution_takeGive_mismatchTitle": {
-  "description": "Title of the dialog shown when a serum tray is pushed back during intake while the take-give value differs from the planned quantity"
-},
-"cabinExecution_takeGive_mismatchMessage": "Avadanlık, Al-Ver ile girilen miktar planlanan alım miktarından farklıyken yerine itildi. Alım girilen miktarla kaydedilecek ve fark tutarsızlık hareketi olarak raporlanacak.",
-"@cabinExecution_takeGive_mismatchMessage": {
-  "description": "Body of the take-give mismatch dialog during intake; explains that the intake is saved with the entered quantity and the difference becomes an inconsistency record"
-},
-"cabinExecution_takeGive_plannedLabel": "Planlanan",
-"@cabinExecution_takeGive_plannedLabel": {
-  "description": "Label of the planned (expected) intake quantity in the take-give mismatch dialog"
-},
-"cabinExecution_takeGive_enteredLabel": "Al-Ver ile girilen",
-"@cabinExecution_takeGive_enteredLabel": {
-  "description": "Label of the quantity entered with the take-give buttons in the take-give mismatch dialog"
-},
-"cabinExecution_takeGive_shortage": "{count} adet eksik",
-"@cabinExecution_takeGive_shortage": {
-  "description": "Difference shown in the take-give mismatch dialog when fewer pieces were entered than planned",
-  "placeholders": {
-    "count": { "type": "int" }
-  }
-},
-"cabinExecution_takeGive_excess": "{count} adet fazla",
-"@cabinExecution_takeGive_excess": {
-  "description": "Difference shown in the take-give mismatch dialog when more pieces were entered than planned",
-  "placeholders": {
-    "count": { "type": "int" }
-  }
-},
-"cabinExecution_takeGive_completeButton": "Alımı Tamamla",
-"@cabinExecution_takeGive_completeButton": {
-  "description": "Only action of the take-give mismatch dialog; saves the intake with the entered quantity and continues the queue"
-},
 "cabinExecution_takeGive_enterBeforePush": "Avadanlığı itmeden önce aldığınız miktarı Al-Ver tuşlarıyla girin (planlanan: {expected} adet).",
 "@cabinExecution_takeGive_enterBeforePush": {
   "description": "Highlighted warning on the take-give bar when the serum tray has been pulled out for a few seconds and no value has been entered yet; the counter is cleared when the tray is pushed back",
@@ -10366,17 +10332,23 @@
     "expected": { "type": "int" }
   }
 },
-"cabinExecution_takeGive_noEntryNote": "Al-Ver tuşlarıyla hiç giriş yapılmadı. İlaç aldıysanız bu kalem yine de alınmamış görünecek.",
-"@cabinExecution_takeGive_noEntryNote": {
-  "description": "Extra note in the take-give mismatch dialog when the tray was pushed back without touching the take-give buttons; warns that the item stays not taken"
-},
-"cabinExecution_takeGive_zeroMessage": "Avadanlık, Al-Ver ile 0 girilerek yerine itildi. Bu kalem alınmamış sayılacak: alım kaydedilmeyecek ve order açık kalacak.",
-"@cabinExecution_takeGive_zeroMessage": {
-  "description": "Body of the take-give mismatch dialog when 0 was entered: the item is treated as not taken and no intake record is sent"
-},
 "cabinExecution_takeGive_continueButton": "Devam Et",
 "@cabinExecution_takeGive_continueButton": {
-  "description": "Action of the take-give mismatch dialog when 0 was entered; continues the queue without saving an intake for the item"
+  "description": "Button on the take-give bar when the serum tray was pushed back with 0 entered; continues the queue without saving a record for the item"
+},
+"cabinExecution_takeGive_heldWrong": "Avadanlık farklı miktarla itildi. Al-Ver tuşlarıyla tam olarak {expected} adet girin; doğru miktar girilince işlem tamamlanır.",
+"@cabinExecution_takeGive_heldWrong": {
+  "description": "Shown on the take-give bar when the serum tray was pushed back with a wrong take-give value; the port is kept open and the operation completes once the expected quantity is entered",
+  "placeholders": {
+    "expected": { "type": "int" }
+  }
+},
+"cabinExecution_takeGive_heldZero": "Avadanlık 0 ile itildi. Hiç işlem yapmadıysanız Devam Et'e basın; yaptıysanız Al-Ver tuşlarıyla {expected} adet girin.",
+"@cabinExecution_takeGive_heldZero": {
+  "description": "Shown on the take-give bar when the serum tray was pushed back with 0 entered; the user can continue without saving or enter the expected quantity",
+  "placeholders": {
+    "expected": { "type": "int" }
+  }
 },
 "cabinExecution_errorSkipButton": "Sonraki Çekmeceye Geç",
 "@cabinExecution_errorSkipButton": {

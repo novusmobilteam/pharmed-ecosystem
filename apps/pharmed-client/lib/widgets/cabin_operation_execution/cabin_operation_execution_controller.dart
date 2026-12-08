@@ -41,6 +41,9 @@ abstract interface class CabinQueueController implements Listenable {
   int? get takeGiveExpected;
   TrayKeypadReading? get takeGiveReading;
   bool get isTakeGiveTrayPulled;
+  bool get isTakeGiveHeldPushed;
+  bool get canContinueWithoutTakeGive;
+  void continueWithoutTakeGive();
   bool get isTakeGiveSatisfied;
 }
 

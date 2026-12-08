@@ -7696,43 +7696,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cabinExecution_takeGive_mismatchTitle => 'Take-Give Quantity Differs';
-
-  @override
-  String get cabinExecution_takeGive_mismatchMessage => 'The tray was pushed back while the quantity entered with the take-give buttons differed from the planned intake. The intake will be saved with the entered quantity and the difference will be reported as an inconsistency.';
-
-  @override
-  String get cabinExecution_takeGive_plannedLabel => 'Planned';
-
-  @override
-  String get cabinExecution_takeGive_enteredLabel => 'Entered with take-give';
-
-  @override
-  String cabinExecution_takeGive_shortage(int count) {
-    return '$count pcs short';
-  }
-
-  @override
-  String cabinExecution_takeGive_excess(int count) {
-    return '$count pcs extra';
-  }
-
-  @override
-  String get cabinExecution_takeGive_completeButton => 'Complete Intake';
-
-  @override
   String cabinExecution_takeGive_enterBeforePush(int expected) {
     return 'Enter the quantity you took with the take-give buttons before pushing the tray back (planned: $expected pcs).';
   }
 
   @override
-  String get cabinExecution_takeGive_noEntryNote => 'No value was entered with the take-give buttons. If you did take the medicine, this item will still appear as not taken.';
-
-  @override
-  String get cabinExecution_takeGive_zeroMessage => 'The tray was pushed back with 0 entered on the take-give buttons. This item will be treated as not taken: no intake will be saved and the order stays open.';
-
-  @override
   String get cabinExecution_takeGive_continueButton => 'Continue';
+
+  @override
+  String cabinExecution_takeGive_heldWrong(int expected) {
+    return 'The tray was pushed back with a different quantity. Enter exactly $expected pcs with the take-give buttons; the operation completes once the correct quantity is entered.';
+  }
+
+  @override
+  String cabinExecution_takeGive_heldZero(int expected) {
+    return 'The tray was pushed back with 0. If you did not take or return anything, press Continue; otherwise enter $expected pcs with the take-give buttons.';
+  }
 
   @override
   String get cabinExecution_errorSkipButton => 'Skip to Next Drawer';

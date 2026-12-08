@@ -7734,43 +7734,22 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cabinExecution_takeGive_mismatchTitle => 'Quantité Prendre-Rendre différente';
-
-  @override
-  String get cabinExecution_takeGive_mismatchMessage => 'Le plateau a été remis en place alors que la quantité saisie avec les boutons Prendre-Rendre différait de la prise prévue. La prise sera enregistrée avec la quantité saisie et l’écart sera signalé comme une incohérence.';
-
-  @override
-  String get cabinExecution_takeGive_plannedLabel => 'Prévu';
-
-  @override
-  String get cabinExecution_takeGive_enteredLabel => 'Saisi (Prendre-Rendre)';
-
-  @override
-  String cabinExecution_takeGive_shortage(int count) {
-    return '$count pcs en moins';
-  }
-
-  @override
-  String cabinExecution_takeGive_excess(int count) {
-    return '$count pcs en trop';
-  }
-
-  @override
-  String get cabinExecution_takeGive_completeButton => 'Terminer la prise';
-
-  @override
   String cabinExecution_takeGive_enterBeforePush(int expected) {
     return 'Saisissez la quantité prise avec les boutons Prendre-Rendre avant de remettre le plateau en place (prévu : $expected pcs).';
   }
 
   @override
-  String get cabinExecution_takeGive_noEntryNote => 'Aucune valeur n’a été saisie avec les boutons Prendre-Rendre. Si vous avez pris le médicament, cet élément apparaîtra quand même comme non pris.';
-
-  @override
-  String get cabinExecution_takeGive_zeroMessage => 'Le plateau a été remis en place avec 0 saisi sur les boutons Prendre-Rendre. Cet élément sera considéré comme non pris : aucune prise ne sera enregistrée et l’ordre reste ouvert.';
-
-  @override
   String get cabinExecution_takeGive_continueButton => 'Continuer';
+
+  @override
+  String cabinExecution_takeGive_heldWrong(int expected) {
+    return 'Le plateau a été remis en place avec une autre quantité. Saisissez exactement $expected pcs avec les boutons Prendre-Rendre ; l’opération se termine dès que la bonne quantité est saisie.';
+  }
+
+  @override
+  String cabinExecution_takeGive_heldZero(int expected) {
+    return 'Le plateau a été remis en place avec 0. Si vous n’avez rien pris ni rendu, appuyez sur Continuer ; sinon saisissez $expected pcs avec les boutons Prendre-Rendre.';
+  }
 
   @override
   String get cabinExecution_errorSkipButton => 'Passer au tiroir suivant';
