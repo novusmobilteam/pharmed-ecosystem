@@ -3804,7 +3804,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String operationBanner_unplannedRemovalMessage(int count) {
-    return 'İşlem dışı $count ilaç kabinden çıkarıldı. Bu haliyle tamamlarsanız eksik stok bildirimi gönderilir.';
+    return 'İşlem dışı $count ilaç kabinden çıkarıldı. Çekmeceyi açıp yerine koyun.';
   }
 
   @override
@@ -3812,12 +3812,33 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String operationBanner_foreignTagMessage(int count) {
-    return 'Kabine işlem dışı $count ilaç konuldu. Bu haliyle tamamlarsanız fazla stok bildirimi gönderilir.';
+    return 'Kabine işlem dışı $count ilaç konuldu. Çekmeceyi açıp çıkarın, sonra işleminize devam edin.';
   }
 
   @override
   String operationBanner_foreignTagUnresolved(int count) {
-    return '$count etiket hiçbir ilaçla eşleşmedi; bunlar için bildirim gönderilemez.';
+    return '$count etiketin hangi ilaca ait olduğu bulunamadı.';
+  }
+
+  @override
+  String get cabinOperation_hint_anomalyBlocking => 'Olağan dışı hareket var. Çekmeceyi açıp düzeltin';
+
+  @override
+  String get operationBanner_autoCompleteTitle => 'Düzeltilmezse işlem tamamlanacak';
+
+  @override
+  String operationBanner_autoCompleteMessage(int seconds) {
+    return 'Çekmeceyi açıp düzeltmezseniz $seconds sn sonra işlem bu haliyle tamamlanacak ve tutarsızlık kaydı oluşturulacak.';
+  }
+
+  @override
+  String operationBanner_foreignTagItem(String medicine, String patient) {
+    return '$medicine · $patient';
+  }
+
+  @override
+  String operationBanner_foreignTagUnregistered(String epc) {
+    return 'Hiçbir ilaca atanmamış etiket · $epc';
   }
 
   @override

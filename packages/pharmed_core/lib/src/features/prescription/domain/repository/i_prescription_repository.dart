@@ -80,6 +80,11 @@ abstract interface class IPrescriptionRepository {
   /// Başarılı olursa atanan [epc] değerini döner.
   Future<Result<String>> assignRfidTag({required int prescriptionItemId, required String epc});
 
+  /// RFID etiketinin bağlı olduğu reçete kalemini getirir (#467).
+  ///
+  /// Etiket hiçbir kaleme bağlı değilse (kayıtsız etiket) `Result.ok(null)`.
+  Future<Result<PrescriptionItem?>> getPrescriptionItemByRfidTag(String epc);
+
   /// Reçete kalemine atanmış RFID etiketini siler.
   ///
   /// [prescriptionItemId] — kalem ID'si

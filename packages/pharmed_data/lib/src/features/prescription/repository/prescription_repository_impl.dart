@@ -268,6 +268,19 @@ class PrescriptionRepositoryImpl implements IPrescriptionRepository {
   }
 
   @override
+  Future<Result<PrescriptionItem?>> getPrescriptionItemByRfidTag(String epc) async {
+    final result = await _dataSource.getPrescriptionItemByRfidTag(epc);
+    return result.when(
+      ok: (dto) => Result.ok(_prescriptionItemMapper.toEntityOrNull(dto)),
+      error: (e) {
+        // Etiket hiçbir satıra bağlı değil → kayıtsız (hata değil).
+        if (e is ServiceException && e.statusCode == 404) return const Result.ok(null);
+        return Result.error(e);
+      },
+    );
+  }
+
+  @override
   Future<Result<void>> deleteRfidTag({required int prescriptionItemId}) async {
     final result = await _dataSource.deleteRfidTag(prescriptionItemId: prescriptionItemId);
     return result.when(ok: (_) => Result.ok(null), error: (e) => Result.error(e));
