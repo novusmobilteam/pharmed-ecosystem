@@ -115,6 +115,7 @@ Testçilere iki client paketi gider; ikisi de gerçek API'ye (`dev`) bağlanır,
 - Bilgisayar sürümünde mobil işlemlerde (dolum, alım, sayım, boşaltma) **İşlemi tamamla** kayıttan sonra sahte çekmeceyi de kapatır; fiziksel kapanış beklenmez.
 - Bilgisayar sürümünde kabin taraması master (A) için kübik + birim doz + serum kartları döner. A dışındaki bir adrese tipi **Serum Kabini** olan kabin eklenirse tarama sahadaki gibi yalnızca satır 26'daki serum kartını bulur (bağımsız serum kabini). Kapak sayısı seçimi ve **Kapak Ekle** cihazsız test edilebilir.
 - Kabin sürümünde tek bir cihaz eksikse yalnızca onu sahtelemek için `FINGERPRINT_MOCK=true` / `PRINTER_MOCK=true` kullanılabilir.
+- Tersi de mümkün: bilgisayar sürümünde (`HARDWARE=mock`) yalnızca RFID okuyucuyu gerçek yapmak için `RFID_REAL=true`. Çekmeceler sahte kalır ("Çekmeceyi Kapat (Test)" düğmesi çalışır), kapalı çekmece taramaları gerçek okuyucuyla yapılır. Okuyucu `192.168.1.190:6000` adresinden bağlanır; bilgisayarın bu ağa erişmesi gerekir. Test cihazıyla birlikte kullanılabilir.
 
 ## Cihaz kimliği
 
@@ -258,6 +259,7 @@ Hepsi derleme zamanında verilir: `flutter run|build … --dart-define=AD=değer
 | `SECUGEN_DLL_PATH`, `SECUGEN_LIVENESS`, `SECUGEN_SMART_CAPTURE`, `SECUGEN_AREA_QUALITY`, `SECUGEN_FAKE_LEVEL` | — / `true` / `true` / `50` / `0` | SecuGen ayarları |
 | `BIOMINI_DLL_PATH`, `BIOMINI_CAPTURE_MODE`, `BIOMINI_LFD_LEVEL`, `BIOMINI_SECURITY_LEVEL` | — / `device` / `3` / `0` | Suprema BioMini ayarları |
 | `PRINTER_MOCK` | `false` | Fişleri yazıcı yerine PNG olarak kaydeder |
+| `RFID_REAL` | `false` | `HARDWARE=mock` iken yalnızca RFID okuyucuyu gerçek yapar (mobil kabini bilgisayarda gerçek okuyucuyla test etmek için). `HARDWARE=real`'de etkisiz |
 | `RFID_RSSI_CLASSIFY` | `true` | Mobil kabin işlemlerinde kapalı çekmece taramalarında etiketin kabinin içinde mi yanında mı olduğu RSSI ile ayrılır (#428). Sahada yanlış karar verirse `false` ile kapatılır; o zaman yalnızca backend kabin listesi ve okundu/okunmadı bilgisi kullanılır |
 | `FFMPEG_PATH` | — | ffmpeg yolu (verilmezse paketteki `ffmpeg\ffmpeg.exe`, sonra `PATH`) |
 | `CAMERA_HOST`, `CAMERA_USER`, `CAMERA_PASSWORD`, `CAMERA_CHANNEL` | — / `admin` / — / `101` | Varsayılan kamera bağlantısı (kameralar kabin dizayn ekranından da tanımlanır) |
