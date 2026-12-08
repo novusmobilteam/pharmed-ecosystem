@@ -3834,7 +3834,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String operationBanner_unplannedRemovalMessage(int count) {
-    return '$count médicament(s) hors opération ont été retirés. Si vous terminez tel quel, un signalement de stock manquant est envoyé.';
+    return '$count médicament(s) hors opération ont été retirés de l\'armoire. Ouvrez le tiroir et remettez-les en place.';
   }
 
   @override
@@ -3842,12 +3842,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String operationBanner_foreignTagMessage(int count) {
-    return '$count médicament(s) hors opération ont été placés. Si vous terminez tel quel, un signalement de stock excédentaire est envoyé.';
+    return '$count médicament(s) hors opération ont été placés dans l\'armoire. Ouvrez le tiroir et retirez-les, puis continuez.';
   }
 
   @override
   String operationBanner_foreignTagUnresolved(int count) {
-    return '$count étiquette(s) ne correspondent à aucun médicament ; aucun signalement ne peut être envoyé.';
+    return 'Le médicament de $count étiquette(s) n\'a pas pu être identifié.';
+  }
+
+  @override
+  String get cabinOperation_hint_anomalyBlocking => 'Mouvement inattendu détecté. Ouvrez le tiroir et corrigez';
+
+  @override
+  String get operationBanner_autoCompleteTitle => 'L\'opération sera terminée si rien n\'est corrigé';
+
+  @override
+  String operationBanner_autoCompleteMessage(int seconds) {
+    return 'Si vous n\'ouvrez pas le tiroir pour corriger, l\'opération sera terminée telle quelle dans $seconds s et un enregistrement d\'incohérence sera créé.';
+  }
+
+  @override
+  String operationBanner_foreignTagItem(String medicine, String patient) {
+    return '$medicine · $patient';
+  }
+
+  @override
+  String operationBanner_foreignTagUnregistered(String epc) {
+    return 'Étiquette non attribuée à un médicament · $epc';
   }
 
   @override

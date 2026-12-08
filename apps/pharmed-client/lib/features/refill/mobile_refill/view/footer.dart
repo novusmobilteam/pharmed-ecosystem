@@ -19,7 +19,8 @@ FooterContent _refillFooter(
     MobileRefillSuccess() => l10n.cabinOperation_hint_completed,
     MobileRefillError() => l10n.cabinOperation_hint_error,
     MobileRefillVerifying() => l10n.cabinOperation_hint_verifying,
-    MobileRefillAnomaly() => l10n.cabinOperation_hint_anomaly,
+    MobileRefillAnomaly(:final blocksCompletion) =>
+      blocksCompletion ? l10n.cabinOperation_hint_anomalyBlocking : l10n.cabinOperation_hint_anomaly,
     MobileRefillDrawerOpening(:final ready) when !ready.baselineCompleted => l10n.cabinOperation_hint_scanningBeforeOpen,
     _ => switch (stage) {
       MobileDrawerOpened() => l10n.cabinOperation_hint_doThenClose,
@@ -33,6 +34,10 @@ FooterContent _refillFooter(
     MobileRefillSuccess() => [FooterActions.dismiss(notifier.dismissSuccess)],
     MobileRefillSaving() => [FooterActions.saving()],
     MobileRefillError() => [FooterActions.retry(notifier.retryComplete)],
+    // Engelleyen harekette yalnızca düzeltme; süre dolunca otomatik tamamlanır (#467).
+    MobileRefillAnomaly(blocksCompletion: true) => [
+      FooterActions.primary(l10n.cabinOperation_action_openAndFix, notifier.openToFix),
+    ],
     MobileRefillAnomaly() => [
       FooterActions.secondary(l10n.cabinOperation_action_completeAsIs, notifier.completeAsIs),
       const SizedBox(width: 10),

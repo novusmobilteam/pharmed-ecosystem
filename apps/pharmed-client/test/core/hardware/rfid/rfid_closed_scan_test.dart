@@ -1,4 +1,5 @@
 // [SWTEST-CLI-RFID-SCAN-006] Kapalı çekmece taraması karşılaştırması ve olağan dışı hareketler (#420).
+// [SWTEST-CLI-RFID-SCAN-008] Engelleyen hareket, otomatik tamamlama ve yabancı etiket çözümü (#467).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmed_client/core/hardware/rfid/rfid_closed_scan.dart';
@@ -156,5 +157,102 @@ void main() {
       expect(r.resolved.keys, ['E1']);
       expect(r.unresolved, {'E2'});
     });
+
+    test('kabinin etiket listesindeki etiket ilaca çözülür (#467)', () {
+      final cabinTags = {
+        'C1': CabinExpectedEpc(rfidTag: 'C1', prescriptionItem: PrescriptionItem(id: 2, medicineId: 20)),
+        'C2': CabinExpectedEpc(rfidTag: 'C2', prescriptionItemId: 3, cabinStock: CabinStock(materialId: 30)),
+      };
+      final r = resolveForeignTags({'C1', 'C2', 'X'}, const [], cabinTags: cabinTags);
+      expect(r.resolved['C1']?.medicineId, 20);
+      expect(r.resolved['C2']?.medicineId, 30);
+      expect(r.unregistered, {'X'});
+    });
+  });
+
+  group('resolveForeignTagsWithLookup (#467)', () {
+    test('eldeki verilerde olmayan etiket servisten çözülür; null kayıtsız, hata başarısız', () async {
+      final lookedUp = <String>[];
+      final r = await resolveForeignTagsWithLookup(
+        foreign: {'E1', 'OTHER', 'BLANK', 'FAIL'},
+        items: [PrescriptionItem(id: 1, medicineId: 10, rfidTag: 'E1')],
+        cabinTags: const {},
+        unit: 'test',
+        lookup: (epc) async {
+          lookedUp.add(epc);
+          return switch (epc) {
+            'OTHER' => Result.ok(PrescriptionItem(id: 9, medicineId: 90, rfidTag: 'OTHER')),
+            'BLANK' => const Result.ok(null),
+            _ => const Result.error(ServiceException(message: 'ağ', statusCode: 500)),
+          };
+        },
+      );
+      expect(lookedUp, unorderedEquals(['OTHER', 'BLANK', 'FAIL'])); // E1 yerelden
+      expect(r.resolved.keys, unorderedEquals(['E1', 'OTHER']));
+      expect(r.resolved['OTHER']?.medicineId, 90);
+      expect(r.unregistered, {'BLANK'});
+      expect(r.failed, {'FAIL'});
+      expect(r.unresolved, {'BLANK', 'FAIL'});
+    });
+
+    test('yabancı etiket yoksa servis çağrılmaz', () async {
+      var called = false;
+      final r = await resolveForeignTagsWithLookup(
+        foreign: const {},
+        items: const [],
+        cabinTags: const {},
+        unit: 'test',
+        lookup: (_) async {
+          called = true;
+          return const Result.ok(null);
+        },
+      );
+      expect(called, isFalse);
+      expect(r.resolved, isEmpty);
+    });
+  });
+
+  group('rfidAnomaliesBlock (#467)', () {
+    test('yabancı etiket ve işlem dışı çıkarma engeller; konmayan / alınmayan engellemez', () {
+      expect(rfidAnomaliesBlock(buildRfidAnomalies(foreignTag: {'X'})), isTrue);
+      expect(rfidAnomaliesBlock(buildRfidAnomalies(unplannedRemoval: {'X'})), isTrue);
+      expect(rfidAnomaliesBlock(buildRfidAnomalies(notPlaced: {'X'}, notRemoved: {'Y'})), isFalse);
+      expect(rfidAnomaliesBlock(buildRfidAnomalies(notPlaced: {'X'}, foreignTag: {'Y'})), isTrue);
+    });
+  });
+
+  group('RfidAnomalyAutoComplete (#467)', () {
+    test('engelleyen harekette süre dolunca tamamlar', () async {
+      final auto = RfidAnomalyAutoComplete(unit: 'test', delay: const Duration(milliseconds: 20));
+      var fired = 0;
+      final at = auto.arm(buildRfidAnomalies(foreignTag: {'X'}), () async => fired++);
+      expect(at, isNotNull);
+      expect(auto.isArmed, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(fired, 1);
+      expect(auto.isArmed, isFalse);
+    });
+
+    test('düzeltmeye başlanınca (disarm) tamamlamaz', () async {
+      final auto = RfidAnomalyAutoComplete(unit: 'test', delay: const Duration(milliseconds: 20));
+      var fired = 0;
+      auto.arm(buildRfidAnomalies(unplannedRemoval: {'X'}), () async => fired++);
+      auto.disarm();
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(fired, 0);
+    });
+
+    test('engellemeyen harekette sayaç kurulmaz', () {
+      final auto = RfidAnomalyAutoComplete(unit: 'test');
+      expect(auto.arm(buildRfidAnomalies(notPlaced: {'X'}), () async {}), isNull);
+      expect(auto.isArmed, isFalse);
+    });
+  });
+
+  test('fazla stok bildirimi okunan etiketi rfidCardTag ile gönderir (#467, #470)', () {
+    final json = ReportExcessStockParams(hospitalizationId: 5, medicineId: 10, quantity: 1, rfidCardTag: 'E1').toJson();
+    expect(json['rfidCardTag'], 'E1');
+    expect(json['materialId'], 10);
+    expect(ReportExcessStockParams(medicineId: 10).toJson()['rfidCardTag'], isNull);
   });
 }

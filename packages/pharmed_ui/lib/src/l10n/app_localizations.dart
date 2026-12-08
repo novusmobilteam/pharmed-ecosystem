@@ -7164,7 +7164,7 @@ abstract class AppLocalizations {
   /// No description provided for @operationBanner_unplannedRemovalMessage.
   ///
   /// In en, this message translates to:
-  /// **'{count} medicine(s) outside the operation were removed from the cabin. If you complete as is, a missing-stock report is sent.'**
+  /// **'{count} medicine(s) outside the operation were removed from the cabin. Open the drawer and put them back.'**
   String operationBanner_unplannedRemovalMessage(int count);
 
   /// No description provided for @operationBanner_foreignTagTitle.
@@ -7176,14 +7176,44 @@ abstract class AppLocalizations {
   /// No description provided for @operationBanner_foreignTagMessage.
   ///
   /// In en, this message translates to:
-  /// **'{count} medicine(s) outside the operation were placed in the cabin. If you complete as is, an excess-stock report is sent.'**
+  /// **'{count} medicine(s) outside the operation were placed in the cabin. Open the drawer and remove them, then continue.'**
   String operationBanner_foreignTagMessage(int count);
 
   /// No description provided for @operationBanner_foreignTagUnresolved.
   ///
   /// In en, this message translates to:
-  /// **'{count} tag(s) matched no medicine; no report can be sent for them.'**
+  /// **'The medicine for {count} tag(s) could not be identified.'**
   String operationBanner_foreignTagUnresolved(int count);
+
+  /// No description provided for @cabinOperation_hint_anomalyBlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected movement detected. Open the drawer and fix it'**
+  String get cabinOperation_hint_anomalyBlocking;
+
+  /// No description provided for @operationBanner_autoCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation will be completed if not fixed'**
+  String get operationBanner_autoCompleteTitle;
+
+  /// No description provided for @operationBanner_autoCompleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'If you don't open the drawer to fix it, the operation will be completed as is in {seconds} s and an inconsistency record will be created.'**
+  String operationBanner_autoCompleteMessage(int seconds);
+
+  /// No description provided for @operationBanner_foreignTagItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{medicine} · {patient}'**
+  String operationBanner_foreignTagItem(String medicine, String patient);
+
+  /// No description provided for @operationBanner_foreignTagUnregistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag not assigned to any medicine · {epc}'**
+  String operationBanner_foreignTagUnregistered(String epc);
 
   /// No description provided for @cabinOperation_hint_closedEarlyGeneric.
   ///

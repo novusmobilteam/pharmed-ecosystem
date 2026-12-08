@@ -60,12 +60,22 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   Map<String, int> _preRssi = const {};
   int? _insideThreshold;
 
+  /// Engelleyen olağan dışı harekette otomatik tamamlama sayacı (#467).
+  late final _autoComplete = RfidAnomalyAutoComplete(unit: LogUnit.census);
+
+  /// Kapanış taramasında kabine giren yabancı etiketlerin ilaca çözümü.
+  /// Kayıttan sonra fazla stok bildirimi için kullanılır (#467).
+  ForeignTagResolution _foreign = ForeignTagResolution.empty;
+
   @override
   MobileCensusState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
       ..init(onStageChange: _onDrawerStageChange, flowName: 'mobileCensus');
 
-    ref.onDispose(() => _drawer.dispose());
+    ref.onDispose(() {
+      _autoComplete.disarm();
+      _drawer.dispose();
+    });
 
     return const MobileCensusUninitialized();
   }
@@ -397,6 +407,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   /// SWREQ-CLI-CENSUS-012
   Future<void> _scanAfterClose(MobileCensusReady ready) async {
     state = MobileCensusVerifying(ready: ready);
+    _foreign = ForeignTagResolution.empty;
 
     final after = await _drawer.scanClosed();
     if (state is! MobileCensusVerifying) return;
@@ -444,7 +455,14 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
       await _saveCensus(scanned);
       return;
     }
-    state = MobileCensusAnomaly(ready: scanned, anomalies: anomalies);
+    _foreign = await _resolveForeign(scanned, anomalies);
+    if (state is! MobileCensusVerifying) return; // çözüm sırasında iptal / hata
+    state = MobileCensusAnomaly(
+      ready: scanned,
+      anomalies: anomalies,
+      foreign: _foreign,
+      autoCompleteAt: _autoComplete.arm(anomalies, _completeAfterTimeout),
+    );
   }
 
   /// Kapanış taramasına göre olağan dışı hareketler (#420).
@@ -454,6 +472,33 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     foreignTag: r.placedEpcs,
   );
 
+  /// Kabine giren yabancı etiketleri ilaca çözer: hastanın satırları,
+  /// kabinin etiket listesi, ardından servis (başka hastanın ilacı) (#467).
+  Future<ForeignTagResolution> _resolveForeign(MobileCensusReady ready, List<RfidAnomaly> anomalies) {
+    final foreign = {
+      for (final a in anomalies)
+        if (a.kind == RfidAnomalyKind.foreignTag) ...a.epcs,
+    };
+    return resolveForeignTagsWithLookup(
+      foreign: foreign,
+      items: ready.prescriptionItems,
+      cabinTags: _expectedMap,
+      lookup: ref.read(getPrescriptionItemByRfidTagUseCaseProvider).call,
+      unit: LogUnit.census,
+    );
+  }
+
+  /// Engelleyen harekette kullanıcı süre içinde düzeltmeye başlamadı
+  /// (kabinden uzaklaştı): işlem bu haliyle kaydedilir, tutarsızlık
+  /// bildirimleri kayıttan sonra gider (#467).
+  ///
+  /// SWREQ-CLI-RFID-SCAN-008
+  Future<void> _completeAfterTimeout() async {
+    final current = state;
+    if (current is! MobileCensusAnomaly) return;
+    await _saveCensus(current.ready);
+  }
+
   /// Olağan dışı hareket → "Bu haliyle tamamla". Fiziksel duruma göre kaydeder;
   /// eksik/fazla stok bildirimleri kayıttan sonra gider (#420).
   ///
@@ -461,6 +506,8 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   Future<void> completeAsIs() async {
     final current = state;
     if (current is! MobileCensusAnomaly) return;
+    // Engelleyen harekette kullanıcı bilinçli olarak tamamlayamaz (#467).
+    if (current.blocksCompletion) return;
     await _saveCensus(current.ready);
   }
 
@@ -472,6 +519,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   Future<void> openToFix() async {
     final current = state;
     if (current is! MobileCensusAnomaly) return;
+    _autoComplete.disarm();
     state = MobileCensusDrawerOpening(ready: current.ready);
     await _drawer.reopen();
   }
@@ -494,9 +542,8 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   void closeMockDrawer() => closeMockMobileDrawer(ref);
 
   /// Kabine konan yabancı etiketler için fazla stok bildirimi (#420).
-  Future<void> _reportForeignTags(MobileCensusReady r) => reportForeignTagsAsExcess(
-    foreign: r.placedEpcs,
-    items: r.prescriptionItems,
+  Future<void> _reportForeignTags(MobileCensusReady r, ForeignTagResolution foreign) => reportForeignTagsAsExcess(
+    resolution: foreign,
     hospitalizationId: r.assignmentByCoord[r.selectedCell]?.hospitalization?.id,
     type: CabinInventoryType.census,
     reportExcess: ref.read(reportExcessStockUseCaseProvider),
@@ -596,8 +643,10 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   /// Kayıt sonrası bildirimler: eksik/manuel fazla, ardından kabine konan
   /// yabancı etiketler için fazla stok (#420).
   Future<void> _reportAfterSave(MobileCensusReady ready, Map<String, CabinExpectedEpc> expectedMap) async {
+    // Kayıttan hemen sonra sıfırlanabileceği için baştan alınır.
+    final foreign = _foreign;
     await _reportUnplannedMovements(ready, expectedMap);
-    await _reportForeignTags(ready);
+    await _reportForeignTags(ready, foreign);
   }
 
   Future<void> _reportUnplannedMovements(MobileCensusReady ready, Map<String, CabinExpectedEpc> expectedMap) async {
@@ -723,6 +772,8 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
   }
 
   void _resetExpectedMap() {
+    _autoComplete.disarm();
+    _foreign = ForeignTagResolution.empty;
     _expectedMap = const <String, CabinExpectedEpc>{};
     _environmentEpcs = const {};
     _preRssi = const {};
@@ -737,7 +788,7 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
     MobileCensusDrawerOpening _ => MobileCensusDrawerOpening(ready: ready),
     MobileCensusSaving _ => MobileCensusSaving(ready: ready),
     MobileCensusVerifying _ => MobileCensusVerifying(ready: ready),
-    MobileCensusAnomaly(:final anomalies) => MobileCensusAnomaly(ready: ready, anomalies: anomalies),
+    MobileCensusAnomaly a => a.withReady(ready),
     _ => s,
   };
 }

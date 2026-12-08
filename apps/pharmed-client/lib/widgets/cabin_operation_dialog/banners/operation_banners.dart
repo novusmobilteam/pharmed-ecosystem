@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:pharmed_utils/pharmed_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../core/hardware/rfid/rfid_closed_scan.dart';
 import 'banner_shell.dart';
@@ -112,17 +116,24 @@ class RollbackBanner extends StatelessWidget {
   }
 }
 
-/// Kapanış sonrası taramada bulunan olağan dışı hareketler (#420).
-/// Her grup için ne olduğu ve "Bu haliyle tamamla" seçilirse ne olacağı
-/// (eksik/fazla stok bildirimi gidip gitmeyeceği) yazılır.
+/// Kapanış sonrası taramada bulunan olağan dışı hareketler (#420, #467).
 ///
-/// [unresolvedForeignCount]: kabine konan yabancı etiketlerden ilaca
-/// çözülemeyenlerin sayısı; bunlar için fazla stok bildirimi gönderilemez.
+/// Kabine işlem dışı ilaç konması / kabinden işlem dışı ilaç alınması
+/// tamamlamayı engeller: kullanıcıdan düzeltmesi istenir. [autoCompleteAt]
+/// verilirse, düzeltmeye başlamazsa işlemin ne zaman tamamlanacağı geri
+/// sayımla gösterilir. Kabine konan etiketler [foreign] ile ilaca / hastaya
+/// çözülmüş olarak listelenir.
 class RfidAnomalyBanners extends StatelessWidget {
-  const RfidAnomalyBanners({super.key, required this.anomalies, this.unresolvedForeignCount = 0});
+  const RfidAnomalyBanners({
+    super.key,
+    required this.anomalies,
+    this.foreign = ForeignTagResolution.empty,
+    this.autoCompleteAt,
+  });
 
   final List<RfidAnomaly> anomalies;
-  final int unresolvedForeignCount;
+  final ForeignTagResolution foreign;
+  final DateTime? autoCompleteAt;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +142,11 @@ class RfidAnomalyBanners extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (autoCompleteAt case final at?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: MedSpacing.sm),
+            child: RfidAutoCompleteCountdownBanner(autoCompleteAt: at),
+          ),
         for (final a in anomalies)
           Padding(
             padding: const EdgeInsets.only(bottom: MedSpacing.sm),
@@ -162,13 +178,97 @@ class RfidAnomalyBanners extends StatelessWidget {
                 title: l10n.operationBanner_foreignTagTitle,
                 message: [
                   l10n.operationBanner_foreignTagMessage(a.epcs.length),
-                  if (unresolvedForeignCount > 0) l10n.operationBanner_foreignTagUnresolved(unresolvedForeignCount),
+                  if (foreign.unresolved.isNotEmpty) l10n.operationBanner_foreignTagUnresolved(foreign.unresolved.length),
                 ].join(' '),
-                epcs: a.epcs,
+                child: _ForeignTagList(epcs: a.epcs, foreign: foreign),
               ),
             },
           ),
       ],
+    );
+  }
+}
+
+/// Kabine konan etiketler: ilaca çözülenler ilaç adı ve hastasıyla, diğerleri
+/// etiket numarasıyla (#467).
+class _ForeignTagList extends StatelessWidget {
+  const _ForeignTagList({required this.epcs, required this.foreign});
+
+  final Set<String> epcs;
+  final ForeignTagResolution foreign;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        for (final epc in epcs)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: MedChip(
+              label: switch (foreign.resolved[epc]) {
+                final item? => _itemLabel(l10n, item, epc),
+                null when foreign.unregistered.contains(epc) => l10n.operationBanner_foreignTagUnregistered(formatEpc(epc)),
+                null => formatEpc(epc),
+              },
+              icon: foreign.resolved.containsKey(epc) ? PhosphorIcons.pill() : PhosphorIcons.tag(),
+              background: MedColors.surface,
+              foreground: MedColors.text3,
+              showBorder: false,
+              fullWidth: true,
+            ),
+          ),
+      ],
+    );
+  }
+
+  static String _itemLabel(AppLocalizations l10n, PrescriptionItem item, String epc) {
+    final medicine = item.medicine?.name ?? formatEpc(epc);
+    final patient = item.prescription?.hospitalization?.patient?.fullName ?? item.hospitalization?.patient?.fullName;
+    return patient == null || patient.isEmpty ? medicine : l10n.operationBanner_foreignTagItem(medicine, patient);
+  }
+}
+
+/// Engelleyen harekette "düzeltmezseniz N sn sonra tamamlanacak" geri sayımı (#467).
+class RfidAutoCompleteCountdownBanner extends StatefulWidget {
+  const RfidAutoCompleteCountdownBanner({super.key, required this.autoCompleteAt});
+
+  final DateTime autoCompleteAt;
+
+  @override
+  State<RfidAutoCompleteCountdownBanner> createState() => _RfidAutoCompleteCountdownBannerState();
+}
+
+class _RfidAutoCompleteCountdownBannerState extends State<RfidAutoCompleteCountdownBanner> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  int get _remainingSeconds {
+    final ms = widget.autoCompleteAt.difference(DateTime.now()).inMilliseconds;
+    return ms <= 0 ? 0 : (ms / 1000).ceil();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return OperationBanner(
+      tone: BannerTone.warning,
+      icon: PhosphorIcons.timer(),
+      title: l10n.operationBanner_autoCompleteTitle,
+      message: l10n.operationBanner_autoCompleteMessage(_remainingSeconds),
     );
   }
 }

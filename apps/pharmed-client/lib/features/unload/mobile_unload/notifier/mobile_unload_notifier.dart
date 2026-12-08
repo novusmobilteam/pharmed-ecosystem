@@ -57,12 +57,22 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
   Map<String, int> _preRssi = const {};
   int? _insideThreshold;
 
+  /// Engelleyen olağan dışı harekette otomatik tamamlama sayacı (#467).
+  late final _autoComplete = RfidAnomalyAutoComplete(unit: LogUnit.unload);
+
+  /// Kapanış taramasında kabine giren yabancı etiketlerin ilaca çözümü.
+  /// Kayıttan sonra fazla stok bildirimi için kullanılır (#467).
+  ForeignTagResolution _foreign = ForeignTagResolution.empty;
+
   @override
   MobileUnloadState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
       ..init(onStageChange: _onDrawerStageChange, flowName: 'mobileUnload');
 
-    ref.onDispose(() => _drawer.dispose());
+    ref.onDispose(() {
+      _autoComplete.disarm();
+      _drawer.dispose();
+    });
 
     return const MobileUnloadUninitialized();
   }
@@ -374,6 +384,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
   /// SWREQ-CLI-UNLOAD-012
   Future<void> _scanAfterClose(MobileUnloadReady ready) async {
     state = MobileUnloadVerifying(ready: ready);
+    _foreign = ForeignTagResolution.empty;
 
     final after = await _drawer.scanClosed();
     if (state is! MobileUnloadVerifying) return;
@@ -421,7 +432,14 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
       await _saveUnload(scanned);
       return;
     }
-    state = MobileUnloadAnomaly(ready: scanned, anomalies: anomalies);
+    _foreign = await _resolveForeign(scanned, anomalies);
+    if (state is! MobileUnloadVerifying) return; // çözüm sırasında iptal / hata
+    state = MobileUnloadAnomaly(
+      ready: scanned,
+      anomalies: anomalies,
+      foreign: _foreign,
+      autoCompleteAt: _autoComplete.arm(anomalies, _completeAfterTimeout),
+    );
   }
 
   /// Kapanış taramasına göre olağan dışı hareketler (#420).
@@ -432,6 +450,33 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
     foreignTag: r.placedEpcs,
   );
 
+  /// Kabine giren yabancı etiketleri ilaca çözer: hastanın satırları,
+  /// kabinin etiket listesi, ardından servis (başka hastanın ilacı) (#467).
+  Future<ForeignTagResolution> _resolveForeign(MobileUnloadReady ready, List<RfidAnomaly> anomalies) {
+    final foreign = {
+      for (final a in anomalies)
+        if (a.kind == RfidAnomalyKind.foreignTag) ...a.epcs,
+    };
+    return resolveForeignTagsWithLookup(
+      foreign: foreign,
+      items: ready.prescriptionItems,
+      cabinTags: _expectedMap,
+      lookup: ref.read(getPrescriptionItemByRfidTagUseCaseProvider).call,
+      unit: LogUnit.unload,
+    );
+  }
+
+  /// Engelleyen harekette kullanıcı süre içinde düzeltmeye başlamadı
+  /// (kabinden uzaklaştı): işlem bu haliyle kaydedilir, tutarsızlık
+  /// bildirimleri kayıttan sonra gider (#467).
+  ///
+  /// SWREQ-CLI-RFID-SCAN-008
+  Future<void> _completeAfterTimeout() async {
+    final current = state;
+    if (current is! MobileUnloadAnomaly) return;
+    await _saveUnload(current.ready);
+  }
+
   /// Olağan dışı hareket → "Bu haliyle tamamla". Fiziksel duruma göre kaydeder;
   /// eksik/fazla stok bildirimleri kayıttan sonra gider (#420).
   ///
@@ -439,6 +484,8 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
   Future<void> completeAsIs() async {
     final current = state;
     if (current is! MobileUnloadAnomaly) return;
+    // Engelleyen harekette kullanıcı bilinçli olarak tamamlayamaz (#467).
+    if (current.blocksCompletion) return;
     await _saveUnload(current.ready);
   }
 
@@ -450,6 +497,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
   Future<void> openToFix() async {
     final current = state;
     if (current is! MobileUnloadAnomaly) return;
+    _autoComplete.disarm();
     state = MobileUnloadDrawerOpening(ready: current.ready);
     await _drawer.reopen();
   }
@@ -472,9 +520,8 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
   void closeMockDrawer() => closeMockMobileDrawer(ref);
 
   /// Kabine konan yabancı etiketler için fazla stok bildirimi (#420).
-  Future<void> _reportForeignTags(MobileUnloadReady r) => reportForeignTagsAsExcess(
-    foreign: r.placedEpcs,
-    items: r.prescriptionItems,
+  Future<void> _reportForeignTags(MobileUnloadReady r, ForeignTagResolution foreign) => reportForeignTagsAsExcess(
+    resolution: foreign,
     hospitalizationId: r.assignmentByCoord[r.selectedCell]?.hospitalization?.id,
     type: CabinInventoryType.unload,
     reportExcess: ref.read(reportExcessStockUseCaseProvider),
@@ -569,8 +616,10 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
   /// Kayıt sonrası bildirimler: eksik, ardından kabine konan yabancı etiketler
   /// için fazla stok (#420).
   Future<void> _reportAfterSave(MobileUnloadReady ready, Map<String, CabinExpectedEpc> expectedMap) async {
+    // Kayıttan hemen sonra sıfırlanabileceği için baştan alınır.
+    final foreign = _foreign;
     await _reportUnplannedMovements(ready, expectedMap);
-    await _reportForeignTags(ready);
+    await _reportForeignTags(ready, foreign);
   }
 
   /// Plan-dışı hareketleri bildirir (fire-and-forget, complete sonrası).
@@ -674,6 +723,8 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
 
   /// Baseline'ın yan ürünü olan EXPECTED_MAP'i boşaltır.
   void _resetExpectedMap() {
+    _autoComplete.disarm();
+    _foreign = ForeignTagResolution.empty;
     _expectedMap = const <String, CabinExpectedEpc>{};
     _environmentEpcs = const {};
     _preRssi = const {};
@@ -688,7 +739,7 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
     MobileUnloadDrawerOpening _ => MobileUnloadDrawerOpening(ready: ready),
     MobileUnloadSaving _ => MobileUnloadSaving(ready: ready),
     MobileUnloadVerifying _ => MobileUnloadVerifying(ready: ready),
-    MobileUnloadAnomaly(:final anomalies) => MobileUnloadAnomaly(ready: ready, anomalies: anomalies),
+    MobileUnloadAnomaly a => a.withReady(ready),
     _ => s,
   };
 }

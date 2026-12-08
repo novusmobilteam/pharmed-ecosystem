@@ -295,13 +295,33 @@ final class MobileUnloadVerifying extends MobileUnloadState {
 /// Kullanıcı "Bu haliyle tamamla" (fiziksel duruma göre kayıt + eksik/fazla
 /// stok bildirimleri) ya da "Çekmeceyi açıp düzelt" seçer.
 final class MobileUnloadAnomaly extends MobileUnloadState {
-  const MobileUnloadAnomaly({required this.ready, required this.anomalies});
+  const MobileUnloadAnomaly({
+    required this.ready,
+    required this.anomalies,
+    this.foreign = ForeignTagResolution.empty,
+    this.autoCompleteAt,
+  });
 
   /// Kapanış taramasına göre güncellenmiş Ready (baseline/lost/placed).
   final MobileUnloadReady ready;
 
   /// Bulunan olağan dışı hareketler (boş değil).
   final List<RfidAnomaly> anomalies;
+
+  /// Kabine konan yabancı etiketlerin ilaca çözümü (#467).
+  final ForeignTagResolution foreign;
+
+  /// Engelleyen harekette işlemin otomatik tamamlanacağı an; engel yoksa
+  /// `null` (#467).
+  final DateTime? autoCompleteAt;
+
+  /// Tamamlamayı engelleyen hareket var mı? Varsa "Bu haliyle tamamla" yok,
+  /// yalnızca "Çekmeceyi açıp düzelt" (#467).
+  bool get blocksCompletion => rfidAnomaliesBlock(anomalies);
+
+  /// Aynı hareketlerle [ready]'i değiştirir.
+  MobileUnloadAnomaly withReady(MobileUnloadReady ready) =>
+      MobileUnloadAnomaly(ready: ready, anomalies: anomalies, foreign: foreign, autoCompleteAt: autoCompleteAt);
 }
 
 /// Boşaltma başarıyla tamamlandı.

@@ -73,11 +73,8 @@ class MobileIntakeDialog extends ConsumerWidget {
       banners: [
         if (errorMessage != null) OperationErrorBanner(message: context.l10n.intake_error_retryOrFinish),
         // Kapanış taramasında olağan dışı hareket (#420)
-        if (state case MobileIntakeAnomaly(:final anomalies))
-          RfidAnomalyBanners(
-            anomalies: anomalies,
-            unresolvedForeignCount: _unresolvedForeign(anomalies, ready.prescriptionItems),
-          ),
+        if (state case MobileIntakeAnomaly(:final anomalies, :final foreign, :final autoCompleteAt))
+          RfidAnomalyBanners(anomalies: anomalies, foreign: foreign, autoCompleteAt: autoCompleteAt),
       ],
       footerContent: _intakeFooter(context, state, drawerStage, ready, notifier),
       child: _ItemsList(),
@@ -93,8 +90,3 @@ OperationPhase _intakePhase(MobileIntakeState s) {
   return OperationPhase.normal;
 }
 
-/// Kabine konan yabancı etiketlerden ilaca çözülemeyenlerin sayısı (#420).
-int _unresolvedForeign(List<RfidAnomaly> anomalies, List<PrescriptionItem> items) {
-  final foreign = anomalies.where((a) => a.kind == RfidAnomalyKind.foreignTag).expand((a) => a.epcs).toSet();
-  return resolveForeignTags(foreign, items).unresolved.length;
-}

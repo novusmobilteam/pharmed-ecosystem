@@ -59,12 +59,22 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   Map<String, int> _preRssi = const {};
   int? _insideThreshold;
 
+  /// Engelleyen olağan dışı harekette otomatik tamamlama sayacı (#467).
+  late final _autoComplete = RfidAnomalyAutoComplete(unit: LogUnit.intake);
+
+  /// Kapanış taramasında kabine giren yabancı etiketlerin ilaca çözümü.
+  /// Kayıttan sonra fazla stok bildirimi için kullanılır (#467).
+  ForeignTagResolution _foreign = ForeignTagResolution.empty;
+
   @override
   MobileIntakeState build() {
     _drawer = MobileDrawerOrchestrator(ref: ref)
       ..init(onStageChange: _onDrawerStageChange, flowName: 'mobileIntake');
 
-    ref.onDispose(() => _drawer.dispose());
+    ref.onDispose(() {
+      _autoComplete.disarm();
+      _drawer.dispose();
+    });
 
     return const MobileIntakeUninitialized();
   }
@@ -403,6 +413,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   /// SWREQ-CLI-INTAKE-012
   Future<void> _scanAfterClose(MobileIntakeReady ready) async {
     state = MobileIntakeVerifying(ready: ready);
+    _foreign = ForeignTagResolution.empty;
 
     final after = await _drawer.scanClosed();
     if (state is! MobileIntakeVerifying) return;
@@ -450,7 +461,14 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
       await _saveIntake(scanned);
       return;
     }
-    state = MobileIntakeAnomaly(ready: scanned, anomalies: anomalies);
+    _foreign = await _resolveForeign(scanned, anomalies);
+    if (state is! MobileIntakeVerifying) return; // çözüm sırasında iptal / hata
+    state = MobileIntakeAnomaly(
+      ready: scanned,
+      anomalies: anomalies,
+      foreign: _foreign,
+      autoCompleteAt: _autoComplete.arm(anomalies, _completeAfterTimeout),
+    );
   }
 
   /// Kapanış taramasına göre olağan dışı hareketler (#420).
@@ -461,6 +479,33 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     foreignTag: r.placedEpcs,
   );
 
+  /// Kabine giren yabancı etiketleri ilaca çözer: hastanın satırları,
+  /// kabinin etiket listesi, ardından servis (başka hastanın ilacı) (#467).
+  Future<ForeignTagResolution> _resolveForeign(MobileIntakeReady ready, List<RfidAnomaly> anomalies) {
+    final foreign = {
+      for (final a in anomalies)
+        if (a.kind == RfidAnomalyKind.foreignTag) ...a.epcs,
+    };
+    return resolveForeignTagsWithLookup(
+      foreign: foreign,
+      items: ready.prescriptionItems,
+      cabinTags: _expectedMap,
+      lookup: ref.read(getPrescriptionItemByRfidTagUseCaseProvider).call,
+      unit: LogUnit.intake,
+    );
+  }
+
+  /// Engelleyen harekette kullanıcı süre içinde düzeltmeye başlamadı
+  /// (kabinden uzaklaştı): işlem bu haliyle kaydedilir, tutarsızlık
+  /// bildirimleri kayıttan sonra gider (#467).
+  ///
+  /// SWREQ-CLI-RFID-SCAN-008
+  Future<void> _completeAfterTimeout() async {
+    final current = state;
+    if (current is! MobileIntakeAnomaly) return;
+    await _saveIntake(current.ready);
+  }
+
   /// Olağan dışı hareket → "Bu haliyle tamamla". Fiziksel duruma göre kaydeder;
   /// eksik/fazla stok bildirimleri kayıttan sonra gider (#420).
   ///
@@ -468,6 +513,8 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   Future<void> completeAsIs() async {
     final current = state;
     if (current is! MobileIntakeAnomaly) return;
+    // Engelleyen harekette kullanıcı bilinçli olarak tamamlayamaz (#467).
+    if (current.blocksCompletion) return;
     await _saveIntake(current.ready);
   }
 
@@ -479,6 +526,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   Future<void> openToFix() async {
     final current = state;
     if (current is! MobileIntakeAnomaly) return;
+    _autoComplete.disarm();
     state = MobileIntakeDrawerOpening(ready: current.ready);
     await _drawer.reopen();
   }
@@ -501,9 +549,8 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   void closeMockDrawer() => closeMockMobileDrawer(ref);
 
   /// Kabine konan yabancı etiketler için fazla stok bildirimi (#420).
-  Future<void> _reportForeignTags(MobileIntakeReady r) => reportForeignTagsAsExcess(
-    foreign: r.placedEpcs,
-    items: r.prescriptionItems,
+  Future<void> _reportForeignTags(MobileIntakeReady r, ForeignTagResolution foreign) => reportForeignTagsAsExcess(
+    resolution: foreign,
     hospitalizationId: r.assignmentByCoord[r.selectedCell]?.hospitalization?.id,
     type: CabinInventoryType.intake,
     reportExcess: ref.read(reportExcessStockUseCaseProvider),
@@ -558,8 +605,10 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   /// Kayıt sonrası bildirimler (KAYIT ÖNCE, BİLDİRİM SONRA): eksik stok,
   /// ardından kabine konan yabancı etiketler için fazla stok (#420).
   Future<void> _reportAfterSave(MobileIntakeReady ready) async {
+    // Kayıttan hemen sonra sıfırlanabileceği için baştan alınır.
+    final foreign = _foreign;
     await _reportUnplannedMovements(ready);
-    await _reportForeignTags(ready);
+    await _reportForeignTags(ready, foreign);
   }
 
   /// RFID'siz bir item'ı "eksik" işaretler / kaldırır.
@@ -685,6 +734,8 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
   /// Baseline'ın yan ürünü olan EXPECTED_MAP'i boşaltır.
   /// Cancel, success, reopen, drawer failed akışlarında çağrılır.
   void _resetExpectedMap() {
+    _autoComplete.disarm();
+    _foreign = ForeignTagResolution.empty;
     _expectedMap = const <String, CabinExpectedEpc>{};
     _environmentEpcs = const {};
     _preRssi = const {};
@@ -699,7 +750,7 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
     MobileIntakeDrawerOpening _ => MobileIntakeDrawerOpening(ready: ready),
     MobileIntakeSaving _ => MobileIntakeSaving(ready: ready),
     MobileIntakeVerifying _ => MobileIntakeVerifying(ready: ready),
-    MobileIntakeAnomaly(:final anomalies) => MobileIntakeAnomaly(ready: ready, anomalies: anomalies),
+    MobileIntakeAnomaly a => a.withReady(ready),
     _ => s,
   };
 }
