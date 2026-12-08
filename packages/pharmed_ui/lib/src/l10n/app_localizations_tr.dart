@@ -7648,12 +7648,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String cabinExecution_takeGive_retryWrong(int entered, int expected) {
-    return 'Girilen miktar ($entered) farklıydı, avadanlık yeniden açıldı. Avadanlığı çekip Al-Ver tuşlarıyla tam olarak $expected adet girin.';
+    return 'Girilen miktar ($entered) farklıydı, avadanlık yeniden açıldı. Avadanlığı çekip Al-Ver tuşlarıyla değeri $expected adede düzeltin.';
   }
 
   @override
   String cabinExecution_takeGive_retryZero(int expected) {
-    return 'Avadanlık 0 ile itildi ve yeniden açıldı. Hiç işlem yapmadıysanız Devam Et\'e basın; yaptıysanız avadanlığı çekip $expected adet girin.';
+    return 'Avadanlık 0 ile itildi ve yeniden açıldı. Hiç işlem yapmadıysanız Devam Et\'e basın; yaptıysanız avadanlığı çekip değeri $expected adede getirin.';
   }
 
   @override
