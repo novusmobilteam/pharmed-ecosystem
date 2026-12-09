@@ -8,6 +8,7 @@ import 'core/providers/providers.dart';
 import 'core/router/app_router.dart';
 import 'core/services/service.dart';
 import 'core/storage/client_storage.dart';
+import 'features/screensaver/alagoz_screensaver.dart';
 import 'features/settings/notifier/settings_notifier.dart';
 import 'widgets/build_variant_badge.dart';
 
@@ -72,7 +73,8 @@ class _MyAppState extends ConsumerState<MyApp> {
         supportedLocales: const [Locale('tr'), Locale('en'), Locale('fr')],
         // [SWREQ-CORE-002] Test sürümlerinde köşede DEV · PC / DEV · KABİN etiketi.
         builder: (context, child) => BuildVariantBadge(child: child ?? const SizedBox.shrink()),
-        home: const AppRouter(),
+        // Alagöz sunum build'i: açılışta ekran koruyucu, dokununca mevcut akış.
+        home: const AlagozScreensaverGate(child: AppRouter()),
       ),
     );
   }
