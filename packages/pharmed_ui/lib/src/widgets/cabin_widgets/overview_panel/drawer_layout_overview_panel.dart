@@ -5,7 +5,7 @@ part of 'overview_panel.dart';
 // Bir DrawerQueueItem'ın (aktif çekmece/göz) fiziksel konumunu ve o anki
 // doldurma/alım durumunu şematik bir grid olarak çizen panel — kübik
 // (4 sütunlu göz grid'i, opsiyonel birleşik iade gözü) ve birim doz
-// (derinlik/step bazlı grid) ve serum (3 raf, avadanlıklar sağdan sola)
+// (derinlik/step bazlı grid) ve serum (3 raf, avadanlıklar soldan sağa)
 // olmak üzere üç farklı çizim moduna sahiptir.
 //
 // Önceden CabinOverviewExecutionPanel'in İÇİNDE (_LocationSection) yaşıyordu
@@ -48,7 +48,8 @@ class DrawerLayoutOverviewPanel extends StatelessWidget {
   }
 
   /// Serum: yalnızca işlem yapılan raf — avadanlıklar kapladıkları alan
-  /// oranında, SAĞDAN SOLA (ilk avadanlık en sağda), seçim paneliyle aynı.
+  /// oranında, SOLDAN SAĞA (ilk avadanlık en solda — port 1, #436), seçim
+  /// paneliyle aynı. Boş alan sağda kalır.
   /// Aktif avadanlık yoksa (geçiş anı) son tamamlananın rafı gösterilir.
   Widget _serumShelves(BuildContext context) {
     final shelves = item.group.serumShelves ?? SerumShelfLayout.emptyShelves();
@@ -77,6 +78,15 @@ class DrawerLayoutOverviewPanel extends StatelessWidget {
       spacing: _spacing,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        for (final tray in shelf.trays)
+          Expanded(
+            flex: tray.size.areaSize,
+            child: _SerumTrayCell(
+              tray: tray,
+              activeCellIds: item.activeSerumCellIds,
+              completedCellIds: item.completedSerumCellIds,
+            ),
+          ),
         if (shelf.remainingArea > 0)
           Expanded(
             flex: shelf.remainingArea,
@@ -85,15 +95,6 @@ class DrawerLayoutOverviewPanel extends StatelessWidget {
                 color: MedColors.surface2,
                 borderRadius: BorderRadius.circular(8),
               ),
-            ),
-          ),
-        for (final tray in shelf.trays.reversed)
-          Expanded(
-            flex: tray.size.areaSize,
-            child: _SerumTrayCell(
-              tray: tray,
-              activeCellIds: item.activeSerumCellIds,
-              completedCellIds: item.completedSerumCellIds,
             ),
           ),
       ],

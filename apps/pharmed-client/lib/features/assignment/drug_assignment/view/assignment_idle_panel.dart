@@ -116,7 +116,7 @@ class _AssignmentTable extends StatelessWidget {
     return '—';
   }
 
-  /// Serum: raf + avadanlığın raftaki sırası (sağdan sola, A-n) + gözlere
+  /// Serum: raf + avadanlığın raftaki sırası (soldan sağa, A-n) + gözlere
   /// bölünmüş avadanlıkta göz numarası (#309, 1 en ön).
   String? _serumLocationLabel(MedicineAssignment assignment, List<DrawerGroup> groups, BuildContext context) =>
       serumAssignmentLocationLabel(context, groups, assignment);
