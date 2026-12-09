@@ -7743,12 +7743,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String cabinExecution_takeGive_retryWrong(int entered, int expected) {
-    return 'La quantité saisie ($entered) était différente, le plateau a été rouvert. Tirez le plateau et corrigez la valeur à $expected pcs avec les boutons Prendre-Rendre.';
+    return 'La quantité saisie ($entered) était différente, le plateau a été rouvert. Tirez le plateau et saisissez exactement $expected pcs avec les boutons Prendre-Rendre.';
   }
 
   @override
   String cabinExecution_takeGive_retryZero(int expected) {
-    return 'Le plateau a été remis en place avec 0 et a été rouvert. Si vous n’avez rien pris ni rendu, appuyez sur Continuer ; sinon tirez le plateau et amenez la valeur à $expected pcs.';
+    return 'Le plateau a été remis en place avec 0 et a été rouvert. Si vous n’avez rien pris ni rendu, appuyez sur Continuer ; sinon tirez le plateau et saisissez $expected pcs.';
   }
 
   @override

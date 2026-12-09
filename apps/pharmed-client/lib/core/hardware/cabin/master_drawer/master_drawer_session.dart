@@ -65,11 +65,7 @@ abstract class IMasterDrawerSession implements Listenable {
   ///
   /// [watchKeypad] true ise kilit açıldıktan sonra kartın Al-Ver tuş değeri
   /// de periyodik okunur — bkz. [trayKeypad].
-  ///
-  /// [carryKeypad] (#479): aynı avadanlık yeniden açılıyorsa Al-Ver kartı
-  /// sayacı sıfırlamaz, kaldığı yerden sayar. true ise son okuma korunur ve
-  /// okuma oradan devam eder (kullanıcı değeri düzeltir).
-  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false, bool carryKeypad = false});
+  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false});
 
   /// Aktif avadanlığın Al-Ver tuş değeri. Yalnızca `watchKeypad: true` ile
   /// açılmış avadanlıkta ve ilk okumadan sonra dolu; avadanlık yerine
@@ -217,13 +213,6 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
 
   /// Sıfırdan farklı değerden 00'a düşüş teyit bekliyor — bkz. [_startKeypadWatch].
   bool _keypadZeroPending = false;
-
-  /// #479: yeniden açmada taşınan değer henüz kartla teyit edilmedi — o
-  /// sırada çekiliyken okunan 00 "değişiklik yok" sayılır.
-  bool _keypadCarried = false;
-
-  /// Son açmada taşınan okuma — açma hata verip yeniden denenirse kaybolmasın.
-  TrayKeypadReading? _lastCarried;
   bool _lastWatchKeypad = false;
 
   TrayKeypadReading? _trayKeypad;
@@ -455,10 +444,7 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
   // ════════════════════════════════════════════════════════════════
 
   @override
-  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false, bool carryKeypad = false}) async {
-    // #479: aynı avadanlık yeniden açılıyor — kart sayacı korur, okuma da korunur.
-    final carried = carryKeypad && watchKeypad && _lastTrayAddress == address ? (_trayKeypad ?? _lastCarried) : null;
-    _lastCarried = carried;
+  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false}) async {
     // Önce stage: izleme sıfırlanırken yapılan bildirimler önceki avadanlığın
     // LidClosed'ı üzerinden yeni hedefe ulaşmasın (#465).
     _setStage(const MasterDrawerOpeningLid());
@@ -479,14 +465,14 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
       return;
     }
     _startTrayWatch(address);
-    if (watchKeypad) _startKeypadWatch(address, carried: carried);
+    if (watchKeypad) _startKeypadWatch(address);
   }
 
   @override
   Future<void> retrySerumTray() async {
     final address = _lastTrayAddress;
     if (address == null || _stage is! MasterDrawerLidFailed) return;
-    await openSerumTray(address, watchKeypad: _lastWatchKeypad, carryKeypad: _lastCarried != null);
+    await openSerumTray(address, watchKeypad: _lastWatchKeypad);
   }
 
   @override
@@ -528,11 +514,9 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
   ///   - Referans her açılışta 0'dır ([TrayKeypadReading.fresh]).
   ///   - Çekiliyken sıfırdan farklı bir değerden 00'a düşüş bir sonraki
   ///     okumada teyit edilir (tekil hatalı cevaba karşı).
-  void _startKeypadWatch(SerumTrayAddress address, {TrayKeypadReading? carried}) {
-    _trayKeypad = carried;
-    _keypadCarried = carried != null && carried.value != 0;
+  void _startKeypadWatch(SerumTrayAddress address) {
+    _trayKeypad = null;
     _keypadZeroPending = false;
-    if (carried != null) notifyListeners();
     _keypadTimer = Timer.periodic(_keypadPollInterval, (_) => unawaited(_readKeypad(address)));
     unawaited(_readKeypad(address));
   }
@@ -558,10 +542,6 @@ class MasterDrawerSession extends ChangeNotifier implements IMasterDrawerSession
       if (_keypadTimer == null || _lastTrayAddress != address) return; // izleme bu arada bitti
       if (!settled && _lastTrayStatus != TrayLockStatus.pulled) return; // bu arada itildi — kesin okuma ayrıca yapılır
       final previous = _trayKeypad;
-      // #479: taşınan değer varken kart yeniden açmadan sonra değişiklik
-      // olana kadar 00 dönebilir — kesin okuma dışında yok sayılır.
-      if (!settled && _keypadCarried && value == 0) return;
-      if (value != 0) _keypadCarried = false;
       if (!settled && previous != null && previous.value != 0 && value == 0 && !_keypadZeroPending) {
         _keypadZeroPending = true; // bir sonraki okumada teyit edilir
         return;
