@@ -124,9 +124,8 @@ mixin MasterDrawerExecutionMixin on ChangeNotifier {
   /// kübikle aynıdır — yerine itilince [onLidClosed], hata [onLidRejected].
   ///
   /// [watchKeypad]: Al-Ver doğrulaması gereken avadanlıkta tuş değeri de okunur.
-  /// [carryKeypad]: aynı avadanlık yeniden açılıyor, Al-Ver okuması korunur (#479).
-  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false, bool carryKeypad = false}) =>
-      drawerSession.openSerumTray(address, watchKeypad: watchKeypad, carryKeypad: carryKeypad);
+  Future<void> openSerumTray(SerumTrayAddress address, {bool watchKeypad = false}) =>
+      drawerSession.openSerumTray(address, watchKeypad: watchKeypad);
 
   /// Aktif avadanlığın Al-Ver tuş değeri (izleniyorsa).
   TrayKeypadReading? get trayKeypad => drawerSession.trayKeypad;

@@ -30,10 +30,9 @@
 //   tuşlara dokunmadan hedef "Tamamla" ile TAMAMLANAMAZ. Kullanıcı tam
 //   olarak planlanan adedi almalıdır — farklı miktarla tamamlama yoktur.
 //   Eşleşmeden yerine itilirse (#475) kayıt atılmaz, aynı avadanlık yeniden
-//   açılır ([takeGiveRetryEntered] = itildiğindeki değer). Al-Ver kartı
-//   sayacı ancak başka avadanlık açılınca sıfırladığından okuma korunur
-//   (#479); kullanıcı avadanlığı çekip değeri düzeltir. Döngü doğru değer
-//   girilip itilene kadar sürer. 0 ile itildiyse yeniden açılan
+//   açılır ([takeGiveRetryEntered] = itildiğindeki değer); kart sayacı
+//   sıfırladığı için kullanıcı avadanlığı çekip sayıyı baştan girer. Döngü
+//   doğru değer girilene kadar sürer. 0 ile itildiyse yeniden açılan
 //   avadanlık çekilmeden [continueWithoutTakeGive] ile açma iptal edilir,
 //   hedef kayıtsız tamamlanır ([confirmedTakeGiveQuantity] = 0).
 //
@@ -360,13 +359,11 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
   /// Hedefin alt birimini açar: kilitli serum avadanlığı ya da kübik kapak
   /// (kuyruğun politikasına göre izlenerek). Kilitsiz serum avadanlığında
   /// açılacak bir şey yok — serum kapağı zaten açık.
-  Future<void> _openSubUnit(TJob job, TTarget target, {bool carryKeypad = false}) async {
+  Future<void> _openSubUnit(TJob job, TTarget target) async {
     _currentTargetSaved = false;
     _confirmedTakeGiveQuantity = null;
     final tray = target.serumTray;
-    if (tray != null) {
-      return openSerumTray(tray, watchKeypad: target.takeGiveExpectedQuantity != null, carryKeypad: carryKeypad);
-    }
+    if (tray != null) return openSerumTray(tray, watchKeypad: target.takeGiveExpectedQuantity != null);
     if (job.isKubik) return openCubicLid(target.assignment, awaitLidClose: completesOnPhysicalClose);
   }
 
@@ -583,9 +580,7 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
       );
       _takeGiveRetryEntered = entered;
       isSaving = false;
-      // Kart aynı avadanlıkta sayacı sıfırlamaz (#479) — okuma korunur,
-      // kullanıcı değeri düzeltir.
-      if (job != null) await _openSubUnit(job, target, carryKeypad: true);
+      if (job != null) await _openSubUnit(job, target);
       return;
     }
 
@@ -778,6 +773,11 @@ mixin CabinDrawerQueueMixin<TJob extends DrawerJob<TTarget>, TTarget extends Dra
 
   @override
   void onStageChanged(MasterDrawerStage? previous, MasterDrawerStage current) {
+    // Yeniden açılan avadanlık tekrar çekildi — "girilen N farklıydı" uyarısı
+    // artık geçersiz; itmeden sonra geri gelmesin (#481). Session çekili ↔
+    // değil geçişinde stage değişmeden bildirir, bu yüzden her bildirimde bakılır.
+    if (_takeGiveRetryEntered != null && isTrayPulled) _takeGiveRetryEntered = null;
+
     if (!_stopRequested) return;
 
     // Durdurma kapak açılırken istendi ve kapak açılamadı — beklenecek bir
