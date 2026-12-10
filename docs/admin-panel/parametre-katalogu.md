@@ -117,6 +117,7 @@ Ekran dokümanları yazılırken önerildi; kurum talebi olmadan kataloğa alın
 | `feature.returnBox` | İade kutusu (donanımsız) kullanımı | `screens/client/rbox-mst.md` |
 | `param.dashboard.refreshSeconds` | Dashboard ikincil veri yenileme aralığı (bugün 300 sn; yorum 30 sn diyor) | `screens/client/dash.md` |
 | `param.excess.resolveRole` | Fazla stok çözümünün belirli role bağlanması | `screens/client/excess-mob.md` |
+| `feature.manager.qrTracking` | Okutulmayan karekod takibi (manager QR ekranı) | `screens/manager/stock.md` |
 
 ## 5. Açık noktalar
 

@@ -33,7 +33,7 @@ PharMed client ve manager uygulamalarındaki her ekranın tek kaynak dokümanı.
 | 1 | Standart, şablon, envanter, admin panel konsepti | ✔ (#485) |
 | 2 | Client kabin işlem ekranları (master + mobil) | ✔ (#485) |
 | 3 | Client'ın diğer ekranları | ✔ (#485) |
-| 4 | Manager ekranları ve raporlar | Bekliyor |
+| 4 | Manager ekranları ve raporlar | ✔ (#485) |
 | 5 | Ortak altyapı (`CMN-*`): ağ/idempotency, log korelasyonu ve maskeleme, cache, oturum/token, seri port ve RFID, şahit, ölçü birimi. Teknik değerlendirmenin kontrol ölçüleri (RCM) buradaki gereksinimlerle bağlanır | Bekliyor |
 
 ---
@@ -95,53 +95,53 @@ Rota: `features/home/view/home_screen.dart` (`_HomeContent._buildContent`).
 
 ### Ana ekranlar (Parti 4)
 
-| Ekran kimliği | Ekran | Rota | Kod |
-|---|---|---|---|
-| `SCR-MGR-AUTH` | Giriş (modal), oturum süresi doldu, şifre değiştir | — | `features/auth`, `features/change_password` |
-| `SCR-MGR-DASH` | Ana ekran | `dashboard` | `features/dashboard` |
-| `SCR-MGR-SETTINGS` | Genel / görünüm ayarları, sistem parametreleri | Üst çubuk | `features/settings` |
-| `SCR-MGR-STATION` | İstasyon kurulumu (şube, servis, depo, istasyon) | `station` | `features/station_setup` |
-| `SCR-MGR-FIRM` | Firmalar | `firm` | `features/firm` |
-| `SCR-MGR-MED` | İlaç / tıbbi sarf (+ etken madde, form, sınıf, tip, birim, malzeme tipi dialogları) | `drug` | `features/medicine` (+ `active_ingredient`, `dosage_form`, `drug_class`, `drug_type`, `unit`, `material_type`) |
-| `SCR-MGR-WARN` | Uyarılar | `warning` | `features/warning` |
-| `SCR-MGR-HOSP` | Hasta Kayıt / Yatış | `patientRegistration` | `features/hospitalization` |
-| `SCR-MGR-RX` | Reçete | `prescription` | `features/prescription` |
-| `SCR-MGR-UNAPPL` | Uygulanmamış Reçeteler | `unappliedPrescriptions` | `features/unapplied_prescriptions` |
-| `SCR-MGR-REFUND` | Eczane İadesi | `refund` | `features/refund` |
-| `SCR-MGR-REFUND-DRAWER` | Çekmece İadesi | `refundDrawer` | `features/refund` |
-| `SCR-MGR-ROLE` | Roller | `role` | `features/role` |
-| `SCR-MGR-AUTHZ` | Yetkilendirme | `authorization` | `features/authorization` |
-| `SCR-MGR-USER` | Kullanıcılar | `user` | `features/user` |
-| `SCR-MGR-INCONS` | Tutarsızlıklar | `inconsistency` | `features/inconsistency` |
-| `SCR-MGR-ASSIGN` | Kabin Atama | `tray` | `features/assignment` |
-| `SCR-MGR-TEMP` | Isı Kontrol | `heatControl` | `features/cabin_temperature` |
-| `SCR-MGR-STSTOCK` | İstasyon Stok Listesi | `stationStock` | `features/station_stock_list` |
-| `SCR-MGR-STSTOCK-DATA` | İstasyon Stok Verisi | `station-stock-data` | `features/station_stock_data` |
-| `SCR-MGR-RFLIST` | Dolum Listesi | `refill` | `features/refill_list` |
-| `SCR-MGR-QR` | Okutulmayan Karekodlar | `unReadQrCode` | `features/unscanned_barcodes` |
-| `SCR-MGR-MAIL` | Mail Tercihleri | `mailPreference` | `features/mail_preference` |
-| `SCR-MGR-KIT` | Kit / Kit İçeriği | **Rota yok**, Parti 4'te doğrulanacak | `features/kit`, `features/kit_content` |
-| `SCR-MGR-REDIR` | Yönlendirilmiş Order'lar | **Rota yok**, Parti 4'te doğrulanacak | `features/directed_orders` |
+| Ekran kimliği | Ekran | Rota | Kod | Doküman |
+|---|---|---|---|---|
+| `SCR-MGR-AUTH` | Giriş (modal), oturum süresi doldu, şifre değiştir | — | `features/auth`, `features/change_password` | [auth-settings.md](manager/auth-settings.md) |
+| `SCR-MGR-DASH` | Ana ekran | `dashboard` | `features/dashboard` | [dash.md](manager/dash.md) |
+| `SCR-MGR-SETTINGS` | Genel / görünüm ayarları, sistem parametreleri | Üst çubuk | `features/settings` | [auth-settings.md](manager/auth-settings.md) |
+| `SCR-MGR-STATION` | İstasyon kurulumu (şube, servis, depo, istasyon) | `station` | `features/station_setup` | [station.md](manager/station.md) |
+| `SCR-MGR-FIRM` | Firmalar | `firm` | `features/firm` | [med.md](manager/med.md) |
+| `SCR-MGR-MED` | İlaç / tıbbi sarf (+ etken madde, form, sınıf, tip, birim, malzeme tipi dialogları) | `drug` | `features/medicine` (+ `active_ingredient`, `dosage_form`, `drug_class`, `drug_type`, `unit`, `material_type`) | [med.md](manager/med.md) |
+| `SCR-MGR-WARN` | Uyarılar | `warning` | `features/warning` | [med.md](manager/med.md) |
+| `SCR-MGR-HOSP` | Hasta Kayıt / Yatış | `patientRegistration` | `features/hospitalization` | [hosp-rx.md](manager/hosp-rx.md) |
+| `SCR-MGR-RX` | Reçete | `prescription` | `features/prescription` | [hosp-rx.md](manager/hosp-rx.md) |
+| `SCR-MGR-UNAPPL` | Uygulanmamış Reçeteler | `unappliedPrescriptions` | `features/unapplied_prescriptions` | [hosp-rx.md](manager/hosp-rx.md) |
+| `SCR-MGR-REFUND` | Eczane İadesi | `refund` | `features/refund` | [stock.md](manager/stock.md) |
+| `SCR-MGR-REFUND-DRAWER` | Çekmece İadesi | `refundDrawer` | `features/refund` | [stock.md](manager/stock.md) |
+| `SCR-MGR-ROLE` | Roller | `role` | `features/role` | [users.md](manager/users.md) |
+| `SCR-MGR-AUTHZ` | Yetkilendirme | `authorization` | `features/authorization` | [users.md](manager/users.md) |
+| `SCR-MGR-USER` | Kullanıcılar | `user` | `features/user` | [users.md](manager/users.md) |
+| `SCR-MGR-INCONS` | Tutarsızlıklar | `inconsistency` | `features/inconsistency` | [stock.md](manager/stock.md) |
+| `SCR-MGR-ASSIGN` | Kabin Atama | `tray` | `features/assignment` | [stock.md](manager/stock.md) |
+| `SCR-MGR-TEMP` | Isı Kontrol | `heatControl` | `features/cabin_temperature` | [stock.md](manager/stock.md) |
+| `SCR-MGR-STSTOCK` | İstasyon Stok Listesi | `stationStock` | `features/station_stock_list` | [stock.md](manager/stock.md) |
+| `SCR-MGR-STSTOCK-DATA` | İstasyon Stok Verisi | `station-stock-data` | `features/station_stock_data` | [stock.md](manager/stock.md) |
+| `SCR-MGR-RFLIST` | Dolum Listesi | `refill` | `features/refill_list` | [stock.md](manager/stock.md) |
+| `SCR-MGR-QR` | Okutulmayan Karekodlar | `unReadQrCode` | `features/unscanned_barcodes` | [stock.md](manager/stock.md) |
+| `SCR-MGR-MAIL` | Mail Tercihleri | `mailPreference` | `features/mail_preference` | [auth-settings.md](manager/auth-settings.md) |
+| `SCR-MGR-KIT` | Kit / Kit İçeriği | **Rota yok** (doğrulandı, 10.12.2026) | `features/kit`, `features/kit_content` | [med.md](manager/med.md) |
+| `SCR-MGR-REDIR` | Yönlendirilmiş Order'lar | **Rota yok** (doğrulandı, 10.12.2026) | `features/directed_orders` | [stock.md](manager/stock.md) |
 
 ### Raporlar (Parti 4)
 
-| Ekran kimliği | Rapor | Rota | Kod (`features/reports/…`) |
-|---|---|---|---|
-| `SCR-MGR-RPT-EXPIRED` | Miadı Dolmuş Malzemeler | `expiring-materials-report` | `expired_items` |
-| `SCR-MGR-RPT-EXPDATE` | SKT'li Malzeme Listesi | `expiry-date-material-list` | `expiry_date_materials` |
-| `SCR-MGR-RPT-STTRANS` | İstasyon Hareketleri | `cabin-transaction-report` | `station_transaction` |
-| `SCR-MGR-RPT-UNORDLOAD` | Order'sız Yüklenen Malzemeler | `unordered-loaded-materials` | `unordered_loaded_materials` |
-| `SCR-MGR-RPT-ORDNOTLOAD` | Order'lı Yüklenmeyen Malzemeler | `ordered-unloaded-materials` | `ordered_not_loaded_materials` |
-| `SCR-MGR-RPT-ORDLOAD` | Order'lı Yüklenen Malzemeler | `ordered-loaded-materials` | `ordered_loaded_materials` |
-| `SCR-MGR-RPT-EMPTYCELL` | İstasyon Boş Gözler | `station-empty-compartments` | `station_empty_compartments` |
-| `SCR-MGR-RPT-INERT` | Hareketsiz Malzemeler | `inert-material` | `inert_materials` |
-| `SCR-MGR-RPT-HOSPSTOCK` | Hastane Malzeme Listesi | `hospital-material-list` | `hospital_stocks` |
-| `SCR-MGR-RPT-PATINV` | Hasta Envanteri | `patient-inventory-list` | `patient_inventory` |
-| `SCR-MGR-RPT-USAGE` | Malzeme Kullanımı | `material-usage-list` | `material_usage` |
-| `SCR-MGR-RPT-AUTHSUM` | Yetki Listesi | `authorization-list` | `auth_summary` |
-| `SCR-MGR-RPT-AUTHDEL` | Devredilmiş Yetkiler | `list-of-delegated-authorities` | `authorization_breakdown` |
-| `SCR-MGR-RPT-REFUND` | İade Raporu | `return-reports` | `refund_report` |
-| `SCR-MGR-RPT-TEMP` | İstasyon Sıcaklık Listesi | `station-temperature-list` | `cabin_temperature` |
+| Ekran kimliği | Rapor | Rota | Kod (`features/reports/…`) | Doküman |
+|---|---|---|---|---|
+| `SCR-MGR-RPT-EXPIRED` | Miadı Dolmuş Malzemeler | `expiring-materials-report` | `expired_items` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-EXPDATE` | SKT'li Malzeme Listesi | `expiry-date-material-list` | `expiry_date_materials` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-STTRANS` | İstasyon Hareketleri | `cabin-transaction-report` | `station_transaction` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-UNORDLOAD` | Order'sız Yüklenen Malzemeler | `unordered-loaded-materials` | `unordered_loaded_materials` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-ORDNOTLOAD` | Order'lı Yüklenmeyen Malzemeler | `ordered-unloaded-materials` | `ordered_not_loaded_materials` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-ORDLOAD` | Order'lı Yüklenen Malzemeler | `ordered-loaded-materials` | `ordered_loaded_materials` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-EMPTYCELL` | İstasyon Boş Gözler | `station-empty-compartments` | `station_empty_compartments` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-INERT` | Hareketsiz Malzemeler | `inert-material` | `inert_materials` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-HOSPSTOCK` | Hastane Malzeme Listesi | `hospital-material-list` | `hospital_stocks` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-PATINV` | Hasta Envanteri | `patient-inventory-list` | `patient_inventory` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-USAGE` | Malzeme Kullanımı | `material-usage-list` | `material_usage` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-AUTHSUM` | Yetki Listesi | `authorization-list` | `auth_summary` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-AUTHDEL` | Devredilmiş Yetkiler | `list-of-delegated-authorities` | `authorization_breakdown` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-REFUND` | İade Raporu | `return-reports` | `refund_report` | [reports.md](manager/reports.md) |
+| `SCR-MGR-RPT-TEMP` | İstasyon Sıcaklık Listesi | `station-temperature-list` | `cabin_temperature` | [reports.md](manager/reports.md) |
 
 > Ekran adları menüdeki etiketlerden değil koddan alındı. Parti 4'te menü etiketleriyle eşitlenecek.
 
