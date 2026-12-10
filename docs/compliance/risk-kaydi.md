@@ -58,7 +58,7 @@ Aday tehlikelerden **HAZ-A3** (miadı geçmiş ilacın verilmesi) için #49 2 Ar
 | RCM-002 | Seri komut FIFO kuyruğu, kilit asla kırılmaz, komut başına süre sınırı, yanıt-komut eşleşme doğrulaması | Tasarım | `pharmed_hardware` seri servis | #340 / #359 | Birim test (seri servis) |
 | RCM-003 | Ortak CacheStore: veri türüne göre politika, TTL, şema sürümü, bayat bilgisi; kabin dizaynında sürüm kontrolü | Tasarım | `pharmed_data` | #347 / #367 | Birim test |
 | RCM-004 | Stok değiştiren her POST'ta `Idempotency-Key` (backend aynı anahtarı tekrar işlemez) | Tasarım (backend ile) | `pharmed_data` istek katmanı | #348 / #368, `docs/backend/idempotency.md` | Birim test + backend testi |
-| RCM-005 | Log maskeleme allowlist ile; hasta adı/kimlik no loga girmez, oturumda yalnızca `userId` | Tasarım | Log altyapısı | #345 / #365 | Birim test |
+| RCM-005 | Log maskeleme: kişisel veri anahtarları, kişi nesnelerinin ad alanları ve metindeki TC no / e-posta maskelenir; oturumda yalnızca `userId` | Tasarım | Log altyapısı | #345 / #365 | Birim test |
 | RCM-006 | Uygulama ve cihaz başına veri kökü; token'lar şifreli depoda | Tasarım | client, manager | #346 / #366 | Birim test, saha kontrolü |
 | RCM-007 | İşlem akış kimliği (`flowId`), `X-Request-Id` / `X-Flow-Id` başlıkları, sabit olay kodları | Tasarım | Log altyapısı, kabin kuyrukları | #343 / #362, #363 | Birim test |
 | RCM-008 | Seri/RFID trafik halka tamponu; donanım hatası kaydına son çerçeveler eklenir | Tasarım | `pharmed_hardware`, client | #344 / #364 | Birim test |
@@ -67,4 +67,4 @@ Aday tehlikelerden **HAZ-A3** (miadı geçmiş ilacın verilmesi) için #49 2 Ar
 | RCM-011 | PR kontrolleri: format, analyze, test, katman bağımlılığı, yasak kalıp taraması | Süreç | `tests.yml`, `tool/ci/` | #342 / #361 | CI |
 | RCM-012 | Sahaya giden her build etiketli ve release notlu | Süreç | `release-notes.yml` | #349 / #369 | İnceleme |
 
-Ekran dokümanlarındaki gereksinimler, uyguladıkları ölçüye `RCM-NNN` ile bağlanır. Örneğin `SCR-CLI-CABOP` dokümanındaki SWREQ-CLI-CABOP-033 akış logu gereksinimi RCM-007'yi uygular.
+Her RCM'nin hangi yazılım gereksinimiyle uygulandığı [cmn-gereksinimleri.md §11](cmn-gereksinimleri.md#11-rcm--gereksinim-izlenebilirliği)'dedir. Ekran dokümanlarındaki gereksinimler, uyguladıkları ölçüye `RCM-NNN` ile bağlanır. Örneğin `SCR-CLI-CABOP` dokümanındaki SWREQ-CLI-CABOP-033 akış logu gereksinimi RCM-007'yi uygular.

@@ -431,6 +431,7 @@ client ve manager'da INFO/WARN/ERROR kayıtları diskte bir kuyruğa da yazılı
 | [`docs/compliance/swreq-standardi.md`](docs/compliance/swreq-standardi.md) | SWREQ / SCR / TC kimlik şeması, kodda ve testte kullanım (IEC 62304 izlenebilirlik) |
 | [`docs/compliance/swreq-esleme.md`](docs/compliance/swreq-esleme.md) | Koddaki eski SWREQ öneklerinin yeni modüllere eşlemesi |
 | [`docs/compliance/risk-kaydi.md`](docs/compliance/risk-kaydi.md) | HAZ / RCM kaydı (taslak) |
+| [`docs/compliance/cmn-gereksinimleri.md`](docs/compliance/cmn-gereksinimleri.md) | Ortak altyapı gereksinimleri (`SWREQ-CMN-*`): ağ, oturum, depo, log, hata, seri port, RFID, şahit, ölçü birimi; RCM → gereksinim izlenebilirliği |
 | [`docs/compliance/teknik-degerlendirme-2026-12.md`](docs/compliance/teknik-degerlendirme-2026-12.md) | 2 Aralık 2026 teknik değerlendirmesi: bulguların ve yol haritası maddelerinin durumu |
 | [`docs/admin-panel/konsept.md`](docs/admin-panel/konsept.md) | Kurum yönetim paneli (Kontrol Merkezi) ve parametrik özellikler konsepti |
 | [`docs/admin-panel/parametre-katalogu.md`](docs/admin-panel/parametre-katalogu.md) | Kurum özellik (`feature.*`) ve parametre (`param.*`) kataloğu |

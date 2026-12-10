@@ -191,6 +191,7 @@ docs/
     swreq-standardi.md          ← bu dosya
     swreq-esleme.md             ← eski önek → yeni modül eşlemesi
     risk-kaydi.md               ← HAZ/RCM kaydı (taslak)
+    cmn-gereksinimleri.md       ← ortak altyapı (SWREQ-CMN-*), RCM izlenebilirliği
   screens/
     README.md                   ← ekran envanteri + okuma kılavuzu
     _sablon.md                  ← ekran dokümanı şablonu
