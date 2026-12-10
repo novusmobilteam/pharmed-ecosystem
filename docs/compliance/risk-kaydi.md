@@ -39,7 +39,7 @@ Kaynak: [`teknik-degerlendirme-2026-12.md`](teknik-degerlendirme-2026-12.md). Nu
 
 | HAZ | Tehlike | Kontrol ölçüsü | Durum |
 |---|---|---|---|
-| HAZ-010 | Yanlış gözün açılması (port yönü / adresleme hatası) | RCM-001 (kübik ve serum adresleme) | **Açık:** birim doz port yönü kodda sabit `true` |
+| HAZ-010 | Yanlış gözün açılması (port yönü / adresleme hatası) | RCM-001 (kübik ve serum adresleme) | **Açık:** birim doz port yönü kodda sabit `true` (#489) |
 | HAZ-011 | Seri hatta komut çakışması, yanıtın yanlış komuta eşlenmesi | RCM-002 | Kontrol altında |
 | HAZ-012 | Seri port I/O'da uygulamanın donması (kabin işlemi yarıda kalır) | — | **Açık** (#327) |
 | HAZ-013 | Bayat kabin geometrisiyle çekmece açılması (süresiz cache) | RCM-003 | Kontrol altında |

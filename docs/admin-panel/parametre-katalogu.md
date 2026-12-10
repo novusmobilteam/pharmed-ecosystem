@@ -74,12 +74,12 @@
 | `param.refill.perCellMiad` | Birim dozda göz başına SKT (kapalıysa tek SKT) | bool | açık | ✔ | O | `SystemParameter.MiadDate` |
 | `param.auth.managerCardPassword` | Yönetici kartıyla girişte şifre istensin mi | bool | açık | — | **Y** | `SystemParameter.ManageCard` |
 | `param.auth.clientIdleMinutes` | Client oturum zaman aşımı | int 2–30 | 10 | ✔ | Y | sabit (`AuthConfig`) |
-| `param.auth.managerIdleMinutes` | Manager oturum zaman aşımı | int 5–120 | 60 | ✔ | O | sabit (`AuthConfig`) |
+| `param.auth.managerIdleMinutes` | Manager oturum zaman aşımı | int 5–120 | 60 | ✔ | O | sabit (`AuthConfig`; manager'da 10 ve 60 olmak üzere iki tanım var, Parti 4'te netleşecek) |
 | `param.auth.idleWarningSeconds` | Zaman aşımı uyarısının süresi | int 15–120 | 60 | ✔ | D | sabit |
 | `param.mobile.anomalyAutoCompleteSeconds` | Engelleyici RFID anomalisinde otomatik tamamlama süresi | int 5–60 | 10 | — | O | sabit (#467) |
 | `param.rfid.powerDbm` | Mobil kabin RFID okuyucu gücü | int 20–33 | 30 | — | O | sabit |
 | `param.rfid.rssiClassify` | Kapalı çekmece taramasında RSSI ile kabin içi/dışı ayrımı | bool | açık | — | O | `--dart-define RFID_RSSI_CLASSIFY` |
-| `param.ui.expiringSoonDays` | Listelerde SKT'si yaklaşan uyarısı (gün) | int 7–180 | 30 | ✔ | D | sabit (`CabinAssignmentListView`) |
+| `param.ui.expiringSoonDays` | SKT'si yaklaşan eşiği (gün) | int 7–180 | 30 / 14 | ✔ | O | sabit: liste rengi 30 gün (`CabinAssignmentListView`), dashboard uyarısı ve SKT Yaklaşanlar ekranı 14 gün (uç nokta yolunda) |
 | `param.camera.retentionDays` | Yerel kamera kayıtlarının saklama süresi | int 1–30 | 7 | — | D | sabit (`RecordingConfig`) |
 | `param.camera.uploadEnabled` | Kayıtların backend'e yüklenmesi | bool | açık | — | D | `--dart-define RECORDING_UPLOAD_ENABLED` |
 | `param.log.uploadEnabled` | Logların backend'e gönderimi | bool | açık | — | O | `--dart-define LOG_UPLOAD_ENABLED` |
@@ -115,6 +115,7 @@ Ekran dokümanları yazılırken önerildi; kurum talebi olmadan kataloğa alın
 | `param.refund.allowedTypes` | Kurumda kullanılan iade tipleri | `screens/client/refund.md` |
 | `param.waste.allowedTypes` | Kurum yalnızca fire ya da yalnızca imha kullanıyorsa | `screens/client/waste.md` |
 | `feature.returnBox` | İade kutusu (donanımsız) kullanımı | `screens/client/rbox-mst.md` |
+| `param.dashboard.refreshSeconds` | Dashboard ikincil veri yenileme aralığı (bugün 300 sn; yorum 30 sn diyor) | `screens/client/dash.md` |
 | `param.excess.resolveRole` | Fazla stok çözümünün belirli role bağlanması | `screens/client/excess-mob.md` |
 
 ## 5. Açık noktalar
