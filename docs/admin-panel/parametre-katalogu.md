@@ -105,7 +105,19 @@ Bu ayarlar kurum verisidir ve manager'da kalır. Katalogda yalnızca **hangi K1 
 | İlaç `isQrCode` | K6 | Manager → İlaç | `feature.intake.qrMandatory` |
 | İlaç şahit bayrağı, sayım tipi (yok/normal/kör), doz düşürülebilirlik | K6 | Manager → İlaç | `feature.witness` / — |
 
-## 4. Açık noktalar
+## 4. Ekran dokümanlarından gelen adaylar
+
+Ekran dokümanları yazılırken önerildi; kurum talebi olmadan kataloğa alınmaz.
+
+| Aday anahtar | Açıklama | Kaynak doküman |
+|---|---|---|
+| `param.census.defaultMode` | Master sayımın varsayılan modu (bugün İlaç Bazlı) | `screens/client/census.md` |
+| `param.refund.allowedTypes` | Kurumda kullanılan iade tipleri | `screens/client/refund.md` |
+| `param.waste.allowedTypes` | Kurum yalnızca fire ya da yalnızca imha kullanıyorsa | `screens/client/waste.md` |
+| `feature.returnBox` | İade kutusu (donanımsız) kullanımı | `screens/client/rbox-mst.md` |
+| `param.excess.resolveRole` | Fazla stok çözümünün belirli role bağlanması | `screens/client/excess-mob.md` |
+
+## 5. Açık noktalar
 
 - `feature.cabin.master` / `feature.cabin.mobile` bugün kabin kartının cevabına göre belirleniyor (yazılım seçimi değil). Kurum paketi bu durumda bir **izin** olarak çalışır: kapalı tipte bir kabin taranırsa kurulum reddedilir.
 - `feature.witness` ve `feature.intake.qrMandatory` gibi yüksek riskli anahtarların kapatılması, mevzuat (kontrollü ilaç, İTS) açısından kurum bazında incelenmelidir. Varsayılanları açık kalmalıdır.
