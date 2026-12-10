@@ -21,6 +21,7 @@ Hastane ilaç kabini yönetim sistemi. Kabinlerin yanındaki dokunmatik kiosk uy
 - [Log paneli](#log-paneli)
 - [Cihazdaki loglar](#cihazdaki-loglar)
 - [Donanım dokümanları](#donanım-dokümanları)
+- [Ekran ve uygunluk dokümanları](#ekran-ve-uygunluk-dokümanları)
 - [Geliştirme akışı](#geliştirme-akışı)
 
 ## Parçalar
@@ -421,6 +422,19 @@ client ve manager'da INFO/WARN/ERROR kayıtları diskte bir kuyruğa da yazılı
 | --- | --- |
 | [`docs/hardware/rs485-protokol.md`](docs/hardware/rs485-protokol.md) | Kabin kartları (yönetim, çekmece, kübik) RS485 komutları, checksum, cevap kodları, çoklu kabin kuralları |
 | [`docs/hardware/tray-lock-protokol.md`](docs/hardware/tray-lock-protokol.md) | Serum avadanlık kilit kartı ve Al-Ver kartı protokolü v1.r1 (`<iSS:PHHX>`, göz maskesi), durum makinesi (`s:00`–`s:03`), cevap kodları, sahada görülenler |
+
+## Ekran ve uygunluk dokümanları
+
+| Doküman | İçerik |
+| --- | --- |
+| [`docs/screens/README.md`](docs/screens/README.md) | Client ve manager ekran envanteri (`SCR-*` kimlikleri), ekran dokümanları ve şablonu |
+| [`docs/compliance/swreq-standardi.md`](docs/compliance/swreq-standardi.md) | SWREQ / SCR / TC kimlik şeması, kodda ve testte kullanım (IEC 62304 izlenebilirlik) |
+| [`docs/compliance/swreq-esleme.md`](docs/compliance/swreq-esleme.md) | Koddaki eski SWREQ öneklerinin yeni modüllere eşlemesi |
+| [`docs/compliance/risk-kaydi.md`](docs/compliance/risk-kaydi.md) | HAZ kimlikleri (taslak) |
+| [`docs/admin-panel/konsept.md`](docs/admin-panel/konsept.md) | Kurum yönetim paneli (Kontrol Merkezi) ve parametrik özellikler konsepti |
+| [`docs/admin-panel/parametre-katalogu.md`](docs/admin-panel/parametre-katalogu.md) | Kurum özellik (`feature.*`) ve parametre (`param.*`) kataloğu |
+
+Bir ekranın davranışı değiştiğinde ekran dokümanı aynı PR'da güncellenir.
 
 ## Geliştirme akışı
 
