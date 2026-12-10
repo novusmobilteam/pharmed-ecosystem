@@ -32,7 +32,7 @@ PharMed client ve manager uygulamalarındaki her ekranın tek kaynak dokümanı.
 |---|---|---|
 | 1 | Standart, şablon, envanter, admin panel konsepti | ✔ (#485) |
 | 2 | Client kabin işlem ekranları (master + mobil) | ✔ (#485) |
-| 3 | Client'ın diğer ekranları | Bekliyor |
+| 3 | Client'ın diğer ekranları | ✔ (#485) |
 | 4 | Manager ekranları ve raporlar | Bekliyor |
 | 5 | Ortak altyapı (`CMN-*`): ağ/idempotency, log korelasyonu ve maskeleme, cache, oturum/token, seri port ve RFID, şahit, ölçü birimi. Teknik değerlendirmenin kontrol ölçüleri (RCM) buradaki gereksinimlerle bağlanır | Bekliyor |
 
@@ -63,29 +63,29 @@ Rota: `features/dashboard/presentation/view/dashboard_route_content.dart`. Maste
 
 ### Diğer ekranlar (Parti 3)
 
-| Ekran kimliği | Ekran | Rota / giriş | Kod |
-|---|---|---|---|
-| `SCR-CLI-AUTH` | Giriş, oturum zaman aşımı | Uygulama açılışı | `features/auth` |
-| `SCR-CLI-AUTH-PWD` | Şifre değiştir | Kullanıcı menüsü | `features/change_password` |
-| `SCR-CLI-FP` | Parmak izi ile giriş / parmak izi kaydı | Giriş ekranı / kullanıcı menüsü | `features/fingerprint_login`, `features/fingerprint_enrollment` |
-| `SCR-CLI-FP-TEST` | Parmak izi okuyucu testi | Geliştirici | `features/fingerprint_test` |
-| `SCR-CLI-SETUP` | Kurulum sihirbazı (istasyon seçimi, kabin tarama, geri yükleme) | İlk açılış | `features/setup_wizard` |
-| `SCR-CLI-SVC` | Servis seçimi | Girişten sonra (çok servisli istasyon) | `features/service_selection` |
-| `SCR-CLI-DASH` | Ana ekran (kabin durumu, telemetri, uyarılar, aktif servis) | `dashboard` | `features/dashboard` |
-| `SCR-CLI-SETTINGS` | Ayarlar | Kullanıcı menüsü | `features/settings` |
-| `SCR-CLI-PRN` | Yazıcı ayarları | Ayarlar | `features/printer_settings` |
-| `SCR-CLI-CABDES` | Kabin Dizayn (+ kamera kurulumu) | `cabin-design` | `features/cabin_design` |
-| `SCR-CLI-RX` | İstem İnceleme | `patient-request-review` | `features/prescription` |
-| `SCR-CLI-RX-UNAPPL` | Uygulanmamış Reçeteler | `unapplied-prescriptions` | `features/unapplied_prescription` |
-| `SCR-CLI-PATIENT` | Hastalarım | `my-patients` | `features/my_patients` |
-| `SCR-CLI-URGENT` | Acil Hasta Sonlandır | `emergency-patient-end` | `features/urgent_patient` |
-| `SCR-CLI-REDIR` | Yönlendirilmiş Order'lar | `directed-orders` | `features/redirected_orders` |
-| `SCR-CLI-JOBS` | Günlük İş Listesi | `daily-job-list` | `features/job_list` |
-| `SCR-CLI-EXPIRY` | Miadı Yaklaşan Malzemeler | `expiring-materials` | `features/expiring_items` |
-| `SCR-CLI-QR` | Okutulmayan Karekodlar | `unscanned-barcodes` | `features/unscanned_barcodes` |
-| `SCR-CLI-INV` | İstasyon Envanteri | `station-inventory` | `features/inventory` |
-| `SCR-CLI-ACTIVITY` | İlaç Hareketleri | `drug-activity` | `features/drug_activity` |
-| `SCR-CLI-MOVE` | Stok Hareketleri | `stock-movements` | `features/stock_movement` |
+| Ekran kimliği | Ekran | Rota / giriş | Kod | Doküman |
+|---|---|---|---|---|
+| `SCR-CLI-AUTH` | Giriş, oturum zaman aşımı | Uygulama açılışı | `features/auth` | [auth.md](client/auth.md) |
+| `SCR-CLI-AUTH-PWD` | Şifre değiştir | Kullanıcı menüsü | `features/change_password` | [auth.md](client/auth.md) |
+| `SCR-CLI-FP` | Parmak izi ile giriş / parmak izi kaydı | Giriş ekranı / kullanıcı menüsü | `features/fingerprint_login`, `features/fingerprint_enrollment` | [auth.md](client/auth.md) |
+| `SCR-CLI-FP-TEST` | Parmak izi okuyucu testi | Geliştirici | `features/fingerprint_test` | [auth.md](client/auth.md) |
+| `SCR-CLI-SETUP` | Kurulum sihirbazı (istasyon seçimi, kabin tarama, geri yükleme) | İlk açılış | `features/setup_wizard` | [setup.md](client/setup.md) |
+| `SCR-CLI-SVC` | Servis seçimi | Girişten sonra (çok servisli istasyon) | `features/service_selection` | [svc.md](client/svc.md) |
+| `SCR-CLI-DASH` | Ana ekran (kabin durumu, telemetri, uyarılar, aktif servis) | `dashboard` | `features/dashboard` | [dash.md](client/dash.md) |
+| `SCR-CLI-SETTINGS` | Ayarlar | Kullanıcı menüsü | `features/settings` | [settings.md](client/settings.md) |
+| `SCR-CLI-PRN` | Yazıcı ayarları | Ayarlar | `features/printer_settings` | [settings.md](client/settings.md) |
+| `SCR-CLI-CABDES` | Kabin Dizayn (+ kamera kurulumu) | `cabin-design` | `features/cabin_design` | [cabdes.md](client/cabdes.md) |
+| `SCR-CLI-RX` | İstem İnceleme | `patient-request-review` | `features/prescription` | [patient.md](client/patient.md) |
+| `SCR-CLI-RX-UNAPPL` | Uygulanmamış Reçeteler | `unapplied-prescriptions` | `features/unapplied_prescription` | [patient.md](client/patient.md) |
+| `SCR-CLI-PATIENT` | Hastalarım | `my-patients` | `features/my_patients` | [patient.md](client/patient.md) |
+| `SCR-CLI-URGENT` | Acil Hasta Sonlandır | `emergency-patient-end` | `features/urgent_patient` | [urgent.md](client/urgent.md) |
+| `SCR-CLI-REDIR` | Yönlendirilmiş Order'lar | `directed-orders` | `features/redirected_orders` | [redir.md](client/redir.md) |
+| `SCR-CLI-JOBS` | Günlük İş Listesi | `daily-job-list` | `features/job_list` | [patient.md](client/patient.md) |
+| `SCR-CLI-EXPIRY` | Miadı Yaklaşan Malzemeler | `expiring-materials` | `features/expiring_items` | [info.md](client/info.md) |
+| `SCR-CLI-QR` | Okutulmayan Karekodlar | `unscanned-barcodes` | `features/unscanned_barcodes` | [info.md](client/info.md) |
+| `SCR-CLI-INV` | İstasyon Envanteri | `station-inventory` | `features/inventory` | [info.md](client/info.md) |
+| `SCR-CLI-ACTIVITY` | İlaç Hareketleri | `drug-activity` | `features/drug_activity` | [info.md](client/info.md) |
+| `SCR-CLI-MOVE` | Stok Hareketleri | `stock-movements` | `features/stock_movement` | [info.md](client/info.md) |
 
 ---
 

@@ -17,7 +17,7 @@
 
 | # | Öncelik | Madde | Issue | PR | Durum |
 |---|---|---|---|---|---|
-| 1 | P0 | Birim doz port yönünü `slot.isPortReversed`'a bağla, sabit `true`'yu kaldır | — | — | **Kapsam dışı bırakıldı, kod hâlâ sabit `true`** (§3) |
+| 1 | P0 | Birim doz port yönünü `slot.isPortReversed`'a bağla, sabit `true`'yu kaldır | #489 | — | **Kapsam dışı bırakıldı, kod hâlâ sabit `true`** (§3) |
 | 2 | P0 | Alım planlamada ön-arka göz sırası ve miadı geçmiş ilacı dışlama | #49 | — | Kapsam dışı bırakıldı; #49 2 Aralık'ta kapatıldı |
 | 3 | P0 | Seri port: FIFO komut kuyruğu, kilit kırmayı kaldır, yanıt-komut doğrulaması | #340 | #359 | ✔ Tamamlandı. Ayrı isolate'e taşıma (#327 donma) **açık** |
 | 4 | P0 | `safety` etiketi; açık safety issue varken release yok kuralı | #341 | #360 | ✔ |
@@ -51,7 +51,7 @@ isReversed: true, // slot?.isPortReversed ?? false,
 
 Kodun kendi yorumu bu satırın yalnızca test ortamında kullanılması, "bu haliyle production'a alınmaması" gerektiğini söylüyor. Saha build'leri `dev`'den etiketle çıkıyor. Normal kablolu (ters bağlı olmayan) birim doz çekmecesi olan bir kabinde **yanlış göz açılır** (HAZ-010).
 
-- Bu madde için açık bir issue yok. `safety` etiketiyle bir issue açılması önerilir. #341'deki kurala göre, issue açıkken release alınmaz.
+- #489 (`safety`, `priority:p0`) ile izleniyor. Şimdilik çözülmeyecek, unutulmaması için bilinçli olarak açık tutuluyor. #341'deki kurala göre her release'te durumu değerlendirilmelidir.
 - CI'daki yasak kalıp taraması (`GEÇİCİ`) yalnızca PR'ın **eklediği** satırlara baktığı için bu satırı yakalamıyor.
 - Sahadaki kabinlerin hepsinin ters bağlı olduğu biliniyorsa bu bilgi risk kaydına gerekçe olarak yazılmalıdır.
 
