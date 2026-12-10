@@ -34,7 +34,7 @@ PharMed client ve manager uygulamalarındaki her ekranın tek kaynak dokümanı.
 | 2 | Client kabin işlem ekranları (master + mobil) | ✔ (#485) |
 | 3 | Client'ın diğer ekranları | ✔ (#485) |
 | 4 | Manager ekranları ve raporlar | ✔ (#485) |
-| 5 | Ortak altyapı (`CMN-*`): ağ/idempotency, log korelasyonu ve maskeleme, cache, oturum/token, seri port ve RFID, şahit, ölçü birimi. Teknik değerlendirmenin kontrol ölçüleri (RCM) buradaki gereksinimlerle bağlanır | Bekliyor |
+| 5 | Ortak altyapı (`CMN-*`): ağ/idempotency, log korelasyonu ve maskeleme, cache, oturum/token, seri port ve RFID, şahit, ölçü birimi. Teknik değerlendirmenin kontrol ölçüleri (RCM) buradaki gereksinimlerle bağlanır | ✔ (#485) — [cmn-gereksinimleri.md](../compliance/cmn-gereksinimleri.md) |
 
 ---
 
