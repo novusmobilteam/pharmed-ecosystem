@@ -30,7 +30,7 @@ PharMed client ve manager uygulamalarındaki her ekranın tek kaynak dokümanı.
 | Parti | Kapsam | Durum |
 |---|---|---|
 | 1 | Standart, şablon, envanter, admin panel konsepti | ✔ (#485) |
-| 2 | Client kabin işlem ekranları (master + mobil) | Bekliyor |
+| 2 | Client kabin işlem ekranları (master + mobil) | ✔ (#485) |
 | 3 | Client'ın diğer ekranları | Bekliyor |
 | 4 | Manager ekranları ve raporlar | Bekliyor |
 
@@ -44,20 +44,20 @@ Rota: `features/dashboard/presentation/view/dashboard_route_content.dart`. Maste
 
 | Ekran kimliği | Ekran | Rota | Master | Mobil | Kod | Doküman |
 |---|---|---|---|---|---|---|
-| `SCR-CLI-CABOP` | Ortak kabin işlem iskeleti (seçim düzeni, kuyruk, yürütme ekranı, durum katmanı, mobil işlem dialogu) | — | ✔ | ✔ | `widgets/cabin_shell_widgets`, `widgets/cabin_operation_execution`, `widgets/cabin_operation_dialog`, `core/mixins` | — |
-| `SCR-CLI-ASSIGN-MST` / `-MOB` | İlaç Atama / Yatak Atama | `drug-assignment` | ✔ | ✔ | `features/assignment` | — |
-| `SCR-CLI-REFILL-MST` / `-MOB` | İlaç Dolum | `drug-refill` | ✔ | ✔ | `features/refill` | — |
-| `SCR-CLI-RFLIST-MST` | Dolum Listesi | `drug-refill-list` | ✔ | — | `features/refill_list` | — |
-| `SCR-CLI-CENSUS-MST` / `-MOB` | İlaç Sayım | `drug-census` | ✔ | ✔ | `features/census` | — |
-| `SCR-CLI-UNLOAD-MST` / `-MOB` | İlaç Boşaltma | `drug-unload` | ✔ | ✔ | `features/unload` | — |
-| `SCR-CLI-INTAKE-MST` / `-MOB` | İlaç Alım | `drug-intake` | ✔ | ✔ | `features/intake` | — |
-| `SCR-CLI-REFUND-MST` / `-MOB` | İlaç İade | `drug-return` | ✔ | ✔ | `features/refund` | — |
-| `SCR-CLI-WASTE-MST` / `-MOB` | Fire / İmha (alınmış ilaç) | `drug-waste` | ✔ | ✔ | `features/waste` | — |
-| `SCR-CLI-DESTR-MST` | İlaç İmha (kabin stoğu) | `drug-destruction` | ✔ | — | `features/destruction` | — |
-| `SCR-CLI-RBOX-MST` | İade Kutusu / Çekmecesi Boşaltma | `return-box-unload` | ✔ | — | `features/unload_drawer` | — |
-| `SCR-CLI-FAULT-MST` / `-MOB` | Çekmece Arıza | `drawer-malfunction` | ✔ | ✔ | `features/fault` | — |
-| `SCR-CLI-STOCK-MST` / `-MOB` | Kabin Stok | `cabin-stock` | ✔ | ✔ | `features/cabin_stock` | — |
-| `SCR-CLI-EXCESS-MOB` | Kabin Tutarsızlıkları (dialog) | Dashboard uyarısı | — | ✔ | `features/excess_stock` | — |
+| `SCR-CLI-CABOP` | Ortak kabin işlem iskeleti (seçim düzeni, kuyruk, yürütme ekranı, durum katmanı, mobil işlem dialogu) | — | ✔ | ✔ | `widgets/cabin_shell_widgets`, `widgets/cabin_operation_execution`, `widgets/cabin_operation_dialog`, `core/mixins` | [cabop.md](client/cabop.md) |
+| `SCR-CLI-ASSIGN-MST` / `-MOB` | İlaç Atama / Yatak Atama | `drug-assignment` | ✔ | ✔ | `features/assignment` | [assign.md](client/assign.md) |
+| `SCR-CLI-REFILL-MST` / `-MOB` | İlaç Dolum | `drug-refill` | ✔ | ✔ | `features/refill` | [refill.md](client/refill.md) |
+| `SCR-CLI-RFLIST-MST` | Dolum Listesi | `drug-refill-list` | ✔ | — | `features/refill_list` | [rflist-mst.md](client/rflist-mst.md) |
+| `SCR-CLI-CENSUS-MST` / `-MOB` | İlaç Sayım | `drug-census` | ✔ | ✔ | `features/census` | [census.md](client/census.md) |
+| `SCR-CLI-UNLOAD-MST` / `-MOB` | İlaç Boşaltma | `drug-unload` | ✔ | ✔ | `features/unload` | [unload.md](client/unload.md) |
+| `SCR-CLI-INTAKE-MST` / `-MOB` | İlaç Alım | `drug-intake` | ✔ | ✔ | `features/intake` | [intake-mst.md](client/intake-mst.md) · [mobil](client/intake-mob.md) |
+| `SCR-CLI-REFUND-MST` / `-MOB` | İlaç İade | `drug-return` | ✔ | ✔ | `features/refund` | [refund.md](client/refund.md) |
+| `SCR-CLI-WASTE-MST` / `-MOB` | Fire / İmha (alınmış ilaç) | `drug-waste` | ✔ | ✔ | `features/waste` | [waste.md](client/waste.md) |
+| `SCR-CLI-DESTR-MST` | İlaç İmha (kabin stoğu) | `drug-destruction` | ✔ | — | `features/destruction` | [destr-mst.md](client/destr-mst.md) |
+| `SCR-CLI-RBOX-MST` | İade Kutusu / Çekmecesi Boşaltma | `return-box-unload` | ✔ | — | `features/unload_drawer` | [rbox-mst.md](client/rbox-mst.md) |
+| `SCR-CLI-FAULT-MST` / `-MOB` | Çekmece Arıza | `drawer-malfunction` | ✔ | ✔ | `features/fault` | [fault.md](client/fault.md) |
+| `SCR-CLI-STOCK-MST` / `-MOB` | Kabin Stok | `cabin-stock` | ✔ | ✔ | `features/cabin_stock` | [stock.md](client/stock.md) |
+| `SCR-CLI-EXCESS-MOB` | Kabin Tutarsızlıkları (dialog) | Dashboard uyarısı | — | ✔ | `features/excess_stock` | [excess-mob.md](client/excess-mob.md) |
 
 ### Diğer ekranlar (Parti 3)
 
