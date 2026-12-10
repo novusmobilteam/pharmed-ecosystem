@@ -169,7 +169,7 @@ Stok değiştiren tüm uçlar `Idempotency-Key` taşır (`docs/backend/idempoten
 
 #### SWREQ-CLI-CABOP-033: İşlem akışı ve log
 - **İfade:** Sistem, her kuyruk için bir log akışı başlatmalı; akış içindeki her log, ağ isteği ve kamera kaydı aynı akış kimliğini taşımalı, kullanıcıya gösterilen her hata dil bağımsız bir olay koduyla loglanmalıdır.
-- **Varyant:** Ortak · **Kaynak:** #343 · **Risk:** HAZ-004 · **Doğrulama:** T
+- **Varyant:** Ortak · **Kaynak:** #343 · **Risk:** HAZ-017 / RCM-007 · **Doğrulama:** T
 
 #### SWREQ-CLI-CABOP-034: İşlem kaydı ↔ video
 - **İfade:** Sistem, kuyruk sırasında sunucunun döndürdüğü her işlem kimliğini toplamalı ve kamera kaydını bu kimliklerle ilişkilendirerek yüklemelidir.

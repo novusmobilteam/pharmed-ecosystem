@@ -201,9 +201,9 @@ docs/
     parametre-katalogu.md       ← feature/param anahtarları
 ```
 
-## 7. Tehlike (HAZ) kimlikleri
+## 7. Tehlike (HAZ) ve risk kontrol ölçüsü (RCM) kimlikleri
 
-Kodda bugün `HAZ-003`, `HAZ-004`, `HAZ-006`, `HAZ-007`, `HAZ-008`, `HAZ-009` anılıyor ancak repoda bir **risk kaydı dokümanı yok**. Anlamlar şimdilik kullanımdan çıkarılarak `docs/compliance/risk-kaydi.md`'ye taslak olarak yazıldı. Bu kayıt risk yönetimi süreciyle (ISO 14971) doğrulanmadan nihai kabul edilmemelidir.
+Kodda anılan `HAZ-003…009` etiketlerinin anlamı repoda bir risk kaydında yoktu; kullanımdan çıkarılarak [`risk-kaydi.md`](risk-kaydi.md)'ye yazıldı. 2 Aralık 2026 teknik değerlendirmesinin bulguları `HAZ-010…017`, kapatılan issue'larla uygulanan önlemler `RCM-001…012` olarak eklendi ([`teknik-degerlendirme-2026-12.md`](teknik-degerlendirme-2026-12.md)). Kayıt, risk yönetimi süreciyle (ISO 14971) doğrulanmadan nihai kabul edilmemelidir.
 
 ## 8. Geçiş planı
 

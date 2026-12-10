@@ -95,7 +95,7 @@ Master: çekmece (kendi göz / iade çekmecesi), avadanlık + Al-Ver, barkod oku
 
 #### SWREQ-CLI-REFUND-006: Kalem bazında kayıt
 - **İfade:** Sistem, bir hedefteki her iade kalemini kendi miktarıyla ayrı kaydetmeli, kaydı başarılı kalemi ikinci kez göndermemeli ve iadeyi fiziksel kapanışla da tamamlamalıdır.
-- **Varyant:** Master · **Risk:** HAZ-A5 · **Doğrulama:** T · **Eski kimlik:** SWREQ-CLI-MREFUND-EXEC-001
+- **Varyant:** Master · **Risk:** HAZ-014 · **Doğrulama:** T · **Eski kimlik:** SWREQ-CLI-MREFUND-EXEC-001
 
 #### SWREQ-CLI-REFUND-010: Mobil iade
 - **İfade:** Sistem, mobil iadeyi donanımsız olarak kontrol + eczaneye iade kaydı şeklinde yürütmelidir.

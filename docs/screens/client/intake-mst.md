@@ -160,7 +160,7 @@ Master çekmece oturumu, kübik kapak, serum avadanlık kilidi + Al-Ver ([`cabop
 
 #### SWREQ-CLI-INTAKE-023: Aynı gözden birleşik hedef
 - **İfade:** Sistem, aynı ilacın aynı gözden alınacak farklı order saatlerindeki kalemlerini tek hedefte birleştirmeli; kaydı yine kalem bazında yapmalı ve kaydı başarıyla gitmiş kalemi tekrar göndermemelidir.
-- **Varyant:** Master · **Risk:** HAZ-A5 · **Doğrulama:** T · **Eski kimlik:** SWREQ-CLI-MINTAKE-003
+- **Varyant:** Master · **Risk:** HAZ-014 · **Doğrulama:** T · **Eski kimlik:** SWREQ-CLI-MINTAKE-003
 
 #### SWREQ-CLI-INTAKE-024: Gözü çözülemeyen plan
 - **İfade:** Sistem, gözü çözülemeyen bir planı kuyruğa almamalıdır (çekmecenin tamamen açılmasını ve alınmayan stoğun kayda gitmesini önlemek için).

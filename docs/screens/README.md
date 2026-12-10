@@ -13,7 +13,8 @@ PharMed client ve manager uygulamalarındaki her ekranın tek kaynak dokümanı.
 | [`_sablon.md`](_sablon.md) | Ekran dokümanı şablonu (bölümler sabit) |
 | [`../compliance/swreq-standardi.md`](../compliance/swreq-standardi.md) | SWREQ / SCR / TC kimlik şeması, kodda ve testte kullanım |
 | [`../compliance/swreq-esleme.md`](../compliance/swreq-esleme.md) | Koddaki eski SWREQ öneklerinin yeni modüllere eşlemesi |
-| [`../compliance/risk-kaydi.md`](../compliance/risk-kaydi.md) | HAZ kimlikleri (taslak) |
+| [`../compliance/risk-kaydi.md`](../compliance/risk-kaydi.md) | HAZ / RCM kaydı (taslak) |
+| [`../compliance/teknik-degerlendirme-2026-12.md`](../compliance/teknik-degerlendirme-2026-12.md) | 2 Aralık 2026 teknik değerlendirmesinin bulgu ve aksiyon izlemesi |
 | [`../admin-panel/konsept.md`](../admin-panel/konsept.md) | Kurum yönetim paneli ve parametrik özellik konsepti |
 | [`../admin-panel/parametre-katalogu.md`](../admin-panel/parametre-katalogu.md) | Kurum özellik/parametre anahtarları |
 
@@ -33,6 +34,7 @@ PharMed client ve manager uygulamalarındaki her ekranın tek kaynak dokümanı.
 | 2 | Client kabin işlem ekranları (master + mobil) | ✔ (#485) |
 | 3 | Client'ın diğer ekranları | Bekliyor |
 | 4 | Manager ekranları ve raporlar | Bekliyor |
+| 5 | Ortak altyapı (`CMN-*`): ağ/idempotency, log korelasyonu ve maskeleme, cache, oturum/token, seri port ve RFID, şahit, ölçü birimi. Teknik değerlendirmenin kontrol ölçüleri (RCM) buradaki gereksinimlerle bağlanır | Bekliyor |
 
 ---
 
