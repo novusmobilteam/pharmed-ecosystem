@@ -4,7 +4,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 // ─────────────────────────────────────────────────────────────────
 // MedToast
 // [SWREQ-UI-FEEDBACK-002]
-// Geçici geri bildirim: koyu zemin, tonlu ikon, beyaz metin, isteğe bağlı
+// Kısa süreli geri bildirim: koyu zemin, tonlu ikon, beyaz metin, isteğe bağlı
 // eylem ("Geri al", "Tekrar dene"). Ekranın altında ~4 sn görünür;
 // gösterim MessageUtils.showSnackbar üzerinden yapılır.
 // Görsel kaynak: Claude Design "05 · Yapı ve geri bildirim" (#502).
