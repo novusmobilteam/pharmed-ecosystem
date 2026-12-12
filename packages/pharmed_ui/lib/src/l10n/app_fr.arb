@@ -2796,6 +2796,8 @@
   "@appException_cameraSetup": {},
   "appException_fingerprint": "L'empreinte digitale n'a pas pu être lue.",
   "@appException_fingerprint": {},
+  "appException_certificate": "Le certificat de sécurité du serveur n'a pas pu être vérifié. Vérifiez la date et l'heure de l'ordinateur ou contactez le support technique.",
+  "@appException_certificate": {},
   "appException_printer": "Le reçu n'a pas pu être imprimé.",
   "@appException_printer": {},
   "dataError_emptyResponse": "Le serveur a renvoyé une réponse vide",

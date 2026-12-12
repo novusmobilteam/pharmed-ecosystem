@@ -4124,6 +4124,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appException_fingerprint => 'The fingerprint could not be read.';
 
   @override
+  String get appException_certificate =>
+      'The server\'s security certificate could not be verified. Check the computer\'s date and time or contact technical support.';
+
+  @override
   String get appException_printer => 'The receipt could not be printed.';
 
   @override

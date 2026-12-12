@@ -6,6 +6,8 @@
 // Her istek/yanıt MedLogger ile izlenir.
 // Sınıf: Class B
 
+import 'dart:io' show TlsException;
+
 import 'package:dio/dio.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -182,6 +184,13 @@ class APIManager {
     final req = NetworkLogInterceptor.requestIdOf(e.requestOptions);
 
     final exception = switch (e.type) {
+      // #456 — sertifika doğrulanamadı: Dio bunu çoğunlukla `unknown` tipinde verir.
+      _ when e.error is TlsException => NetworkUnavailableException(
+        message: contextlessL10n().appException_certificate,
+        requestId: req,
+        certificate: true,
+        cause: e,
+      ),
       DioExceptionType.connectionTimeout || DioExceptionType.receiveTimeout || DioExceptionType.sendTimeout =>
         TimeoutException(message: msg ?? contextlessL10n().dataError_requestTimeout, requestId: req, cause: e),
       DioExceptionType.connectionError => NetworkUnavailableException(

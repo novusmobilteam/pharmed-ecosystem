@@ -31,6 +31,13 @@ void main() {
     expect(tr.logContext['category'], 'infra');
   });
 
+  test('sertifika hatası ayrı kodlanır, altyapı, tekrar denenmez (#456)', () {
+    const e = NetworkUnavailableException(message: 'Sertifika', certificate: true);
+    expect(e.code, 'net.certificate');
+    expect(e.category, ErrorCategory.infra);
+    expect(e.retryable, isFalse);
+  });
+
   test('iş kuralı kodu kural adını taşır', () {
     const e = BusinessRuleException(message: 'Kapasite aşıldı', ruleCode: 'FILL_CAPACITY_EXCEEDED');
     expect(e.code, 'rule.FILL_CAPACITY_EXCEEDED');
