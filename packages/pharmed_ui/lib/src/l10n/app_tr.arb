@@ -6753,6 +6753,12 @@
   "@table_loadErrorTitle": {"description": "Table error state title"},
   "table_loadErrorMessage": "Sunucu yanıt vermedi. Bağlantıyı kontrol edip tekrar deneyin.",
   "@table_loadErrorMessage": {"description": "Table error state description"},
+  "table_columnsButton": "Sütunlar",
+  "@table_columnsButton": {"description": "Data grid toolbar button that opens column visibility and order settings"},
+  "table_resetColumns": "Varsayılana dön",
+  "@table_resetColumns": {"description": "Columns menu action that restores default column widths, order and visibility"},
+  "table_pinnedColumn": "Sabit sütun",
+  "@table_pinnedColumn": {"description": "Tooltip for a column that stays fixed while scrolling horizontally"},
   "dateFilter_yesterday": "Dün",
   "@dateFilter_yesterday": {
     "description": "Quick date-range preset for yesterday in the table date filter"

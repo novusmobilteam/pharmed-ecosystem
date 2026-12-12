@@ -5156,6 +5156,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get table_loadErrorMessage => 'Le serveur n\'a pas répondu. Vérifiez la connexion et réessayez.';
 
   @override
+  String get table_columnsButton => 'Colonnes';
+
+  @override
+  String get table_resetColumns => 'Réinitialiser';
+
+  @override
+  String get table_pinnedColumn => 'Colonne épinglée';
+
+  @override
   String get dateFilter_yesterday => 'Hier';
 
   @override

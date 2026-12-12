@@ -9603,6 +9603,24 @@ abstract class AppLocalizations {
   /// **'The server did not respond. Check the connection and try again.'**
   String get table_loadErrorMessage;
 
+  /// Data grid toolbar button that opens column visibility and order settings
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get table_columnsButton;
+
+  /// Columns menu action that restores default column widths, order and visibility
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get table_resetColumns;
+
+  /// Tooltip for a column that stays fixed while scrolling horizontally
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned column'**
+  String get table_pinnedColumn;
+
   /// No description provided for @dateFilter_yesterday.
   ///
   /// In en, this message translates to:

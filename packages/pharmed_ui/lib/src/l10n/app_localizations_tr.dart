@@ -5117,6 +5117,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get table_loadErrorMessage => 'Sunucu yanıt vermedi. Bağlantıyı kontrol edip tekrar deneyin.';
 
   @override
+  String get table_columnsButton => 'Sütunlar';
+
+  @override
+  String get table_resetColumns => 'Varsayılana dön';
+
+  @override
+  String get table_pinnedColumn => 'Sabit sütun';
+
+  @override
   String get dateFilter_yesterday => 'Dün';
 
   @override
