@@ -131,6 +131,12 @@ abstract final class MedColors {
   static const Color skeleton = Color(0xFFE8ECF3);
   static const Color skeleton2 = Color(0xFFF3F5F9);
 
+  /// Masaüstü tablo satırı üzerine gelince (Rapor – Manager tablo kiti).
+  static const Color rowHover = Color(0xFFF5F8FD);
+
+  /// Masaüstü tablo işaret kutusu kenarı (boş).
+  static const Color checkboxBorder = Color(0xFFA9B6C6);
+
   // ── Kabin hücre durumları (göz görseli) ─────────────────────────
   static const Color cellFull = Color(0xFFDBE9FB);
   static const Color cellFullBorder = Color(0xFF8FBCF0);

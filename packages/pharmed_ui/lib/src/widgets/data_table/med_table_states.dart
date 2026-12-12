@@ -201,11 +201,11 @@ class MedTableFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = MedDensity.of(context).isCompact;
     return Container(
-      height: compact ? 36 : 56,
+      height: compact ? 40 : 56,
       padding: EdgeInsets.fromLTRB(compact ? 12 : 20, 0, compact ? 8 : 12, 0),
-      decoration: const BoxDecoration(
-        color: MedColors.surface,
-        border: Border(top: BorderSide(color: MedColors.border)),
+      decoration: BoxDecoration(
+        color: compact ? MedColors.surface2 : MedColors.surface,
+        border: const Border(top: BorderSide(color: MedColors.border)),
       ),
       child: Row(
         children: [
@@ -214,13 +214,13 @@ class MedTableFooter extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontFamily: MedFonts.sans, fontSize: compact ? 12 : 15, color: MedColors.text3),
+              style: TextStyle(fontFamily: MedFonts.sans, fontSize: compact ? 12.5 : 15, color: MedColors.text3),
             ),
           ),
           if (onScrollTop != null)
             MedButton(
               label: compact ? context.l10n.table_scrollUp : context.l10n.table_backToTop,
-              variant: MedButtonVariant.ghost,
+              variant: compact ? MedButtonVariant.text : MedButtonVariant.ghost,
               size: MedButtonSize.sm,
               prefixIcon: Icon(PhosphorIcons.arrowUp(), size: compact ? 13 : 16),
               onPressed: onScrollTop,

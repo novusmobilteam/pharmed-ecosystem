@@ -11,6 +11,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 // Kontroller tek satırda durur: kiosk 52 px, manager 34 px.
 //
 // - MedDateRangeButton: tarih aralığı düğmesi (dokununca takvim — çağıran açar)
+// - MedToolbarSelectButton: "İstasyon · 3 seçili" gibi seçim düğmesi
 // - MedSearchField    : hap biçimli arama alanı
 // - MedFilterButton   : aktif filtre sayaçlı "Filtreler" düğmesi
 // - MedSelectionBar   : satır seçiliyken araç çubuğunun altında toplu işlem
@@ -71,6 +72,59 @@ class _ToolbarButtonState extends State<_ToolbarButton> {
   }
 }
 
+/// Seçim açan araç çubuğu düğmesi: ikon, isteğe bağlı başlık, değer, ok.
+/// Manager'da "İstasyon · 3 seçili" gibi; seçim listesini çağıran açar.
+class MedToolbarSelectButton extends StatelessWidget {
+  const MedToolbarSelectButton({
+    super.key,
+    required this.icon,
+    required this.value,
+    required this.onPressed,
+    this.title,
+  });
+
+  final IconData icon;
+  final String value;
+
+  /// Değerin önündeki soluk başlık, ör. "Tarih", "İstasyon".
+  final String? title;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = MedDensity.of(context).isCompact;
+    final fontSize = compact ? 13.0 : 16.0;
+    return _ToolbarButton(
+      onPressed: onPressed,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: compact ? 15 : 20, color: compact ? MedColors.text3 : MedColors.blueText),
+          SizedBox(width: compact ? 8 : 10),
+          if (title != null) ...[
+            Text(
+              title!,
+              style: TextStyle(fontFamily: MedFonts.sans, fontSize: fontSize, color: MedColors.text3),
+            ),
+            SizedBox(width: compact ? 8 : 6),
+          ],
+          Text(
+            value,
+            style: TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: fontSize,
+              fontWeight: FontWeight.w600,
+              color: MedColors.text,
+            ),
+          ),
+          SizedBox(width: compact ? 8 : 10),
+          Icon(PhosphorIcons.caretDown(), size: compact ? 13 : 18, color: MedColors.text3),
+        ],
+      ),
+    );
+  }
+}
+
 /// Tarih aralığı düğmesi. Takvimi çağıran açar ([onPressed]).
 class MedDateRangeButton extends StatelessWidget {
   const MedDateRangeButton({super.key, required this.label, required this.onPressed, this.title});
@@ -83,37 +137,12 @@ class MedDateRangeButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final compact = MedDensity.of(context).isCompact;
-    return _ToolbarButton(
-      onPressed: onPressed,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(PhosphorIcons.calendarBlank(), size: compact ? 15 : 20, color: MedColors.blueText),
-          SizedBox(width: compact ? 6 : 10),
-          if (title != null) ...[
-            Text(
-              title!,
-              style: TextStyle(fontFamily: MedFonts.sans, fontSize: compact ? 13 : 16, color: MedColors.text3),
-            ),
-            const SizedBox(width: 6),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: MedFonts.sans,
-              fontSize: compact ? 13 : 16,
-              fontWeight: FontWeight.w600,
-              color: MedColors.text,
-            ),
-          ),
-          SizedBox(width: compact ? 6 : 10),
-          Icon(PhosphorIcons.caretDown(), size: compact ? 13 : 18, color: MedColors.text3),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MedToolbarSelectButton(
+    icon: PhosphorIcons.calendarBlank(),
+    title: title,
+    value: label,
+    onPressed: onPressed,
+  );
 }
 
 /// Aktif filtre sayaçlı filtre düğmesi.
