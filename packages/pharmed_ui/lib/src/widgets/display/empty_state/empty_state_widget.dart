@@ -114,23 +114,39 @@ class EmptyStateWidget extends StatelessWidget {
           children: [
             // FIX: content.icon kullanılıyor — preset varyantların ikonu
             // artık görünüyor (önceden widget.icon'du, sadece custom'da doluydu).
-            Icon(content.icon, size: spec.iconSize, color: MedColors.text3),
-            SizedBox(height: spec.iconBottomGap / 2),
+            // Tasarım "05" (#502): ikon daire içinde, başlık Sora, açıklama ortalı.
+            Container(
+              width: spec.iconSize * 2.2,
+              height: spec.iconSize * 2.2,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: MedColors.surface3, shape: BoxShape.circle),
+              child: Icon(content.icon, size: spec.iconSize, color: MedColors.text2),
+            ),
+            SizedBox(height: spec.iconBottomGap),
             Text(
               content.title,
               style: TextStyle(
                 fontFamily: MedFonts.title,
                 fontSize: spec.titleSize,
-                fontWeight: FontWeight.w700,
-                color: MedColors.text2,
+                fontWeight: FontWeight.w600,
+                color: MedColors.text,
               ),
               textAlign: TextAlign.center,
             ),
             if (hasDescription) ...[
-              Text(
-                content.description,
-                style: MedTextStyles.bodySm(color: MedColors.text3),
-                textAlign: TextAlign.center,
+              SizedBox(height: spec.titleBottomGap),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Text(
+                  content.description,
+                  style: TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: spec.titleSize * 0.75,
+                    height: 1.5,
+                    color: MedColors.text3,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ],
             if (size == EmptyStateSize.normal) ...[

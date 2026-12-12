@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 enum EmptyStateSize {
   /// Tam sayfa veya büyük panel içleri için. (varsayılan)
   ///
-  /// İkon: 28px, başlık: 14px, aksiyon butonu görünür.
+  /// İkon: 28px (62px daire), başlık: 20px, aksiyon butonu görünür.
   normal,
 
   /// Dar panel, liste boşluğu veya dialog içleri için.
   ///
-  /// İkon: 18px, başlık: 12px, aksiyon butonu gizlenir.
+  /// İkon: 18px (40px daire), başlık: 15px, aksiyon butonu gizlenir.
   compact;
 
   /// Boyuta karşılık gelen görsel ölçüler.
@@ -17,14 +17,14 @@ enum EmptyStateSize {
     EmptyStateSize.normal => const EmptyStateSizeSpec(
       padding: EdgeInsets.all(32),
       iconSize: 28,
-      titleSize: 14,
-      iconBottomGap: 16,
-      titleBottomGap: 6,
+      titleSize: 20,
+      iconBottomGap: 14,
+      titleBottomGap: 8,
     ),
     EmptyStateSize.compact => const EmptyStateSizeSpec(
       padding: EdgeInsets.all(20),
       iconSize: 18,
-      titleSize: 12,
+      titleSize: 15,
       iconBottomGap: 10,
       titleBottomGap: 4,
     ),
