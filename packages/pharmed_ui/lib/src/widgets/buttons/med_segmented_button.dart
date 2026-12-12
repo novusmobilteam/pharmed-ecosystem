@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+// ─────────────────────────────────────────────────────────────────
+// MedSegmentedButton (tasarımdaki MedSegmentedControl)
+// [SWREQ-UI-ATOM-SEG-001]
+// Sekme / filtre seçimi. surface3 kanal, seçili parça beyaz + hafif gölge.
+// Kiosk 44 px parça (kanal 52), manager 28 px (kanal 34).
+// Görsel kaynak: Claude Design "04 · Form elemanları" (#500).
+// ─────────────────────────────────────────────────────────────────
 class MedSegmentedButton extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onChanged;
@@ -10,19 +17,15 @@ class MedSegmentedButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    final activeTextColor = MedColors.text;
-    final inactiveTextColor = MedColors.text3;
+    final compact = MedDensity.of(context).isCompact;
+    final pad = compact ? 3.0 : 4.0;
+    final segH = compact ? 28.0 : 44.0;
+    final fontSize = compact ? 13.0 : 15.0;
 
     return Container(
-      height: 50,
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: MedColors.border.withAlpha(90),
-        borderRadius: MedRadius.mdAll,
-        border: Border.all(color: MedColors.border, width: 1.5),
-      ),
+      height: segH + pad * 2,
+      padding: EdgeInsets.all(pad),
+      decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(compact ? 9 : 12)),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final double itemWidth = constraints.maxWidth / labels.length;
@@ -30,50 +33,46 @@ class MedSegmentedButton extends StatelessWidget {
           return Stack(
             children: [
               AnimatedPositioned(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.fastOutSlowIn,
+                duration: MedMotion.medium,
+                curve: MedMotion.standard,
                 left: selectedIndex * itemWidth,
                 top: 0,
                 bottom: 0,
                 width: itemWidth,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: MedColors.border),
-                    // boxShadow: [
-                    //   BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 4, offset: const Offset(0, 2)),
-                    // ],
+                    color: MedColors.surface,
+                    borderRadius: BorderRadius.circular(compact ? 6 : 9),
+                    boxShadow: const [BoxShadow(color: Color(0x1F1E325A), blurRadius: 3, offset: Offset(0, 1))],
                   ),
                 ),
               ),
-
-              // YAZILAR (LABEL ROW)
               Row(
-                // Yazıları eşit alana yaymak için Row kullanıyoruz
                 children: List.generate(labels.length, (index) {
                   final bool isSelected = selectedIndex == index;
-
                   return SizedBox(
-                    width: itemWidth, // Her bir yazı alanı da hesaplanan genişlikte olmalı
-                    child: GestureDetector(
-                      onTap: () => onChanged(index),
-                      behavior: HitTestBehavior.opaque,
-                      child: Center(
-                        child: AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 200),
-                          style: theme.textTheme.bodySmall!.copyWith(
-                            fontFamily: MedFonts.sans,
-                            color: isSelected ? activeTextColor : inactiveTextColor,
-                          ),
-                          child: Text(
-                            labels[index],
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: MedTextStyles.bodyMd(
-                              color: isSelected ? activeTextColor : inactiveTextColor,
-                            ).copyWith(fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
+                    width: itemWidth,
+                    child: Semantics(
+                      button: true,
+                      selected: isSelected,
+                      child: GestureDetector(
+                        onTap: () => onChanged(index),
+                        behavior: HitTestBehavior.opaque,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Text(
+                              labels[index],
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: MedFonts.sans,
+                                fontSize: fontSize,
+                                fontWeight: FontWeight.w600,
+                                color: isSelected ? MedColors.text : MedColors.text2,
+                              ),
+                            ),
                           ),
                         ),
                       ),

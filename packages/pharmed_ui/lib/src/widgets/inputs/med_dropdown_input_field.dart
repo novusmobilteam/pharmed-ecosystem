@@ -60,6 +60,8 @@ class _MedDropdownInputFieldState<T> extends State<MedDropdownInputField<T>> {
       builder: (field) {
         final value = field.value;
         final resolvedPlaceholder = widget.placeholder ?? context.l10n.common_selectPlaceholder;
+        final style = InputFieldTheme.of(context);
+        final compact = MedDensity.of(context).isCompact;
         return MedInputDecorator(
           label: widget.label,
           errorText: field.errorText,
@@ -76,15 +78,43 @@ class _MedDropdownInputFieldState<T> extends State<MedDropdownInputField<T>> {
                   widget.onChanged(newValue);
                 },
                 constraints: BoxConstraints(minWidth: constraints.maxWidth, maxWidth: constraints.maxWidth),
-                offset: const Offset(0, 30),
-
-                elevation: 3,
+                offset: Offset(0, style.minHeight),
+                // Tasarım "04 · Form" (#500): 12 px köşe, ince kenar, büyük gölge,
+                // seçenek en az 48 px (manager 34), seçili öğe açık mavi + tik.
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: const BorderSide(color: MedColors.border),
+                ),
+                elevation: 8,
+                shadowColor: const Color(0x331E325A),
                 itemBuilder: (context) => widget.options.map((item) {
+                  final selected = value == item;
                   return PopupMenuItem<Object>(
                     value: _toMenuValue(item),
-                    child: SizedBox(
+                    height: compact ? 34 : 48,
+                    child: Container(
                       width: constraints.maxWidth,
-                      child: Text(widget.labelBuilder(item) ?? '-', style: MedTextStyles.bodyMd(color: MedColors.text)),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: selected ? MedColors.blueLight : null,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              widget.labelBuilder(item) ?? '-',
+                              style: TextStyle(
+                                fontFamily: MedFonts.sans,
+                                fontSize: style.inputFontSize,
+                                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                                color: selected ? MedColors.blueText : MedColors.text,
+                              ),
+                            ),
+                          ),
+                          if (selected) Icon(Icons.check_rounded, size: compact ? 16 : 20, color: MedColors.blueText),
+                        ],
+                      ),
                     ),
                   );
                 }).toList(),
@@ -96,11 +126,19 @@ class _MedDropdownInputFieldState<T> extends State<MedDropdownInputField<T>> {
                         value != null
                             ? (widget.labelBuilder(value) ?? '-')
                             : (widget.labelBuilder(null) ?? resolvedPlaceholder),
-                        style: MedTextStyles.bodyMd(color: MedColors.text),
+                        style: TextStyle(
+                          fontFamily: MedFonts.sans,
+                          fontSize: style.inputFontSize,
+                          color: !widget.enabled
+                              ? MedColors.text4
+                              : value != null
+                              ? MedColors.text
+                              : MedColors.text3,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Icon(PhosphorIcons.caretDown(), size: 16, color: MedColors.text3),
+                    Icon(PhosphorIcons.caretDown(), size: compact ? 14 : 18, color: MedColors.text3),
                   ],
                 ),
               );

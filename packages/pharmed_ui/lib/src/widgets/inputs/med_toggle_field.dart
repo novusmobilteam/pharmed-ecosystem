@@ -112,27 +112,32 @@ class _TrackWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tasarım "04 · Form" (#500): kiosk 52×30, manager 40×22; kapalı iz surface3, düğme soluk.
+    final compact = MedDensity.of(context).isCompact;
+    final w = compact ? 40.0 : 52.0;
+    final h = compact ? 22.0 : 30.0;
+    final knob = h - 6;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      width: 50,
-      height: 24,
+      width: w,
+      height: h,
       decoration: BoxDecoration(
-        color: value ? color ?? MedColors.blue : MedColors.border,
-        borderRadius: BorderRadius.circular(14),
+        color: value ? color ?? MedColors.blue : MedColors.surface3,
+        borderRadius: BorderRadius.circular(h / 2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(3),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 200),
-          curve: Curves.elasticOut,
+          curve: Curves.easeOutCubic,
           alignment: value ? Alignment.centerRight : Alignment.centerLeft,
           child: Container(
-            width: 22,
-            height: 22,
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            width: knob,
+            height: knob,
+            decoration: BoxDecoration(
+              color: value ? Colors.white : MedColors.text4,
               shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: Color(0x331A2332), blurRadius: 4, offset: Offset(0, 1))],
+              boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 3, offset: Offset(0, 1))],
             ),
           ),
         ),
