@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
+import 'package:flutter/gestures.dart' show DragStartBehavior, kDoubleTapTimeout, PointerScrollEvent, PointerSignalEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -21,8 +21,11 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 //    tarafı değer filtresini açar; aktif filtre mavi zeminle işaretlenir.
 // 3. Fareyle üzerine gelince satır eylemleri (göz = detay, üç nokta = menü).
 //    Sağ tık aynı menüyü açar, çift tık detayı açar.
-// 4. Sütun genişliği/sırası/görünürlüğü ve sabit sütunlar: 3c (#509).
-// 5. Geniş tabloda yatay kaydırma.
+// 4. Başlık ayraçlarından sürükleyerek genişlik; sıra ve görünürlük
+//    MedGridColumnsButton ile. Tercih MedGridLayout olarak bildirilir,
+//    kullanıcıya kaydı çağıranın işidir (toJson / decode).
+// 5. Geniş tabloda yatay kaydırma; sabit (pinned) sütunlar solda kalır, kayan
+//    bölümün kenarında gölge belirir. Eylem sütunu sağda sabittir.
 // 6. Shift/Ctrl ile çoklu seçim; ok tuşları satır değiştirir, Enter detayı
 //    açar, Boşluk seçer, Ctrl+A tümünü seçer, Ctrl+F aramaya odaklanır.
 //
@@ -64,6 +67,8 @@ class MedDataGrid<T> extends StatefulWidget {
     this.searchFocusNode,
     this.scrollController,
     this.focusNode,
+    this.layout,
+    this.onLayoutChanged,
   });
 
   final List<MedColumn<T>> columns;
@@ -119,12 +124,19 @@ class MedDataGrid<T> extends StatefulWidget {
   final ScrollController? scrollController;
   final FocusNode? focusNode;
 
+  /// Sütun tercihi. null → tablo kendi içinde tutar (yalnızca sürükleme).
+  final MedGridLayout? layout;
+
+  /// Genişlik sürüklenince ya da tercih değişince (kaydetmek için).
+  final ValueChanged<MedGridLayout>? onLayoutChanged;
+
   static const double headerHeight = 36;
   static const double rowHeight = 40;
   static const double comfortableRowHeight = 48;
   static const double checkboxColumnWidth = 36;
   static const double actionsColumnWidth = 70;
   static const double cellPadding = 10;
+  static const double minColumnWidth = 48;
 
   @override
   State<MedDataGrid<T>> createState() => _MedDataGridState<T>();
@@ -133,6 +145,14 @@ class MedDataGrid<T> extends StatefulWidget {
 class _MedDataGridState<T> extends State<MedDataGrid<T>> {
   late final ScrollController _scroll = widget.scrollController ?? ScrollController();
   final ScrollController _hScroll = ScrollController();
+
+  /// Kayan bölümün yatay kayması (başlık ve tüm satırlar birlikte kayar).
+  final ValueNotifier<double> _hOffset = ValueNotifier(0);
+
+  late MedGridLayout _layout = widget.layout ?? MedGridLayout.initial;
+
+  /// Sürüklenirken anlık genişlikler (bırakınca tercihe yazılır).
+  final Map<String, double> _dragWidths = {};
   late final FocusNode _focus = widget.focusNode ?? FocusNode(debugLabel: 'MedDataGrid');
 
   /// Klavye ile gezinilen satır.
@@ -149,8 +169,15 @@ class _MedDataGridState<T> extends State<MedDataGrid<T>> {
   bool get _hasActions => widget.onOpenDetail != null || widget.menuBuilder != null;
 
   @override
+  void initState() {
+    super.initState();
+    _hScroll.addListener(() => _hOffset.value = _hScroll.hasClients ? _hScroll.offset : 0);
+  }
+
+  @override
   void didUpdateWidget(covariant MedDataGrid<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.layout != null && widget.layout != oldWidget.layout) _layout = widget.layout!;
     if (_focusedIndex != null && _focusedIndex! >= widget.rows.length) {
       _focusedIndex = widget.rows.isEmpty ? null : widget.rows.length - 1;
     }
@@ -161,6 +188,7 @@ class _MedDataGridState<T> extends State<MedDataGrid<T>> {
     if (widget.scrollController == null) _scroll.dispose();
     if (widget.focusNode == null) _focus.dispose();
     _hScroll.dispose();
+    _hOffset.dispose();
     super.dispose();
   }
 
@@ -329,18 +357,61 @@ class _MedDataGridState<T> extends State<MedDataGrid<T>> {
   }
 
   // ── Yerleşim ──────────────────────────────────────────────────
-  /// Sütun genişlikleri: sabitler olduğu gibi, esnekler kalan alanı paylaşır
-  /// (en az [MedColumn.minWidth]). Sığmazsa tablo yatay kayar.
-  List<double> _columnWidths(double available) {
-    final cols = widget.columns;
-    final fixed = cols.where((c) => c.isFixed).fold<double>(0, (a, c) => a + c.width!);
-    final flexCols = cols.where((c) => !c.isFixed).toList();
+  /// Görünür sütunların genişlikleri: sürüklenen / kayıtlı genişlik, yoksa
+  /// sabit genişlik, yoksa esnek pay (en az [MedColumn.minWidth]).
+  _GridGeometry<T> _geometry(double totalWidth) {
+    final cols = _layout.visibleColumns(widget.columns);
+    final lead = widget.selectable ? MedDataGrid.checkboxColumnWidth : 0.0;
+    final trail = _hasActions ? MedDataGrid.actionsColumnWidth : 0.0;
+
+    double? explicit(MedColumn<T> c) => _dragWidths[c.id] ?? _layout.widths[c.id] ?? c.width;
+
+    final fixedSum = cols.fold<double>(0, (a, c) => a + (explicit(c) ?? 0));
+    final flexCols = cols.where((c) => explicit(c) == null).toList();
     final totalFlex = flexCols.fold<double>(0, (a, c) => a + c.flex);
-    final remaining = math.max(0.0, available - fixed);
-    return [
+    final remaining = math.max(0.0, totalWidth - lead - trail - fixedSum);
+
+    final widths = <String, double>{
       for (final c in cols)
-        c.isFixed ? c.width! : math.max(c.minWidth, totalFlex == 0 ? 0 : remaining * c.flex / totalFlex),
-    ];
+        c.id: explicit(c) ?? math.max(c.minWidth, totalFlex == 0 ? c.minWidth : remaining * c.flex / totalFlex),
+    };
+    final pinned = cols.where((c) => c.pinned).toList();
+    final scrolling = cols.where((c) => !c.pinned).toList();
+    final pinnedWidth = pinned.fold<double>(0, (a, c) => a + widths[c.id]!);
+    final contentWidth = scrolling.fold<double>(0, (a, c) => a + widths[c.id]!);
+    final viewportWidth = math.max(0.0, totalWidth - lead - trail - pinnedWidth);
+    return _GridGeometry(
+      pinned: pinned,
+      scrolling: scrolling,
+      widths: widths,
+      lead: lead,
+      trail: trail,
+      pinnedWidth: pinnedWidth,
+      contentWidth: contentWidth,
+      viewportWidth: viewportWidth,
+    );
+  }
+
+  void _onResize(MedColumn<T> column, double width) {
+    setState(() => _dragWidths[column.id] = math.max(math.max(column.minWidth, MedDataGrid.minColumnWidth), width));
+  }
+
+  void _onResizeEnd(MedColumn<T> column) {
+    final w = _dragWidths.remove(column.id);
+    if (w == null) return;
+    setState(() => _layout = _layout.withWidth(column.id, w));
+    widget.onLayoutChanged?.call(_layout);
+  }
+
+  /// Fare tekerleği / dokunmatik yüzey ile yatay kaydırma (Shift+teker dahil).
+  void _onPointerSignal(PointerSignalEvent event, _GridGeometry<T> g) {
+    if (event is! PointerScrollEvent || !_hScroll.hasClients) return;
+    final dx = event.scrollDelta.dx != 0
+        ? event.scrollDelta.dx
+        : (HardwareKeyboard.instance.isShiftPressed ? event.scrollDelta.dy : 0.0);
+    if (dx == 0) return;
+    final pos = _hScroll.position;
+    _hScroll.jumpTo((pos.pixels + dx).clamp(0.0, pos.maxScrollExtent));
   }
 
   @override
@@ -369,28 +440,48 @@ class _MedDataGridState<T> extends State<MedDataGrid<T>> {
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final lead = widget.selectable ? MedDataGrid.checkboxColumnWidth : 0.0;
-                    final trail = _hasActions ? MedDataGrid.actionsColumnWidth : 0.0;
-                    final widths = _columnWidths(constraints.maxWidth - lead - trail);
-                    final tableWidth = math.max(constraints.maxWidth, lead + trail + widths.fold<double>(0, (a, w) => a + w));
-
-                    final content = SizedBox(
-                      width: tableWidth,
-                      child: Column(
+                    final g = _geometry(constraints.maxWidth);
+                    final overflow = g.contentWidth > g.viewportWidth + 0.5;
+                    if (!overflow && _hOffset.value != 0) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (_hScroll.hasClients) _hScroll.jumpTo(0);
+                        _hOffset.value = 0;
+                      });
+                    }
+                    return Listener(
+                      onPointerSignal: (e) => _onPointerSignal(e, g),
+                      child: Stack(
                         children: [
-                          _header(widths),
-                          Expanded(child: _body(context, state, widths)),
+                          Column(
+                            children: [
+                              _header(g),
+                              Expanded(child: _body(context, state, g)),
+                              if (overflow) _horizontalBar(g),
+                            ],
+                          ),
+                          // Kayan bölüm sabitlerin altına girince kenarda gölge.
+                          if (g.pinned.isNotEmpty && overflow)
+                            Positioned(
+                              left: g.lead + g.pinnedWidth,
+                              top: 0,
+                              bottom: 0,
+                              width: 10,
+                              child: IgnorePointer(
+                                child: ValueListenableBuilder<double>(
+                                  valueListenable: _hOffset,
+                                  builder: (context, offset, _) => AnimatedOpacity(
+                                    duration: MedMotion.instant,
+                                    opacity: offset > 0 ? 1 : 0,
+                                    child: const DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(colors: [Color(0x1F1E325A), Color(0x001E325A)]),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
-                      ),
-                    );
-
-                    if (tableWidth <= constraints.maxWidth) return content;
-                    return Scrollbar(
-                      controller: _hScroll,
-                      child: SingleChildScrollView(
-                        controller: _hScroll,
-                        scrollDirection: Axis.horizontal,
-                        child: content,
                       ),
                     );
                   },
@@ -412,53 +503,99 @@ class _MedDataGridState<T> extends State<MedDataGrid<T>> {
     );
   }
 
-  Widget _header(List<double> widths) {
+  /// Kayan bölümün altında yatay kaydırma çubuğu.
+  Widget _horizontalBar(_GridGeometry<T> g) {
+    return Row(
+      children: [
+        SizedBox(width: g.lead + g.pinnedWidth),
+        Expanded(
+          child: Scrollbar(
+            controller: _hScroll,
+            thumbVisibility: true,
+            child: SingleChildScrollView(
+              controller: _hScroll,
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: g.contentWidth, height: 10),
+            ),
+          ),
+        ),
+        SizedBox(width: g.trail),
+      ],
+    );
+  }
+
+  /// Sabit sütunlar + kayan pencere + sağda eylem alanı.
+  Widget _rowFrame({
+    required _GridGeometry<T> g,
+    Widget? leading,
+    required Widget Function(MedColumn<T> column, double width) cell,
+    Widget? trailing,
+  }) {
+    return Row(
+      children: [
+        if (g.lead > 0) SizedBox(width: g.lead, child: leading),
+        for (final c in g.pinned) cell(c, g.widths[c.id]!),
+        SizedBox(
+          width: g.viewportWidth,
+          child: ClipRect(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _hOffset,
+              builder: (context, offset, child) => Transform.translate(offset: Offset(-offset, 0), child: child),
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                minWidth: g.contentWidth,
+                maxWidth: math.max(g.contentWidth, g.viewportWidth),
+                child: Row(children: [for (final c in g.scrolling) cell(c, g.widths[c.id]!)]),
+              ),
+            ),
+          ),
+        ),
+        if (g.trail > 0) SizedBox(width: g.trail, child: trailing),
+      ],
+    );
+  }
+
+  Widget _header(_GridGeometry<T> g) {
     final keys = widget.rows.map(widget.rowKey).toSet();
     final selectedHere = keys.where(widget.selectedKeys.contains).length;
+    final all = [...g.pinned, ...g.scrolling];
     return Container(
       height: MedDataGrid.headerHeight,
       decoration: const BoxDecoration(
         color: MedColors.surface2,
         border: Border(bottom: BorderSide(color: MedColors.border)),
       ),
-      child: Row(
-        children: [
-          if (widget.selectable)
-            SizedBox(
-              width: MedDataGrid.checkboxColumnWidth,
-              child: _CheckboxHit(
+      child: _rowFrame(
+        g: g,
+        leading: widget.selectable
+            ? _CheckboxHit(
                 onTap: widget.rows.isEmpty ? null : _toggleAll,
                 child: MedGridCheckbox(
                   checked: keys.isNotEmpty && selectedHere == keys.length,
                   partial: selectedHere > 0 && selectedHere < keys.length,
                 ),
-              ),
-            ),
-          for (var i = 0; i < widget.columns.length; i++)
-            SizedBox(
-              width: widths[i],
-              child: _GridHeaderCell<T>(
-                column: widget.columns[i],
-                sortIndex: widget.sorts.indexWhere((s) => s.columnId == widget.columns[i].id),
-                sort: widget.sorts.where((s) => s.columnId == widget.columns[i].id).firstOrNull,
-                multiSort: widget.sorts.length > 1,
-                filterActive: (widget.filters[widget.columns[i].id] ?? const {}).isNotEmpty,
-                onSort: widget.onSortChanged == null || !widget.columns[i].sortable
-                    ? null
-                    : () => _onHeaderSort(widget.columns[i]),
-                onFilter: widget.columns[i].filter == null || widget.onFiltersChanged == null
-                    ? null
-                    : (ctx) => _onHeaderFilter(ctx, widget.columns[i]),
-                showDivider: i < widget.columns.length - 1 || _hasActions,
-              ),
-            ),
-          if (_hasActions) const SizedBox(width: MedDataGrid.actionsColumnWidth),
-        ],
+              )
+            : null,
+        cell: (c, w) => SizedBox(
+          width: w,
+          child: _GridHeaderCell<T>(
+            column: c,
+            sortIndex: widget.sorts.indexWhere((s) => s.columnId == c.id),
+            sort: widget.sorts.where((s) => s.columnId == c.id).firstOrNull,
+            multiSort: widget.sorts.length > 1,
+            filterActive: (widget.filters[c.id] ?? const {}).isNotEmpty,
+            onSort: widget.onSortChanged == null || !c.sortable ? null : () => _onHeaderSort(c),
+            onFilter: c.filter == null || widget.onFiltersChanged == null ? null : (ctx) => _onHeaderFilter(ctx, c),
+            showDivider: c != all.last || _hasActions,
+            onResize: (dx) => _onResize(c, (_dragWidths[c.id] ?? g.widths[c.id]!) + dx),
+            onResizeEnd: () => _onResizeEnd(c),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _body(BuildContext context, MedTableViewState state, List<double> widths) {
+  Widget _body(BuildContext context, MedTableViewState state, _GridGeometry<T> g) {
     switch (state) {
       case MedTableViewState.loading:
         return SingleChildScrollView(
@@ -466,7 +603,7 @@ class _MedDataGridState<T> extends State<MedDataGrid<T>> {
           child: MedTableSkeletonRows(
             cellWidths: [
               if (widget.selectable) MedDataGrid.checkboxColumnWidth,
-              for (final w in widths) w - MedDataGrid.cellPadding * 2,
+              for (final c in [...g.pinned, ...g.scrolling]) g.widths[c.id]! - MedDataGrid.cellPadding * 2,
             ],
             rowHeight: _rowHeight,
             horizontalPadding: MedDataGrid.cellPadding,
@@ -499,7 +636,6 @@ class _MedDataGridState<T> extends State<MedDataGrid<T>> {
           child: ListView.builder(
             controller: _scroll,
             padding: EdgeInsets.zero,
-            itemExtent: null,
             itemCount: widget.rows.length + (widget.isLoadingMore ? 1 : 0),
             itemBuilder: (context, i) {
               if (i >= widget.rows.length) return const MedTableLoadingMore();
@@ -516,62 +652,87 @@ class _MedDataGridState<T> extends State<MedDataGrid<T>> {
                         setState(() => _focusedIndex = i);
                         _openMenu(context, row, Rect.fromLTWH(pos.dx, pos.dy, 0, 0));
                       },
-                leading: widget.selectable
-                    ? _CheckboxHit(
-                        onTap: () {
-                          _anchorIndex = i;
-                          _toggleKey(key);
-                        },
-                        child: MedGridCheckbox(checked: widget.selectedKeys.contains(key)),
-                      )
-                    : null,
-                cells: [
-                  for (var c = 0; c < widget.columns.length; c++)
-                    SizedBox(
-                      width: widths[c],
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: MedDataGrid.cellPadding),
-                        child: Align(
-                          alignment: switch (widget.columns[c].align) {
-                            MedColumnAlign.start => Alignment.centerLeft,
-                            MedColumnAlign.center => Alignment.center,
-                            MedColumnAlign.end => Alignment.centerRight,
+                builder: (hoverOrFocus) => _rowFrame(
+                  g: g,
+                  leading: widget.selectable
+                      ? _CheckboxHit(
+                          onTap: () {
+                            _anchorIndex = i;
+                            _toggleKey(key);
                           },
-                          child: widget.columns[c].cellBuilder(context, row),
-                        ),
+                          child: MedGridCheckbox(checked: widget.selectedKeys.contains(key)),
+                        )
+                      : null,
+                  cell: (c, w) => SizedBox(
+                    width: w,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: MedDataGrid.cellPadding),
+                      child: Align(
+                        alignment: switch (c.align) {
+                          MedColumnAlign.start => Alignment.centerLeft,
+                          MedColumnAlign.center => Alignment.center,
+                          MedColumnAlign.end => Alignment.centerRight,
+                        },
+                        child: c.cellBuilder(context, row),
                       ),
                     ),
-                ],
-                actionsBuilder: !_hasActions
-                    ? null
-                    : (ctx) => Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          if (widget.onOpenDetail != null)
-                            _RowActionButton(
-                              icon: MedGridIcons.detail,
-                              color: MedColors.blueText,
-                              tooltip: MaterialLocalizations.of(ctx).showMenuTooltip,
-                              onPressed: (_) => widget.onOpenDetail!(row),
-                            ),
-                          if (widget.menuBuilder != null) ...[
-                            const SizedBox(width: 2),
-                            _RowActionButton(
-                              icon: MedGridIcons.more,
-                              color: MedColors.text2,
-                              tooltip: MaterialLocalizations.of(ctx).moreButtonTooltip,
-                              onPressed: (btnCtx) => _openMenu(btnCtx, row, medGlobalRect(btnCtx)),
-                            ),
-                          ],
-                          const SizedBox(width: 6),
-                        ],
-                      ),
+                  ),
+                  trailing: !_hasActions || !hoverOrFocus
+                      ? null
+                      : Builder(
+                          builder: (ctx) => Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              if (widget.onOpenDetail != null)
+                                _RowActionButton(
+                                  icon: MedGridIcons.detail,
+                                  color: MedColors.blueText,
+                                  tooltip: MaterialLocalizations.of(ctx).showMenuTooltip,
+                                  onPressed: (_) => widget.onOpenDetail!(row),
+                                ),
+                              if (widget.menuBuilder != null) ...[
+                                const SizedBox(width: 2),
+                                _RowActionButton(
+                                  icon: MedGridIcons.more,
+                                  color: MedColors.text2,
+                                  tooltip: MaterialLocalizations.of(ctx).moreButtonTooltip,
+                                  onPressed: (btnCtx) => _openMenu(btnCtx, row, medGlobalRect(btnCtx)),
+                                ),
+                              ],
+                              const SizedBox(width: 6),
+                            ],
+                          ),
+                        ),
+                ),
               );
             },
           ),
         );
     }
   }
+}
+
+/// Hesaplanmış sütun yerleşimi.
+class _GridGeometry<T> {
+  const _GridGeometry({
+    required this.pinned,
+    required this.scrolling,
+    required this.widths,
+    required this.lead,
+    required this.trail,
+    required this.pinnedWidth,
+    required this.contentWidth,
+    required this.viewportWidth,
+  });
+
+  final List<MedColumn<T>> pinned;
+  final List<MedColumn<T>> scrolling;
+  final Map<String, double> widths;
+  final double lead;
+  final double trail;
+  final double pinnedWidth;
+  final double contentWidth;
+  final double viewportWidth;
 }
 
 class _GridHeaderCell<T> extends StatefulWidget {
@@ -584,6 +745,8 @@ class _GridHeaderCell<T> extends StatefulWidget {
     required this.onSort,
     required this.onFilter,
     required this.showDivider,
+    this.onResize,
+    this.onResizeEnd,
   });
 
   final MedColumn<T> column;
@@ -594,6 +757,10 @@ class _GridHeaderCell<T> extends StatefulWidget {
   final VoidCallback? onSort;
   final void Function(BuildContext anchor)? onFilter;
   final bool showDivider;
+
+  /// Sağ kenardaki ayraç sürüklenince yatay fark (px).
+  final ValueChanged<double>? onResize;
+  final VoidCallback? onResizeEnd;
 
   @override
   State<_GridHeaderCell<T>> createState() => _GridHeaderCellState<T>();
@@ -702,6 +869,25 @@ class _GridHeaderCellState<T> extends State<_GridHeaderCell<T>> {
                 bottom: 9,
                 child: SizedBox(width: 1, child: ColoredBox(color: MedColors.border)),
               ),
+            // Genişlik ayracı: kenardaki 8 px sürüklenebilir alan.
+            if (widget.onResize != null)
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: 8,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.resizeColumn,
+                  child: GestureDetector(
+                    key: ValueKey('resize-${widget.column.id}'),
+                    behavior: HitTestBehavior.translucent,
+                    dragStartBehavior: DragStartBehavior.down,
+                    onHorizontalDragUpdate: (d) => widget.onResize!(d.delta.dx),
+                    onHorizontalDragEnd: (_) => widget.onResizeEnd?.call(),
+                    onHorizontalDragCancel: () => widget.onResizeEnd?.call(),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -715,10 +901,8 @@ class _GridRow extends StatefulWidget {
     required this.selected,
     required this.focused,
     required this.onTap,
-    required this.cells,
-    this.leading,
+    required this.builder,
     this.onSecondaryTap,
-    this.actionsBuilder,
   });
 
   final double height;
@@ -726,9 +910,10 @@ class _GridRow extends StatefulWidget {
   final bool focused;
   final VoidCallback onTap;
   final ValueChanged<Offset>? onSecondaryTap;
-  final Widget? leading;
-  final List<Widget> cells;
-  final WidgetBuilder? actionsBuilder;
+
+  /// Satır içeriği; parametre: üzerine gelindi mi ya da odakta mı
+  /// (eylemler yalnızca o zaman görünür).
+  final Widget Function(bool hoverOrFocus) builder;
 
   @override
   State<_GridRow> createState() => _GridRowState();
@@ -757,18 +942,7 @@ class _GridRowState extends State<_GridRow> {
           foregroundDecoration: widget.focused
               ? const BoxDecoration(border: Border(left: BorderSide(color: MedColors.blue, width: 2)))
               : null,
-          child: Row(
-            children: [
-              if (widget.leading != null) SizedBox(width: MedDataGrid.checkboxColumnWidth, child: widget.leading),
-              ...widget.cells,
-              if (widget.actionsBuilder != null)
-                SizedBox(
-                  width: MedDataGrid.actionsColumnWidth,
-                  // Eylemler yalnızca üzerine gelince ya da odakta görünür.
-                  child: _hover || widget.focused ? Builder(builder: widget.actionsBuilder!) : null,
-                ),
-            ],
-          ),
+          child: widget.builder(_hover || widget.focused),
         ),
       ),
     );
