@@ -134,7 +134,7 @@ class UpcomingTreatmentPanel extends StatelessWidget {
                       _UrgencyStatCard(
                         count: groups.dueSoon.length,
                         label: context.l10n.dashboard_upcomingTreatmentsDueSoonTitle.toUpperCase(),
-                        color: MedColors.amber,
+                        color: MedColors.amberText,
                         background: MedColors.amberLight,
                         blinking: true,
                       ),
@@ -179,7 +179,7 @@ class UpcomingTreatmentPanel extends StatelessWidget {
                   if (groups.dueSoon.isNotEmpty)
                     _UrgencySection(
                       title: context.l10n.dashboard_upcomingTreatmentsDueSoonTitle,
-                      color: MedColors.amber,
+                      color: MedColors.amberText,
                       background: MedColors.amberLight,
                       items: groups.dueSoon,
                       maskPatientData: maskPatientData,

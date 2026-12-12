@@ -168,7 +168,7 @@ class _ActiveFaultBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: MedColors.amber),
+          Icon(Icons.info_outline_rounded, size: 16, color: MedColors.amberText),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

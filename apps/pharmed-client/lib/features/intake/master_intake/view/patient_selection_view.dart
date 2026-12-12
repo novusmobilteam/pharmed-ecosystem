@@ -227,13 +227,13 @@ class _HospitalizationListView extends StatelessWidget {
                               child: Row(
                                 spacing: 4,
                                 children: [
-                                  Icon(PhosphorIcons.bed(), size: 14, color: MedColors.amber),
+                                  Icon(PhosphorIcons.bed(), size: 14, color: MedColors.amberText),
                                   Flexible(
                                     child: Text(
                                       context.l10n.patientPicker_inpatientServiceLabel(inpatientService),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: MedTextStyles.bodySm(color: MedColors.amber, weight: FontWeight.w600),
+                                      style: MedTextStyles.bodySm(color: MedColors.amberText, weight: FontWeight.w600),
                                     ),
                                   ),
                                 ],

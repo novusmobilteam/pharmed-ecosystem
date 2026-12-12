@@ -222,12 +222,12 @@ class _MobileDrawerCountSection extends StatelessWidget {
           const SizedBox(height: MedSpacing.sm),
           Row(
             children: [
-              Icon(Icons.warning_amber_rounded, size: 14, color: MedColors.amber),
+              Icon(Icons.warning_amber_rounded, size: 14, color: MedColors.amberText),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   l10n.cabinDesign_mobile_removedInfo(removed),
-                  style: MedTextStyles.bodySm(color: MedColors.amber),
+                  style: MedTextStyles.bodySm(color: MedColors.amberText),
                 ),
               ),
             ],

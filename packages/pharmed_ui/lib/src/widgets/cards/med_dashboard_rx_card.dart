@@ -124,7 +124,7 @@ class MedDashboardRxCard extends StatelessWidget {
                         MedInfoChip(
                           info: context.l10n.common_flagAskDoctor,
                           backgroundColor: MedColors.amberLight,
-                          foregroundColor: MedColors.amber,
+                          foregroundColor: MedColors.amberText,
                         ),
                       if (item.inCaseOfNecessity == true)
                         MedInfoChip(

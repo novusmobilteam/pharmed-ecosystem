@@ -269,7 +269,7 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
         medicine.doseUnit?.name ?? 'ml',
       ),
       iconData: PhosphorIcons.warning(),
-      color: MedColors.amber,
+      color: MedColors.amberText,
       onConfirm: controller.confirmCurrent,
     );
   }

@@ -150,7 +150,8 @@ _ButtonColors _resolveColors(MedButtonVariant v) {
     ),
     MedButtonVariant.danger => const _ButtonColors(
       background: MedColors.amber,
-      foreground: Colors.white,
+      // Yeni amber açık bir ton; beyaz yazı okunmaz. Bileşen yenilenene kadar koyu metin.
+      foreground: MedColors.text,
       shadow: [BoxShadow(color: MedColors.overlayRed, blurRadius: 8, offset: Offset(0, 2))],
     ),
     MedButtonVariant.error => const _ButtonColors(

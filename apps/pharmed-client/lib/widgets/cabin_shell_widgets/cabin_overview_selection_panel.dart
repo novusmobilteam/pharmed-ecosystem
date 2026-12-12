@@ -375,7 +375,7 @@ class _DrawerView extends StatelessWidget {
                         ),
                         child: Text(
                           context.l10n.cabinDesign_returnBadge,
-                          style: MedTextStyles.monoSm(color: MedColors.amber),
+                          style: MedTextStyles.monoSm(color: MedColors.amberText),
                           textAlign: TextAlign.center,
                         ),
                       ),

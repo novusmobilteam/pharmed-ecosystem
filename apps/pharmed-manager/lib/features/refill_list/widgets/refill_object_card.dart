@@ -76,7 +76,7 @@ class RefillCandidateRow extends StatelessWidget {
                     _stockLine(context, object.quantity, limits),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: MedTextStyles.bodySm(color: isCritical ? MedColors.amber : MedColors.text3),
+                    style: MedTextStyles.bodySm(color: isCritical ? MedColors.amberText : MedColors.text3),
                   ),
                 ],
               ),

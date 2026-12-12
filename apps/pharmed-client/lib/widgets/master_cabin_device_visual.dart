@@ -291,7 +291,7 @@ class _KubikPreviewGrid extends StatelessWidget {
                 border: Border.all(color: MedColors.amber, width: 1.5),
                 borderRadius: MedRadius.smAll,
               ),
-              child: Text(context.l10n.cabinDesign_returnBadge, style: MedTextStyles.monoSm(color: MedColors.amber)),
+              child: Text(context.l10n.cabinDesign_returnBadge, style: MedTextStyles.monoSm(color: MedColors.amberText)),
             ),
           ),
         ),

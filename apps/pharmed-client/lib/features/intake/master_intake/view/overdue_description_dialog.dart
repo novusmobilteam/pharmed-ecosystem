@@ -731,7 +731,7 @@ class _HintText extends StatelessWidget {
       OverdueDescriptionHint.idle => (l10n.intake_overdue_hintDefault(min), false),
     };
 
-    return Text(text, style: MedTextStyles.bodySm(color: warn ? MedColors.amber : MedColors.text3));
+    return Text(text, style: MedTextStyles.bodySm(color: warn ? MedColors.amberText : MedColors.text3));
   }
 }
 

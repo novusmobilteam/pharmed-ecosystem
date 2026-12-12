@@ -113,7 +113,7 @@ _ToggleColors _accentPair(MedToggleAccent accent) {
     ),
     MedToggleAccent.amber => const _ToggleColors(
       background: MedColors.amberLight,
-      foreground: MedColors.amber,
+      foreground: MedColors.amberText,
       borderColor: MedColors.amber,
     ),
     MedToggleAccent.green => const _ToggleColors(

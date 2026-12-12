@@ -276,7 +276,7 @@ class WizardErrorView extends ConsumerWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(18)),
-                  child: const Icon(Icons.error_outline_rounded, size: 32, color: Color(0xFFDC2626)),
+                  child: const Icon(Icons.error_outline_rounded, size: 32, color: MedColors.red),
                 ),
                 const SizedBox(height: 16),
                 Text(

@@ -174,7 +174,7 @@ final class _Colors {
 ({Color base, Color light, Color dark}) _accentTones(MedAccent a) {
   return switch (a) {
     MedAccent.blue => (base: MedColors.blue, light: MedColors.blueLight, dark: MedColors.blueDark),
-    MedAccent.amber => (base: MedColors.amber, light: MedColors.amberLight, dark: MedColors.amber),
+    MedAccent.amber => (base: MedColors.amber, light: MedColors.amberLight, dark: MedColors.amberText),
     MedAccent.green => (base: MedColors.green, light: MedColors.greenLight, dark: MedColors.green),
     MedAccent.red => (base: MedColors.red, light: MedColors.redLight, dark: MedColors.redDark),
   };

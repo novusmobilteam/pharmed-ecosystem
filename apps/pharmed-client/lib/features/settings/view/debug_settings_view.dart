@@ -35,7 +35,7 @@ class _DebugSettingsViewState extends ConsumerState<DebugSettingsView> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(color: MedColors.amberLight, borderRadius: MedRadius.mdAll),
-                child: Icon(PhosphorIcons.bug(), color: MedColors.amber, size: 26),
+                child: Icon(PhosphorIcons.bug(), color: MedColors.amberText, size: 26),
               ),
               const SizedBox(width: MedSpacing.lg),
               Expanded(

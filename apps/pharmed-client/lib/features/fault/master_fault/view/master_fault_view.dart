@@ -561,7 +561,7 @@ class _RecordTypeSelector extends StatelessWidget {
               child: _RecordTypeOption(
                 icon: PhosphorIcons.wrench(),
                 label: context.l10n.fault_historyStatusMaintenance,
-                color: MedColors.amber,
+                color: MedColors.amberText,
                 background: MedColors.amberLight,
                 isSelected: selectedStatus == CabinWorkingStatus.maintenance,
                 onTap: () => onChanged(1),

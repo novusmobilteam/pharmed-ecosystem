@@ -357,7 +357,7 @@ class _MasterKubicView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(PhosphorIcons.arrowUDownLeft(), size: 20, color: MedColors.amber),
+          Icon(PhosphorIcons.arrowUDownLeft(), size: 20, color: MedColors.amberText),
           const SizedBox(height: 6),
           Text(
             context.l10n.cabin_returnBoxLabel,
@@ -365,7 +365,7 @@ class _MasterKubicView extends StatelessWidget {
             style: TextStyle(
               fontFamily: MedFonts.mono,
               fontSize: 10,
-              color: MedColors.amber,
+              color: MedColors.amberText,
               fontWeight: FontWeight.w600,
             ),
           ),

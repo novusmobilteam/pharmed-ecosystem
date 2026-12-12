@@ -307,7 +307,7 @@ class _BottomBar extends StatelessWidget {
       customTitle: context.l10n.cabinDesign_position_sameTypeConfirmTitle,
       customMessage: context.l10n.cabinDesign_position_sameTypeConfirmMessage(sameType.join(', ')),
       confirmButtonText: context.l10n.cabinDesign_position_sameTypeConfirmButton,
-      color: MedColors.amber,
+      color: MedColors.amberText,
       iconData: PhosphorIcons.warning(),
       onConfirm: notifier.save,
     );

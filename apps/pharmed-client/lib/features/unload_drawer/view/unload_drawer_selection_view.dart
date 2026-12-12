@@ -116,7 +116,7 @@ class UnloadDrawerSelectionView extends ConsumerWidget {
                         if (!hasReturnDrawer)
                           Text(
                             context.l10n.unload_hint_noReturnDrawerInCabin,
-                            style: MedTextStyles.bodySm(color: MedColors.amber),
+                            style: MedTextStyles.bodySm(color: MedColors.amberText),
                           ),
                         MedButton(
                           label: context.l10n.unload_action_startDrawerUnload,
