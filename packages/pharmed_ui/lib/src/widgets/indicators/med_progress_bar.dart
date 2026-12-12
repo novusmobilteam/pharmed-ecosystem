@@ -39,12 +39,12 @@ class MedProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(animated || (value >= 0.0 && value <= 1.0), 'MedProgressBar.value $value aralık dışında [0.0, 1.0]');
     return ClipRRect(
-      borderRadius: MedRadius.smAll,
+      borderRadius: BorderRadius.circular(height / 2),
       child: SizedBox(
         height: height,
         child: LinearProgressIndicator(
           value: animated ? null : value,
-          backgroundColor: backgroundColor ?? MedColors.surface3,
+          backgroundColor: backgroundColor ?? MedColors.track,
           valueColor: AlwaysStoppedAnimation<Color>(color),
           minHeight: height,
         ),

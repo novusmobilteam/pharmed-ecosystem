@@ -30,7 +30,6 @@ class MessageUtils {
     IconData? iconData,
     bool barrierDismissible = false,
   }) {
-    final theme = Theme.of(context);
     final dialogContent = _getConfirmDialogContent(action, context);
     final resolvedConfirmButtonText = confirmButtonText ?? context.l10n.common_confirmButton;
     final resolvedCancelButtonText = cancelButtonText ?? context.l10n.common_dismissButton;
@@ -38,90 +37,25 @@ class MessageUtils {
     showDialog(
       context: context,
       barrierDismissible: barrierDismissible,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Container(
-          constraints: const BoxConstraints(minWidth: 320, maxWidth: 700),
-          padding: const EdgeInsets.all(24.0),
-          decoration: BoxDecoration(
-            color: MedColors.surface,
-            borderRadius: BorderRadius.circular(16.0),
-            border: Border.all(color: MedColors.border, width: 1),
-            boxShadow: const [
-              BoxShadow(color: Color(0x1F1E325A), blurRadius: 32, offset: Offset(0, 12)),
-              BoxShadow(color: Color(0x0F1E325A), blurRadius: 8, offset: Offset(0, 4)),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // --- ICON AREA ---
-              Container(
-                height: 60,
-                width: 60,
-                decoration: BoxDecoration(
-                  color: color != null ? color.withValues(alpha: 0.1) : dialogContent.iconBgColor,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Icon(iconData ?? dialogContent.icon, color: color ?? dialogContent.iconColor, size: 28),
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // --- TITLE ---
-              Text(
-                customTitle ?? dialogContent.title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: MedColors.text,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // --- MESSAGE ---
-              Text(
-                customMessage ?? dialogContent.message,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(color: MedColors.text2, height: 1.55),
-              ),
-              const SizedBox(height: 24),
-
-              // --- BUTTONS ---
-              Row(
-                children: [
-                  Expanded(
-                    child: MedButton(
-                      label: resolvedCancelButtonText,
-                      variant: MedButtonVariant.ghost,
-                      size: MedButtonSize.sm,
-                      fullWidth: true,
-                      onPressed: () {
-                        Navigator.of(dialogContext).pop();
-                        onCancel?.call();
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: MedButton(
-                      label: resolvedConfirmButtonText,
-                      variant: dialogContent.buttonVariant,
-                      size: MedButtonSize.sm,
-                      fullWidth: true,
-                      onPressed: () {
-                        Navigator.of(dialogContext).pop();
-                        onConfirm();
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+      barrierColor: MedColors.scrim,
+      builder: (dialogContext) => MedAlertDialog(
+        title: customTitle ?? dialogContent.title,
+        message: customMessage ?? dialogContent.message,
+        icon: iconData ?? dialogContent.icon,
+        tone: dialogContent.tone,
+        iconColor: color,
+        iconBackground: color?.withValues(alpha: 0.1),
+        cancelLabel: resolvedCancelButtonText,
+        onCancel: () {
+          Navigator.of(dialogContext).pop();
+          onCancel?.call();
+        },
+        confirmLabel: resolvedConfirmButtonText,
+        confirmVariant: dialogContent.buttonVariant,
+        onConfirm: () {
+          Navigator.of(dialogContext).pop();
+          onConfirm();
+        },
       ),
     );
   }
@@ -190,26 +124,44 @@ class MessageUtils {
 
   // === SNACKBAR / TOAST MESSAGE METHODS ===
 
+  /// Ekranın altında [MedToast] gösterir (tasarım "05", #502).
+  /// [actionLabel] + [onAction] verilirse sağda eylem ("Geri al") çizilir.
   static void showSnackbar({
     required BuildContext context,
     required String message,
     required MessageType type,
     Duration duration = const Duration(seconds: 4),
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
-    final themeData = _getToastThemeData(type);
-    final icon = _getIconByType(type);
-
-    _showCustomToast(
-      context: context,
-      message: message,
-      icon: icon,
-      backgroundColor: themeData.backgroundColor,
-      textColor: themeData.textColor,
-      iconColor: themeData.iconColor,
-      iconBgColor: themeData.iconBgColor,
-      duration: duration,
+    final fToast = FToast()..init(context);
+    fToast.showToast(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 40),
+        child: MedToast(
+          message: message,
+          tone: _toneOf(type),
+          actionLabel: actionLabel,
+          onAction: onAction == null
+              ? null
+              : () {
+                  fToast.removeCustomToast();
+                  onAction();
+                },
+        ),
+      ),
+      gravity: ToastGravity.BOTTOM,
+      toastDuration: duration,
+      fadeDuration: const Duration(milliseconds: 250),
     );
   }
+
+  static MedTone _toneOf(MessageType type) => switch (type) {
+    MessageType.success => MedTone.success,
+    MessageType.error => MedTone.error,
+    MessageType.warning => MedTone.warning,
+    MessageType.info => MedTone.info,
+  };
 
   static void showSuccessSnackbar(BuildContext context, String? message) {
     showSnackbar(
@@ -241,6 +193,7 @@ class MessageUtils {
     final resolvedMessage = message ?? context.l10n.core_genericErrorRetryMessage;
     showDialog(
       context: context,
+      barrierColor: MedColors.scrim,
       builder: (context) =>
           _CustomMessageDialog(message: resolvedMessage, type: MessageType.error, description: description),
     );
@@ -250,6 +203,7 @@ class MessageUtils {
     final resolvedMessage = message ?? context.l10n.common_operationSuccessMessage;
     showDialog(
       context: context,
+      barrierColor: MedColors.scrim,
       builder: (context) =>
           _CustomMessageDialog(message: resolvedMessage, type: MessageType.success, description: description),
     );
@@ -259,120 +213,13 @@ class MessageUtils {
     final resolvedMessage = message ?? context.l10n.common_warningTitle;
     showDialog(
       context: context,
+      barrierColor: MedColors.scrim,
       builder: (context) =>
           _CustomMessageDialog(message: resolvedMessage, type: MessageType.warning, description: description),
     );
   }
 
   // === PRIVATE HELPERS ===
-
-  static void _showCustomToast({
-    required BuildContext context,
-    required String message,
-    required IconData icon,
-    required Color backgroundColor,
-    required Color textColor,
-    required Color iconColor,
-    required Color iconBgColor,
-    required Duration duration,
-  }) {
-    FToast fToast = FToast();
-    fToast.init(context);
-
-    final toast = Container(
-      margin: const EdgeInsets.only(bottom: 50.0),
-      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10.0),
-        color: backgroundColor,
-        border: Border.all(color: MedColors.border, width: 1),
-        boxShadow: const [
-          BoxShadow(color: Color(0x141E325A), blurRadius: 12, offset: Offset(0, 4)),
-          BoxShadow(color: Color(0x0A1E325A), blurRadius: 4, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(color: iconBgColor, shape: BoxShape.circle),
-            child: Center(child: Icon(icon, color: iconColor, size: 16)),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              message,
-              style: TextStyle(
-                color: textColor,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.1,
-                height: 1.4,
-              ),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-
-    fToast.showToast(
-      child: toast,
-      gravity: ToastGravity.BOTTOM,
-      toastDuration: duration,
-      fadeDuration: const Duration(milliseconds: 250),
-    );
-  }
-
-  static _ToastThemeData _getToastThemeData(MessageType type) {
-    switch (type) {
-      case MessageType.success:
-        return _ToastThemeData(
-          backgroundColor: MedColors.surface,
-          textColor: MedColors.text,
-          iconColor: MedColors.green,
-          iconBgColor: MedColors.greenLight,
-        );
-      case MessageType.error:
-        return _ToastThemeData(
-          backgroundColor: MedColors.surface,
-          textColor: MedColors.text,
-          iconColor: MedColors.red,
-          iconBgColor: MedColors.redLight,
-        );
-      case MessageType.warning:
-        return _ToastThemeData(
-          backgroundColor: MedColors.surface,
-          textColor: MedColors.text,
-          iconColor: MedColors.amberText,
-          iconBgColor: MedColors.amberLight,
-        );
-      case MessageType.info:
-        return _ToastThemeData(
-          backgroundColor: MedColors.surface,
-          textColor: MedColors.text,
-          iconColor: MedColors.blue,
-          iconBgColor: MedColors.blueLight,
-        );
-    }
-  }
-
-  static IconData _getIconByType(MessageType type) {
-    switch (type) {
-      case MessageType.success:
-        return PhosphorIcons.checkCircle(PhosphorIconsStyle.fill);
-      case MessageType.error:
-        return PhosphorIcons.warningCircle(PhosphorIconsStyle.fill);
-      case MessageType.warning:
-        return PhosphorIcons.warning(PhosphorIconsStyle.fill);
-      case MessageType.info:
-        return PhosphorIcons.info(PhosphorIconsStyle.fill);
-    }
-  }
 
   static _ConfirmDialogContent _getConfirmDialogContent(ConfirmAction action, BuildContext context) {
     switch (action) {
@@ -381,17 +228,15 @@ class MessageUtils {
           title: context.l10n.dialog_deleteTitle,
           message: context.l10n.dialog_deleteDefaultMessage,
           icon: PhosphorIcons.trash(),
-          iconColor: MedColors.red,
-          iconBgColor: MedColors.redLight,
-          buttonVariant: MedButtonVariant.error,
+          tone: MedTone.error,
+          buttonVariant: MedButtonVariant.danger,
         );
       case ConfirmAction.exit:
         return _ConfirmDialogContent(
           title: context.l10n.dialog_exitTitle,
           message: context.l10n.dialog_exitMessage,
           icon: PhosphorIcons.signOut(),
-          iconColor: MedColors.amberText,
-          iconBgColor: MedColors.amberLight,
+          tone: MedTone.warning,
           buttonVariant: MedButtonVariant.secondary,
         );
       case ConfirmAction.save:
@@ -399,8 +244,7 @@ class MessageUtils {
           title: context.l10n.dialog_saveTitle,
           message: context.l10n.dialog_saveMessage,
           icon: PhosphorIcons.floppyDisk(),
-          iconColor: MedColors.blue,
-          iconBgColor: MedColors.blueLight,
+          tone: MedTone.info,
           buttonVariant: MedButtonVariant.primary,
         );
       case ConfirmAction.discard:
@@ -408,8 +252,7 @@ class MessageUtils {
           title: context.l10n.dialog_discardTitle,
           message: context.l10n.dialog_discardMessage,
           icon: PhosphorIcons.xCircle(),
-          iconColor: MedColors.amberText,
-          iconBgColor: MedColors.amberLight,
+          tone: MedTone.warning,
           buttonVariant: MedButtonVariant.secondary,
         );
       case ConfirmAction.custom:
@@ -417,8 +260,7 @@ class MessageUtils {
           title: context.l10n.dialog_customConfirmTitle,
           message: context.l10n.dialog_customConfirmMessage,
           icon: PhosphorIcons.question(),
-          iconColor: MedColors.blue,
-          iconBgColor: MedColors.blueLight,
+          tone: MedTone.info,
           buttonVariant: MedButtonVariant.primary,
         );
     }
@@ -427,34 +269,18 @@ class MessageUtils {
 
 // === SUPPORTING CLASSES ===
 
-class _ToastThemeData {
-  final Color backgroundColor;
-  final Color textColor;
-  final Color iconColor;
-  final Color iconBgColor;
-
-  _ToastThemeData({
-    required this.backgroundColor,
-    required this.textColor,
-    required this.iconColor,
-    required this.iconBgColor,
-  });
-}
-
 class _ConfirmDialogContent {
   final String title;
   final String message;
   final IconData icon;
-  final Color iconColor;
-  final Color iconBgColor;
+  final MedTone tone;
   final MedButtonVariant buttonVariant;
 
   _ConfirmDialogContent({
     required this.title,
     required this.message,
     required this.icon,
-    required this.iconColor,
-    required this.iconBgColor,
+    required this.tone,
     required this.buttonVariant,
   });
 }
@@ -468,63 +294,12 @@ class _CustomMessageDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeData = MessageUtils._getToastThemeData(type);
-    final icon = MessageUtils._getIconByType(type);
-
-    final MedButtonVariant buttonVariant = switch (type) {
-      MessageType.error => MedButtonVariant.danger,
-      MessageType.success => MedButtonVariant.success,
-      MessageType.warning => MedButtonVariant.secondary,
-      MessageType.info => MedButtonVariant.primary,
-    };
-
-    return Dialog(
-      elevation: 0,
-      backgroundColor: Colors.transparent,
-      child: Container(
-        constraints: const BoxConstraints(minWidth: 300, maxWidth: 360),
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 28.0),
-        decoration: BoxDecoration(
-          color: MedColors.surface,
-          borderRadius: BorderRadius.circular(16.0),
-          border: Border.all(color: MedColors.border, width: 1),
-          boxShadow: const [
-            BoxShadow(color: Color(0x1F1E325A), blurRadius: 32, offset: Offset(0, 12)),
-            BoxShadow(color: Color(0x0F1E325A), blurRadius: 8, offset: Offset(0, 4)),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(color: themeData.iconBgColor, shape: BoxShape.circle),
-              child: Center(child: Icon(icon, color: themeData.iconColor, size: 28)),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: MedTextStyles.bodyLg().copyWith(fontWeight: FontWeight.w600, color: MedColors.text, height: 1.55),
-            ),
-            if (description != null)
-              Text(
-                description!,
-                textAlign: TextAlign.center,
-                style: MedTextStyles.bodySm(color: MedColors.text),
-              ),
-            const SizedBox(height: 12),
-            MedButton(
-              label: context.l10n.common_okButton,
-              variant: buttonVariant,
-              size: MedButtonSize.sm,
-              fullWidth: true,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
-      ),
+    return MedAlertDialog(
+      title: message,
+      message: description,
+      tone: MessageUtils._toneOf(type),
+      confirmLabel: context.l10n.common_okButton,
+      onConfirm: () => Navigator.of(context).pop(),
     );
   }
 }
