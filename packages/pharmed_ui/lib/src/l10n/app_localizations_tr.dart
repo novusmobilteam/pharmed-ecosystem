@@ -5150,7 +5150,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get keyboard_closeButton => 'Kapat';
 
   @override
-  String get keyboard_enterLabel => '↵ Tamam';
+  String get keyboard_enterLabel => 'Enter';
 
   @override
   String get keyboard_dashKeyLabel => '— Çizgi';
@@ -5162,7 +5162,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get keyboard_shiftLabel => '⇧ Büyük';
 
   @override
-  String get keyboard_spaceLabel => 'BOŞLUK';
+  String get keyboard_spaceLabel => 'Türkçe';
+
+  @override
+  String get keyboard_symbolsKey => '?123';
+
+  @override
+  String get keyboard_lettersKey => 'ABC';
+
+  @override
+  String get keyboard_moreSymbolsKey => '#+=';
+
+  @override
+  String get keyboard_showPassword => 'Göster';
+
+  @override
+  String get keyboard_hidePassword => 'Gizle';
+
+  @override
+  String numpad_rangeHint(String min, String max) {
+    return 'Min $min · Maks $max';
+  }
+
+  @override
+  String numpad_maxError(String max) {
+    return 'En fazla $max girilebilir';
+  }
+
+  @override
+  String numpad_minError(String min) {
+    return 'En az $min girilebilir';
+  }
 
   @override
   String get staleBanner_justNow => 'az önce';

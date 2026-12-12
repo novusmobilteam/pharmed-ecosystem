@@ -3610,7 +3610,7 @@
   "@numpad_defaultTitle": {},
   "keyboard_closeButton": "Fermer",
   "@keyboard_closeButton": {},
-  "keyboard_enterLabel": "↵ OK",
+  "keyboard_enterLabel": "Entrée",
   "@keyboard_enterLabel": {},
   "keyboard_dashKeyLabel": "— Tiret",
   "@keyboard_dashKeyLabel": {},
@@ -3618,8 +3618,33 @@
   "@keyboard_periodKeyLabel": {},
   "keyboard_shiftLabel": "⇧ Majuscule",
   "@keyboard_shiftLabel": {},
-  "keyboard_spaceLabel": "ESPACE",
+  "keyboard_spaceLabel": "Turc",
   "@keyboard_spaceLabel": {},
+  "keyboard_symbolsKey": "?123",
+  "@keyboard_symbolsKey": {},
+  "keyboard_lettersKey": "ABC",
+  "@keyboard_lettersKey": {},
+  "keyboard_moreSymbolsKey": "#+=",
+  "@keyboard_moreSymbolsKey": {},
+  "keyboard_showPassword": "Afficher",
+  "@keyboard_showPassword": {},
+  "keyboard_hidePassword": "Masquer",
+  "@keyboard_hidePassword": {},
+  "numpad_rangeHint": "Min {min} · Max {max}",
+  "@numpad_rangeHint": {
+    "description": "Allowed range under the numpad value",
+    "placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}
+  },
+  "numpad_maxError": "{max} au maximum",
+  "@numpad_maxError": {
+    "description": "Numpad error when the value is above the maximum",
+    "placeholders": {"max": {"type": "String"}}
+  },
+  "numpad_minError": "{min} au minimum",
+  "@numpad_minError": {
+    "description": "Numpad error when the value is below the minimum",
+    "placeholders": {"min": {"type": "String"}}
+  },
   "staleBanner_justNow": "à l'instant",
   "@staleBanner_justNow": {},
   "staleBanner_minutesAgo": "il y a {minutes} min",

@@ -91,7 +91,11 @@ class MedDoseStepper extends StatelessWidget {
     final String? result = await showNumpadView(
       context,
       title: title ?? context.l10n.doseStepper_manualEntryTitle(unit),
-      hintText: '0.0',
+      hintText: '0',
+      unit: unit,
+      min: min,
+      max: max,
+      kind: step % 1 == 0 ? MedNumpadKind.integer : MedNumpadKind.decimal,
       initialValue: value == 0 ? '' : value.formatFractional,
     );
 

@@ -5189,7 +5189,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get keyboard_closeButton => 'Fermer';
 
   @override
-  String get keyboard_enterLabel => '↵ OK';
+  String get keyboard_enterLabel => 'Entrée';
 
   @override
   String get keyboard_dashKeyLabel => '— Tiret';
@@ -5201,7 +5201,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get keyboard_shiftLabel => '⇧ Majuscule';
 
   @override
-  String get keyboard_spaceLabel => 'ESPACE';
+  String get keyboard_spaceLabel => 'Turc';
+
+  @override
+  String get keyboard_symbolsKey => '?123';
+
+  @override
+  String get keyboard_lettersKey => 'ABC';
+
+  @override
+  String get keyboard_moreSymbolsKey => '#+=';
+
+  @override
+  String get keyboard_showPassword => 'Afficher';
+
+  @override
+  String get keyboard_hidePassword => 'Masquer';
+
+  @override
+  String numpad_rangeHint(String min, String max) {
+    return 'Min $min · Max $max';
+  }
+
+  @override
+  String numpad_maxError(String max) {
+    return '$max au maximum';
+  }
+
+  @override
+  String numpad_minError(String min) {
+    return '$min au minimum';
+  }
 
   @override
   String get staleBanner_justNow => 'à l\'instant';
