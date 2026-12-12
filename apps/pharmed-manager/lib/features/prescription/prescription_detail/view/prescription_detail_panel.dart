@@ -132,7 +132,7 @@ class _PrescriptionDetailPanelState extends State<PrescriptionDetailPanel> {
             confirmButtonText: context.l10n.session_timeout_continueButton,
             cancelButtonText: context.l10n.common_dismissButton,
             iconData: PhosphorIcons.warning(PhosphorIconsStyle.fill),
-            color: MedColors.amber,
+            color: MedColors.amberText,
             onConfirm: onContinue,
           );
         },

@@ -191,7 +191,7 @@ class _TruncatedBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(PhosphorIcons.warning(), color: MedColors.amber, size: 18),
+          Icon(PhosphorIcons.warning(), color: MedColors.amberText, size: 18),
           const SizedBox(width: MedSpacing.md),
           Expanded(child: Text(context.l10n.movement_truncatedWarning(count), style: MedTextStyles.bodySm())),
         ],

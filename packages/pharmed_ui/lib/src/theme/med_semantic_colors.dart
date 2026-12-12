@@ -27,7 +27,7 @@ class MedSemanticColors {
   /// Açık zemin (…Light token'ı).
   final Color background;
 
-  /// Vurgu/metin (ana ton token'ı).
+  /// Vurgu/metin — okunabilir metin tonu (…Text token'ı). Ana ton kenarlık/dolgu içindir.
   final Color foreground;
 
   /// Kenarlık rengi — foreground'un [alpha] şeffafı. Tüketici alpha'yı seçer.
@@ -38,10 +38,10 @@ class MedSemanticColors {
 
   /// Tek kaynak: ton → token renk demeti.
   static MedSemanticColors of(MedTone tone) => switch (tone) {
-    MedTone.error => const MedSemanticColors(background: MedColors.redLight, foreground: MedColors.red),
-    MedTone.warning => const MedSemanticColors(background: MedColors.amberLight, foreground: MedColors.amber),
-    MedTone.info => const MedSemanticColors(background: MedColors.blueLight, foreground: MedColors.blue),
-    MedTone.success => const MedSemanticColors(background: MedColors.greenLight, foreground: MedColors.green),
+    MedTone.error => const MedSemanticColors(background: MedColors.redLight, foreground: MedColors.redText),
+    MedTone.warning => const MedSemanticColors(background: MedColors.amberLight, foreground: MedColors.amberText),
+    MedTone.info => const MedSemanticColors(background: MedColors.blueLight, foreground: MedColors.blueText),
+    MedTone.success => const MedSemanticColors(background: MedColors.greenLight, foreground: MedColors.greenText),
     MedTone.neutral => const MedSemanticColors(background: MedColors.surface3, foreground: MedColors.text3),
   };
 }

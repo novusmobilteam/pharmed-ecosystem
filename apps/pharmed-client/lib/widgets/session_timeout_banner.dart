@@ -37,7 +37,7 @@ class SessionTimeoutBanner extends ConsumerWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.access_time_rounded, size: 20, color: MedColors.amber),
+          const Icon(Icons.access_time_rounded, size: 20, color: MedColors.amberText),
           const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,7 +114,7 @@ class LockedBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.lock_outline_rounded, size: 14, color: MedColors.amber),
+          const Icon(Icons.lock_outline_rounded, size: 14, color: MedColors.amberText),
           const SizedBox(width: 10),
           Expanded(
             child: RichText(
@@ -124,7 +124,7 @@ class LockedBanner extends StatelessWidget {
                   TextSpan(text: context.l10n.session_locked_prefix),
                   TextSpan(
                     text: context.l10n.session_locked_reason,
-                    style: const TextStyle(color: MedColors.amber, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: MedColors.amberText, fontWeight: FontWeight.w600),
                   ),
                   TextSpan(text: context.l10n.session_locked_suffix),
                 ],

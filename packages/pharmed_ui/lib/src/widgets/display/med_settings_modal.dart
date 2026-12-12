@@ -365,7 +365,7 @@ class _Footer extends StatelessWidget {
               decoration: const BoxDecoration(color: MedColors.amber, shape: BoxShape.circle),
             ),
             const SizedBox(width: 5),
-            Text(dirtyLabel, style: MedTextStyles.bodySm().copyWith(fontSize: 11, color: MedColors.amber)),
+            Text(dirtyLabel, style: MedTextStyles.bodySm().copyWith(fontSize: 11, color: MedColors.amberText)),
           ],
           const Spacer(),
           MedButton(label: cancelLabel, onPressed: onCancel, variant: MedButtonVariant.ghost),

@@ -53,8 +53,8 @@ class RxFlagChips extends StatelessWidget {
         if (item.inCaseOfNecessity ?? false)
           MedInfoChip(
             info: context.l10n.common_flagInCaseOfNecessity,
-            backgroundColor: MedColors.amber,
-            foregroundColor: MedColors.amberLight,
+            backgroundColor: MedColors.amberLight,
+            foregroundColor: MedColors.amberText,
           ),
       ],
     );

@@ -348,7 +348,7 @@ class MessageUtils {
         return _ToastThemeData(
           backgroundColor: MedColors.surface,
           textColor: MedColors.text,
-          iconColor: MedColors.amber,
+          iconColor: MedColors.amberText,
           iconBgColor: MedColors.amberLight,
         );
       case MessageType.info:
@@ -390,7 +390,7 @@ class MessageUtils {
           title: context.l10n.dialog_exitTitle,
           message: context.l10n.dialog_exitMessage,
           icon: PhosphorIcons.signOut(),
-          iconColor: MedColors.amber,
+          iconColor: MedColors.amberText,
           iconBgColor: MedColors.amberLight,
           buttonVariant: MedButtonVariant.secondary,
         );
@@ -408,7 +408,7 @@ class MessageUtils {
           title: context.l10n.dialog_discardTitle,
           message: context.l10n.dialog_discardMessage,
           icon: PhosphorIcons.xCircle(),
-          iconColor: MedColors.amber,
+          iconColor: MedColors.amberText,
           iconBgColor: MedColors.amberLight,
           buttonVariant: MedButtonVariant.secondary,
         );

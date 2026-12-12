@@ -277,7 +277,7 @@ class _QuantityFormPanel extends StatelessWidget {
         ),
         if (error != null) ...[
           const SizedBox(height: 12.0),
-          Text(_errorMessage(context, error), style: MedTextStyles.bodySm(color: MedColors.amber)),
+          Text(_errorMessage(context, error), style: MedTextStyles.bodySm(color: MedColors.amberText)),
         ],
 
         const Spacer(),

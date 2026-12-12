@@ -44,7 +44,7 @@ class MedStaleBanner extends StatelessWidget {
             width: 20,
             height: 20,
             decoration: BoxDecoration(color: MedColors.amber.withAlpha(38), shape: BoxShape.circle),
-            child: Icon(Icons.warning_amber_rounded, size: 13, color: MedColors.amber),
+            child: Icon(Icons.warning_amber_rounded, size: 13, color: MedColors.amberText),
           ),
 
           const SizedBox(width: 10),
@@ -53,7 +53,7 @@ class MedStaleBanner extends StatelessWidget {
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: MedTextStyles.bodySm(color: MedColors.amber),
+                style: MedTextStyles.bodySm(color: MedColors.amberText),
                 children: [
                   TextSpan(
                     text: canProceed
@@ -83,7 +83,7 @@ class MedStaleBanner extends StatelessWidget {
                 fontFamily: MedFonts.mono,
                 fontSize: 9,
                 fontWeight: FontWeight.w600,
-                color: canProceed ? MedColors.amber : MedColors.red,
+                color: canProceed ? MedColors.amberText : MedColors.red,
               ),
             ),
           ),

@@ -120,7 +120,7 @@ class _QuickDateFilterPopup extends StatelessWidget {
                   context,
                   icon: Icons.delete_outline,
                   label: context.l10n.dateFilter_clearFilter,
-                  color: const Color(0xFFDC2626),
+                  color: MedColors.red,
                   fontWeight: FontWeight.w600,
                   isSelected: false,
                   onTap: () {

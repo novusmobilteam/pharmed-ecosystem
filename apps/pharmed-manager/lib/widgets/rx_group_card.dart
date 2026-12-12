@@ -883,7 +883,7 @@ class _RxActionBar extends StatelessWidget {
             _ActionChip(
               label: context.l10n.common_cancelButton,
               icon: PhosphorIcons.prohibit(PhosphorIconsStyle.fill),
-              color: MedColors.amber,
+              color: MedColors.amberText,
               bgColor: MedColors.amberLight,
               onTap: onCancel!,
             ),

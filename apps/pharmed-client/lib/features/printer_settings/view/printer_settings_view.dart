@@ -79,7 +79,7 @@ class PrinterSettingsView extends ConsumerWidget {
             _Actions(state: state, notifier: notifier),
             if (state.isDirty && state.saved != null) ...[
               const SizedBox(height: MedSpacing.lg),
-              Text(l10n.printer_settings_unsavedNotice, style: MedTextStyles.bodySm(color: MedColors.amber)),
+              Text(l10n.printer_settings_unsavedNotice, style: MedTextStyles.bodySm(color: MedColors.amberText)),
             ],
             if (state.feedback != null) ...[
               const SizedBox(height: MedSpacing.lg),
@@ -177,7 +177,7 @@ class _ConnectionForm extends StatelessWidget {
           ),
           if (targets.isEmpty) ...[
             const SizedBox(height: MedSpacing.sm),
-            Text(emptyWarning, style: MedTextStyles.bodySm(color: MedColors.amber)),
+            Text(emptyWarning, style: MedTextStyles.bodySm(color: MedColors.amberText)),
           ],
           if (state.showAdvanced && type == PrinterConnectionType.serial) ...[
             const SizedBox(height: MedSpacing.xl),

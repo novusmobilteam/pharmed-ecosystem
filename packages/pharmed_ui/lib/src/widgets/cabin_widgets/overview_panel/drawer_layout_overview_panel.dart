@@ -355,7 +355,7 @@ class _ReturnBlock extends StatelessWidget {
         ? (MedColors.greenLight, MedColors.green, MedColors.green)
         : isActive
         ? (MedColors.blueLight, MedColors.blue, MedColors.blue)
-        : (MedColors.amberLight, MedColors.amber, MedColors.amber);
+        : (MedColors.amberLight, MedColors.amber, MedColors.amberText);
 
     return Container(
       alignment: Alignment.center,

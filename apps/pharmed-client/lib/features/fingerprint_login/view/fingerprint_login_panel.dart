@@ -103,7 +103,7 @@ class _FingerprintLoginPanelState extends ConsumerState<FingerprintLoginPanel> {
                       Text(n.message!, style: MedTextStyles.bodySm(color: MedColors.red)),
                     ] else if (hint != null && n.status == FingerprintLoginStatus.listening) ...[
                       const SizedBox(height: 4),
-                      Text(hint, style: MedTextStyles.bodySm(color: MedColors.amber)),
+                      Text(hint, style: MedTextStyles.bodySm(color: MedColors.amberText)),
                     ],
                   ],
                 ),

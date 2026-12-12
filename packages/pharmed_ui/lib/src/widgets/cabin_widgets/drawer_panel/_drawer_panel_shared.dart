@@ -45,7 +45,7 @@ final class CabinCellColors {
     CabinCellStatus.fault => const CabinCellColors(
       bgLight: Color(0xFFFFF0F0),
       bgDark: Color(0xFFFEE2E2),
-      border: Color(0xFFDC2626),
+      border: MedColors.red,
     ),
     CabinCellStatus.maintenance => const CabinCellColors(
       bgLight: Color(0xFFFFFBEB),
@@ -112,9 +112,9 @@ class CabinModeBanner extends StatelessWidget {
       context.l10n.cabin_bannerDrugFill,
     ),
     CabinOperationMode.census => (
-      const Color(0xFFFEF3E2),
+      MedColors.amberLight,
       const Color(0xFFF5C97A),
-      const Color(0xFF92520A),
+      MedColors.amberText,
       context.l10n.cabin_bannerCensus,
     ),
     CabinOperationMode.fault => (

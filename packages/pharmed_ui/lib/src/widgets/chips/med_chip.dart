@@ -189,7 +189,7 @@ _ChipColors _presetColors(MedChipStyle s) {
     ),
     MedChipStyle.info => const _ChipColors(background: MedColors.blueLight, foreground: MedColors.blue),
     MedChipStyle.success => const _ChipColors(background: MedColors.greenLight, foreground: MedColors.green),
-    MedChipStyle.warning => const _ChipColors(background: MedColors.amberLight, foreground: MedColors.amber),
+    MedChipStyle.warning => const _ChipColors(background: MedColors.amberLight, foreground: MedColors.amberText),
     MedChipStyle.danger => const _ChipColors(background: MedColors.redLight, foreground: MedColors.red),
   };
 }

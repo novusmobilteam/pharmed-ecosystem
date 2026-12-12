@@ -487,7 +487,7 @@ class _SpecialKeyState extends State<_SpecialKey> {
             color: _pressed
                 ? MedColors.blueLight
                 : widget.isActive
-                ? const Color(0xFFFEF3E2)
+                ? MedColors.amberLight
                 : MedColors.surface3,
             border: Border.all(
               color: _pressed
@@ -515,7 +515,7 @@ class _SpecialKeyState extends State<_SpecialKey> {
                 color: _pressed
                     ? MedColors.blue
                     : widget.isActive
-                    ? MedColors.amber
+                    ? MedColors.amberText
                     : MedColors.text2,
               ),
             ),

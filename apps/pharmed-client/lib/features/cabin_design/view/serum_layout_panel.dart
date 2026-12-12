@@ -273,7 +273,7 @@ class _SerumShelfBody extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              Icon(Icons.info_outline_rounded, size: 13, color: MedColors.amber),
+              Icon(Icons.info_outline_rounded, size: 13, color: MedColors.amberText),
               const SizedBox(width: 5),
               Text(
                 context.l10n.cabinDesign_serum_capacityFullWarning,

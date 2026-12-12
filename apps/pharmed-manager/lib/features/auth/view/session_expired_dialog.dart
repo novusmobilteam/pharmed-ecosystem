@@ -57,7 +57,7 @@ class _SessionExpiredDialog extends StatelessWidget {
               height: 60,
               decoration: const BoxDecoration(color: MedColors.amberLight, shape: BoxShape.circle),
               alignment: Alignment.center,
-              child: Icon(PhosphorIcons.clockCountdown(), color: MedColors.amber, size: 28),
+              child: Icon(PhosphorIcons.clockCountdown(), color: MedColors.amberText, size: 28),
             ),
             const SizedBox(height: 20),
             Text(l10n.session_expired_title, textAlign: TextAlign.center, style: MedTextStyles.titleMd()),

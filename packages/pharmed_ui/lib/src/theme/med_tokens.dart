@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 // ─────────────────────────────────────────────────────────────────
 abstract final class MedColors {
   // Surface
-  static const Color bg = Color(0xFFF4F6FA);
+  static const Color bg = Color(0xFFEEF1F6);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surface2 = Color(0xFFF7F9FC);
   static const Color surface3 = Color(0xFFF0F3F8);
@@ -20,18 +20,31 @@ abstract final class MedColors {
   static const Color blueLight = Color(0xFFE8F1FC);
   static const Color green = Color(0xFF0D9E6C);
   static const Color greenLight = Color(0xFFE6F7F2);
-  static const Color amber = Color(0xFFD97006);
+  static const Color amber = Color(0xFFE9A93A);
   static const Color purple = Color(0xFF340068);
-  static const Color amberLight = Color(0xFFFEF3E2);
-  static const Color red = Color(0xFFDC2626);
-  static const Color redLight = Color(0xFFFEF2F2);
+  static const Color amberLight = Color(0xFFFDF3E1);
+  static const Color red = Color(0xFFC62828);
+  static const Color redLight = Color(0xFFFDECEC);
   static const Color redDark = Color(0xFF991B1B);
+
+  // Metin tonları — renkli zemin (…Light) üstünde ya da beyaz üstünde
+  // okunabilir yazı ve ikon rengi. Ana ton (amber vb.) kenarlık ve dolgu içindir.
+  static const Color blueText = Color(0xFF1560C0);
+  static const Color greenText = Color(0xFF0A7A54);
+  static const Color amberText = Color(0xFF8A5300);
+  static const Color redText = Color(0xFFB42318);
+
+  /// Marka rengi (logo, marka vurgusu). Durum rengi olarak kullanılmaz.
+  static const Color brand = Color(0xFFC8102E);
+
+  /// Tehlikeli buton basılı hali.
+  static const Color redPress = Color(0xFFA61F1F);
 
   // Text
   static const Color text = Color(0xFF1A2332);
   static const Color text2 = Color(0xFF3D4F66);
-  static const Color text3 = Color(0xFF7A8FA8);
-  static const Color text4 = Color(0xFFB0BFCC);
+  static const Color text3 = Color(0xFF52647B);
+  static const Color text4 = Color(0xFF8A9BB0);
 
   // LED renkleri (native CSS'ten türetildi)
   static const Color ledGreen = Color(0xFF22C55E);
@@ -46,20 +59,20 @@ abstract final class MedColors {
   static const Color shadowBlue = Color(0x1F1A6FD8);
 
   /// Kırmızı tonlu gölge — hata durumu input gölgesi.
-  static const Color shadowRed = Color(0x1FDC2626);
+  static const Color shadowRed = Color(0x1FC62828);
 
   /// Mavi baskı overlay'i — birincil ve ikon butonlar üzerinde.
   static const Color overlayBlue = Color(0x4D1A6FD8);
 
   /// Kırmızı baskı overlay'i — tehlikeli aksiyon butonları üzerinde.
-  static const Color overlayRed = Color(0x4DDC2626);
+  static const Color overlayRed = Color(0x4DC62828);
 
   /// Yeşil baskı overlay'i — başarı durumu butonları üzerinde.
   static const Color overlayGreen = Color(0x4D0D9E6C);
 
   // ── Mavi skalası ────────────────────────────────────────────────
   /// Koyu mavi — kabin metin etiketleri ve başlık vurguları.
-  static const Color blueDark = Color(0xFF1256AA);
+  static const Color blueDark = Color(0xFF1560C0);
 
   /// Açık mavi 2 — gradient başlangıçları ve hover arka planları.
   static const Color blueLight2 = Color(0xFF5BA3EC);
@@ -99,6 +112,34 @@ abstract final class MedColors {
 
   /// Tablo satır ayraç rengi — UnifiedTableView iç divider.
   static const Color tableDivider = Color(0xFFEEF0F4);
+
+  // ── Yeni tasarım (Claude Design) yardımcı renkleri ─────────────
+  /// Belirgin ayraç (bölüm arası çizgi).
+  static const Color divider = Color(0xFFC9D2DE);
+
+  /// İlerleme çubuğu ve aralık çubuğu izi.
+  static const Color track = Color(0xFFE3E8EF);
+
+  /// Dialog arkasındaki karartma.
+  static const Color scrim = Color(0x730F192D);
+
+  /// Toast zemini ve eylem rengi.
+  static const Color toastBg = Color(0xFF1A2332);
+  static const Color toastAction = Color(0xFF8DBCF5);
+
+  /// İskelet (yükleniyor) dolgu renkleri.
+  static const Color skeleton = Color(0xFFE8ECF3);
+  static const Color skeleton2 = Color(0xFFF3F5F9);
+
+  // ── Kabin hücre durumları (göz görseli) ─────────────────────────
+  static const Color cellFull = Color(0xFFDBE9FB);
+  static const Color cellFullBorder = Color(0xFF8FBCF0);
+  static const Color cellLow = Color(0xFFFDECCC);
+  static const Color cellLowBorder = Color(0xFFE9A93A);
+  static const Color cellCritical = Color(0xFFFBD5D5);
+  static const Color cellCriticalBorder = Color(0xFFE05A5A);
+  static const Color cellEmpty = Color(0xFFEEF1F6);
+  static const Color cellEmptyBorder = Color(0xFFC3CCD8);
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -167,6 +208,12 @@ abstract final class MedShadows {
   static const List<BoxShadow> md = [
     BoxShadow(color: Color(0x171E3259), blurRadius: 12, offset: Offset(0, 4)),
     BoxShadow(color: Color(0x0A1E3259), blurRadius: 4, offset: Offset(0, 2)),
+  ];
+
+  /// Büyük gölge — yüzen öğeler (dialog, ana eylem butonu, açılır liste).
+  static const List<BoxShadow> lg = [
+    BoxShadow(color: Color(0x1A1E325A), blurRadius: 32, offset: Offset(0, 12)),
+    BoxShadow(color: Color(0x0D1E325A), blurRadius: 8, offset: Offset(0, 4)),
   ];
 
   /// Yan panel gölgesi — soldan açılan SidePanel ve overlay paneller.

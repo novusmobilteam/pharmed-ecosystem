@@ -231,10 +231,10 @@ class WitnessInlineRow extends StatelessWidget {
                 hasWitness
                     ? context.l10n.witnessDialog_assignedLabel(witness!.fullName)
                     : context.l10n.witnessDialog_requiredHint,
-                style: MedTextStyles.bodyMd(color: hasWitness ? MedColors.green : MedColors.amber),
+                style: MedTextStyles.bodyMd(color: hasWitness ? MedColors.green : MedColors.amberText),
               ),
             ),
-            if (!hasWitness) Icon(PhosphorIcons.caretRight(), size: 14, color: MedColors.amber),
+            if (!hasWitness) Icon(PhosphorIcons.caretRight(), size: 14, color: MedColors.amberText),
           ],
         ),
       ),
