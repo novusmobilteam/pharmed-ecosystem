@@ -415,8 +415,13 @@ class _ValueField extends StatelessWidget {
               ),
             ),
           const SizedBox(width: 10),
-          const Spacer(),
-          Row(
+          // Uzun değerler (IP, SKT) alana sığmazsa küçülür, taşmaz.
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -440,6 +445,9 @@ class _ValueField extends StatelessWidget {
                 ),
               ],
             ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
