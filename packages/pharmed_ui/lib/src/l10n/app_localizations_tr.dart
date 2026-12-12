@@ -5078,6 +5078,45 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String table_showingOfTotal(String total, String loaded) {
+    return '$total kayıttan $loaded tanesi gösteriliyor';
+  }
+
+  @override
+  String get table_backToTop => 'Başa dön';
+
+  @override
+  String table_loadedOfTotal(String total, String loaded) {
+    return '$total kayıt · $loaded yüklendi';
+  }
+
+  @override
+  String get table_scrollUp => 'Yukarı';
+
+  @override
+  String table_itemsSelected(String count) {
+    return '$count kalem seçildi';
+  }
+
+  @override
+  String get table_clearSelection => 'Seçimi temizle';
+
+  @override
+  String get table_clearFilters => 'Filtreleri temizle';
+
+  @override
+  String get table_filtersButton => 'Filtreler';
+
+  @override
+  String get table_emptyFilteredMessage => 'Bu filtreye uyan kayıt yok.';
+
+  @override
+  String get table_loadErrorTitle => 'Kayıtlar alınamadı';
+
+  @override
+  String get table_loadErrorMessage => 'Sunucu yanıt vermedi. Bağlantıyı kontrol edip tekrar deneyin.';
+
+  @override
   String get dateFilter_yesterday => 'Dün';
 
   @override

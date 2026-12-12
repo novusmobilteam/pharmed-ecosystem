@@ -9537,6 +9537,72 @@ abstract class AppLocalizations {
   /// **'Column {index}'**
   String table_columnFallback(int index);
 
+  /// Touch table footer: loaded rows out of the server total
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {loaded} of {total} records'**
+  String table_showingOfTotal(String total, String loaded);
+
+  /// Touch table footer button that scrolls to the first row
+  ///
+  /// In en, this message translates to:
+  /// **'Back to top'**
+  String get table_backToTop;
+
+  /// Data grid footer: server total and loaded rows
+  ///
+  /// In en, this message translates to:
+  /// **'{total} records · {loaded} loaded'**
+  String table_loadedOfTotal(String total, String loaded);
+
+  /// Data grid footer button that scrolls to the first row
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get table_scrollUp;
+
+  /// Selection bar label with the number of selected rows
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items selected'**
+  String table_itemsSelected(String count);
+
+  /// Selection bar button that clears the row selection
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get table_clearSelection;
+
+  /// Empty table state button that clears active filters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get table_clearFilters;
+
+  /// Toolbar button that opens the filter panel
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get table_filtersButton;
+
+  /// Empty table state description when filters are active
+  ///
+  /// In en, this message translates to:
+  /// **'No records match this filter.'**
+  String get table_emptyFilteredMessage;
+
+  /// Table error state title
+  ///
+  /// In en, this message translates to:
+  /// **'Records could not be loaded'**
+  String get table_loadErrorTitle;
+
+  /// Table error state description
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not respond. Check the connection and try again.'**
+  String get table_loadErrorMessage;
+
   /// No description provided for @dateFilter_yesterday.
   ///
   /// In en, this message translates to:

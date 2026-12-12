@@ -5117,6 +5117,45 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String table_showingOfTotal(String total, String loaded) {
+    return '$loaded sur $total enregistrements affichés';
+  }
+
+  @override
+  String get table_backToTop => 'Retour en haut';
+
+  @override
+  String table_loadedOfTotal(String total, String loaded) {
+    return '$total enregistrements · $loaded chargés';
+  }
+
+  @override
+  String get table_scrollUp => 'Haut';
+
+  @override
+  String table_itemsSelected(String count) {
+    return '$count éléments sélectionnés';
+  }
+
+  @override
+  String get table_clearSelection => 'Effacer la sélection';
+
+  @override
+  String get table_clearFilters => 'Effacer les filtres';
+
+  @override
+  String get table_filtersButton => 'Filtres';
+
+  @override
+  String get table_emptyFilteredMessage => 'Aucun enregistrement ne correspond à ce filtre.';
+
+  @override
+  String get table_loadErrorTitle => 'Impossible de charger les enregistrements';
+
+  @override
+  String get table_loadErrorMessage => 'Le serveur n\'a pas répondu. Vérifiez la connexion et réessayez.';
+
+  @override
   String get dateFilter_yesterday => 'Hier';
 
   @override

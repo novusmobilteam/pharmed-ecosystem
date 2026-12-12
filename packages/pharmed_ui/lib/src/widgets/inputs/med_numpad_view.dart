@@ -261,7 +261,7 @@ class MedNumpad extends StatelessWidget {
                     flex: 10,
                     child: MedButton(
                       label: l10n.common_clearButton,
-                      variant: MedButtonVariant.secondary,
+                      variant: MedButtonVariant.ghost,
                       size: MedButtonSize.lg,
                       fullWidth: true,
                       onPressed: display.isEmpty ? null : _clear,
