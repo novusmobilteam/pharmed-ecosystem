@@ -73,29 +73,31 @@ class MedDensity extends ThemeExtension<MedDensity> {
     isCompact: false,
     controlMinHeight: 48,
     controlPaddingX: 16,
-    inputPaddingX: 14,
-    inputMinHeight: 48,
-    inputBorderRadius: MedRadius.mdAll,
-    inputBorderWidth: 1,
-    inputFontSize: 12,
-    labelFontSize: 11,
-    labelLetterSpacing: 0.5,
+    inputPaddingX: 16,
+    inputMinHeight: 52,
+    inputBorderRadius: MedRadius.midAll,
+    inputBorderWidth: 1.5,
+    inputFontSize: 16,
+    labelFontSize: 15,
+    labelLetterSpacing: 0,
     labelUpperCase: false,
   );
 
   /// Masaüstü yönetim (pharmed-manager) — sıkı, fare dostu.
+  /// Değerler Claude Design manager formlarından (#500): alan 34 px, köşe 8,
+  /// 13 px metin, 12 px etiket (büyük harf değil).
   static const MedDensity compact = MedDensity(
     isCompact: true,
-    controlMinHeight: 40,
+    controlMinHeight: 34,
     controlPaddingX: 12,
-    inputPaddingX: 9,
-    inputMinHeight: 35,
-    inputBorderRadius: MedRadius.smAll,
-    inputBorderWidth: 1.5,
+    inputPaddingX: 10,
+    inputMinHeight: 34,
+    inputBorderRadius: MedRadius.mdAll,
+    inputBorderWidth: 1,
     inputFontSize: 13,
-    labelFontSize: 9,
-    labelLetterSpacing: 0.8,
-    labelUpperCase: true,
+    labelFontSize: 12,
+    labelLetterSpacing: 0,
+    labelUpperCase: false,
   );
 
   /// Context'ten güvenli okuma. Extension kayıtlı değilse touch varsayar

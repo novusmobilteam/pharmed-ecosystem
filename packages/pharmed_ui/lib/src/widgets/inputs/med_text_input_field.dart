@@ -193,7 +193,11 @@ class _MedTextInputFieldState extends State<MedTextInputField> {
                         widget.onChanged?.call(v);
                       },
                       onSubmitted: widget.onFieldSubmitted,
-                      style: MedTextStyles.bodyMd(color: widget.enabled ? MedColors.text : MedColors.text3),
+                      style: TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: style.inputFontSize,
+                        color: widget.enabled ? MedColors.text : MedColors.text4,
+                      ),
                       cursorColor: MedColors.blue,
                       backgroundCursorColor: MedColors.border,
                     ),

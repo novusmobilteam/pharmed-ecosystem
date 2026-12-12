@@ -119,7 +119,7 @@ class MedRadio<T> extends StatelessWidget {
     return GestureDetector(
       onTap: enabled && onChanged != null ? () => onChanged!(value) : null,
       child: Opacity(
-        opacity: enabled ? 1.0 : 0.4,
+        opacity: enabled ? 1.0 : 0.55,
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.only(right: 12),
@@ -135,7 +135,7 @@ class MedRadio<T> extends StatelessWidget {
                     label!,
                     style: const TextStyle(
                       fontFamily: MedFonts.sans,
-                      fontSize: 14,
+                      fontSize: 16,
                       color: MedColors.text,
                       fontWeight: FontWeight.w400,
                     ),
@@ -158,18 +158,18 @@ class _RadioDot extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
-      width: 22,
-      height: 22,
+      width: 24,
+      height: 24,
       decoration: BoxDecoration(
-        color: selected ? MedColors.blue : MedColors.surface2,
-        border: Border.all(color: selected ? MedColors.blue : MedColors.border, width: 2),
+        color: selected ? MedColors.blue : MedColors.surface,
+        border: Border.all(color: selected ? MedColors.blue : MedColors.text4, width: 2),
         shape: BoxShape.circle,
       ),
       child: Center(
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 100),
-          width: selected ? 8 : 0,
-          height: selected ? 8 : 0,
+          width: selected ? 10 : 0,
+          height: selected ? 10 : 0,
           decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
         ),
       ),

@@ -4,7 +4,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 /// Checkbox boyut varyantları — butonlarla aynı dil (sm/md/lg).
 enum MedCheckboxSize {
   sm, // 16px kutu — yoğun listelerde, satır içi seçim
-  md, // 22px kutu — varsayılan, form alanları
+  md, // 24px kutu — varsayılan, form alanları
   lg, // 26px kutu — birincil onay, dokunmatik öncelikli
 }
 
@@ -41,8 +41,8 @@ class _CheckboxSpec {
         );
       case MedCheckboxSize.md:
         return _CheckboxSpec(
-          box: 22,
-          icon: 12,
+          box: 24,
+          icon: 16,
           border: 2,
           minHeight: 44,
           radius: BorderRadius.circular(6),
@@ -106,10 +106,10 @@ class MedCheckbox extends StatelessWidget {
   /// Tik/tire ikon rengi. Verilmezse beyaz.
   final Color? checkColor;
 
-  /// Seçili değilken kenarlık rengi. Verilmezse `MedColors.border`.
+  /// Seçili değilken kenarlık rengi. Verilmezse `MedColors.text4`.
   final Color? borderColor;
 
-  /// Seçili değilken dolgu rengi. Verilmezse `MedColors.surface2`.
+  /// Seçili değilken dolgu rengi. Verilmezse beyaz.
   final Color? inactiveColor;
 
   @override
@@ -119,25 +119,28 @@ class MedCheckbox extends StatelessWidget {
     return GestureDetector(
       onTap: enabled && onChanged != null ? () => onChanged!(!value) : null,
       behavior: HitTestBehavior.opaque,
-      child: Opacity(
-        opacity: enabled ? 1.0 : 0.4,
-        child: Container(
-          constraints: BoxConstraints(minHeight: spec.minHeight),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _CheckBox(
-                value: value,
-                partial: partial,
-                spec: spec,
-                activeColor: activeColor ?? MedColors.blue,
-                checkColor: checkColor ?? Colors.white,
-                borderColor: borderColor ?? MedColors.border,
-                inactiveColor: inactiveColor ?? MedColors.surface2,
+      // Devre dışı: opaklık yerine soluk renkler (tasarım: "soluk ama okunur").
+      child: Container(
+        constraints: BoxConstraints(minHeight: spec.minHeight),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _CheckBox(
+              value: value,
+              partial: partial,
+              spec: spec,
+              activeColor: enabled ? (activeColor ?? MedColors.blue) : MedColors.text4,
+              checkColor: checkColor ?? Colors.white,
+              borderColor: enabled ? (borderColor ?? MedColors.text4) : MedColors.border,
+              inactiveColor: enabled ? (inactiveColor ?? MedColors.surface) : MedColors.surface3,
+            ),
+            if (label != null) ...[
+              SizedBox(width: spec.gap),
+              Flexible(
+                child: Text(label!, style: enabled ? spec.labelStyle : spec.labelStyle.copyWith(color: MedColors.text4)),
               ),
-              if (label != null) ...[SizedBox(width: spec.gap), Flexible(child: Text(label!, style: spec.labelStyle))],
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -191,7 +194,12 @@ class MedCheckboxField extends StatelessWidget {
           // Dar alanda taşmak yerine iki satıra kayar (Row min boyutlu olduğu
           // için geniş alanda davranış değişmez).
           Flexible(
-            child: Text(label, style: spec.labelStyle, maxLines: 2, overflow: TextOverflow.ellipsis),
+            child: Text(
+              label,
+              style: enabled ? spec.labelStyle : spec.labelStyle.copyWith(color: MedColors.text4),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),

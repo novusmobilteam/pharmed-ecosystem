@@ -106,7 +106,69 @@ class MedDoseStepper extends StatelessWidget {
     }
   }
 
+  /// Tasarım "04 · Form" (#500) MedQuantityStepper: ayrık 52 px artı/eksi
+  /// (açık mavi), ortada Sora 28 değer + birim; beyaz kutu, 14 px köşe.
+  Widget _buildTouchLarge(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        border: Border.all(color: MedColors.border, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          _TouchStepBtn(
+            icon: PhosphorIcons.minus(),
+            tooltip: '-',
+            onTap: _canDecrement ? () => onChanged(value - step) : null,
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => _handleManualEntry(context),
+              behavior: HitTestBehavior.opaque,
+              child: SizedBox(
+                height: 52,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        value.formatFractional,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: MedFonts.title,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w600,
+                          color: MedColors.text,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      unit,
+                      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text3),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          _TouchStepBtn(
+            icon: PhosphorIcons.plus(),
+            tooltip: '+',
+            onTap: _canIncrement ? () => onChanged(value + step) : null,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildLarge(BuildContext context) {
+    if (platform == DoseStepperPlatform.touch) return _buildTouchLarge(context);
     final btnSize = platform == DoseStepperPlatform.touch ? 44.0 : 44.0;
     final height = platform == DoseStepperPlatform.touch ? 44.0 : 44.0;
 
@@ -257,6 +319,38 @@ class _StepBtn extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         child: Icon(icon, size: compact ? 14 : 18, color: enabled ? MedColors.text2 : MedColors.text4),
+      ),
+    );
+  }
+}
+
+class _TouchStepBtn extends StatelessWidget {
+  const _TouchStepBtn({required this.icon, required this.tooltip, this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 52,
+          height: 52,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: enabled ? MedColors.blueLight : MedColors.surface3,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 22, color: enabled ? MedColors.blueText : MedColors.text4),
+        ),
       ),
     );
   }

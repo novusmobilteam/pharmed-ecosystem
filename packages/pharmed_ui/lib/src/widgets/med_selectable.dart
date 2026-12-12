@@ -91,7 +91,12 @@ class MedSelectable extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: MedTextStyles.bodyMd(color: colors.foreground, weight: selected ? FontWeight.w700 : FontWeight.w600),
+            style: TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: density.isCompact ? 13 : 15,
+              fontWeight: FontWeight.w600,
+              color: colors.foreground,
+            ),
           ),
         ),
         if (count != null) ...[
@@ -117,7 +122,9 @@ class MedSelectable extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.background,
           borderRadius: BorderRadius.all(radius),
-          border: colors.borderColor != null ? Border.all(color: colors.borderColor!) : null,
+          border: colors.borderColor != null
+              ? Border.all(color: colors.borderColor!, width: shape == MedSelectableShape.pill ? 1.5 : 1)
+              : null,
         ),
         child: content,
       ),
@@ -156,7 +163,7 @@ _Sizing _sizing(MedSelectableSize s, MedDensity d) {
 
 Radius _radius(MedSelectableShape shape) {
   return switch (shape) {
-    MedSelectableShape.pill => MedRadius.md,
+    MedSelectableShape.pill => const Radius.circular(999), // tam hap (tasarım "04", #500)
     MedSelectableShape.chip => MedRadius.sm,
     MedSelectableShape.segment => MedRadius.md,
   };
@@ -175,8 +182,8 @@ final class _Colors {
   return switch (a) {
     MedAccent.blue => (base: MedColors.blue, light: MedColors.blueLight, dark: MedColors.blueDark),
     MedAccent.amber => (base: MedColors.amber, light: MedColors.amberLight, dark: MedColors.amberText),
-    MedAccent.green => (base: MedColors.green, light: MedColors.greenLight, dark: MedColors.green),
-    MedAccent.red => (base: MedColors.red, light: MedColors.redLight, dark: MedColors.redDark),
+    MedAccent.green => (base: MedColors.green, light: MedColors.greenLight, dark: MedColors.greenText),
+    MedAccent.red => (base: MedColors.red, light: MedColors.redLight, dark: MedColors.redText),
   };
 }
 
@@ -186,7 +193,7 @@ _Colors _colors(MedSelectableShape shape, MedAccent accent, bool selected) {
   if (!selected) {
     // Nötr — üç şekil de gri yüzey. (pill/chip kenarlıklı, segment kenarlıksız)
     return _Colors(
-      background: MedColors.surface2,
+      background: shape == MedSelectableShape.pill ? MedColors.surface : MedColors.surface2,
       foreground: MedColors.text2,
       borderColor: shape == MedSelectableShape.segment ? null : MedColors.border,
     );
@@ -194,7 +201,7 @@ _Colors _colors(MedSelectableShape shape, MedAccent accent, bool selected) {
 
   return switch (shape) {
     // pill: açık dolgu + accent metin/kenarlık (eski MedToggleButton dili)
-    MedSelectableShape.pill => _Colors(background: tones.light, foreground: tones.base, borderColor: tones.base),
+    MedSelectableShape.pill => _Colors(background: tones.light, foreground: tones.dark, borderColor: tones.dark),
     // chip: dolu accent + beyaz metin (eski _Chip dili)
     MedSelectableShape.chip => _Colors(background: tones.base, foreground: MedColors.surface, borderColor: tones.base),
     // segment: dolu accent + beyaz metin, kenarlıksız (grup track içinde)
