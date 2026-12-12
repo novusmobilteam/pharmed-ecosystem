@@ -123,8 +123,10 @@ MedSort medNextSort(MedSort? current, MedColumn column) {
 /// Hücre tipleri. Ölçüler yoğunluğa göre değişir: kiosk 16 px birincil,
 /// manager 13 px.
 abstract final class MedTableCell {
-  /// Tek satır, kalın birincil değer.
-  static Widget text(String? value) => value == null || value.isEmpty ? const _EmptyCell() : _TextCell(value);
+  /// Tek satır metin. [emphasized] true → kalın birincil değer (ilaç adı),
+  /// false → normal ağırlık (kullanıcı, açıklama).
+  static Widget text(String? value, {bool emphasized = true}) =>
+      value == null || value.isEmpty ? const _EmptyCell() : _TextCell(value, emphasized: emphasized);
 
   /// Ana değer + altında ikincil bilgi (protokol no, oda).
   static Widget twoLine(String primary, String? secondary) => _TwoLineCell(primary, secondary);
@@ -165,8 +167,9 @@ Color _toneText(MedTone? tone) => switch (tone) {
 };
 
 class _TextCell extends StatelessWidget {
-  const _TextCell(this.value);
+  const _TextCell(this.value, {this.emphasized = true});
   final String value;
+  final bool emphasized;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +181,7 @@ class _TextCell extends StatelessWidget {
       style: TextStyle(
         fontFamily: MedFonts.sans,
         fontSize: compact ? 13 : 16,
-        fontWeight: compact ? FontWeight.w500 : FontWeight.w600,
+        fontWeight: emphasized ? FontWeight.w600 : FontWeight.w400,
         color: MedColors.text,
       ),
     );
@@ -244,7 +247,7 @@ class _NumberCell extends StatelessWidget {
             text: value,
             style: TextStyle(
               fontFamily: compact ? MedFonts.mono : MedFonts.title,
-              fontSize: compact ? 13 : 18,
+              fontSize: compact ? 12.5 : 18,
               fontWeight: FontWeight.w600,
               color: _toneText(tone),
             ),
