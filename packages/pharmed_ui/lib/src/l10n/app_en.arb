@@ -3853,7 +3853,7 @@
   "@numpad_defaultTitle": {},
   "keyboard_closeButton": "Close",
   "@keyboard_closeButton": {},
-  "keyboard_enterLabel": "↵ OK",
+  "keyboard_enterLabel": "Enter",
   "@keyboard_enterLabel": {},
   "keyboard_dashKeyLabel": "— Dash",
   "@keyboard_dashKeyLabel": {},
@@ -3861,8 +3861,33 @@
   "@keyboard_periodKeyLabel": {},
   "keyboard_shiftLabel": "⇧ Shift",
   "@keyboard_shiftLabel": {},
-  "keyboard_spaceLabel": "SPACE",
+  "keyboard_spaceLabel": "Turkish",
   "@keyboard_spaceLabel": {},
+  "keyboard_symbolsKey": "?123",
+  "@keyboard_symbolsKey": {},
+  "keyboard_lettersKey": "ABC",
+  "@keyboard_lettersKey": {},
+  "keyboard_moreSymbolsKey": "#+=",
+  "@keyboard_moreSymbolsKey": {},
+  "keyboard_showPassword": "Show",
+  "@keyboard_showPassword": {},
+  "keyboard_hidePassword": "Hide",
+  "@keyboard_hidePassword": {},
+  "numpad_rangeHint": "Min {min} · Max {max}",
+  "@numpad_rangeHint": {
+    "description": "Allowed range under the numpad value",
+    "placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}
+  },
+  "numpad_maxError": "At most {max} can be entered",
+  "@numpad_maxError": {
+    "description": "Numpad error when the value is above the maximum",
+    "placeholders": {"max": {"type": "String"}}
+  },
+  "numpad_minError": "At least {min} is required",
+  "@numpad_minError": {
+    "description": "Numpad error when the value is below the minimum",
+    "placeholders": {"min": {"type": "String"}}
+  },
   "staleBanner_justNow": "just now",
   "@staleBanner_justNow": {},
   "staleBanner_minutesAgo": "{minutes} min ago",

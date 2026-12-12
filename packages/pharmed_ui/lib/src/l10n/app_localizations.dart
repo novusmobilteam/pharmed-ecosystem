@@ -9672,7 +9672,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyboard_enterLabel.
   ///
   /// In en, this message translates to:
-  /// **'↵ OK'**
+  /// **'Enter'**
   String get keyboard_enterLabel;
 
   /// No description provided for @keyboard_dashKeyLabel.
@@ -9696,8 +9696,56 @@ abstract class AppLocalizations {
   /// No description provided for @keyboard_spaceLabel.
   ///
   /// In en, this message translates to:
-  /// **'SPACE'**
+  /// **'Turkish'**
   String get keyboard_spaceLabel;
+
+  /// Key that switches the on-screen keyboard to digits and symbols
+  ///
+  /// In en, this message translates to:
+  /// **'?123'**
+  String get keyboard_symbolsKey;
+
+  /// Key that switches the on-screen keyboard back to letters
+  ///
+  /// In en, this message translates to:
+  /// **'ABC'**
+  String get keyboard_lettersKey;
+
+  /// Key that switches the on-screen keyboard to extra symbols
+  ///
+  /// In en, this message translates to:
+  /// **'#+='**
+  String get keyboard_moreSymbolsKey;
+
+  /// Reveals the password typed with the on-screen keyboard
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get keyboard_showPassword;
+
+  /// Hides the password typed with the on-screen keyboard
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get keyboard_hidePassword;
+
+  /// Allowed range under the numpad value
+  ///
+  /// In en, this message translates to:
+  /// **'Min {min} · Max {max}'**
+  String numpad_rangeHint(String min, String max);
+
+  /// Numpad error when the value is above the maximum
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} can be entered'**
+  String numpad_maxError(String max);
+
+  /// Numpad error when the value is below the minimum
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min} is required'**
+  String numpad_minError(String min);
 
   /// No description provided for @staleBanner_justNow.
   ///

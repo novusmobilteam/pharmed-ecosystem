@@ -1,47 +1,109 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 // ─────────────────────────────────────────────────────────────────
 // MedOnScreenKeyboard + MedKeyboardController
 // [SWREQ-UI-ORG-KB-001]
-// Dokunmatik HMI için özel ekran klavyesi.
-// İki mod: alpha (Türkçe QWERTY) ve numpad.
-// Klavye, ekranın alt kısmında sabit olarak gösterilir.
+//
+// Windows klavyesinin yerine geçen Türkçe Q dokunmatik klavye
+// (Claude Design "Bileşen 07 · Ekran klavyesi"). Yalnızca client;
+// manager fiziksel klavye kullanır.
+//
+// - Metin alanına dokununca alttan açılır (250 ms).
+// - Üstteki önizleme şeridi alanın etiketini ve girilen değeri gösterir
+//   (klavye alanın üstünü kapatsa da girilen görünür). Temizle alanı boşaltır.
+// - Tuş 64 px, harf 24 px.
+// - Büyük harfte ı → I, i → İ (Türkçe kural; Dart toUpperCase kullanılmaz).
+//   Shift tek harften sonra küçük harfe döner; çift dokunuş Caps Lock olur.
+// - ?123 rakam ve simge katmanı, #+= ek simgeler.
+// - E-posta alanında @ ve .com tuşları; şifre alanında girilen gizlenir,
+//   "Göster" ile açılır.
+// - Kapat ya da Enter klavyeyi kapatır.
+//
 // Kullanım:
-//   - MedKeyboardController.of(context) ile kontrolcüye ulaşılır.
-//   - MedKeyboardScope ekranı sarar, MedOnScreenKeyboard scaffold'a eklenir.
+//   MedKeyboardScope(controller: kb, child: Column(children: [
+//     Expanded(child: ekran),
+//     MedOnScreenKeyboard(controller: kb),
+//   ]))
+//   Alan odaklanınca: MedKeyboardScope.of(context).show(controller: c, focusNode: f, label: 'Hasta ara');
+//
 // Sınıf : Class A (görsel girdi yardımcısı)
 // ─────────────────────────────────────────────────────────────────
 
-// ── Klavye modu ───────────────────────────────────────────────────
-enum MedKeyboardMode { alpha, num }
+/// Klavye katmanı.
+enum MedKeyboardMode {
+  /// Türkçe Q harf düzeni.
+  alpha,
+
+  /// ?123 — rakam ve temel simgeler.
+  num,
+
+  /// #+= — ek simgeler.
+  symbols,
+}
+
+/// Hedef alanın türü; düzeni ve önizlemeyi etkiler.
+enum MedKeyboardInputType { text, email, password }
+
+/// Shift durumu.
+enum MedShiftState { off, once, locked }
+
+/// Türkçe büyük harf dönüşümü: i → İ, ı → I. Diğer harfler için standart.
+String medTurkishUpper(String char) {
+  switch (char) {
+    case 'i':
+      return 'İ';
+    case 'ı':
+      return 'I';
+    default:
+      return char.toUpperCase();
+  }
+}
 
 // ── Controller ───────────────────────────────────────────────────
 class MedKeyboardController extends ChangeNotifier {
+  MedKeyboardController({this.doubleTapWindow = const Duration(milliseconds: 400)});
+
+  /// Shift'e iki dokunuş arasında Caps Lock sayılacak en uzun süre.
+  final Duration doubleTapWindow;
+
   TextEditingController? _activeController;
   FocusNode? _activeFocusNode;
   String _targetLabel = '';
   bool _visible = false;
   MedKeyboardMode _mode = MedKeyboardMode.alpha;
-  bool _shift = false;
+  MedKeyboardInputType _inputType = MedKeyboardInputType.text;
+  MedShiftState _shiftState = MedShiftState.off;
+  bool _passwordVisible = false;
+  DateTime? _lastShiftTap;
 
   bool get visible => _visible;
   MedKeyboardMode get mode => _mode;
-  bool get shift => _shift;
+  MedKeyboardInputType get inputType => _inputType;
+  MedShiftState get shiftState => _shiftState;
+  bool get shift => _shiftState != MedShiftState.off;
+  bool get capsLock => _shiftState == MedShiftState.locked;
+  bool get passwordVisible => _passwordVisible;
   String get targetLabel => _targetLabel;
+  TextEditingController? get activeController => _activeController;
 
   void show({
     required TextEditingController controller,
     required FocusNode focusNode,
     MedKeyboardMode mode = MedKeyboardMode.alpha,
+    MedKeyboardInputType inputType = MedKeyboardInputType.text,
     String label = '',
   }) {
     _activeController = controller;
     _activeFocusNode = focusNode;
     _mode = mode;
+    _inputType = inputType;
     _targetLabel = label;
     _visible = true;
-    _shift = false;
+    _shiftState = MedShiftState.off;
+    _passwordVisible = false;
+    _lastShiftTap = null;
     notifyListeners();
   }
 
@@ -58,45 +120,78 @@ class MedKeyboardController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Tek dokunuş: kapalı ↔ tek harf. Süre içinde ikinci dokunuş: Caps Lock.
+  /// Caps Lock açıkken dokunuş kapatır.
   void toggleShift() {
-    _shift = !_shift;
+    final now = DateTime.now();
+    final isDouble = _lastShiftTap != null && now.difference(_lastShiftTap!) <= doubleTapWindow;
+    _lastShiftTap = now;
+    switch (_shiftState) {
+      case MedShiftState.off:
+        _shiftState = MedShiftState.once;
+      case MedShiftState.once:
+        _shiftState = isDouble ? MedShiftState.locked : MedShiftState.off;
+      case MedShiftState.locked:
+        _shiftState = MedShiftState.off;
+        _lastShiftTap = null;
+    }
     notifyListeners();
   }
 
+  void togglePasswordVisible() {
+    _passwordVisible = !_passwordVisible;
+    notifyListeners();
+  }
+
+  /// Hedef alanı boşaltır.
+  void clear() {
+    final ctrl = _activeController;
+    if (ctrl == null) return;
+    ctrl.value = const TextEditingValue(text: '', selection: TextSelection.collapsed(offset: 0));
+    notifyListeners();
+  }
+
+  /// Bir tuşu işler. Özel değerler: `backspace`, `enter`.
   void pressChar(String char) {
-    if (_activeController == null) return;
-    final ctrl = _activeController!;
-    final sel = ctrl.selection;
+    final ctrl = _activeController;
+    if (ctrl == null) return;
     final text = ctrl.text;
+    var sel = ctrl.selection;
+    if (!sel.isValid) sel = TextSelection.collapsed(offset: text.length);
 
     if (char == 'backspace') {
-      if (sel.isCollapsed && sel.start > 0) {
-        final newText = text.substring(0, sel.start - 1) + text.substring(sel.start);
+      if (!sel.isCollapsed) {
         ctrl.value = TextEditingValue(
-          text: newText,
-          selection: TextSelection.collapsed(offset: sel.start - 1),
-        );
-      } else if (!sel.isCollapsed) {
-        final newText = text.substring(0, sel.start) + text.substring(sel.end);
-        ctrl.value = TextEditingValue(
-          text: newText,
+          text: text.substring(0, sel.start) + text.substring(sel.end),
           selection: TextSelection.collapsed(offset: sel.start),
         );
+      } else if (sel.start > 0) {
+        // Çok birimli karakterleri (emoji vb.) bölmemek için karakter kümesi bazında sil.
+        final before = text.substring(0, sel.start).characters;
+        final trimmed = before.skipLast(1).string;
+        ctrl.value = TextEditingValue(
+          text: trimmed + text.substring(sel.start),
+          selection: TextSelection.collapsed(offset: trimmed.length),
+        );
       }
-    } else if (char == 'enter') {
-      hide();
-    } else {
-      final c = _shift ? char.toUpperCase() : char;
-      final newText = text.substring(0, sel.start) + c + text.substring(sel.end);
-      ctrl.value = TextEditingValue(
-        text: newText,
-        selection: TextSelection.collapsed(offset: sel.start + c.length),
-      );
-      if (_shift) {
-        _shift = false;
-        notifyListeners();
-      }
+      notifyListeners();
+      return;
     }
+
+    if (char == 'enter') {
+      hide();
+      return;
+    }
+
+    final c = shift && _mode == MedKeyboardMode.alpha ? medTurkishUpper(char) : char;
+    ctrl.value = TextEditingValue(
+      text: text.substring(0, sel.start) + c + text.substring(sel.end),
+      selection: TextSelection.collapsed(offset: sel.start + c.length),
+    );
+    if (_shiftState == MedShiftState.once && _mode == MedKeyboardMode.alpha) {
+      _shiftState = MedShiftState.off;
+    }
+    notifyListeners();
   }
 }
 
@@ -126,16 +221,13 @@ class MedOnScreenKeyboard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
-      builder: (_, __) {
-        return AnimatedSlide(
-          offset: controller.visible ? Offset.zero : const Offset(0, 1),
-          duration: const Duration(milliseconds: 250),
-          curve: controller.visible ? const Cubic(0.4, 0, 0.2, 1) : Curves.easeIn,
-          child: AnimatedOpacity(
-            opacity: controller.visible ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 200),
-            child: _KeyboardBody(controller: controller),
-          ),
+      builder: (context, _) {
+        // Gizliyken yer kaplamasın; açılışta alttan kayarak gelir.
+        return AnimatedSize(
+          duration: MedMotion.medium,
+          curve: const Cubic(0.4, 0, 0.2, 1),
+          alignment: Alignment.bottomCenter,
+          child: controller.visible ? _KeyboardBody(controller: controller) : const SizedBox(width: double.infinity),
         );
       },
     );
@@ -146,601 +238,259 @@ class _KeyboardBody extends StatelessWidget {
   const _KeyboardBody({required this.controller});
   final MedKeyboardController controller;
 
+  static const double _gap = 10;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFEEF1F6), Color(0xFFE4E8F0)],
-        ),
-        border: const Border(top: BorderSide(color: MedColors.border, width: 2)),
-        boxShadow: const [BoxShadow(color: Color(0x1F1E3259), blurRadius: 32, offset: Offset(0, -8))],
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: MedColors.surface2,
+        border: Border(top: BorderSide(color: MedColors.border, width: 2)),
+        boxShadow: [BoxShadow(color: Color(0x1F1E325A), blurRadius: 32, offset: Offset(0, -8))],
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _KbBar(controller: controller),
-              const SizedBox(height: 6),
-              if (controller.mode == MedKeyboardMode.alpha)
-                _AlphaLayout(controller: controller)
-              else
-                _NumpadLayout(controller: controller),
+              _PreviewStrip(controller: controller),
+              const SizedBox(height: _gap),
+              ..._rows(context),
             ],
           ),
         ),
       ),
     );
   }
+
+  List<Widget> _rows(BuildContext context) {
+    final l10n = context.l10n;
+    final isEmail = controller.inputType == MedKeyboardInputType.email;
+    final shift = controller.shift && controller.mode == MedKeyboardMode.alpha;
+
+    String show(String c) => shift ? medTurkishUpper(c) : c;
+    Widget charKey(String c, {String? hint, double flex = 1}) => _flex(
+      flex,
+      MedKeyCap(label: show(c), hint: hint, onTap: () => controller.pressChar(c)),
+    );
+    Widget symKey(String c) => _flex(1, MedKeyCap(label: c, onTap: () => controller.pressChar(c)));
+    Widget backspace() => _flex(
+      1.6,
+      MedKeyCap(
+        icon: PhosphorIcons.backspace(),
+        style: MedKeyCapStyle.special,
+        semanticLabel: 'backspace',
+        onTap: () => controller.pressChar('backspace'),
+      ),
+    );
+    Widget enter() => _flex(
+      2,
+      MedKeyCap(
+        label: l10n.keyboard_enterLabel,
+        style: MedKeyCapStyle.action,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        onTap: () => controller.pressChar('enter'),
+      ),
+    );
+    Widget shiftKey() => _flex(
+      1.5,
+      MedKeyCap(
+        icon: controller.capsLock ? PhosphorIcons.arrowFatLinesUp() : PhosphorIcons.arrowFatUp(),
+        style: MedKeyCapStyle.special,
+        active: controller.shift,
+        semanticLabel: 'shift',
+        onTap: controller.toggleShift,
+      ),
+    );
+    Widget modeKey(String label, MedKeyboardMode target, {double flex = 1.7}) => _flex(
+      flex,
+      MedKeyCap(
+        label: label,
+        style: MedKeyCapStyle.special,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        onTap: () => controller.switchMode(target),
+      ),
+    );
+    Widget space(double flex) => _flex(
+      flex,
+      MedKeyCap(
+        label: l10n.keyboard_spaceLabel,
+        fontSize: 15,
+        semanticLabel: 'space',
+        onTap: () => controller.pressChar(' '),
+      ),
+    );
+    Widget close() => _flex(
+      1.7,
+      MedKeyCap(
+        label: l10n.keyboard_closeButton,
+        style: MedKeyCapStyle.special,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        onTap: controller.hide,
+      ),
+    );
+    Widget spacer(double flex) => _flex(flex, const SizedBox.shrink());
+
+    // Alt satır: e-postada @ ve .com eklenir.
+    final bottomRow = [
+      if (controller.mode == MedKeyboardMode.alpha)
+        modeKey(l10n.keyboard_symbolsKey, MedKeyboardMode.num)
+      else
+        modeKey(l10n.keyboard_lettersKey, MedKeyboardMode.alpha),
+      if (isEmail) symKey('@'),
+      space(isEmail ? 6.4 : 8.4),
+      if (isEmail) _flex(1, MedKeyCap(label: '.com', fontSize: 17, onTap: () => controller.pressChar('.com'))),
+      close(),
+    ];
+
+    final List<List<Widget>> rows;
+    switch (controller.mode) {
+      case MedKeyboardMode.alpha:
+        const r1 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'ı', 'o', 'p'];
+        rows = [
+          [
+            for (var i = 0; i < r1.length; i++) charKey(r1[i], hint: '${(i + 1) % 10}'),
+            charKey('ğ'),
+            charKey('ü'),
+            backspace(),
+          ],
+          [
+            spacer(0.4),
+            for (final c in ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ş', 'i']) charKey(c),
+            enter(),
+            spacer(0.4),
+          ],
+          [
+            shiftKey(),
+            for (final c in ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'ö', 'ç', '.']) charKey(c),
+            isEmail ? symKey('@') : symKey(','),
+            shiftKey(),
+          ],
+          bottomRow,
+        ];
+      case MedKeyboardMode.num:
+        rows = [
+          [for (final c in ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']) symKey(c), backspace()],
+          [
+            spacer(0.4),
+            for (final c in ['-', '/', ':', ';', '(', ')', '₺', '&', '@', '"']) symKey(c),
+            enter(),
+            spacer(0.4),
+          ],
+          [
+            modeKey(l10n.keyboard_moreSymbolsKey, MedKeyboardMode.symbols, flex: 1.5),
+            for (final c in ['.', ',', '?', '!', '’', '%', '*', '+', '=', '_']) symKey(c),
+            modeKey(l10n.keyboard_moreSymbolsKey, MedKeyboardMode.symbols, flex: 1.5),
+          ],
+          bottomRow,
+        ];
+      case MedKeyboardMode.symbols:
+        rows = [
+          [for (final c in ['[', ']', '{', '}', '#', '%', '^', '*', '+', '=']) symKey(c), backspace()],
+          [
+            spacer(0.4),
+            for (final c in ['_', '\\', '|', '~', '<', '>', '€', r'$', '£', '·']) symKey(c),
+            enter(),
+            spacer(0.4),
+          ],
+          [
+            modeKey(l10n.keyboard_symbolsKey, MedKeyboardMode.num, flex: 1.5),
+            for (final c in ['.', ',', '?', '!', "'", '°', '§', '…', '±', '×']) symKey(c),
+            modeKey(l10n.keyboard_symbolsKey, MedKeyboardMode.num, flex: 1.5),
+          ],
+          bottomRow,
+        ];
+    }
+
+    return [
+      for (var i = 0; i < rows.length; i++) ...[
+        if (i > 0) const SizedBox(height: _gap),
+        Row(children: _spaced(rows[i])),
+      ],
+    ];
+  }
+
+  static Widget _flex(double flex, Widget child) => Expanded(flex: (flex * 10).round(), child: child);
+
+  static List<Widget> _spaced(List<Widget> items) => [
+    for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(width: _gap), items[i]],
+  ];
 }
 
-// ── Üst bar (mod sekmesi + hedef + kapat) ─────────────────────────
-class _KbBar extends StatelessWidget {
-  const _KbBar({required this.controller});
+// ── Önizleme şeridi ───────────────────────────────────────────────
+class _PreviewStrip extends StatelessWidget {
+  const _PreviewStrip({required this.controller});
   final MedKeyboardController controller;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        // Mod sekmeleri
-        Row(
-          children: [
-            _KbModeTab(
-              label: 'ABC',
-              isActive: controller.mode == MedKeyboardMode.alpha,
-              onTap: () => controller.switchMode(MedKeyboardMode.alpha),
-            ),
-            const SizedBox(width: 4),
-            _KbModeTab(
-              label: '123',
-              isActive: controller.mode == MedKeyboardMode.num,
-              onTap: () => controller.switchMode(MedKeyboardMode.num),
-            ),
-          ],
-        ),
-        const SizedBox(width: 12),
-        // Hedef etiket
-        if (controller.targetLabel.isNotEmpty)
-          Expanded(
-            child: Text(
+    final l10n = context.l10n;
+    final ctrl = controller.activeController;
+    final isPassword = controller.inputType == MedKeyboardInputType.password;
+
+    return Container(
+      height: 60,
+      padding: const EdgeInsets.fromLTRB(18, 0, 8, 0),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: MedRadius.lgAll,
+        border: Border.all(color: MedColors.blue, width: 1.5),
+        boxShadow: const [BoxShadow(color: Color(0x1F1A6FD8), spreadRadius: 3)],
+      ),
+      child: Row(
+        children: [
+          if (controller.targetLabel.isNotEmpty) ...[
+            Text(
               controller.targetLabel,
               style: const TextStyle(
-                fontFamily: MedFonts.mono,
-                fontSize: 10,
+                fontFamily: MedFonts.sans,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
                 color: MedColors.text3,
-                letterSpacing: 0.5,
               ),
-              overflow: TextOverflow.ellipsis,
             ),
-          )
-        else
-          const Spacer(),
-        // Kapat butonu
-        GestureDetector(
-          onTap: controller.hide,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(
-              color: MedColors.surface3,
-              border: Border.all(color: MedColors.border),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.close, size: 12, color: MedColors.text2),
-                const SizedBox(width: 5),
-                Text(
-                  context.l10n.keyboard_closeButton,
-                  style: const TextStyle(
-                    fontFamily: MedFonts.sans,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: MedColors.text2,
+            const SizedBox(width: 14),
+          ],
+          Expanded(
+            child: ctrl == null
+                ? const SizedBox.shrink()
+                : ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: ctrl,
+                    builder: (context, value, _) {
+                      final shown = isPassword && !controller.passwordVisible
+                          ? '•' * value.text.characters.length
+                          : value.text;
+                      return Text(
+                        shown,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 22, color: MedColors.text),
+                      );
+                    },
                   ),
-                ),
-              ],
-            ),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _KbModeTab extends StatelessWidget {
-  const _KbModeTab({required this.label, required this.isActive, required this.onTap});
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        decoration: BoxDecoration(
-          color: isActive ? MedColors.blue : Colors.transparent,
-          border: Border.all(color: isActive ? MedColors.blue : MedColors.border),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: MedFonts.sans,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: isActive ? Colors.white : MedColors.text3,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Alpha klavye düzeni (Türkçe QWERTY) ──────────────────────────
-class _AlphaLayout extends StatelessWidget {
-  const _AlphaLayout({required this.controller});
-  final MedKeyboardController controller;
-
-  static const _rows = [
-    ['q', 'w', 'e', 'r', 't', 'y', 'u', 'ı', 'o', 'p', 'ğ', 'ü'],
-    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ş', 'i'],
-    ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'ç', 'ö'],
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Satır 1
-        _KbRow(
-          children: [
-            ..._rows[0].map((c) => _Key(char: c, controller: controller)),
-            _SpecialKey(label: '⌫', flex: 2, onTap: () => controller.pressChar('backspace')),
-          ],
-        ),
-        const SizedBox(height: 5),
-        // Satır 2
-        _KbRow(
-          children: [
-            ..._rows[1].map((c) => _Key(char: c, controller: controller)),
-            _ActionKey(label: context.l10n.keyboard_enterLabel, flex: 2, onTap: () => controller.pressChar('enter')),
-          ],
-        ),
-        const SizedBox(height: 5),
-        // Satır 3
-        _KbRow(
-          children: [
-            _ShiftKey(controller: controller),
-            ..._rows[2].map((c) => _Key(char: c, controller: controller)),
-            _SpecialKey(label: '⇧', onTap: controller.toggleShift),
-          ],
-        ),
-        const SizedBox(height: 5),
-        // Alt satır
-        _KbRow(
-          children: [
-            _SpecialKey(label: context.l10n.keyboard_dashKeyLabel, flex: 2, onTap: () => controller.pressChar('-')),
-            _SpecialKey(label: context.l10n.keyboard_periodKeyLabel, flex: 2, onTap: () => controller.pressChar('.')),
-            _SpaceKey(controller: controller),
-            _SpecialKey(label: '0', onTap: () => controller.pressChar('0')),
-            _SpecialKey(label: '1', onTap: () => controller.pressChar('1')),
-            _SpecialKey(label: '2', onTap: () => controller.pressChar('2')),
-            _SpecialKey(label: '3', onTap: () => controller.pressChar('3')),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-// ── Numpad düzeni ─────────────────────────────────────────────────
-class _NumpadLayout extends StatelessWidget {
-  const _NumpadLayout({required this.controller});
-  final MedKeyboardController controller;
-
-  static const _keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0'];
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 240,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var row = 0; row < 4; row++)
-            Padding(
-              padding: EdgeInsets.only(bottom: row < 3 ? 6 : 0),
-              child: Row(
-                children: [
-                  if (row < 3) ...[
-                    for (var col = 0; col < 3; col++) ...[
-                      _NumKey(label: _keys[row * 3 + col], onTap: () => controller.pressChar(_keys[row * 3 + col])),
-                      if (col < 2) const SizedBox(width: 6),
-                    ],
-                  ] else ...[
-                    _NumKey(label: '.', onTap: () => controller.pressChar('.')),
-                    const SizedBox(width: 6),
-                    _NumKey(label: '0', onTap: () => controller.pressChar('0')),
-                    const SizedBox(width: 6),
-                    _NumActionKey(label: '⌫', onTap: () => controller.pressChar('backspace')),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      flex: 2,
-                      child: _NumActionKey(label: '↵', onTap: () => controller.pressChar('enter'), wide: true),
-                    ),
-                  ],
-                ],
-              ),
+          if (isPassword) ...[
+            MedButton(
+              label: controller.passwordVisible ? l10n.keyboard_hidePassword : l10n.keyboard_showPassword,
+              variant: MedButtonVariant.ghost,
+              size: MedButtonSize.sm,
+              onPressed: controller.togglePasswordVisible,
             ),
+            const SizedBox(width: 6),
+          ],
+          MedButton(
+            label: l10n.common_clearButton,
+            variant: MedButtonVariant.secondary,
+            size: MedButtonSize.sm,
+            onPressed: controller.clear,
+          ),
         ],
-      ),
-    );
-  }
-}
-
-// ── Tuş widget'ları ───────────────────────────────────────────────
-class _KbRow extends StatelessWidget {
-  const _KbRow({required this.children});
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(children: children.expand((c) => [c, const SizedBox(width: 5)]).toList()..removeLast());
-  }
-}
-
-class _Key extends StatefulWidget {
-  const _Key({required this.char, required this.controller});
-  final String char;
-  final MedKeyboardController controller;
-
-  @override
-  State<_Key> createState() => _KeyState();
-}
-
-class _KeyState extends State<_Key> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = widget.controller.shift ? widget.char.toUpperCase() : widget.char;
-
-    return Expanded(
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) {
-          setState(() => _pressed = false);
-          widget.controller.pressChar(widget.char);
-        },
-        onTapCancel: () => setState(() => _pressed = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 80),
-          height: 54,
-          decoration: BoxDecoration(
-            color: _pressed ? MedColors.blueLight : MedColors.surface,
-            border: Border.all(color: _pressed ? MedColors.blue : MedColors.border, width: 1.5),
-            borderRadius: BorderRadius.circular(9),
-            boxShadow: _pressed
-                ? [const BoxShadow(color: MedColors.blue, blurRadius: 0, offset: Offset(0, 1))]
-                : const [
-                    BoxShadow(color: MedColors.border, blurRadius: 0, offset: Offset(0, 3)),
-                    BoxShadow(color: Color(0x141E3259), blurRadius: 4, offset: Offset(0, 2)),
-                  ],
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontFamily: MedFonts.sans,
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-                color: _pressed ? MedColors.blue : MedColors.text,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SpecialKey extends StatefulWidget {
-  const _SpecialKey({required this.label, required this.onTap, this.flex = 1, this.isActive = false});
-  final String label;
-  final VoidCallback onTap;
-  final int flex;
-  final bool isActive;
-
-  @override
-  State<_SpecialKey> createState() => _SpecialKeyState();
-}
-
-class _SpecialKeyState extends State<_SpecialKey> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      flex: widget.flex,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) {
-          setState(() => _pressed = false);
-          widget.onTap();
-        },
-        onTapCancel: () => setState(() => _pressed = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 80),
-          height: 54,
-          decoration: BoxDecoration(
-            color: _pressed
-                ? MedColors.blueLight
-                : widget.isActive
-                ? MedColors.amberLight
-                : MedColors.surface3,
-            border: Border.all(
-              color: _pressed
-                  ? MedColors.blue
-                  : widget.isActive
-                  ? MedColors.amber
-                  : MedColors.border,
-              width: 1.5,
-            ),
-            borderRadius: BorderRadius.circular(9),
-            boxShadow: _pressed
-                ? null
-                : const [
-                    BoxShadow(color: MedColors.border, blurRadius: 0, offset: Offset(0, 3)),
-                    BoxShadow(color: Color(0x141E3259), blurRadius: 4, offset: Offset(0, 2)),
-                  ],
-          ),
-          child: Center(
-            child: Text(
-              widget.label,
-              style: TextStyle(
-                fontFamily: MedFonts.sans,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: _pressed
-                    ? MedColors.blue
-                    : widget.isActive
-                    ? MedColors.amberText
-                    : MedColors.text2,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ShiftKey extends StatelessWidget {
-  const _ShiftKey({required this.controller});
-  final MedKeyboardController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return _SpecialKey(label: context.l10n.keyboard_shiftLabel, isActive: controller.shift, onTap: controller.toggleShift);
-  }
-}
-
-class _ActionKey extends StatefulWidget {
-  const _ActionKey({required this.label, required this.onTap, this.flex = 1});
-  final String label;
-  final VoidCallback onTap;
-  final int flex;
-
-  @override
-  State<_ActionKey> createState() => _ActionKeyState();
-}
-
-class _ActionKeyState extends State<_ActionKey> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      flex: widget.flex,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) {
-          setState(() => _pressed = false);
-          widget.onTap();
-        },
-        onTapCancel: () => setState(() => _pressed = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 80),
-          height: 54,
-          decoration: BoxDecoration(
-            color: _pressed ? const Color(0xFF1560C0) : MedColors.blue,
-            borderRadius: BorderRadius.circular(9),
-            boxShadow: [
-              BoxShadow(
-                color: _pressed ? Colors.transparent : const Color(0xFF1560C0),
-                blurRadius: 0,
-                offset: const Offset(0, 3),
-              ),
-              BoxShadow(color: const Color(0x4D1A6FD8), blurRadius: 8, offset: const Offset(0, 2)),
-            ],
-          ),
-          child: Center(
-            child: Text(
-              widget.label,
-              style: const TextStyle(
-                fontFamily: MedFonts.sans,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SpaceKey extends StatefulWidget {
-  const _SpaceKey({required this.controller});
-  final MedKeyboardController controller;
-
-  @override
-  State<_SpaceKey> createState() => _SpaceKeyState();
-}
-
-class _SpaceKeyState extends State<_SpaceKey> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      flex: 5,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) {
-          setState(() => _pressed = false);
-          widget.controller.pressChar(' ');
-        },
-        onTapCancel: () => setState(() => _pressed = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 80),
-          height: 54,
-          decoration: BoxDecoration(
-            color: _pressed ? MedColors.blueLight : MedColors.surface,
-            border: Border.all(color: _pressed ? MedColors.blue : MedColors.border, width: 1.5),
-            borderRadius: BorderRadius.circular(9),
-            boxShadow: _pressed
-                ? null
-                : const [BoxShadow(color: MedColors.border, blurRadius: 0, offset: Offset(0, 3))],
-          ),
-          child: Center(
-            child: Text(
-              context.l10n.keyboard_spaceLabel,
-              style: TextStyle(
-                fontFamily: MedFonts.sans,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: _pressed ? MedColors.blue : MedColors.text3,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NumKey extends StatefulWidget {
-  const _NumKey({required this.label, required this.onTap});
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  State<_NumKey> createState() => _NumKeyState();
-}
-
-class _NumKeyState extends State<_NumKey> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) {
-          setState(() => _pressed = false);
-          widget.onTap();
-        },
-        onTapCancel: () => setState(() => _pressed = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 80),
-          height: 60,
-          decoration: BoxDecoration(
-            color: _pressed ? MedColors.blueLight : MedColors.surface,
-            border: Border.all(color: _pressed ? MedColors.blue : MedColors.border, width: 1.5),
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: _pressed
-                ? [const BoxShadow(color: MedColors.blue, blurRadius: 0, offset: Offset(0, 1))]
-                : const [BoxShadow(color: MedColors.border, blurRadius: 0, offset: Offset(0, 3))],
-          ),
-          child: Center(
-            child: Text(
-              widget.label,
-              style: TextStyle(
-                fontFamily: MedFonts.mono,
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-                color: _pressed ? MedColors.blue : MedColors.text,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NumActionKey extends StatefulWidget {
-  const _NumActionKey({required this.label, required this.onTap, this.wide = false});
-  final String label;
-  final VoidCallback onTap;
-  final bool wide;
-
-  @override
-  State<_NumActionKey> createState() => _NumActionKeyState();
-}
-
-class _NumActionKeyState extends State<_NumActionKey> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) {
-          setState(() => _pressed = false);
-          widget.onTap();
-        },
-        onTapCancel: () => setState(() => _pressed = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 80),
-          height: 60,
-          decoration: BoxDecoration(
-            color: _pressed ? const Color(0xFF1560C0) : MedColors.blue,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                color: _pressed ? Colors.transparent : const Color(0xFF1560C0),
-                blurRadius: 0,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Center(
-            child: Text(
-              widget.label,
-              style: const TextStyle(
-                fontFamily: MedFonts.mono,
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

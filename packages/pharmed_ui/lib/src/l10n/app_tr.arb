@@ -6834,7 +6834,7 @@
   "@keyboard_closeButton": {
     "description": "Close button label on the on-screen keyboard"
   },
-  "keyboard_enterLabel": "↵ Tamam",
+  "keyboard_enterLabel": "Enter",
   "@keyboard_enterLabel": {
     "description": "Enter/confirm key label on the on-screen keyboard"
   },
@@ -6850,9 +6850,44 @@
   "@keyboard_shiftLabel": {
     "description": "Shift key label on the on-screen keyboard"
   },
-  "keyboard_spaceLabel": "BOŞLUK",
+  "keyboard_spaceLabel": "Türkçe",
   "@keyboard_spaceLabel": {
     "description": "Space bar label on the on-screen keyboard"
+  },
+  "keyboard_symbolsKey": "?123",
+  "@keyboard_symbolsKey": {
+    "description": "Key that switches the on-screen keyboard to digits and symbols"
+  },
+  "keyboard_lettersKey": "ABC",
+  "@keyboard_lettersKey": {
+    "description": "Key that switches the on-screen keyboard back to letters"
+  },
+  "keyboard_moreSymbolsKey": "#+=",
+  "@keyboard_moreSymbolsKey": {
+    "description": "Key that switches the on-screen keyboard to extra symbols"
+  },
+  "keyboard_showPassword": "Göster",
+  "@keyboard_showPassword": {
+    "description": "Reveals the password typed with the on-screen keyboard"
+  },
+  "keyboard_hidePassword": "Gizle",
+  "@keyboard_hidePassword": {
+    "description": "Hides the password typed with the on-screen keyboard"
+  },
+  "numpad_rangeHint": "Min {min} · Maks {max}",
+  "@numpad_rangeHint": {
+    "description": "Allowed range under the numpad value",
+    "placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}
+  },
+  "numpad_maxError": "En fazla {max} girilebilir",
+  "@numpad_maxError": {
+    "description": "Numpad error when the value is above the maximum",
+    "placeholders": {"max": {"type": "String"}}
+  },
+  "numpad_minError": "En az {min} girilebilir",
+  "@numpad_minError": {
+    "description": "Numpad error when the value is below the minimum",
+    "placeholders": {"min": {"type": "String"}}
   },
   "staleBanner_justNow": "az önce",
   "@staleBanner_justNow": {
