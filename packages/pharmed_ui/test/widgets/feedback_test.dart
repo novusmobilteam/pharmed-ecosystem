@@ -51,16 +51,17 @@ void main() {
           tone: MedTone.warning,
           cancelLabel: 'Vazgeç',
           onCancel: () => cancelled++,
-          confirmLabel: 'Çekmeceyi aç ve düzelt',
+          confirmLabel: 'Düzelt',
           onConfirm: () => confirmed++,
         ),
       ),
     );
     final cancelX = tester.getCenter(find.text('Vazgeç')).dx;
-    final confirmX = tester.getCenter(find.text('Çekmeceyi aç ve düzelt')).dx;
+    final confirmX = tester.getCenter(find.text('Düzelt')).dx;
+    // Test fontu (Ahem) geniş olduğundan kısa etiketler: iki buton tek satırda kalır.
     expect(confirmX, greaterThan(cancelX));
     await tester.tap(find.text('Vazgeç'));
-    await tester.tap(find.text('Çekmeceyi aç ve düzelt'));
+    await tester.tap(find.text('Düzelt'));
     expect((cancelled, confirmed), (1, 1));
   });
 
