@@ -110,6 +110,9 @@ class MedNavCard extends StatelessWidget {
 }
 
 /// Sağdaki öncelikli bilgi: üst etiket (SIRADAKİ), mono değer, alt satır.
+///
+/// [overline] çağıran tarafından büyük harfle verilir (l10n): Dart'ın
+/// toUpperCase'i Türkçe i/İ dönüşümünü yanlış yapar.
 class MedNavCardHighlight extends StatelessWidget {
   const MedNavCardHighlight({super.key, required this.overline, required this.value, this.caption});
 
@@ -125,7 +128,7 @@ class MedNavCardHighlight extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(
-          overline.toUpperCase(),
+          overline,
           style: TextStyle(
             fontFamily: MedFonts.mono,
             fontSize: compact ? 10 : 12,

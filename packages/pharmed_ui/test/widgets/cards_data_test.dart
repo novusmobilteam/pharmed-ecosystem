@@ -22,7 +22,7 @@ void main() {
             value: '3',
             unit: 'hasta',
             caption: '· 7 kalem',
-            trailing: const MedNavCardHighlight(overline: 'Sıradaki', value: '02:30', caption: 'Oda 312'),
+            trailing: const MedNavCardHighlight(overline: 'SIRADAKİ', value: '02:30', caption: 'Oda 312'),
             onTap: () => taps++,
           ),
         ),
