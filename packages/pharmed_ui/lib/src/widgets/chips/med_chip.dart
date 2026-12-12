@@ -48,6 +48,7 @@ class MedChip extends StatelessWidget {
     this.fullWidth = false,
     this.onTap,
     this.onDeleted,
+    this.dot = false,
   });
 
   final String label;
@@ -88,6 +89,10 @@ class MedChip extends StatelessWidget {
   /// gösterimi gibi kaldırılabilir etiketler için). [onTap]'ten bağımsız
   /// çalışır — silme ikonuna tıklamak [onTap]'i tetiklemez.
   final VoidCallback? onDeleted;
+
+  /// Etiketin solunda durum noktası (tasarımdaki MedBadge). Nokta rengi
+  /// tonun ana rengidir (amber, kırmızı…); metin okunabilir koyu tondur.
+  final bool dot;
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +140,14 @@ class MedChip extends StatelessWidget {
       child: Row(
         mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
         children: [
+          if (dot && icon == null) ...[
+            Container(
+              width: size == MedChipSize.sm ? 6 : 8,
+              height: size == MedChipSize.sm ? 6 : 8,
+              decoration: BoxDecoration(color: _dotColor(style), shape: BoxShape.circle),
+            ),
+            const SizedBox(width: MedSpacing.sm),
+          ],
           if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: MedSpacing.xs)],
           fullWidth
               ? Expanded(
@@ -187,9 +200,17 @@ _ChipColors _presetColors(MedChipStyle s) {
       foreground: MedColors.text2,
       border: MedColors.border,
     ),
-    MedChipStyle.info => const _ChipColors(background: MedColors.blueLight, foreground: MedColors.blue),
-    MedChipStyle.success => const _ChipColors(background: MedColors.greenLight, foreground: MedColors.green),
+    MedChipStyle.info => const _ChipColors(background: MedColors.blueLight, foreground: MedColors.blueText),
+    MedChipStyle.success => const _ChipColors(background: MedColors.greenLight, foreground: MedColors.greenText),
     MedChipStyle.warning => const _ChipColors(background: MedColors.amberLight, foreground: MedColors.amberText),
-    MedChipStyle.danger => const _ChipColors(background: MedColors.redLight, foreground: MedColors.red),
+    MedChipStyle.danger => const _ChipColors(background: MedColors.redLight, foreground: MedColors.redText),
   };
 }
+
+Color _dotColor(MedChipStyle s) => switch (s) {
+  MedChipStyle.neutral => MedColors.text4,
+  MedChipStyle.info => MedColors.blue,
+  MedChipStyle.success => MedColors.green,
+  MedChipStyle.warning => MedColors.amber,
+  MedChipStyle.danger => MedColors.red,
+};
