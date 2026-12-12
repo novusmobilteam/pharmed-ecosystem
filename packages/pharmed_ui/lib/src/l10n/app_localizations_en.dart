@@ -5092,6 +5092,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String table_showingOfTotal(String total, String loaded) {
+    return 'Showing $loaded of $total records';
+  }
+
+  @override
+  String get table_backToTop => 'Back to top';
+
+  @override
+  String table_loadedOfTotal(String total, String loaded) {
+    return '$total records · $loaded loaded';
+  }
+
+  @override
+  String get table_scrollUp => 'Top';
+
+  @override
+  String table_itemsSelected(String count) {
+    return '$count items selected';
+  }
+
+  @override
+  String get table_clearSelection => 'Clear selection';
+
+  @override
+  String get table_clearFilters => 'Clear filters';
+
+  @override
+  String get table_filtersButton => 'Filters';
+
+  @override
+  String get table_emptyFilteredMessage => 'No records match this filter.';
+
+  @override
+  String get table_loadErrorTitle => 'Records could not be loaded';
+
+  @override
+  String get table_loadErrorMessage => 'The server did not respond. Check the connection and try again.';
+
+  @override
   String get dateFilter_yesterday => 'Yesterday';
 
   @override

@@ -6731,6 +6731,28 @@
       }
     }
   },
+  "table_showingOfTotal": "{total} kayıttan {loaded} tanesi gösteriliyor",
+  "@table_showingOfTotal": {"description": "Touch table footer: loaded rows out of the server total", "placeholders": {"total": {"type": "String"}, "loaded": {"type": "String"}}},
+  "table_backToTop": "Başa dön",
+  "@table_backToTop": {"description": "Touch table footer button that scrolls to the first row"},
+  "table_loadedOfTotal": "{total} kayıt · {loaded} yüklendi",
+  "@table_loadedOfTotal": {"description": "Data grid footer: server total and loaded rows", "placeholders": {"total": {"type": "String"}, "loaded": {"type": "String"}}},
+  "table_scrollUp": "Yukarı",
+  "@table_scrollUp": {"description": "Data grid footer button that scrolls to the first row"},
+  "table_itemsSelected": "{count} kalem seçildi",
+  "@table_itemsSelected": {"description": "Selection bar label with the number of selected rows", "placeholders": {"count": {"type": "String"}}},
+  "table_clearSelection": "Seçimi temizle",
+  "@table_clearSelection": {"description": "Selection bar button that clears the row selection"},
+  "table_clearFilters": "Filtreleri temizle",
+  "@table_clearFilters": {"description": "Empty table state button that clears active filters"},
+  "table_filtersButton": "Filtreler",
+  "@table_filtersButton": {"description": "Toolbar button that opens the filter panel"},
+  "table_emptyFilteredMessage": "Bu filtreye uyan kayıt yok.",
+  "@table_emptyFilteredMessage": {"description": "Empty table state description when filters are active"},
+  "table_loadErrorTitle": "Kayıtlar alınamadı",
+  "@table_loadErrorTitle": {"description": "Table error state title"},
+  "table_loadErrorMessage": "Sunucu yanıt vermedi. Bağlantıyı kontrol edip tekrar deneyin.",
+  "@table_loadErrorMessage": {"description": "Table error state description"},
   "dateFilter_yesterday": "Dün",
   "@dateFilter_yesterday": {
     "description": "Quick date-range preset for yesterday in the table date filter"

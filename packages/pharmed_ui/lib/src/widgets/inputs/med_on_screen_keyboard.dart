@@ -478,7 +478,7 @@ class _PreviewStrip extends StatelessWidget {
           if (isPassword) ...[
             MedButton(
               label: controller.passwordVisible ? l10n.keyboard_hidePassword : l10n.keyboard_showPassword,
-              variant: MedButtonVariant.ghost,
+              variant: MedButtonVariant.text,
               size: MedButtonSize.sm,
               onPressed: controller.togglePasswordVisible,
             ),
@@ -486,7 +486,7 @@ class _PreviewStrip extends StatelessWidget {
           ],
           MedButton(
             label: l10n.common_clearButton,
-            variant: MedButtonVariant.secondary,
+            variant: MedButtonVariant.ghost,
             size: MedButtonSize.sm,
             onPressed: controller.clear,
           ),

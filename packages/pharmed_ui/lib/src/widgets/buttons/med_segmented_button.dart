@@ -13,7 +13,49 @@ class MedSegmentedButton extends StatelessWidget {
   final Function(int) onChanged;
   final List<String> labels;
 
-  const MedSegmentedButton({super.key, required this.selectedIndex, required this.onChanged, required this.labels});
+  /// Etiketlerin yanında gösterilecek sayaçlar (tür sekmeleri, ör. "Dolum 80").
+  /// Uzunluğu [labels] ile aynı olmalı; null öğe sayaçsız sekmedir.
+  final List<int?>? counts;
+
+  const MedSegmentedButton({
+    super.key,
+    required this.selectedIndex,
+    required this.onChanged,
+    required this.labels,
+    this.counts,
+  }) : assert(counts == null || counts.length == labels.length);
+
+  Widget _segmentLabel(int index, {required bool selected, required double fontSize, required bool compact}) {
+    final label = Text(
+      labels[index],
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: MedFonts.sans,
+        fontSize: fontSize,
+        fontWeight: FontWeight.w600,
+        color: selected ? MedColors.text : MedColors.text2,
+      ),
+    );
+    final count = counts?[index];
+    if (count == null) return label;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: label),
+        SizedBox(width: compact ? 6 : 8),
+        Text(
+          '$count',
+          style: TextStyle(
+            fontFamily: MedFonts.mono,
+            fontSize: compact ? 11.5 : 13,
+            color: selected ? MedColors.blueText : MedColors.text3,
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +70,36 @@ class MedSegmentedButton extends StatelessWidget {
       decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(compact ? 9 : 12)),
       child: LayoutBuilder(
         builder: (context, constraints) {
+          // Genişliği sınırsız bir yerde (araç çubuğu satırı) parçalar içeriğe göre boyutlanır.
+          if (!constraints.hasBoundedWidth) {
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(labels.length, (index) {
+                final bool isSelected = selectedIndex == index;
+                return Semantics(
+                  button: true,
+                  selected: isSelected,
+                  child: GestureDetector(
+                    onTap: () => onChanged(index),
+                    behavior: HitTestBehavior.opaque,
+                    child: AnimatedContainer(
+                      duration: MedMotion.medium,
+                      alignment: Alignment.center,
+                      padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18),
+                      decoration: BoxDecoration(
+                        color: isSelected ? MedColors.surface : Colors.transparent,
+                        borderRadius: BorderRadius.circular(compact ? 6 : 9),
+                        boxShadow: isSelected
+                            ? const [BoxShadow(color: Color(0x1F1E325A), blurRadius: 3, offset: Offset(0, 1))]
+                            : null,
+                      ),
+                      child: _segmentLabel(index, selected: isSelected, fontSize: fontSize, compact: compact),
+                    ),
+                  ),
+                );
+              }),
+            );
+          }
           final double itemWidth = constraints.maxWidth / labels.length;
 
           return Stack(
@@ -61,18 +133,7 @@ class MedSegmentedButton extends StatelessWidget {
                         child: Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: Text(
-                              labels[index],
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: MedFonts.sans,
-                                fontSize: fontSize,
-                                fontWeight: FontWeight.w600,
-                                color: isSelected ? MedColors.text : MedColors.text2,
-                              ),
-                            ),
+                            child: _segmentLabel(index, selected: isSelected, fontSize: fontSize, compact: compact),
                           ),
                         ),
                       ),
