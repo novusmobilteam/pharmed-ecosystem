@@ -336,7 +336,8 @@ Dart kodu değişen PR'larda katman kuralı, yasak kalıp, format, analiz ve bir
 5. `flutter analyze --no-fatal-infos --no-fatal-warnings`: `pharmed_utils`, `pharmed_core`, `pharmed_data`, `pharmed_ui`, `pharmed_hardware`, client, manager, hw-test, hbys-sim. Yalnızca **hatalar** işi düşürür; derleme hatası Windows build'den önce burada görünür. Paketlerin lint kuralları kökteki `analysis_options.yaml`'dadır (`avoid_print`, `empty_catches`, `unawaited_futures` …).
 6. `apps/pharmed-client`'ta `flutter test` (cihaz gerektirmeyen testler: sahte kamera, okuyucu, yazıcı). Şablondan kalan `test/widget_test.dart` ve `main`'i olmayan (yorum satırına alınmış) test dosyaları atlanır.
 7. `packages/pharmed_hardware`'de `flutter test` (seri port komut kuyruğu ve yanıt eşleştirme gibi cihazsız testler).
-8. **İzlenebilirlik raporu** (`tool/compliance/trace_report.py`): kod ve testlerdeki `SWREQ-*` / `HAZ-*` etiketlerinden gereksinim → kod → test eşlemesi (`trace.md`, `trace.csv`). Özeti iş sayfasında, tamamı **swreq-trace** artefaktında (90 gün). Bir testin hangi gereksinimi doğruladığı test dosyasının başına `// [SWREQ-…]` yazılarak belirtilir. Yerelde: `python3 tool/compliance/trace_report.py`.
+8. `packages/pharmed_ui`'da `flutter test` (ortak bileşenlerin widget testleri: buton, durum göstergeleri…).
+9. **İzlenebilirlik raporu** (`tool/compliance/trace_report.py`): kod ve testlerdeki `SWREQ-*` / `HAZ-*` etiketlerinden gereksinim → kod → test eşlemesi (`trace.md`, `trace.csv`). Özeti iş sayfasında, tamamı **swreq-trace** artefaktında (90 gün). Bir testin hangi gereksinimi doğruladığı test dosyasının başına `// [SWREQ-…]` yazılarak belirtilir. Yerelde: `python3 tool/compliance/trace_report.py`.
 
 CI'da macOS build'i **yoktur**; yerelde alınır.
 

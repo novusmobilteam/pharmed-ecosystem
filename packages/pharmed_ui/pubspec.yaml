@@ -25,6 +25,10 @@ dependencies:
   pharmed_utils:
     path: ../pharmed_utils
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
 resolution: workspace
 
 flutter:

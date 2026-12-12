@@ -112,6 +112,10 @@ jobs:
         working-directory: packages/pharmed_hardware
         run: flutter test --reporter expanded
 
+      - name: Birim testleri (pharmed_ui)
+        working-directory: packages/pharmed_ui
+        run: flutter test --reporter expanded
+
       # IEC 62304 §5.1.1/§7: SWREQ/HAZ → kod → test eşlemesi; artefakt olarak saklanır (#355).
       - name: İzlenebilirlik raporu
         if: always()
