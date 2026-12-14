@@ -41,8 +41,8 @@ class PrescriptionItemMovementDto {
       user: json['user'] != null ? UserDto.fromJson(json['user']) : null,
       quantity: (json['quantity'] as num?)?.toDouble(),
       stationId: json['stationId'] as int?,
-      prescriptionItem: json['prescriptionDetail'] != null
-          ? PrescriptionItemDto.fromJson(json['prescriptionDetail'])
+      prescriptionItem: json['prescriptionDetail'] is Map<String, dynamic>
+          ? PrescriptionItemDto.fromJson(json['prescriptionDetail'] as Map<String, dynamic>)
           : null,
       returnRequestUserId: json['returnRequestUserId'] as int?,
       returnRequestUser: json['returnRequestUser'] as String?,

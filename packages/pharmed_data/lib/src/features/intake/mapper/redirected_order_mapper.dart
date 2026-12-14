@@ -32,6 +32,7 @@ class RedirectedOrderMapper {
       patientName: dto.patientName,
       patientSurname: dto.patientSurname,
       hospitalizationId: dto.hospitalizationId,
+      patientId: dto.patientId,
       cabinStocks: dto.cabinStocks == null ? null : CabinStockMapper().toEntityList(dto.cabinStocks!),
     );
   }
