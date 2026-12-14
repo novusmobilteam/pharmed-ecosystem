@@ -119,7 +119,7 @@ class PrescriptionItemDto {
       inpatientServiceId: json['inpatientServiceId'] as int?,
       inpatientService: json['inpatientService'] != null ? ServiceDto.fromJson(json['inpatientService']) : null,
       doctorId: json['doctorId'] as int?,
-      doctor: json['doctor'] as String?,
+      doctor: _parseDoctor(json['doctor']),
       medicineId: json['materialId'] as int?,
       medicine: json['material'] != null ? MedicineDto.fromJson(json['material']) : null,
       dosePiece: json['dosePiece'] as num?,
@@ -170,5 +170,19 @@ class PrescriptionItemDto {
       'qrCode': qrCode,
       'rfidCardTag': rfidTag,
     };
+  }
+
+  /// `doctor` bazı servislerde ad-soyad String'i, bazılarında (ör. yönlendirilmiş
+  /// order listesi) kullanıcı nesnesi olarak geliyor. İkisini de tolere et.
+  static String? _parseDoctor(dynamic value) {
+    if (value is String) return value;
+    if (value is Map) {
+      final fullName = [value['name'], value['surname']]
+          .whereType<String>()
+          .where((part) => part.trim().isNotEmpty)
+          .join(' ');
+      return fullName.isEmpty ? null : fullName;
+    }
+    return null;
   }
 }
