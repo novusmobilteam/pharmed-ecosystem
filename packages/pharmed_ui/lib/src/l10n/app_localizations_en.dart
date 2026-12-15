@@ -1672,6 +1672,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get managerShell_logout => 'Sign out';
 
   @override
+  String get managerLogin_title => 'Sign in';
+
+  @override
+  String get managerLogin_rememberMe => 'Remember me';
+
+  @override
+  String get managerLogin_language => 'Language';
+
+  @override
+  String get managerLogin_showPassword => 'Show password';
+
+  @override
+  String get managerLogin_hidePassword => 'Hide password';
+
+  @override
+  String get session_timeoutTitle => 'Session timed out';
+
+  @override
+  String get session_lockedSubtitle => 'Sign in again to continue. The open screen is kept in the background.';
+
+  @override
+  String get session_warningTitle => 'Your session is about to close';
+
+  @override
+  String session_warningMessage(String time) {
+    return 'Due to inactivity, the session will close in $time.';
+  }
+
+  @override
+  String changePassword_minLengthHint(String count) {
+    return 'Must be at least $count characters.';
+  }
+
+  @override
   String get managerShell_login => 'Sign in';
 
   @override

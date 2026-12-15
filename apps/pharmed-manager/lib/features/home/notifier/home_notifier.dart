@@ -93,10 +93,16 @@ class HomeNotifier extends ChangeNotifier with ApiRequestMixin {
         if (!_authNotifier.isLoggedIn) return;
         _menusResolved = true;
         _activeTab = 0;
-        // Yeni oturum her zaman dashboard'dan başlar.
-        _activeChildMenu = null;
         _menuTree = data.tree.sorted((a, b) => (b.orderNo ?? 0).compareTo(a.orderNo ?? 0)).toList();
         _flattenedMenus = data.flattened;
+        // Yeni oturum dashboard'dan başlar. İstisna: kilitlenen oturuma AYNI
+        // kullanıcı döndüyse açık ekran korunur (yetkisi hâlâ varsa).
+        final resume = _lockedUserId != null && _lockedUserId == _authNotifier.currentUser?.id;
+        _activeChildMenu = resume && _lockedActiveMenuId != null
+            ? navigableMenus.firstWhereOrNull((m) => m.id == _lockedActiveMenuId)
+            : null;
+        _lockedUserId = null;
+        _lockedActiveMenuId = null;
         notifyListeners();
       },
       onFailed: (_) {
@@ -125,14 +131,38 @@ class HomeNotifier extends ChangeNotifier with ApiRequestMixin {
     notifyListeners();
   }
 
-  /// Oturum kapanınca (manuel çıkış, zaman aşımı, 401) navigasyon ve menüler
-  /// sıfırlanır: sonraki girişte son açık ekran değil dashboard açılır ve
-  /// önceki kullanıcının yetkili menüleri bir sonraki kullanıcıya taşınmaz.
+  /// Kilitlenen oturumun kullanıcısı ve açık ekranı (G13: "açık ekran
+  /// arkada korunur"). Yeniden girişte aynı kullanıcıysa ekran geri açılır.
+  int? _lockedUserId;
+  int? _lockedActiveMenuId;
+
+  /// Kilitli oturuma BAŞKA bir kullanıcı girdi ve yeni menüler henüz gelmedi:
+  /// önceki kullanıcının ekranı bu arada gösterilmemeli.
+  bool get isSwitchingUserAfterLock =>
+      _lockedUserId != null && _authNotifier.isLoggedIn && _lockedUserId != _authNotifier.currentUser?.id;
+
+  /// Manuel çıkışta navigasyon ve menüler sıfırlanır: sonraki girişte
+  /// dashboard açılır ve önceki kullanıcının yetkili menüleri bir sonraki
+  /// kullanıcıya taşınmaz. Oturum kilitlendiyse (zaman aşımı, 401) menü ve
+  /// açık ekran bulanık arka plan için korunur; yeni menüler gelince
+  /// [fetchMenus] karar verir.
   void _onAuthChanged() {
     final loggedIn = _authNotifier.isLoggedIn;
     if (loggedIn == _wasLoggedIn) return;
     _wasLoggedIn = loggedIn;
     if (loggedIn) return;
+
+    final locked = _authNotifier.lockedUser;
+    if (locked != null) {
+      _lockedUserId = locked.id;
+      _lockedActiveMenuId = _activeChildMenu?.id;
+      _menusResolved = false;
+      notifyListeners();
+      return;
+    }
+
+    _lockedUserId = null;
+    _lockedActiveMenuId = null;
 
     _menuTree = [];
     _flattenedMenus = [];

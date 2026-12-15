@@ -1664,6 +1664,40 @@ class AppLocalizationsTr extends AppLocalizations {
   String get managerShell_logout => 'Oturumu kapat';
 
   @override
+  String get managerLogin_title => 'Oturum açın';
+
+  @override
+  String get managerLogin_rememberMe => 'Beni hatırla';
+
+  @override
+  String get managerLogin_language => 'Dil';
+
+  @override
+  String get managerLogin_showPassword => 'Şifreyi göster';
+
+  @override
+  String get managerLogin_hidePassword => 'Şifreyi gizle';
+
+  @override
+  String get session_timeoutTitle => 'Oturum süresi doldu';
+
+  @override
+  String get session_lockedSubtitle => 'Devam etmek için yeniden giriş yapın. Açık ekran arkada korunur.';
+
+  @override
+  String get session_warningTitle => 'Oturumunuz kapanmak üzere';
+
+  @override
+  String session_warningMessage(String time) {
+    return 'İşlem yapılmadığı için oturum $time sonra kapanacak.';
+  }
+
+  @override
+  String changePassword_minLengthHint(String count) {
+    return 'En az $count karakter olmalı.';
+  }
+
+  @override
   String get managerShell_login => 'Giriş yap';
 
   @override
