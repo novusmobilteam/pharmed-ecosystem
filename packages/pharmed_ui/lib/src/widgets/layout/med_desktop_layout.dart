@@ -29,21 +29,13 @@ class MedDesktopLayout extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(menu.localizedName(locale), style: MedTextStyles.titleLg()),
-                Text(menu.localizedDescription(locale), style: MedTextStyles.bodyMd()),
-              ],
-            ),
-            Row(spacing: 8, children: [...actions]),
-          ],
+        // Claude Design manager ekran başlığı: Sora 20 başlık, 13 px açıklama, sağda eylemler.
+        MedPageHeader(
+          title: menu.localizedName(locale),
+          subtitle: menu.localizedDescription(locale),
+          actions: actions,
         ),
-        SizedBox(height: 12.0),
+        const SizedBox(height: 16.0),
         Expanded(
           child: Stack(
             children: [

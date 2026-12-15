@@ -20,14 +20,11 @@ class HospitalStocksReportScreen extends StatelessWidget {
       child: MedResponsiveLayout(
         mobile: MedMobileLayout(),
         tablet: MedTabletLayout(),
-        desktop: MedDesktopLayout(
-          menu: menu,
-          child: Consumer<HospitalStocksReportNotifier>(
+        desktop: Consumer<HospitalStocksReportNotifier>(
             builder: (context, notifier, _) {
-              return TableView(notifier: notifier);
+              return TableView(notifier: notifier, menu: menu);
             },
           ),
-        ),
       ),
     );
   }

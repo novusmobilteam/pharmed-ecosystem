@@ -2592,6 +2592,51 @@ class AppLocalizationsFr extends AppLocalizations {
   String get report_stationsCategoryTitle => 'Stations';
 
   @override
+  String get dateRange_title => 'Date';
+
+  @override
+  String get dateRange_today => 'Aujourd\'hui';
+
+  @override
+  String get dateRange_last7Days => '7 derniers jours';
+
+  @override
+  String get dateRange_thisMonth => 'Ce mois-ci';
+
+  @override
+  String get dateRange_lastMonth => 'Le mois dernier';
+
+  @override
+  String get dateRange_custom => 'Période personnalisée';
+
+  @override
+  String get dateRange_all => 'Toutes les dates';
+
+  @override
+  String get report_stationLabel => 'Station';
+
+  @override
+  String get report_selectPlaceholder => 'Choisir';
+
+  @override
+  String get report_selectStationTitle => 'Choisissez une station';
+
+  @override
+  String get report_selectStationMessage => 'Le rapport se charge une fois la station choisie.';
+
+  @override
+  String get report_exportExcel => 'Exporter vers Excel';
+
+  @override
+  String get report_exportPdf => 'PDF';
+
+  @override
+  String get report_emptyRangeTitle => 'Aucun enregistrement sur cette période';
+
+  @override
+  String get report_emptyRangeMessage => 'Élargissez la période ou effacez les filtres.';
+
+  @override
   String get refillList_cellValueYes => 'Oui';
 
   @override

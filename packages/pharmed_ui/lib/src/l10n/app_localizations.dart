@@ -4959,6 +4959,96 @@ abstract class AppLocalizations {
   /// **'Stations'**
   String get report_stationsCategoryTitle;
 
+  /// Date range toolbar button caption
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateRange_title;
+
+  /// Date range preset
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dateRange_today;
+
+  /// Date range preset
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get dateRange_last7Days;
+
+  /// Date range preset
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get dateRange_thisMonth;
+
+  /// Date range preset
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get dateRange_lastMonth;
+
+  /// Date range preset that opens the calendar
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get dateRange_custom;
+
+  /// Date range button label when no range is set
+  ///
+  /// In en, this message translates to:
+  /// **'All dates'**
+  String get dateRange_all;
+
+  /// Report toolbar station selector caption
+  ///
+  /// In en, this message translates to:
+  /// **'Station'**
+  String get report_stationLabel;
+
+  /// Report toolbar selector value when nothing is selected
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get report_selectPlaceholder;
+
+  /// Report empty state when a station must be chosen first
+  ///
+  /// In en, this message translates to:
+  /// **'Select a station'**
+  String get report_selectStationTitle;
+
+  /// Report empty state description when a station must be chosen first
+  ///
+  /// In en, this message translates to:
+  /// **'The report loads once a station is selected.'**
+  String get report_selectStationMessage;
+
+  /// Report header action
+  ///
+  /// In en, this message translates to:
+  /// **'Export to Excel'**
+  String get report_exportExcel;
+
+  /// Report header action
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get report_exportPdf;
+
+  /// Report empty state title
+  ///
+  /// In en, this message translates to:
+  /// **'No records in this range'**
+  String get report_emptyRangeTitle;
+
+  /// Report empty state description
+  ///
+  /// In en, this message translates to:
+  /// **'Widen the date range or clear the filters.'**
+  String get report_emptyRangeMessage;
+
   /// No description provided for @refillList_cellValueYes.
   ///
   /// In en, this message translates to:

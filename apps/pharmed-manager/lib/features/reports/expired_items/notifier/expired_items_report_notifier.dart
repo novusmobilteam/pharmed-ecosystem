@@ -11,6 +11,10 @@ class ExpiredItemsReportNotifier extends ChangeNotifier with ApiRequestMixin, Pa
   }) : _getExpiredStocksUseCase = getExpiredStocksUseCase,
        _getStationsUseCase = getStationsUseCase;
 
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   OperationKey fetchStationsOp = OperationKey.fetch();
   OperationKey fetchReportsOp = OperationKey.fetch();
 
@@ -46,7 +50,7 @@ class ExpiredItemsReportNotifier extends ChangeNotifier with ApiRequestMixin, Pa
 
   void selectStation(Station station) {
     _selectedStation = station;
-    fetch();
+    reloadFromStart();
     notifyListeners();
   }
 

@@ -2569,6 +2569,51 @@ class AppLocalizationsTr extends AppLocalizations {
   String get report_stationsCategoryTitle => 'İstasyonlar';
 
   @override
+  String get dateRange_title => 'Tarih';
+
+  @override
+  String get dateRange_today => 'Bugün';
+
+  @override
+  String get dateRange_last7Days => 'Son 7 gün';
+
+  @override
+  String get dateRange_thisMonth => 'Bu ay';
+
+  @override
+  String get dateRange_lastMonth => 'Geçen ay';
+
+  @override
+  String get dateRange_custom => 'Özel aralık';
+
+  @override
+  String get dateRange_all => 'Tüm tarihler';
+
+  @override
+  String get report_stationLabel => 'İstasyon';
+
+  @override
+  String get report_selectPlaceholder => 'Seçin';
+
+  @override
+  String get report_selectStationTitle => 'Bir istasyon seçin';
+
+  @override
+  String get report_selectStationMessage => 'Rapor istasyon seçilince yüklenir.';
+
+  @override
+  String get report_exportExcel => 'Excel\'e aktar';
+
+  @override
+  String get report_exportPdf => 'PDF';
+
+  @override
+  String get report_emptyRangeTitle => 'Bu aralıkta kayıt yok';
+
+  @override
+  String get report_emptyRangeMessage => 'Tarih aralığını genişletin ya da filtreleri temizleyin.';
+
+  @override
   String get refillList_cellValueYes => 'Evet';
 
   @override

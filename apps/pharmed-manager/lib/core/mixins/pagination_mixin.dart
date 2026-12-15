@@ -42,8 +42,47 @@ mixin PaginationMixin<T> on ApiRequestMixin {
         end: _dateRange?.end ?? ServerClock.now(),
       );
 
+  /// Gerçekten uygulanan aralık (filtre yoksa null) — tarih seçici değeri.
+  DateTimeRange? get activeDateRange => _dateRange;
+
   DateTime? get startDate => _dateRange?.start;
   DateTime? get endDate => _dateRange?.end;
+
+  // ── Sonsuz kaydırma (MedTouchTable / MedDataGrid) ─────────────────────────────
+  //
+  // Yeni tablolar sayfa sayfa değil, kaydırdıkça ekleyerek yükler. Bunu
+  // kullanan notifier [accumulatePages]'i true yapar; tablo `rows: items`,
+  // `hasMore`, `isLoadingMore`, `onLoadMore: loadMore` ile bağlanır.
+  // Filtre/tarih/arama değişince sayfa 1'e döner ve liste baştan kurulur.
+
+  /// true → sonraki sayfalar mevcut listeye eklenir (eski MedTable için false).
+  bool get accumulatePages => false;
+
+  bool _isLoadingMore = false;
+  bool get isLoadingMore => _isLoadingMore;
+
+  bool _loadFailed = false;
+
+  /// Son ilk-sayfa isteği başarısız oldu (tablo hata durumu için).
+  bool get hasLoadError => _loadFailed;
+
+  /// Sunucuda yüklenmemiş kayıt kaldı mı.
+  bool get hasMore => _items.length < _totalCount;
+
+  /// Sıradaki sayfayı yükleyip listeye ekler. Yükleme sürerken tekrar
+  /// çağrılması yok sayılır.
+  Future<void> loadMore() async {
+    if (!accumulatePages || _isLoadingMore || !hasMore) return;
+    _isLoadingMore = true;
+    _currentPage++;
+    notifyListeners();
+    try {
+      await fetch();
+    } finally {
+      _isLoadingMore = false;
+      notifyListeners();
+    }
+  }
 
   // ── Alt sınıf sözleşmesi ──────────────────────────────────────────────────
   //
@@ -127,18 +166,30 @@ mixin PaginationMixin<T> on ApiRequestMixin {
       op ?? const OperationKey.fetch(),
       operation: () => fetchMethod(skip, _pageSize),
       onData: (apiResponse) {
+        final appending = accumulatePages && _currentPage > 1;
         if (apiResponse?.isSuccess == true) {
-          _items = apiResponse?.data ?? [];
+          final page = apiResponse?.data ?? <T>[];
+          _items = appending ? [..._items, ...page] : page;
           _totalCount = apiResponse?.totalCount ?? 0;
+          _loadFailed = false;
+        } else if (appending) {
+          // Ek sayfa gelmedi: eldeki liste korunur, aynı sayfa tekrar istenebilir.
+          _currentPage--;
         } else {
           _items = [];
           _totalCount = 0;
+          _loadFailed = true;
         }
         notifyListeners();
       },
       onFailed: (_) async {
-        _items = [];
-        _totalCount = 0;
+        if (accumulatePages && _currentPage > 1) {
+          _currentPage--;
+        } else {
+          _items = [];
+          _totalCount = 0;
+          _loadFailed = true;
+        }
         notifyListeners();
       },
     );
@@ -158,4 +209,10 @@ mixin PaginationMixin<T> on ApiRequestMixin {
 
   @protected
   void resetPage() => _currentPage = 1;
+
+  /// Filtre (istasyon, tür) değişince listeyi baştan kurar.
+  Future<void> reloadFromStart() {
+    _currentPage = 1;
+    return fetch();
+  }
 }

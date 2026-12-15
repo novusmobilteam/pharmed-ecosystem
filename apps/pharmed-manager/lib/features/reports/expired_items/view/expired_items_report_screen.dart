@@ -24,11 +24,7 @@ class ExpiredItemsReportScreen extends StatelessWidget {
             return MedResponsiveLayout(
               mobile: const MedMobileLayout(),
               tablet: const MedTabletLayout(),
-              desktop: MedDesktopLayout(
-                menu: menu,
-                showAddButton: false,
-                child: TableView(notifier: notifier),
-              ),
+              desktop: TableView(notifier: notifier, menu: menu),
             );
           },
         );
