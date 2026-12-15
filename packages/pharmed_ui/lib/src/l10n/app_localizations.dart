@@ -11115,6 +11115,120 @@ abstract class AppLocalizations {
   /// **'Movement'**
   String get drugActivity_table_movementColumn;
 
+  /// Drug activity table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'TIME'**
+  String get drugActivity_header_time;
+
+  /// Drug activity table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'PATIENT'**
+  String get drugActivity_header_patient;
+
+  /// Drug activity table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'DRUG'**
+  String get drugActivity_header_medicine;
+
+  /// Drug activity table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'DOSE'**
+  String get drugActivity_header_dose;
+
+  /// Drug activity table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'STATUS'**
+  String get drugActivity_header_status;
+
+  /// Drug activity table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'PERFORMED BY'**
+  String get drugActivity_header_actor;
+
+  /// Drug activity status tab: all movements
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get drugActivity_tab_all;
+
+  /// Drug activity status tab: applied (taken from the cabinet)
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get drugActivity_tab_applied;
+
+  /// Drug activity status tab: return pending or returned
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get drugActivity_tab_return;
+
+  /// Drug activity status tab: wastage or destruction
+  ///
+  /// In en, this message translates to:
+  /// **'Waste / Disposal'**
+  String get drugActivity_tab_waste;
+
+  /// Drug activity detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get drugActivity_detail_date;
+
+  /// Drug activity detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get drugActivity_detail_dose;
+
+  /// Drug activity detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Order time'**
+  String get drugActivity_detail_orderTime;
+
+  /// Drug activity detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get drugActivity_detail_doctor;
+
+  /// Drug activity detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get drugActivity_detail_service;
+
+  /// Drug activity detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Performed by'**
+  String get drugActivity_detail_performedBy;
+
+  /// Drug activity detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Return requested by'**
+  String get drugActivity_detail_returnRequestedBy;
+
+  /// Drug activity detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Return approved by'**
+  String get drugActivity_detail_returnApprovedBy;
+
+  /// Prefix for a date range that is today, e.g. 'Today · 8 December 2026'
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get common_todayLabel;
+
   /// No description provided for @rfid_notConnectedError.
   ///
   /// In en, this message translates to:
