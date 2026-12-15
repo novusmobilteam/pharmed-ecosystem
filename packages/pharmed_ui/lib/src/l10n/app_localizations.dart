@@ -5769,6 +5769,12 @@ abstract class AppLocalizations {
   /// **'Unresolved'**
   String get inconsistency_tabUnsolved;
 
+  /// Inconsistency table column
+  ///
+  /// In en, this message translates to:
+  /// **'Station · location'**
+  String get inconsistency_locationColumn;
+
   /// Inconsistency screen: segment showing resolved inconsistencies
   ///
   /// In en, this message translates to:
@@ -17036,6 +17042,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Medicine'**
   String get stationStock_drugColumn;
+
+  /// Station stock data: stock level column
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get stationStock_levelColumn;
+
+  /// Stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get stationStock_levelCritical;
+
+  /// Stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get stationStock_levelLow;
+
+  /// Stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get stationStock_levelNormal;
+
+  /// Station stock data summary tile
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned cells'**
+  String get stationStock_summaryAssignedCells;
+
+  /// Station stock data summary hint
+  ///
+  /// In en, this message translates to:
+  /// **'{count} empty cells'**
+  String stationStock_summaryEmptyCells(String count);
 
   /// No description provided for @stationStock_stockColumn.
   ///

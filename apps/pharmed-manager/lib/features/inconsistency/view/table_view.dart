@@ -66,23 +66,51 @@ class TableView extends StatelessWidget {
 List<TableColumnDef<Inconsistency>> _buildColumnDefs(BuildContext context, InconsistencyNotifier notifier) {
   // Backend ham miktarı — ölçü birimli ilaçta ml (#301).
   String dose(Medicine? medicine, num? quantity) => medicine?.backendQuantityLabel(quantity) ?? quantity.formatFractional;
+  // G10 sütun sırası: Tarih · Malzeme · İstasyon/konum · Beklenen · Mevcut · İlgilenen · (Çözen) · Durum.
+  String location(Inconsistency item) {
+    final station = notifier.stations.where((s) => s.id == item.stationId).firstOrNull?.name;
+    final shelf = item.shelfNo == null ? null : 'Ç${item.shelfNo}';
+    final cell = item.corpartmentNo?.toString();
+    final parts = [?station, ?shelf, ?cell];
+    return parts.isEmpty ? '-' : parts.join(' · ');
+  }
+
   return [
-    TableColumnDef(title: context.l10n.drugActivity_column_material, displayValue: (item) => item.medicine?.name),
     TableColumnDef(
-      title: context.l10n.table_inconsistency_currentColumn,
-      displayValue: (item) => dose(item.medicine, item.quantity),
+      title: context.l10n.drugActivity_column_date,
+      flex: 0.9,
+      displayValue: (item) => item.createdDate.formattedDateTime,
+      sortValue: (item) => item.createdDate,
+      cellBuilder: (item) => MedTableCell.mono(item.createdDate.formattedDateTime),
     ),
+    TableColumnDef(
+      title: context.l10n.drugActivity_column_material,
+      flex: 1.8,
+      displayValue: (item) => item.medicine?.name,
+    ),
+    TableColumnDef(title: context.l10n.inconsistency_locationColumn, flex: 1.2, displayValue: location),
     TableColumnDef(
       title: context.l10n.table_inconsistency_expectedColumn,
       displayValue: (item) => dose(item.medicine, item.requiredQuantity),
+      sortValue: (item) => item.requiredQuantity ?? 0,
+    ),
+    TableColumnDef(
+      title: context.l10n.table_inconsistency_currentColumn,
+      displayValue: (item) => dose(item.medicine, item.quantity),
+      sortValue: (item) => item.quantity ?? 0,
+      // Beklenenden farklıysa vurgulu (eksik kırmızı, fazla turuncu).
+      cellBuilder: (item) {
+        final q = item.quantity ?? 0;
+        final r = item.requiredQuantity ?? 0;
+        return MedTableCell.number(
+          dose(item.medicine, item.quantity),
+          tone: q < r ? MedTone.error : (q > r ? MedTone.warning : null),
+        );
+      },
     ),
     TableColumnDef(
       title: context.l10n.table_inconsistency_handledByColumn,
       displayValue: (item) => item.user?.fullName ?? '-',
-    ),
-    TableColumnDef(
-      title: context.l10n.drugActivity_column_date,
-      displayValue: (item) => item.createdDate.formattedDateTime,
     ),
     if (!notifier.showSolved)
       TableColumnDef(
@@ -91,7 +119,12 @@ List<TableColumnDef<Inconsistency>> _buildColumnDefs(BuildContext context, Incon
       ),
     TableColumnDef(
       title: context.l10n.common_statusLabel,
+      flex: 0.8,
       displayValue: (item) => item.isSolved ? context.l10n.fault_cellValueSolved : context.l10n.fault_cellValueUnsolved,
+      cellBuilder: (item) => MedTableCell.badge(
+        item.isSolved ? context.l10n.fault_cellValueSolved : context.l10n.fault_cellValueUnsolved,
+        tone: item.isSolved ? MedTone.success : MedTone.warning,
+      ),
     ),
   ];
 }

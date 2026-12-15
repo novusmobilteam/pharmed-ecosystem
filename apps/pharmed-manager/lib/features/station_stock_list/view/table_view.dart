@@ -59,20 +59,31 @@ String _qty(num? value, StationStock item) =>
 /// Mobil kabin servisi yalnızca mevcut miktarı döner — [isMobile] iken
 /// max/rezerve/kalan/dolum sütunları "0" göstermesin diye gizlenir.
 List<TableColumnDef<StationStock>> _buildColumnDefs(BuildContext context, {required bool isMobile}) => [
+  // G07 sütun sırası: Kod · Barkod · İlaç · Kabin · Mevcut · Maks · Rezerve · Kalan · Dolum.
+  TableColumnDef(
+    title: context.l10n.stationStock_table_codeColumn,
+    flex: 0.8,
+    displayValue: StationStockListNotifier.codeOf,
+    cellBuilder: (item) => MedTableCell.mono(StationStockListNotifier.codeOf(item)),
+  ),
+  TableColumnDef(
+    title: context.l10n.stationStock_table_barcodeColumn,
+    displayValue: (item) => item.medicine?.barcode,
+    cellBuilder: (item) => MedTableCell.mono(item.medicine?.barcode),
+  ),
+  TableColumnDef(title: context.l10n.medicine_fieldName, flex: 2, displayValue: (item) => item.medicine?.name),
   TableColumnDef(title: context.l10n.stationStock_table_cabinNameColumn, displayValue: (item) => item.cabin?.name),
-  TableColumnDef(title: context.l10n.stationStock_table_codeColumn, displayValue: StationStockListNotifier.codeOf),
-  TableColumnDef(title: context.l10n.stationStock_table_barcodeColumn, displayValue: (item) => item.medicine?.barcode),
-  TableColumnDef(title: context.l10n.medicine_fieldName, displayValue: (item) => item.medicine?.name),
-  if (!isMobile)
-    TableColumnDef(
-      title: context.l10n.stationStock_table_maxQuantityColumn,
-      displayValue: (item) => _qty(item.maxQuantity, item),
-    ),
   TableColumnDef(
     title: context.l10n.stationStock_table_currentQuantityColumn,
     displayValue: (item) => _qty(item.currentQuantity, item),
+    sortValue: (item) => item.currentQuantity ?? 0,
   ),
   if (!isMobile) ...[
+    TableColumnDef(
+      title: context.l10n.stationStock_table_maxQuantityColumn,
+      displayValue: (item) => _qty(item.maxQuantity, item),
+      sortValue: (item) => item.maxQuantity ?? 0,
+    ),
     TableColumnDef(
       title: context.l10n.stationStock_table_reservedColumn,
       displayValue: (item) => _qty(item.reservedQuantity, item),
@@ -81,6 +92,11 @@ List<TableColumnDef<StationStock>> _buildColumnDefs(BuildContext context, {requi
       title: context.l10n.stationStock_table_remainingColumn,
       displayValue: (item) => _qty(item.remainingQuantity, item),
       sortValue: (item) => item.remainingQuantity ?? 0,
+      // Kalan 0 → kırmızı (dolum gerekir).
+      cellBuilder: (item) => MedTableCell.number(
+        _qty(item.remainingQuantity, item),
+        tone: (item.remainingQuantity ?? 0) <= 0 ? MedTone.error : null,
+      ),
     ),
     TableColumnDef(
       title: context.l10n.stationStock_table_fillingColumn,

@@ -37,6 +37,7 @@ class TableView extends StatelessWidget {
                   rows: notifier.tableAssignments,
                   rowKey: (item) => identityHashCode(item),
                   filters: [_CabinSelect(notifier: notifier)],
+                  header: notifier.groups.isEmpty ? null : _StockSummary(notifier: notifier),
                   totalCount: notifier.tableAssignments.length,
                   activeRowKey: switch (notifier.tableAssignments) {
                     [final first, ...] when notifier.isAssignmentSelected(first) => identityHashCode(first),
@@ -67,28 +68,132 @@ class TableView extends StatelessWidget {
   }
 }
 
+/// G23 stok seviyesi: mevcut ≤ kritik → kritik, ≤ min → düşük, aksi normal.
+enum _StockLevel { critical, low, normal }
+
+_StockLevel _levelOf(MedicineAssignment a) {
+  final q = a.totalQuantity;
+  if (q <= a.criticalQuantity.toDouble()) return _StockLevel.critical;
+  if (q <= a.minQuantity.toDouble()) return _StockLevel.low;
+  return _StockLevel.normal;
+}
+
+String _levelLabel(BuildContext context, _StockLevel level) => switch (level) {
+  _StockLevel.critical => context.l10n.stationStock_levelCritical,
+  _StockLevel.low => context.l10n.stationStock_levelLow,
+  _StockLevel.normal => context.l10n.stationStock_levelNormal,
+};
+
+MedTone _levelTone(_StockLevel level) => switch (level) {
+  _StockLevel.critical => MedTone.error,
+  _StockLevel.low => MedTone.warning,
+  _StockLevel.normal => MedTone.success,
+};
+
+String _cellOf(MedicineAssignment a) {
+  final slot = a.drawerUnit?.drawerSlot?.orderNumber;
+  final cell = a.drawerUnit?.compartmentNo;
+  if (slot == null && cell == null) return '-';
+  return [if (slot != null) 'Ç$slot', if (cell != null) '$cell'].join(' · ');
+}
+
 List<TableColumnDef<MedicineAssignment>> _buildColumnDefs(BuildContext context) {
   final l10n = context.l10n;
-  // TR: %50, EN: 50%, FR: 50 % — yerel ayara göre biçimlenir.
-  final percentFormat = NumberFormat.percentPattern(Localizations.localeOf(context).toString());
 
   return [
-    TableColumnDef(title: l10n.stationStock_drugColumn, displayValue: (item) => item.medicine?.name),
-    TableColumnDef(title: l10n.stationStock_stockColumn, displayValue: (item) => item.totalQuantityLabel),
     TableColumnDef(
-      title: l10n.stationStock_fillRateColumn,
-      displayValue: (item) {
-        final ratio = item.fillRatio;
-        return ratio == null ? '-' : percentFormat.format(ratio);
+      title: l10n.stationStock_locationColumn,
+      flex: 0.7,
+      displayValue: _cellOf,
+      sortValue: (item) => (item.drawerUnit?.drawerSlot?.orderNumber ?? 0) * 1000 + (item.drawerUnit?.orderNo ?? 0),
+      cellBuilder: (item) => MedTableCell.mono(_cellOf(item)),
+    ),
+    TableColumnDef(title: l10n.stationStock_drugColumn, flex: 2, displayValue: (item) => item.medicine?.name),
+    TableColumnDef(
+      title: l10n.stationStock_stockColumn,
+      displayValue: (item) => item.totalQuantityLabel,
+      sortValue: (item) => item.totalQuantity,
+    ),
+    TableColumnDef(
+      title: l10n.assignment_columnThresholds,
+      displayValue: (item) => [
+        item.quantityLabel(item.minQuantity),
+        item.quantityLabel(item.criticalQuantity),
+        item.quantityLabel(item.maxQuantity),
+      ].join(' / '),
+    ),
+    TableColumnDef(
+      title: l10n.stationStock_levelColumn,
+      flex: 0.8,
+      displayValue: (item) => _levelLabel(context, _levelOf(item)),
+      sortValue: (item) => _levelOf(item).index,
+      cellBuilder: (item) {
+        final level = _levelOf(item);
+        return MedTableCell.badge(_levelLabel(context, level), tone: _levelTone(level));
       },
     ),
-    TableColumnDef(title: l10n.stationStock_minColumn, displayValue: (item) => item.quantityLabel(item.minQuantity)),
-    TableColumnDef(
-      title: l10n.stationStock_criticalColumn,
-      displayValue: (item) => item.quantityLabel(item.criticalQuantity),
-    ),
-    TableColumnDef(title: l10n.stationStock_maxColumn, displayValue: (item) => item.quantityLabel(item.maxQuantity)),
   ];
+}
+
+/// G23 özet şeridi: atanmış göz / toplam, kritik ve düşük stok sayıları.
+class _StockSummary extends StatelessWidget {
+  const _StockSummary({required this.notifier});
+
+  final StationStockDataNotifier notifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final totalCells = notifier.groups.fold<int>(0, (sum, g) => sum + g.units.length);
+    final assigned = notifier.assignments.length;
+    final levels = notifier.assignments.map(_levelOf).toList();
+    final critical = levels.where((l) => l == _StockLevel.critical).length;
+    final low = levels.where((l) => l == _StockLevel.low).length;
+
+    Widget tile(String label, String value, {MedTone? tone, String? hint}) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: MedColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          Text(label, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 11.5, color: MedColors.text3)),
+          Text(
+            value,
+            style: TextStyle(
+              fontFamily: MedFonts.mono,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: tone == null ? MedColors.text : MedSemanticColors.of(tone).foreground,
+            ),
+          ),
+          if (hint != null)
+            Text(hint, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 11, color: MedColors.text3)),
+        ],
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          tile(
+            l10n.stationStock_summaryAssignedCells,
+            '$assigned / $totalCells',
+            hint: l10n.stationStock_summaryEmptyCells((totalCells - assigned).clamp(0, totalCells).toString()),
+          ),
+          tile(l10n.stationStock_levelCritical, '$critical', tone: critical > 0 ? MedTone.error : null),
+          tile(l10n.stationStock_levelLow, '$low', tone: low > 0 ? MedTone.warning : null),
+        ],
+      ),
+    );
+  }
 }
 
 /// [#418] Mobil kabin: göz → hasta ve gözdeki ilaçlar.

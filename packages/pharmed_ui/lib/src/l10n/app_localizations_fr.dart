@@ -3027,6 +3027,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inconsistency_tabUnsolved => 'Non résolues';
 
   @override
+  String get inconsistency_locationColumn => 'Station · emplacement';
+
+  @override
   String get inconsistency_tabSolved => 'Résolues';
 
   @override
@@ -9344,6 +9347,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stationStock_drugColumn => 'Médicament';
+
+  @override
+  String get stationStock_levelColumn => 'Niveau';
+
+  @override
+  String get stationStock_levelCritical => 'Critique';
+
+  @override
+  String get stationStock_levelLow => 'Bas';
+
+  @override
+  String get stationStock_levelNormal => 'Normal';
+
+  @override
+  String get stationStock_summaryAssignedCells => 'Cases attribuées';
+
+  @override
+  String stationStock_summaryEmptyCells(String count) {
+    return '$count cases vides';
+  }
 
   @override
   String get stationStock_stockColumn => 'Stock';
