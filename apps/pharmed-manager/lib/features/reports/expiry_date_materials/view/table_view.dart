@@ -25,7 +25,6 @@ class TableView extends StatelessWidget {
       isLoadingMore: notifier.isLoadingMore,
       onLoadMore: notifier.loadMore,
       hasError: notifier.hasLoadError,
-      errorMessage: notifier.statusMessage,
       onRetry: notifier.fetch,
     );
   }
