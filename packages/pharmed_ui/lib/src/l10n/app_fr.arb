@@ -952,6 +952,14 @@
       }
     }
   },
+  "authorization_unsavedChanges": "Modifications non enregistrées",
+  "@authorization_unsavedChanges": {},
+  "authorization_rolesHeader": "Rôles",
+  "@authorization_rolesHeader": {},
+  "authorization_selectRoleTitle": "Sélectionnez un rôle",
+  "@authorization_selectRoleTitle": {},
+  "authorization_selectRoleHint": "Sélectionnez un rôle dans la liste de gauche pour modifier ses autorisations.",
+  "@authorization_selectRoleHint": {},
   "authorization_tabMenuLabel": "Menu",
   "@authorization_tabMenuLabel": {},
   "authorization_tabDrugLabel": "Médicament",

@@ -1800,6 +1800,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get authorization_unsavedChanges => 'Modifications non enregistrées';
+
+  @override
+  String get authorization_rolesHeader => 'Rôles';
+
+  @override
+  String get authorization_selectRoleTitle => 'Sélectionnez un rôle';
+
+  @override
+  String get authorization_selectRoleHint => 'Sélectionnez un rôle dans la liste de gauche pour modifier ses autorisations.';
+
+  @override
   String get authorization_tabMenuLabel => 'Menu';
 
   @override

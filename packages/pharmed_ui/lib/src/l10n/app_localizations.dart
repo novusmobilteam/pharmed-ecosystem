@@ -3423,6 +3423,30 @@ abstract class AppLocalizations {
   /// **'Role Authorization - {roleName}'**
   String authorization_rolePanelTitle(String roleName);
 
+  /// Role authorization: unsaved indicator
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get authorization_unsavedChanges;
+
+  /// Role authorization: list header
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get authorization_rolesHeader;
+
+  /// Role authorization: empty detail title
+  ///
+  /// In en, this message translates to:
+  /// **'Select a role'**
+  String get authorization_selectRoleTitle;
+
+  /// Role authorization: empty detail hint
+  ///
+  /// In en, this message translates to:
+  /// **'Select a role from the list on the left to edit its permissions.'**
+  String get authorization_selectRoleHint;
+
   /// No description provided for @authorization_tabMenuLabel.
   ///
   /// In en, this message translates to:

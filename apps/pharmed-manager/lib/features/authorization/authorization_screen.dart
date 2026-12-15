@@ -31,31 +31,29 @@ class AuthorizationScreen extends StatelessWidget {
             desktop: MedDesktopLayout(
               menu: menu,
               child: SidePanelWrapper(
-                isOpen: notifier.isPanelOpen,
+                // Rol sekmesi G20 ana–detay; yan panel yalnızca kullanıcı sekmesinde.
+                isOpen: notifier.isPanelOpen && notifier.panelType == AuthorizationPanelType.user,
                 width: 880,
                 panel: switch (notifier.panelType) {
                   AuthorizationPanelType.user => UserAuthorizationPanel(),
-                  AuthorizationPanelType.role => RoleAuthorizationPanel(),
+                  AuthorizationPanelType.role => const SizedBox.shrink(),
                   null => const SizedBox.shrink(),
                 },
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 20,
                   children: [
-                    SizedBox(
-                      width: 400,
-                      child: MedSegmentedButton(
-                        selectedIndex: notifier.activeIndex,
-                        onChanged: (index) => notifier.activeIndex = index,
-                        labels: titles,
-                      ),
+                    MedSegmentedButton(
+                      selectedIndex: notifier.activeIndex,
+                      onChanged: (index) => notifier.activeIndex = index,
+                      labels: titles,
                     ),
                     Expanded(
                       child: IndexedStack(
                         index: notifier.activeIndex,
                         children: [
                           UserTableView(onEdit: (user) => notifier.openUserPanel(user: user)),
-                          RoleTableView(onEdit: (role) => notifier.openRolePanel(role: role)),
+                          const RoleMasterDetail(),
                         ],
                       ),
                     ),

@@ -1181,6 +1181,14 @@
       }
     }
   },
+  "authorization_unsavedChanges": "Unsaved changes",
+  "@authorization_unsavedChanges": {},
+  "authorization_rolesHeader": "Roles",
+  "@authorization_rolesHeader": {},
+  "authorization_selectRoleTitle": "Select a role",
+  "@authorization_selectRoleTitle": {},
+  "authorization_selectRoleHint": "Select a role from the list on the left to edit its permissions.",
+  "@authorization_selectRoleHint": {},
   "authorization_tabMenuLabel": "Menu",
   "@authorization_tabMenuLabel": {},
   "authorization_tabDrugLabel": "Drug",

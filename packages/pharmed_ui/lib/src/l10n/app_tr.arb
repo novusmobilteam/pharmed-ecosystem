@@ -2153,6 +2153,14 @@
       }
     }
   },
+  "authorization_unsavedChanges": "Kaydedilmemiş değişiklik",
+  "@authorization_unsavedChanges": {"description": "Role authorization: unsaved indicator"},
+  "authorization_rolesHeader": "Roller",
+  "@authorization_rolesHeader": {"description": "Role authorization: list header"},
+  "authorization_selectRoleTitle": "Bir rol seçin",
+  "@authorization_selectRoleTitle": {"description": "Role authorization: empty detail title"},
+  "authorization_selectRoleHint": "Yetkilerini düzenlemek için soldaki listeden bir rol seçin.",
+  "@authorization_selectRoleHint": {"description": "Role authorization: empty detail hint"},
   "authorization_tabMenuLabel": "Menü",
   "@authorization_tabMenuLabel": {
     "description": "Sub-tab label for menu permissions within the role authorization panel"
