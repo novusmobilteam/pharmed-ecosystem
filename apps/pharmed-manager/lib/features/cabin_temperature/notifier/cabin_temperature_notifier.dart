@@ -19,7 +19,7 @@ class CabinTemperatureNotifier extends ChangeNotifier with ApiRequestMixin {
        _createCabinTemperatureUseCase = createCabinTemperatureUseCase;
 
   OperationKey getStationsOp = OperationKey.custom('get_stations');
-  OperationKey getCabinsOp = OperationKey.custom('get_stations');
+  OperationKey getCabinsOp = OperationKey.custom('get_cabins');
   OperationKey getTempOp = OperationKey.custom('get_temp');
   OperationKey submitOp = OperationKey.submit();
 
@@ -71,7 +71,7 @@ class CabinTemperatureNotifier extends ChangeNotifier with ApiRequestMixin {
     if (_selectedStation == null) return;
 
     await execute(
-      getStationsOp,
+      getCabinsOp,
       operation: () => _getCabinsByStationUseCase.call(_selectedStation!.id ?? 0),
       onData: (data) {
         _cabins = data;

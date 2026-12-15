@@ -2476,6 +2476,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinTemperature_insideBottomLabel => 'Inside Bottom Temperature';
 
   @override
+  String cabinTemperature_limitsTitle(String cabin) {
+    return '$cabin · sensor limits';
+  }
+
+  @override
+  String get cabinTemperature_groupInsideTemp => 'Inside temperature';
+
+  @override
+  String get cabinTemperature_groupOutsideTemp => 'Outside temperature';
+
+  @override
+  String get cabinTemperature_groupHumidity => 'Humidity';
+
+  @override
+  String get cabinTemperature_rangeError => 'The lower limit cannot be greater than the upper limit.';
+
+  @override
   String get cabinTemperature_insideTopLabel => 'Inside Top Temperature';
 
   @override
@@ -7643,6 +7660,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assignment_idle_columnDrug => 'Drug';
+
+  @override
+  String get assignment_columnCell => 'Cell';
+
+  @override
+  String get assignment_columnThresholds => 'Min / Crit / Max';
+
+  @override
+  String get assignment_legendAssigned => 'Assigned';
+
+  @override
+  String get assignment_legendSelected => 'Selected';
+
+  @override
+  String get assignment_legendEmpty => 'Unassigned';
+
+  @override
+  String get assignment_legendFaulty => 'Faulty';
 
   @override
   String get assignment_idle_columnMin => 'Min';

@@ -4725,6 +4725,36 @@ abstract class AppLocalizations {
   /// **'Inside Bottom Temperature'**
   String get cabinTemperature_insideBottomLabel;
 
+  /// Cabin temperature form title
+  ///
+  /// In en, this message translates to:
+  /// **'{cabin} · sensor limits'**
+  String cabinTemperature_limitsTitle(String cabin);
+
+  /// Limit group title
+  ///
+  /// In en, this message translates to:
+  /// **'Inside temperature'**
+  String get cabinTemperature_groupInsideTemp;
+
+  /// Limit group title
+  ///
+  /// In en, this message translates to:
+  /// **'Outside temperature'**
+  String get cabinTemperature_groupOutsideTemp;
+
+  /// Limit group title
+  ///
+  /// In en, this message translates to:
+  /// **'Humidity'**
+  String get cabinTemperature_groupHumidity;
+
+  /// Cabin temperature validation error
+  ///
+  /// In en, this message translates to:
+  /// **'The lower limit cannot be greater than the upper limit.'**
+  String get cabinTemperature_rangeError;
+
   /// No description provided for @cabinTemperature_insideTopLabel.
   ///
   /// In en, this message translates to:
@@ -14150,6 +14180,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drug'**
   String get assignment_idle_columnDrug;
+
+  /// Assignment table: cabin cell column
+  ///
+  /// In en, this message translates to:
+  /// **'Cell'**
+  String get assignment_columnCell;
+
+  /// Assignment table: thresholds column
+  ///
+  /// In en, this message translates to:
+  /// **'Min / Crit / Max'**
+  String get assignment_columnThresholds;
+
+  /// Cabin legend
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get assignment_legendAssigned;
+
+  /// Cabin legend
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get assignment_legendSelected;
+
+  /// Cabin legend
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get assignment_legendEmpty;
+
+  /// Cabin legend
+  ///
+  /// In en, this message translates to:
+  /// **'Faulty'**
+  String get assignment_legendFaulty;
 
   /// No description provided for @assignment_idle_columnMin.
   ///
