@@ -7,6 +7,10 @@ import 'package:pharmed_manager/core/core.dart';
 /// Servis reçete değil reçete KALEMİ döndüğü için Uygulanmamış Reçeteler
 /// tablosundan ayrı tutulur: her satır tek bir ilaç uygulamasıdır.
 class OverdueApplicationsNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<PrescriptionItem> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   OverdueApplicationsNotifier({required GetOverduePrescriptionsUseCase getOverduePrescriptionsUseCase})
     : _getOverduePrescriptionsUseCase = getOverduePrescriptionsUseCase;
 

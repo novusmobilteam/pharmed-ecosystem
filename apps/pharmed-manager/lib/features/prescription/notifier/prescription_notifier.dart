@@ -6,6 +6,10 @@ import 'package:pharmed_manager/core/core.dart';
 // Sınıf: Class B
 
 class PrescriptionNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Hospitalization> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetActiveHospitalizationsUseCase _getActiveHospitalizationsUseCase;
   final GetHospitalizationsUseCase _getHospitalizationsUseCase;
 

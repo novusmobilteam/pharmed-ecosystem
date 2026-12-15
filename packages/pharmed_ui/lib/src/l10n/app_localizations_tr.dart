@@ -2903,6 +2903,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hospitalization_showDischargedTooltip => 'Taburcu olanları göster';
 
   @override
+  String get hospitalization_tabActive => 'Aktif';
+
+  @override
+  String get hospitalization_tabDischarged => 'Taburcu';
+
+  @override
   String get hospitalization_createButton => 'Yeni Yatış Oluştur';
 
   @override
@@ -7277,6 +7283,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get unapplied_showOverdueTooltip => 'Geciken Uygulamaları Göster';
+
+  @override
+  String get unapplied_tabUnapplied => 'Uygulanmayanlar';
+
+  @override
+  String get unapplied_tabOverdue => 'Geciken uygulamalar';
 
   @override
   String get stationStock_table_cabinNameColumn => 'Kabin Adı';

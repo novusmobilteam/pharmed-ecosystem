@@ -7,43 +7,52 @@ class TableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<UnappliedHospitalization>(
-      data: notifier.items,
+    return ManagerTableView<UnappliedHospitalization>(
+      columnDefs: _buildColumnDefs(context),
+      rows: notifier.items,
+      rowKey: (u) => u.id ?? u.hospitalizationId ?? identityHashCode(u),
+      filters: [
+        UnappliedViewSwitch(showOverdue: false, onChanged: (_) => notifier.toggleOverdue()),
+        MedDateRangeField(value: notifier.dateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
+      ],
+      onSearch: notifier.search,
       isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableDateFilter: true,
-      enableSearch: true,
-      onSearchChanged: notifier.search,
-      onDateRangeChanged: notifier.setDateRange,
-      emptyWidget: EmptyStateWidget(variant: EmptyStateVariant.noData),
-
-      // Tablo Satır Aksiyonları
-      actions: [
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      // Satır, bekleyen kalemleri gösteren detay panelini açar.
+      activeRowKey: notifier.isPanelOpen ? notifier.selectedHospitalization?.id : null,
+      onRowTap: notifier.openPanel,
+      onOpenDetail: notifier.openPanel,
+      rowActions: [
         TableActionItem<UnappliedHospitalization>(
           icon: PhosphorIcons.receipt(),
           tooltip: context.l10n.unappliedPrescription_viewDetailsTooltip,
-          color: context.colorScheme.onSurface,
           onPressed: notifier.openPanel,
         ),
       ],
+    );
+  }
+}
 
-      toolbarActions: [
-        MedRectangleIconButton(
-          tooltip: notifier.showOverdue
-              ? context.l10n.unapplied_showUnappliedTooltip
-              : context.l10n.unapplied_showOverdueTooltip,
-          iconData: notifier.showOverdue ? PhosphorIcons.clockCounterClockwise() : PhosphorIcons.clockClockwise(),
-          color: MedColors.amberLight,
-          iconColor: MedColors.amber,
-          onPressed: notifier.toggleOverdue,
-        ),
-      ],
+/// Uygulanmayanlar / Geciken uygulamalar görünüm seçimi (iki tablo da kullanır).
+class UnappliedViewSwitch extends StatelessWidget {
+  const UnappliedViewSwitch({super.key, required this.showOverdue, required this.onChanged});
 
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      onPageChanged: (page) => notifier.setPage(page),
-      columnDefs: _buildColumnDefs(context),
+  final bool showOverdue;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MedSegmentedButton(
+      labels: [context.l10n.unapplied_tabUnapplied, context.l10n.unapplied_tabOverdue],
+      selectedIndex: showOverdue ? 1 : 0,
+      onChanged: (i) {
+        if ((i == 1) != showOverdue) onChanged(i == 1);
+      },
     );
   }
 }

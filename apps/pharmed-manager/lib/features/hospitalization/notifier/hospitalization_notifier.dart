@@ -11,6 +11,10 @@ enum HospitalizationPanelMode {
 }
 
 class HospitalizationNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Hospitalization> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetActiveHospitalizationsUseCase _getActiveHospitalizationsUseCase;
   final GetHospitalizationsUseCase _getHospitalizationsUseCase;
 

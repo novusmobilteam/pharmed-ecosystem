@@ -29,29 +29,22 @@ class _OverdueTableViewState extends State<OverdueTableView> {
       listenable: widget.notifier,
       builder: (context, _) {
         final notifier = widget.notifier;
-        return MedTable<PrescriptionItem>(
-          data: notifier.items,
-          isLoading: notifier.isFetching,
-          enableExcel: true,
-          enableDateFilter: true,
-          enableSearch: true,
-          onSearchChanged: notifier.search,
-          onDateRangeChanged: notifier.setDateRange,
-          emptyWidget: EmptyStateWidget(variant: EmptyStateVariant.noData),
-          toolbarActions: [
-            MedRectangleIconButton(
-              tooltip: context.l10n.unapplied_showUnappliedTooltip,
-              iconData: PhosphorIcons.clockCounterClockwise(),
-              color: MedColors.amberLight,
-              iconColor: MedColors.amber,
-              onPressed: widget.onToggle,
-            ),
-          ],
-          enablePagination: true,
-          pageSize: notifier.pageSize,
-          currentPage: notifier.currentPage,
-          onPageChanged: (page) => notifier.setPage(page),
+        return ManagerTableView<PrescriptionItem>(
           columnDefs: _buildOverdueColumnDefs(context),
+          rows: notifier.items,
+          rowKey: (item) => item.id ?? identityHashCode(item),
+          filters: [
+            UnappliedViewSwitch(showOverdue: true, onChanged: (_) => widget.onToggle()),
+            MedDateRangeField(value: notifier.dateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
+          ],
+          onSearch: notifier.search,
+          isLoading: notifier.isFetching,
+          totalCount: notifier.totalCount,
+          hasMore: notifier.hasMore,
+          isLoadingMore: notifier.isLoadingMore,
+          onLoadMore: notifier.loadMore,
+          hasError: notifier.hasLoadError,
+          onRetry: notifier.fetch,
         );
       },
     );
@@ -98,17 +91,30 @@ List<TableColumnDef<PrescriptionItem>> _buildOverdueColumnDefs(BuildContext cont
     TableColumnDef(
       title: l10n.unappliedPrescription_overdueTable_delayColumn,
       displayValue: (item) => _delayLabel(context, item),
+      sortValue: (item) => _delay(item)?.inMinutes,
+      // 1 saati aşan gecikme kırmızı, daha kısası turuncu.
+      cellBuilder: (item) {
+        final label = _delayLabel(context, item);
+        if (label == null) return null;
+        final late = (_delay(item)?.inMinutes ?? 0) >= 60;
+        return MedTableCell.badge(label, tone: late ? MedTone.error : MedTone.warning);
+      },
     ),
   ];
 }
 
 /// Planlanan saat ile uygulama zamanı arasındaki fark. Henüz uygulanmamışsa
 /// şu ana kadar geçen süre gösterilir.
-String? _delayLabel(BuildContext context, PrescriptionItem item) {
+Duration? _delay(PrescriptionItem item) {
   final scheduled = item.time;
   if (scheduled == null) return null;
-  final diff = (item.applicationDate ?? DateTime.now()).difference(scheduled);
-  if (diff.isNegative) return null;
+  final diff = (item.applicationDate ?? ServerClock.now()).difference(scheduled);
+  return diff.isNegative ? null : diff;
+}
+
+String? _delayLabel(BuildContext context, PrescriptionItem item) {
+  final diff = _delay(item);
+  if (diff == null) return null;
   final hours = diff.inHours;
   final minutes = diff.inMinutes.remainder(60);
   return hours > 0
