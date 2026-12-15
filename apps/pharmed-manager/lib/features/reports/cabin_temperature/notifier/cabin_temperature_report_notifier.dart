@@ -3,6 +3,10 @@ import 'package:pharmed_manager/core/core.dart';
 
 class CabinTemperatureReportNotifier extends ChangeNotifier
     with ApiRequestMixin, PaginationMixin<CabinTemperatureValue> {
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   final GetStationsUseCase _getStationsUseCase;
   final GetCabinTemperatureValuesUseCase _getCabinTemperaturesUseCase;
 

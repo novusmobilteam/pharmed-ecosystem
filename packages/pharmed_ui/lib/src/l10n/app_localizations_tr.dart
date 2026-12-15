@@ -5788,6 +5788,40 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinTemperature_table_cabinColumn => 'Kabin';
 
   @override
+  String get cabinTemperature_header_dateTime => 'Tarih · saat';
+
+  @override
+  String get cabinTemperature_header_inside => 'İç sıcaklık';
+
+  @override
+  String get cabinTemperature_header_outside => 'Dış sıcaklık';
+
+  @override
+  String get cabinTemperature_header_humidity => 'Nem';
+
+  @override
+  String get cabinTemperature_header_status => 'Durum';
+
+  @override
+  String get cabinTemperature_onlyOutOfRange => 'Yalnızca limit dışı';
+
+  @override
+  String get cabinTemperature_limitsHint => 'Limitler Isı Kontrol ekranından';
+
+  @override
+  String get cabinTemperature_statusNormal => 'Normal';
+
+  @override
+  String cabinTemperature_statusAbove(String measure, String limit) {
+    return '$measure > $limit';
+  }
+
+  @override
+  String cabinTemperature_statusBelow(String measure, String limit) {
+    return '$measure < $limit';
+  }
+
+  @override
   String get cabinTemperature_table_insideTempColumn => 'İç Sıcaklık';
 
   @override

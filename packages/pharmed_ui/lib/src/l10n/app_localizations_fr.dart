@@ -5829,6 +5829,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinTemperature_table_cabinColumn => 'Armoire';
 
   @override
+  String get cabinTemperature_header_dateTime => 'Date · heure';
+
+  @override
+  String get cabinTemperature_header_inside => 'Temp. intérieure';
+
+  @override
+  String get cabinTemperature_header_outside => 'Temp. extérieure';
+
+  @override
+  String get cabinTemperature_header_humidity => 'Humidité';
+
+  @override
+  String get cabinTemperature_header_status => 'Statut';
+
+  @override
+  String get cabinTemperature_onlyOutOfRange => 'Hors limites uniquement';
+
+  @override
+  String get cabinTemperature_limitsHint => 'Les limites viennent de l\'écran Contrôle de température';
+
+  @override
+  String get cabinTemperature_statusNormal => 'Normal';
+
+  @override
+  String cabinTemperature_statusAbove(String measure, String limit) {
+    return '$measure > $limit';
+  }
+
+  @override
+  String cabinTemperature_statusBelow(String measure, String limit) {
+    return '$measure < $limit';
+  }
+
+  @override
   String get cabinTemperature_table_insideTempColumn => 'Température intérieure';
 
   @override

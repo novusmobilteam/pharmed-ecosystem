@@ -10857,6 +10857,66 @@ abstract class AppLocalizations {
   /// **'Cabin'**
   String get cabinTemperature_table_cabinColumn;
 
+  /// Temperature report column
+  ///
+  /// In en, this message translates to:
+  /// **'Date · time'**
+  String get cabinTemperature_header_dateTime;
+
+  /// Temperature report column
+  ///
+  /// In en, this message translates to:
+  /// **'Inside temp.'**
+  String get cabinTemperature_header_inside;
+
+  /// Temperature report column
+  ///
+  /// In en, this message translates to:
+  /// **'Outside temp.'**
+  String get cabinTemperature_header_outside;
+
+  /// Temperature report column
+  ///
+  /// In en, this message translates to:
+  /// **'Humidity'**
+  String get cabinTemperature_header_humidity;
+
+  /// Temperature report column
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get cabinTemperature_header_status;
+
+  /// Temperature report toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Out of range only'**
+  String get cabinTemperature_onlyOutOfRange;
+
+  /// Temperature report hint next to the out-of-range toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Limits come from the Temperature Control screen'**
+  String get cabinTemperature_limitsHint;
+
+  /// Temperature report status when all values are within limits
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get cabinTemperature_statusNormal;
+
+  /// Temperature report status: value above its upper limit, e.g. 'Inside temp. > 25 °C'
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} > {limit}'**
+  String cabinTemperature_statusAbove(String measure, String limit);
+
+  /// Temperature report status: value below its lower limit
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} < {limit}'**
+  String cabinTemperature_statusBelow(String measure, String limit);
+
   /// No description provided for @cabinTemperature_table_insideTempColumn.
   ///
   /// In en, this message translates to:
