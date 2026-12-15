@@ -1781,6 +1781,18 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get authorization_unsavedChanges => 'Kaydedilmemiş değişiklik';
+
+  @override
+  String get authorization_rolesHeader => 'Roller';
+
+  @override
+  String get authorization_selectRoleTitle => 'Bir rol seçin';
+
+  @override
+  String get authorization_selectRoleHint => 'Yetkilerini düzenlemek için soldaki listeden bir rol seçin.';
+
+  @override
   String get authorization_tabMenuLabel => 'Menü';
 
   @override

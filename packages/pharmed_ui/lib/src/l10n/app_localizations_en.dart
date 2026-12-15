@@ -1789,6 +1789,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get authorization_unsavedChanges => 'Unsaved changes';
+
+  @override
+  String get authorization_rolesHeader => 'Roles';
+
+  @override
+  String get authorization_selectRoleTitle => 'Select a role';
+
+  @override
+  String get authorization_selectRoleHint => 'Select a role from the list on the left to edit its permissions.';
+
+  @override
   String get authorization_tabMenuLabel => 'Menu';
 
   @override
