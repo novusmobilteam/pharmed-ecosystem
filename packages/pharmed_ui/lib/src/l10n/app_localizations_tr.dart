@@ -3206,6 +3206,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hospitalization_tabDischarged => 'Taburcu';
 
   @override
+  String get hospitalization_dischargeEllipsis => 'Taburcu et…';
+
+  @override
+  String get hospitalization_chainTitle => 'Zincirleme seçim';
+
+  @override
+  String get hospitalization_chainHint => 'Servis değişince oda ve yatak temizlenir.';
+
+  @override
+  String get hospitalization_detailsTitle => 'Yatış bilgileri';
+
+  @override
+  String get hospitalization_dischargeConfirmTitle => 'Hasta taburcu edilsin mi?';
+
+  @override
+  String hospitalization_dischargeConfirmMessage(String name) {
+    return '$name taburcu edilecek. Bu işlem geri alınamaz.';
+  }
+
+  @override
+  String get unapplied_delayShort => '< 30 dk';
+
+  @override
+  String get unapplied_delayMid => '30 dk – 2 sa';
+
+  @override
+  String get unapplied_delayLong => '> 2 sa';
+
+  @override
   String get hospitalization_createButton => 'Yeni Yatış Oluştur';
 
   @override

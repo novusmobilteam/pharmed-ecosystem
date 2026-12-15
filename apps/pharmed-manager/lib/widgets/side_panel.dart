@@ -71,6 +71,7 @@ class SidePanel extends StatelessWidget {
     this.isLoading = false,
     this.disableScroll = false,
     this.tabs,
+    this.footerLeading,
   });
 
   final String title;
@@ -92,6 +93,9 @@ class SidePanel extends StatelessWidget {
 
   /// Başlığın altında sabit duran sekme şeridi ([SidePanelTabs]).
   final Widget? tabs;
+
+  /// Alt çubuğun solunda ek eylem (ör. "Taburcu et…"); [onDelete] yerine.
+  final Widget? footerLeading;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +123,7 @@ class SidePanel extends StatelessWidget {
             onClose: onClose,
             onDelete: onDelete,
             isLoading: isLoading,
+            leading: footerLeading,
           ),
         ],
       ),
@@ -206,7 +211,16 @@ class _SidePanelHeader extends StatelessWidget {
 }
 
 class _SidePanelFooter extends StatelessWidget {
-  const _SidePanelFooter({this.saveLabel, this.onSave, this.onClose, this.onDelete, this.isLoading = false});
+  const _SidePanelFooter({
+    this.saveLabel,
+    this.onSave,
+    this.onClose,
+    this.onDelete,
+    this.isLoading = false,
+    this.leading,
+  });
+
+  final Widget? leading;
 
   final String? saveLabel;
   final VoidCallback? onSave;
@@ -222,6 +236,7 @@ class _SidePanelFooter extends StatelessWidget {
       decoration: const BoxDecoration(border: Border(top: BorderSide(color: MedColors.border2))),
       child: Row(
         children: [
+          if (leading != null) leading!,
           if (onDelete != null)
             MedButton(
               label: l10n.common_deleteTooltip,

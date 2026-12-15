@@ -3217,6 +3217,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hospitalization_tabDischarged => 'Discharged';
 
   @override
+  String get hospitalization_dischargeEllipsis => 'Discharge…';
+
+  @override
+  String get hospitalization_chainTitle => 'Chained selection';
+
+  @override
+  String get hospitalization_chainHint => 'Changing the service clears room and bed.';
+
+  @override
+  String get hospitalization_detailsTitle => 'Admission details';
+
+  @override
+  String get hospitalization_dischargeConfirmTitle => 'Discharge the patient?';
+
+  @override
+  String hospitalization_dischargeConfirmMessage(String name) {
+    return '$name will be discharged. This cannot be undone.';
+  }
+
+  @override
+  String get unapplied_delayShort => '< 30 min';
+
+  @override
+  String get unapplied_delayMid => '30 min – 2 h';
+
+  @override
+  String get unapplied_delayLong => '> 2 h';
+
+  @override
   String get hospitalization_createButton => 'Create New Admission';
 
   @override

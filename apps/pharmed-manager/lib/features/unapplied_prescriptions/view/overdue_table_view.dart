@@ -45,6 +45,7 @@ class _OverdueTableViewState extends State<OverdueTableView> {
           onLoadMore: notifier.loadMore,
           hasError: notifier.hasLoadError,
           onRetry: notifier.fetch,
+          header: const _DelayLegend(),
         );
       },
     );
@@ -92,12 +93,11 @@ List<TableColumnDef<PrescriptionItem>> _buildOverdueColumnDefs(BuildContext cont
       title: l10n.unappliedPrescription_overdueTable_delayColumn,
       displayValue: (item) => _delayLabel(context, item),
       sortValue: (item) => _delay(item)?.inMinutes,
-      // 1 saati aşan gecikme kırmızı, daha kısası turuncu.
+      // G18 kademeleri: < 30 dk nötr · 30 dk – 2 sa turuncu · > 2 sa kırmızı.
       cellBuilder: (item) {
         final label = _delayLabel(context, item);
         if (label == null) return null;
-        final late = (_delay(item)?.inMinutes ?? 0) >= 60;
-        return MedTableCell.badge(label, tone: late ? MedTone.error : MedTone.warning);
+        return MedTableCell.badge(label, tone: delayTone(_delay(item)!));
       },
     ),
   ];
@@ -120,4 +120,31 @@ String? _delayLabel(BuildContext context, PrescriptionItem item) {
   return hours > 0
       ? context.l10n.unappliedPrescription_overdueTable_delayHoursMinutes(hours, minutes)
       : context.l10n.unappliedPrescription_overdueTable_delayMinutes(minutes);
+}
+
+/// Gecikme kademesi tonu (G18).
+MedTone delayTone(Duration d) {
+  final m = d.inMinutes;
+  if (m < 30) return MedTone.neutral;
+  if (m <= 120) return MedTone.warning;
+  return MedTone.error;
+}
+
+/// Tablonun üstünde kademe açıklaması.
+class _DelayLegend extends StatelessWidget {
+  const _DelayLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      spacing: 8,
+      children: [
+        MedStatusPill(label: l10n.unapplied_delayShort, tone: MedTone.neutral),
+        MedStatusPill(label: l10n.unapplied_delayMid, tone: MedTone.warning),
+        MedStatusPill(label: l10n.unapplied_delayLong, tone: MedTone.error),
+      ],
+    );
+  }
 }
