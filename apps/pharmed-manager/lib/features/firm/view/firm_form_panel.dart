@@ -7,13 +7,21 @@ import '../../../../core/core.dart';
 import '../../../../widgets/side_panel.dart';
 import '../notifier/firm_form_notifier.dart';
 
-class FirmFormPanel extends StatelessWidget {
+class FirmFormPanel extends StatefulWidget {
   const FirmFormPanel({super.key});
+
+  @override
+  State<FirmFormPanel> createState() => _FirmFormPanelState();
+}
+
+class _FirmFormPanelState extends State<FirmFormPanel> {
+  /// build dışında tutulur: her yeniden çizimde yeni anahtar formu baştan
+  /// kuruyor, odak ve doğrulama mesajları kayboluyordu.
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     final firmNotifier = context.watch<FirmNotifier>();
-    final formKey = GlobalKey<FormState>();
     final isNew = firmNotifier.selectedFirm == null;
     final selectedFirm = firmNotifier.selectedFirm;
 
@@ -47,15 +55,11 @@ class FirmFormPanel extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: AppDimensions.registrationDialogSpacing,
                 children: [
+                  // G14 sırası: ad · tip · vergi no · vergi dairesi.
                   _NameField(),
+                  _FirmTypeField(),
+                  _TaxNoField(),
                   _TaxOfficeField(),
-                  Row(
-                    spacing: AppDimensions.registrationDialogSpacing,
-                    children: [
-                      Expanded(child: _TaxNoField()),
-                      Expanded(child: _FirmTypeField()),
-                    ],
-                  ),
                 ],
               ),
             ),

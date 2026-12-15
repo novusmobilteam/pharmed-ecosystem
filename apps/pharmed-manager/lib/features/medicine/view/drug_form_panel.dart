@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../widgets/side_panel.dart';
-import '../../dosage_form/view/dosage_form_view.dart';
+import '../../definitions/definition_kinds.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/core.dart';
 
-import '../../unit/view/unit_view.dart';
 
 import '../notifier/drug_form_notifier.dart';
 import '../notifier/medicine_notifier.dart';
@@ -350,7 +349,8 @@ Widget _dosageFormField() {
         initialValue: vm.drug.dosageForm?.name,
         onTap: () async {
           final df = await showDosageFormView(context);
-          vm.updateDosageForm(df);
+          // Seçmeden kapatmak mevcut değeri silmesin.
+          if (df != null) vm.updateDosageForm(df);
         },
         onChanged: (String? value) {},
       );

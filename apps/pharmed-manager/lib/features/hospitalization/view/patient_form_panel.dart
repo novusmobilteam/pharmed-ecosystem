@@ -1,12 +1,20 @@
 part of 'hospitalization_screen.dart';
 
-class PatientFormPanel extends StatelessWidget {
+class PatientFormPanel extends StatefulWidget {
   const PatientFormPanel({super.key});
+
+  @override
+  State<PatientFormPanel> createState() => _PatientFormPanelState();
+}
+
+class _PatientFormPanelState extends State<PatientFormPanel> {
+  /// build dışında tutulur: her yeniden çizimde yeni anahtar formu baştan
+  /// kuruyor, odak ve doğrulama mesajları kayboluyordu.
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     final hospNotifier = context.watch<HospitalizationNotifier>();
-    final formKey = GlobalKey<FormState>();
     final selectedPatient = hospNotifier.patient;
 
     return ChangeNotifierProvider(

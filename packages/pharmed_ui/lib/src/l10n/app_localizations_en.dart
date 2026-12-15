@@ -2180,6 +2180,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get managerDash_empty => 'No records';
 
   @override
+  String get defDialog_searchHint => 'Search';
+
+  @override
+  String get defDialog_nameLabel => 'Name';
+
+  @override
+  String get defDialog_activeLabel => 'Active';
+
+  @override
+  String get defDialog_new => 'New';
+
+  @override
+  String get defDialog_newItemTitle => 'New record';
+
+  @override
+  String get defDialog_selectAndClose => 'Select and close';
+
+  @override
+  String get defDialog_inactive => 'Inactive';
+
+  @override
   String get dashboardDrugActivityPanelTitle => 'DRUG ACTIVITY';
 
   @override

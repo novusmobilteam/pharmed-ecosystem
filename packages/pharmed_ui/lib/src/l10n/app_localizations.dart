@@ -4161,6 +4161,48 @@ abstract class AppLocalizations {
   /// **'No records'**
   String get managerDash_empty;
 
+  /// Definition dialog: search field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get defDialog_searchHint;
+
+  /// Definition dialog: name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get defDialog_nameLabel;
+
+  /// Definition dialog: active toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get defDialog_activeLabel;
+
+  /// Definition dialog: button that starts a new record
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get defDialog_new;
+
+  /// Definition dialog: form title when creating
+  ///
+  /// In en, this message translates to:
+  /// **'New record'**
+  String get defDialog_newItemTitle;
+
+  /// Definition dialog: selects the record and closes (selection mode)
+  ///
+  /// In en, this message translates to:
+  /// **'Select and close'**
+  String get defDialog_selectAndClose;
+
+  /// Definition dialog: badge on inactive records
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get defDialog_inactive;
+
   /// No description provided for @dashboardDrugActivityPanelTitle.
   ///
   /// In en, this message translates to:

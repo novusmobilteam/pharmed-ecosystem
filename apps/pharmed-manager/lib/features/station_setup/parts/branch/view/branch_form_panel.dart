@@ -7,13 +7,21 @@ import '../../../notifier/station_setup_notifier.dart';
 import '../notifier/branch_form_notifier.dart';
 import '../notifier/branch_notifier.dart';
 
-class BranchFormPanel extends StatelessWidget {
+class BranchFormPanel extends StatefulWidget {
   const BranchFormPanel({super.key});
+
+  @override
+  State<BranchFormPanel> createState() => _BranchFormPanelState();
+}
+
+class _BranchFormPanelState extends State<BranchFormPanel> {
+  /// build dışında tutulur: her yeniden çizimde yeni anahtar formu baştan
+  /// kuruyor, odak ve doğrulama mesajları kayboluyordu.
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     final setupNotifier = context.watch<StationSetupNotifier>();
-    final formKey = GlobalKey<FormState>();
     final isNew = setupNotifier.selectedBranch == null;
 
     return ChangeNotifierProvider(

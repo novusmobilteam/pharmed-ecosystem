@@ -7,13 +7,21 @@ import '../../../../../../widgets/side_panel.dart';
 import '../notifier/station_form_notifier.dart';
 import '../notifier/station_notifier.dart';
 
-class StationFormPanel extends StatelessWidget {
+class StationFormPanel extends StatefulWidget {
   const StationFormPanel({super.key});
+
+  @override
+  State<StationFormPanel> createState() => _StationFormPanelState();
+}
+
+class _StationFormPanelState extends State<StationFormPanel> {
+  /// build dışında tutulur: her yeniden çizimde yeni anahtar formu baştan
+  /// kuruyor, odak ve doğrulama mesajları kayboluyordu.
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     final setupNotifier = context.watch<StationSetupNotifier>();
-    final formKey = GlobalKey<FormState>();
     final isNew = setupNotifier.selectedStation == null;
 
     return ChangeNotifierProvider(

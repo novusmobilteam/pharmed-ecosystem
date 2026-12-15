@@ -2192,6 +2192,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get managerDash_empty => 'Aucun enregistrement';
 
   @override
+  String get defDialog_searchHint => 'Rechercher';
+
+  @override
+  String get defDialog_nameLabel => 'Nom';
+
+  @override
+  String get defDialog_activeLabel => 'Actif';
+
+  @override
+  String get defDialog_new => 'Nouveau';
+
+  @override
+  String get defDialog_newItemTitle => 'Nouvel enregistrement';
+
+  @override
+  String get defDialog_selectAndClose => 'Sélectionner et fermer';
+
+  @override
+  String get defDialog_inactive => 'Inactif';
+
+  @override
   String get dashboardDrugActivityPanelTitle => 'MOUVEMENTS DE MÉDICAMENTS';
 
   @override
