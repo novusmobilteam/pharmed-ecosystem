@@ -31,6 +31,9 @@ class _DrugFormPanelState extends State<DrugFormPanel> {
   // tetiklendiğinde yeni key ile form state'i (validasyon) sıfırlanır.
   final _formKey = GlobalKey<FormState>();
 
+  /// G05/G15 sekmeleri: Genel · Güvenlik bayrakları · Muadil ve kısıtlar.
+  int _tab = 0;
+
   @override
   Widget build(BuildContext context) {
     final medicineNotifier = context.watch<MedicineNotifier>();
@@ -53,9 +56,18 @@ class _DrugFormPanelState extends State<DrugFormPanel> {
       ),
       child: Consumer<DrugFormNotifier>(
         builder: (context, formNotifier, _) {
+          final l10n = context.l10n;
+          final drug = formNotifier.drug;
+          final idLine = [drug.barcode, drug.atcCode?.toString()].whereType<String>().where((e) => e.isNotEmpty).join(' · ');
           return SidePanel(
-            title: isNew ? context.l10n.medicine_formTitleNew : context.l10n.medicine_formTitleEdit,
-            subtitle: isNew ? context.l10n.medicine_formSubtitleNew : context.l10n.medicine_formSubtitleEdit,
+            title: isNew || (drug.name ?? '').isEmpty ? l10n.medicine_formTitleNew : drug.name!,
+            subtitle: isNew ? l10n.medicine_formSubtitleNew : (idLine.isEmpty ? l10n.medicine_formSubtitleEdit : idLine),
+            tabs: SidePanelTabs(
+              labels: [l10n.medicine_tabGeneral, l10n.medicine_tabFlags, l10n.medicine_tabEquivalents],
+              counts: [null, drugFlagLabels(context, drug).length, null],
+              selected: _tab,
+              onChanged: (i) => setState(() => _tab = i),
+            ),
             isLoading: formNotifier.isSubmitting,
             onClose: medicineNotifier.closePanel,
             onSave: () async {
@@ -73,6 +85,8 @@ class _DrugFormPanelState extends State<DrugFormPanel> {
                   MessageUtils.showErrorDialog(context, formNotifier.statusMessage);
                 }
               } else {
+                // Zorunlu alanların çoğu Genel sekmesinde.
+                setState(() => _tab = 0);
                 MessageUtils.showErrorDialog(context, context.l10n.common_requiredFieldsError);
               }
             },
@@ -93,81 +107,158 @@ class _DrugFormPanelState extends State<DrugFormPanel> {
   // Yerleşim 4 eşit sütunlu bir ızgaraya oturur. Bir anahtarın (checkbox /
   // seçim) kilitlediği alanlar her zaman görünür kalır, anahtar kapalıyken
   // kilitli (disabled) gösterilir — satır düzeni anahtara göre zıplamaz.
-  // SidePanel zaten kaydırma sağladığı için burada ayrıca scroll yoktur.
+  // Sekmeler Offstage ile gizlenir: tüm alanlar ağaçta kalır, Kaydet'te
+  // görünmeyen sekmenin zorunlu alanları da doğrulanır.
   Widget _formBody(BuildContext context) {
     final l10n = context.l10n;
-    final isCreate = context.read<DrugFormNotifier>().isCreate;
+    final vm = context.read<DrugFormNotifier>();
+    final isCreate = vm.isCreate;
+    final tabs = <Widget>[
+      // ── Genel ──
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: MedSpacing.xl3,
+        children: [
+          _FormSection(
+            title: l10n.medicine_section_basicInfoTitle,
+            rows: [
+              _FormRow(children: [_definitionNameField(), _nameField()]),
+              _FormRow(children: [_manifacturerField(), _statusField(), _barcodeField(), _codeField()]),
+              _FormRow(children: [_atcCodeField(), _equivalentCodeField()]),
+            ],
+          ),
+          _FormSection(
+            title: l10n.medicine_section_classificationTitle,
+            rows: [
+              _FormRow(children: [_prescriptionTypeField(), _drugTypeField(), _drugClassField(), _dosageFormField()]),
+              _FormRow(children: [_buildActiveIngredientField()]),
+            ],
+          ),
+          _FormSection(
+            title: l10n.medicine_section_doseUnitTitle,
+            rows: [
+              _FormRow(children: [_doseField(), _doseUnitField(), _volumeField(), _volumeUnitField()]),
+              _FormRow(
+                children: [_measurementCheckbox(), _measurementDoseField(), _measurementUnitField(), _maxUsageField()],
+              ),
+            ],
+          ),
+          _FormSection(
+            title: l10n.medicine_section_notesTitle,
+            rows: [
+              _FormRow(children: [_buildCollectNoteField(), _buildReturnNoteField(), _buildDestructionNoteField()]),
+            ],
+          ),
+          const _FlagSummary(),
+        ],
+      ),
+      // ── Güvenlik bayrakları ──
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: MedSpacing.xl3,
+        children: [
+          Text(
+            l10n.medicine_flagsHint,
+            style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12.5, height: 1.45, color: MedColors.text3),
+          ),
+          _FormSection(
+            title: l10n.medicine_section_purchaseReturnTitle,
+            rows: [
+              _FormRow(children: [_qrCodeCheckbox(), _pieceField(), _countTypeField(), _returnTypeField()]),
+              _FormRow(flexes: const [1, 3], children: [_purchaseTypeField(), _orderlessUsersField()]),
+              _FormRow(children: [_serumMaxValueCheckbox(), _cubicMaxValueCheckbox()]),
+            ],
+          ),
+          _FormSection(
+            title: l10n.medicine_section_witnessTitle,
+            rows: [
+              _FormRow(
+                flexes: const [1, 3],
+                children: [_witnessedPurchaseCheckbox(), _witnessedPurchaseFields()],
+              ),
+              _FormRow(
+                flexes: const [1, 3],
+                children: [_wastageWitnessedCheckbox(), _wastageWitnessedFields()],
+              ),
+              _FormRow(
+                flexes: const [1, 3],
+                children: [_destroyableCheckbox(), _destroyableUsersField()],
+              ),
+            ],
+          ),
+          _FormSection(title: l10n.medicine_section_cabinBehaviorTitle, rows: const [CheckboxSection()]),
+        ],
+      ),
+      // ── Muadil ve kısıtlar ──
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: MedSpacing.xl3,
+        children: [
+          _FormSection(
+            title: l10n.medicine_section_restrictionsTitle,
+            rows: [
+              _FormRow(
+                flexes: const [1, 3],
+                children: [_independentMaterialCheckbox(), const _IndependentServicesField()],
+              ),
+            ],
+          ),
+          // Muadiller kayıtlı ilaca göre servisten gelir — yeni ilaçta gösterilmez.
+          if (!isCreate)
+            _FormSection(title: l10n.medicine_section_equivalentsTitle, rows: const [_EquivalentMedicinesSection()])
+          else
+            Text(
+              l10n.medicine_equivalentsAfterSaveHint,
+              style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12.5, color: MedColors.text3),
+            ),
+        ],
+      ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: MedSpacing.xl3,
       children: [
-        _FormSection(
-          title: l10n.medicine_section_basicInfoTitle,
-          rows: [
-            _FormRow(children: [_definitionNameField(), _nameField()]),
-            _FormRow(children: [_manifacturerField(), _statusField(), _barcodeField(), _codeField()]),
-            _FormRow(
-              children: [_atcCodeField(), _equivalentCodeField(), _qrCodeCheckbox(), _pieceField()],
-            ),
-          ],
-        ),
-        _FormSection(
-          title: l10n.medicine_section_classificationTitle,
-          rows: [
-            _FormRow(children: [_prescriptionTypeField(), _drugTypeField(), _drugClassField(), _dosageFormField()]),
-            _FormRow(children: [_buildActiveIngredientField()]),
-          ],
-        ),
-        _FormSection(
-          title: l10n.medicine_section_doseUnitTitle,
-          rows: [
-            _FormRow(children: [_doseField(), _doseUnitField(), _volumeField(), _volumeUnitField()]),
-            _FormRow(
-              children: [_measurementCheckbox(), _measurementDoseField(), _measurementUnitField(), _maxUsageField()],
-            ),
-          ],
-        ),
-        _FormSection(
-          title: l10n.medicine_section_purchaseReturnTitle,
-          rows: [
-            _FormRow(flexes: const [1, 3], children: [_purchaseTypeField(), _orderlessUsersField()]),
-            _FormRow(
-              flexes: const [1, 3],
-              children: [_independentMaterialCheckbox(), const _IndependentServicesField()],
-            ),
-            _FormRow(
-              children: [_countTypeField(), _returnTypeField(), _serumMaxValueCheckbox(), _cubicMaxValueCheckbox()],
-            ),
-          ],
-        ),
-        _FormSection(
-          title: l10n.medicine_section_witnessTitle,
-          rows: [
-            _FormRow(
-              flexes: const [1, 3],
-              children: [_witnessedPurchaseCheckbox(), _witnessedPurchaseFields()],
-            ),
-            _FormRow(
-              flexes: const [1, 3],
-              children: [_wastageWitnessedCheckbox(), _wastageWitnessedFields()],
-            ),
-            _FormRow(
-              flexes: const [1, 3],
-              children: [_destroyableCheckbox(), _destroyableUsersField()],
-            ),
-          ],
-        ),
-        _FormSection(title: l10n.medicine_section_cabinBehaviorTitle, rows: const [CheckboxSection()]),
-        _FormSection(
-          title: l10n.medicine_section_notesTitle,
-          rows: [
-            _FormRow(children: [_buildCollectNoteField(), _buildReturnNoteField(), _buildDestructionNoteField()]),
-          ],
-        ),
-        // Muadiller kayıtlı ilaca göre servisten gelir — yeni ilaçta gösterilmez.
-        if (!isCreate)
-          _FormSection(title: l10n.medicine_section_equivalentsTitle, rows: const [_EquivalentMedicinesSection()]),
+        for (var i = 0; i < tabs.length; i++)
+          Offstage(
+            offstage: i != _tab,
+            child: TickerMode(enabled: i == _tab, child: tabs[i]),
+          ),
       ],
+    );
+  }
+}
+
+/// İlacın açık güvenlik bayrakları (G05: "5 güvenlik bayrağı açık: …").
+List<String> drugFlagLabels(BuildContext context, Drug d) {
+  final l10n = context.l10n;
+  return [
+    if (d.isQrCode) l10n.medicine_flagQrCode,
+    if (d.isWitnessedPurchase) l10n.medicine_flagWitnessedPurchase,
+    if (d.isWastageWitnessedPurchase) l10n.medicine_flagWastageWitnessed,
+    if (d.isWastagePharmacyApproval) l10n.medicine_flagPharmacyApproval,
+    if (d.isWastageOrderRenewed) l10n.medicine_flagOrderRenewed,
+    if (d.isCanLowerDose) l10n.medicine_flagLowerDose,
+    if (d.isRfidEnable) l10n.medicine_flagRfid,
+    if (d.isTakeGiveButtonActive) l10n.medicine_flagTakeGive,
+    if (d.isCameraRecording) l10n.medicine_flagCamera,
+    if (d.isDestroyable) l10n.medicine_flagDestroyable,
+    if (d.isIndependentMaterial) l10n.medicine_flagIndependent,
+    if (d.isMultiplePatientAccess) l10n.medicine_flagMultiPatient,
+    if (d.isSingleUse) l10n.medicine_flagSingleUse,
+  ];
+}
+
+class _FlagSummary extends StatelessWidget {
+  const _FlagSummary();
+
+  @override
+  Widget build(BuildContext context) {
+    final drug = context.watch<DrugFormNotifier>().drug;
+    final flags = drugFlagLabels(context, drug);
+    if (flags.isEmpty) return const SizedBox.shrink();
+    return MedBanner(
+      title: context.l10n.medicine_flagsSummary('${flags.length}'),
+      message: flags.join(', '),
+      tone: MedTone.info,
     );
   }
 }

@@ -5175,6 +5175,156 @@ abstract class AppLocalizations {
   /// **'Equivalent Medicines'**
   String get medicine_section_equivalentsTitle;
 
+  /// Drug form tab: general information
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get medicine_tabGeneral;
+
+  /// Drug form tab: safety and cabin behaviour flags
+  ///
+  /// In en, this message translates to:
+  /// **'Safety flags'**
+  String get medicine_tabFlags;
+
+  /// Drug form tab: equivalents and service restrictions
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalents and restrictions'**
+  String get medicine_tabEquivalents;
+
+  /// Drug form flags tab hint
+  ///
+  /// In en, this message translates to:
+  /// **'Flags change intake, return, waste and refill behaviour on the client.'**
+  String get medicine_flagsHint;
+
+  /// Drug form section: free drug services
+  ///
+  /// In en, this message translates to:
+  /// **'Station / service restrictions'**
+  String get medicine_section_restrictionsTitle;
+
+  /// Drug form: equivalents not available for a new drug
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalents are shown after the drug is saved.'**
+  String get medicine_equivalentsAfterSaveHint;
+
+  /// Drug form: summary banner of enabled flags
+  ///
+  /// In en, this message translates to:
+  /// **'{count} safety flags on'**
+  String medicine_flagsSummary(String count);
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get medicine_flagQrCode;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Witnessed intake'**
+  String get medicine_flagWitnessedPurchase;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Witnessed waste'**
+  String get medicine_flagWastageWitnessed;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy approval'**
+  String get medicine_flagPharmacyApproval;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Order renewed after waste'**
+  String get medicine_flagOrderRenewed;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Lower dose allowed'**
+  String get medicine_flagLowerDose;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'RFID'**
+  String get medicine_flagRfid;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Take-Give'**
+  String get medicine_flagTakeGive;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Camera recording'**
+  String get medicine_flagCamera;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Destroyable'**
+  String get medicine_flagDestroyable;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Free drug'**
+  String get medicine_flagIndependent;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-patient access'**
+  String get medicine_flagMultiPatient;
+
+  /// Drug flag label
+  ///
+  /// In en, this message translates to:
+  /// **'Single use'**
+  String get medicine_flagSingleUse;
+
+  /// Medicine table: dosage form column
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get medicine_table_formColumn;
+
+  /// Medicine table: flags column
+  ///
+  /// In en, this message translates to:
+  /// **'Flags'**
+  String get medicine_table_flagsColumn;
+
+  /// Medicine table: form column value for medical consumables
+  ///
+  /// In en, this message translates to:
+  /// **'Medical consumable'**
+  String get medicine_typeConsumable;
+
+  /// Medicine screen: new medical consumable button
+  ///
+  /// In en, this message translates to:
+  /// **'New consumable'**
+  String get medicine_newConsumableButton;
+
+  /// Medicine screen: menu with definition dialogs
+  ///
+  /// In en, this message translates to:
+  /// **'Definitions'**
+  String get medicine_definitionsMenu;
+
   /// Shown in the drug form equivalents section when the drug has no equivalent medicines
   ///
   /// In en, this message translates to:

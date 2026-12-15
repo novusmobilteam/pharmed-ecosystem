@@ -2697,6 +2697,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medicine_section_equivalentsTitle => 'Equivalent Medicines';
 
   @override
+  String get medicine_tabGeneral => 'General';
+
+  @override
+  String get medicine_tabFlags => 'Safety flags';
+
+  @override
+  String get medicine_tabEquivalents => 'Equivalents and restrictions';
+
+  @override
+  String get medicine_flagsHint => 'Flags change intake, return, waste and refill behaviour on the client.';
+
+  @override
+  String get medicine_section_restrictionsTitle => 'Station / service restrictions';
+
+  @override
+  String get medicine_equivalentsAfterSaveHint => 'Equivalents are shown after the drug is saved.';
+
+  @override
+  String medicine_flagsSummary(String count) {
+    return '$count safety flags on';
+  }
+
+  @override
+  String get medicine_flagQrCode => 'QR code';
+
+  @override
+  String get medicine_flagWitnessedPurchase => 'Witnessed intake';
+
+  @override
+  String get medicine_flagWastageWitnessed => 'Witnessed waste';
+
+  @override
+  String get medicine_flagPharmacyApproval => 'Pharmacy approval';
+
+  @override
+  String get medicine_flagOrderRenewed => 'Order renewed after waste';
+
+  @override
+  String get medicine_flagLowerDose => 'Lower dose allowed';
+
+  @override
+  String get medicine_flagRfid => 'RFID';
+
+  @override
+  String get medicine_flagTakeGive => 'Take-Give';
+
+  @override
+  String get medicine_flagCamera => 'Camera recording';
+
+  @override
+  String get medicine_flagDestroyable => 'Destroyable';
+
+  @override
+  String get medicine_flagIndependent => 'Free drug';
+
+  @override
+  String get medicine_flagMultiPatient => 'Multi-patient access';
+
+  @override
+  String get medicine_flagSingleUse => 'Single use';
+
+  @override
+  String get medicine_table_formColumn => 'Form';
+
+  @override
+  String get medicine_table_flagsColumn => 'Flags';
+
+  @override
+  String get medicine_typeConsumable => 'Medical consumable';
+
+  @override
+  String get medicine_newConsumableButton => 'New consumable';
+
+  @override
+  String get medicine_definitionsMenu => 'Definitions';
+
+  @override
   String get medicine_equivalents_emptyMessage => 'This medicine has no defined equivalents';
 
   @override

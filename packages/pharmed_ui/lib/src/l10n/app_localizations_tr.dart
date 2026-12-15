@@ -2687,6 +2687,83 @@ class AppLocalizationsTr extends AppLocalizations {
   String get medicine_section_equivalentsTitle => 'Muadil İlaçlar';
 
   @override
+  String get medicine_tabGeneral => 'Genel';
+
+  @override
+  String get medicine_tabFlags => 'Güvenlik bayrakları';
+
+  @override
+  String get medicine_tabEquivalents => 'Muadil ve kısıtlar';
+
+  @override
+  String get medicine_flagsHint => 'Bayraklar client\'taki alım, iade, fire ve dolum davranışını değiştirir.';
+
+  @override
+  String get medicine_section_restrictionsTitle => 'İstasyon / servis kısıtları';
+
+  @override
+  String get medicine_equivalentsAfterSaveHint => 'Muadiller ilaç kaydedildikten sonra gösterilir.';
+
+  @override
+  String medicine_flagsSummary(String count) {
+    return '$count güvenlik bayrağı açık';
+  }
+
+  @override
+  String get medicine_flagQrCode => 'Karekodlu';
+
+  @override
+  String get medicine_flagWitnessedPurchase => 'Şahitli Alım';
+
+  @override
+  String get medicine_flagWastageWitnessed => 'Fire/İmha Şahitli';
+
+  @override
+  String get medicine_flagPharmacyApproval => 'Eczane Onayı';
+
+  @override
+  String get medicine_flagOrderRenewed => 'Fire Order Yenilensin';
+
+  @override
+  String get medicine_flagLowerDose => 'Düşük doz alınabilir';
+
+  @override
+  String get medicine_flagRfid => 'RFID';
+
+  @override
+  String get medicine_flagTakeGive => 'Al-Ver';
+
+  @override
+  String get medicine_flagCamera => 'Kamera Kayıt';
+
+  @override
+  String get medicine_flagDestroyable => 'İmha Edilebilir';
+
+  @override
+  String get medicine_flagIndependent => 'Serbest İlaç';
+
+  @override
+  String get medicine_flagMultiPatient => 'Çoklu Hasta Erişim';
+
+  @override
+  String get medicine_flagSingleUse => 'Tek Kullanımlık';
+
+  @override
+  String get medicine_table_formColumn => 'Form';
+
+  @override
+  String get medicine_table_flagsColumn => 'Bayraklar';
+
+  @override
+  String get medicine_typeConsumable => 'Tıbbi sarf';
+
+  @override
+  String get medicine_newConsumableButton => 'Yeni tıbbi sarf';
+
+  @override
+  String get medicine_definitionsMenu => 'Tanımlar';
+
+  @override
   String get medicine_equivalents_emptyMessage => 'Bu ilacın tanımlı muadili yok';
 
   @override

@@ -70,6 +70,7 @@ class SidePanel extends StatelessWidget {
     this.saveLabel,
     this.isLoading = false,
     this.disableScroll = false,
+    this.tabs,
   });
 
   final String title;
@@ -89,6 +90,9 @@ class SidePanel extends StatelessWidget {
   /// true → içerik kendi kaydırmasını yönetir.
   final bool disableScroll;
 
+  /// Başlığın altında sabit duran sekme şeridi ([SidePanelTabs]).
+  final Widget? tabs;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -103,6 +107,7 @@ class SidePanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _SidePanelHeader(title: title, subtitle: subtitle, badge: badge, onClose: onClose),
+          if (tabs != null) tabs!,
           Expanded(
             child: disableScroll
                 ? child
@@ -242,6 +247,61 @@ class _SidePanelFooter extends StatelessWidget {
               isLoading: isLoading,
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Form paneli sekmeleri (G05/G15: "Genel · Güvenlik bayrakları · 5 · Muadil ve kısıtlar").
+class SidePanelTabs extends StatelessWidget {
+  const SidePanelTabs({super.key, required this.labels, required this.selected, required this.onChanged, this.counts});
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  /// Sekme yanında sayı (null → gösterilmez).
+  final List<int?>? counts;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: MedColors.border2))),
+      child: Row(
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            InkWell(
+              onTap: () => onChanged(i),
+              child: Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: i == selected ? MedColors.blue : Colors.transparent, width: 2),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      labels[i],
+                      style: TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: i == selected ? MedColors.blueText : MedColors.text3,
+                      ),
+                    ),
+                    if (counts != null && i < counts!.length && counts![i] != null) ...[
+                      const SizedBox(width: 6),
+                      MedCountBadge(count: counts![i]!, tone: MedTone.info),
+                    ],
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
