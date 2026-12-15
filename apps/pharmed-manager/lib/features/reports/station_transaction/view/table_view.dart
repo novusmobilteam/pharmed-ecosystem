@@ -34,7 +34,7 @@ class TableView extends StatelessWidget {
       isLoading: notifier.isFetching,
       isLoadingMore: notifier.isLoadingMore,
       onLoadMore: notifier.loadMore,
-      hasError: notifier.isFailed(notifier.firstPageOp),
+      hasError: notifier.isFailed(InfiniteScrollMixin.firstPageOp),
       onRetry: notifier.reload,
       // İşlemin adımları: göz ikonu, çift tık ya da Enter.
       onOpenDetail: (item) => StationTransactionDetailDialog.show(context, transaction: item),
