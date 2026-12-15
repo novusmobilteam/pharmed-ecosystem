@@ -45,56 +45,69 @@ class _UserFormPanelState extends State<UserFormPanel> {
             child: SingleChildScrollView(
               child: Form(
                 key: formKey,
+                // G11: alanlar bölümlere ayrıldı; kişisel izinler anahtar satırları.
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: AppDimensions.registrationDialogSpacing,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 18,
                   children: [
-                    _RegistrationNumberField(),
-                    Row(
-                      spacing: AppDimensions.registrationDialogSpacing,
+                    PanelSection(
+                      title: context.l10n.user_sectionIdentity,
                       children: [
-                        Expanded(child: _NameField()),
-                        Expanded(child: _SurnameField()),
+                        _RegistrationNumberField(),
+                        Row(
+                          spacing: AppDimensions.registrationDialogSpacing,
+                          children: [
+                            Expanded(child: _NameField()),
+                            Expanded(child: _SurnameField()),
+                          ],
+                        ),
+                        _EmailField(),
                       ],
                     ),
-                    Row(
-                      spacing: AppDimensions.registrationDialogSpacing,
+                    PanelSection(
+                      title: context.l10n.user_sectionAccess,
                       children: [
-                        Expanded(child: _RoleField()),
-                        Expanded(child: _StatusField()),
+                        Row(
+                          spacing: AppDimensions.registrationDialogSpacing,
+                          children: [
+                            Expanded(child: _RoleField()),
+                            Expanded(child: _StatusField()),
+                          ],
+                        ),
+                        Row(
+                          spacing: AppDimensions.registrationDialogSpacing,
+                          children: [
+                            Expanded(child: _UsageKindField()),
+                            Expanded(child: _ExpirationDateField()),
+                          ],
+                        ),
+                        _StationsField(),
                       ],
                     ),
-                    Row(
-                      spacing: AppDimensions.registrationDialogSpacing,
+                    PanelSection(
+                      title: context.l10n.user_sectionSignIn,
+                      hint: notifier.isCreate ? null : context.l10n.user_passwordUnchangedHint,
                       children: [
-                        Expanded(child: _UsageKindField()),
-                        Expanded(child: _ExpirationDateField()),
+                        _UsernameField(),
+                        if (notifier.isCreate)
+                          _PasswordField()
+                        // [#317] Admin, düzenlemede kullanıcının şifresini değiştirebilir.
+                        else if (context.read<AuthNotifier>().currentUser?.isAdmin ?? false)
+                          _NewPasswordField(),
+                        _RfidCardField(),
                       ],
                     ),
-                    Row(
-                      spacing: AppDimensions.registrationDialogSpacing,
+                    PanelSection(
+                      title: context.l10n.user_sectionPersonalPermissions,
                       children: [
-                        Expanded(child: _EmailField()),
-                        Expanded(child: _OrderStatusField()),
+                        _OrderStatusField(),
+                        _OverdueCollectField(),
+                        _EmergenyAccessField(),
+                        _WitnessedStationField(),
+                        _PurchaseKitField(),
                       ],
                     ),
-                    Row(
-                      spacing: AppDimensions.registrationDialogSpacing,
-                      children: [
-                        Expanded(child: _WitnessedStationField()),
-                        Expanded(child: _PurchaseKitField()),
-                      ],
-                    ),
-                    _StationsField(),
-                    _UsernameField(),
-                    if (notifier.isCreate)
-                      _PasswordField()
-                    // [#317] Admin, düzenlemede kullanıcının şifresini değiştirebilir.
-                    else if (context.read<AuthNotifier>().currentUser?.isAdmin ?? false)
-                      _NewPasswordField(),
-                    _RfidCardField(),
-                    _EmergenyAccessField(),
-                    _OverdueCollectField(),
                   ],
                 ),
               ),
@@ -269,13 +282,10 @@ class _OrderStatusField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<UserFormNotifier>(
       builder: (context, notifier, _) {
-        return MedDropdownInputField<PermissionStatus>(
+        return MedToggleField(
           label: context.l10n.user_orderPermissionLabel,
-          options: PermissionStatus.values,
-          initialValue: permissionStatusFromBool(notifier.user.isNotOrdered),
-          labelBuilder: (s) => s?.label,
-          validator: (s) => Validators.cannotBlankValidator(s?.label),
-          onChanged: (value) => notifier.changeOrderPermission(value?.isAllowed),
+          value: notifier.user.isNotOrdered,
+          onChanged: notifier.changeOrderPermission,
         );
       },
     );
@@ -289,13 +299,10 @@ class _WitnessedStationField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<UserFormNotifier>(
       builder: (context, notifier, _) {
-        return MedDropdownInputField<PermissionStatus>(
+        return MedToggleField(
           label: context.l10n.user_witnessedStationEntryLabel,
-          options: PermissionStatus.values,
-          initialValue: permissionStatusFromBool(notifier.user.isWitnessedStationEntry),
-          labelBuilder: (s) => s?.label,
-          validator: (s) => Validators.cannotBlankValidator(s?.label),
-          onChanged: (value) => notifier.changeWitnessedEntry(value?.isAllowed),
+          value: notifier.user.isWitnessedStationEntry,
+          onChanged: notifier.changeWitnessedEntry,
         );
       },
     );
@@ -309,13 +316,10 @@ class _PurchaseKitField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<UserFormNotifier>(
       builder: (context, notifier, _) {
-        return MedDropdownInputField<PermissionStatus>(
+        return MedToggleField(
           label: context.l10n.user_kitPurchaseLabel,
-          options: PermissionStatus.values,
-          initialValue: permissionStatusFromBool(notifier.user.kitPurchase),
-          labelBuilder: (s) => s?.label,
-          validator: (s) => Validators.cannotBlankValidator(s?.label),
-          onChanged: (value) => notifier.changeKitPurchase(value?.isAllowed),
+          value: notifier.user.kitPurchase,
+          onChanged: notifier.changeKitPurchase,
         );
       },
     );

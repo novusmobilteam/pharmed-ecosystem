@@ -4199,6 +4199,22 @@
   "@user_formEditTitle": {
     "description": "Form panel title when editing an existing user"
   },
+  "user_sectionIdentity": "Kimlik",
+  "@user_sectionIdentity": {"description": "User panel section"},
+  "user_sectionAccess": "Rol ve erişim",
+  "@user_sectionAccess": {"description": "User panel section"},
+  "user_sectionSignIn": "Giriş",
+  "@user_sectionSignIn": {"description": "User panel section"},
+  "user_sectionPersonalPermissions": "Kişisel izinler",
+  "@user_sectionPersonalPermissions": {"description": "User panel section"},
+  "user_passwordUnchangedHint": "Düzenlemede boş bırakılırsa şifre değişmez.",
+  "@user_passwordUnchangedHint": {"description": "User panel sign-in section hint"},
+  "user_fullNameColumn": "Ad soyad",
+  "@user_fullNameColumn": {"description": "Users table column"},
+  "user_stationsColumn": "İstasyonlar",
+  "@user_stationsColumn": {"description": "Users table column"},
+  "user_stationCount": "{count} istasyon",
+  "@user_stationCount": {"description": "Users table: number of stations", "placeholders": {"count": {"type": "String"}}},
   "user_formCreateTitle": "Kullanıcı Oluştur",
   "@user_formCreateTitle": {
     "description": "Form panel title when creating a new user"
