@@ -48,7 +48,7 @@ mixin PaginationMixin<T> on ApiRequestMixin {
   DateTime? get startDate => _dateRange?.start;
   DateTime? get endDate => _dateRange?.end;
 
-  // ── Sonsuz kaydırma (MedTouchTable / MedDataGrid) ───────────────────────────────────────
+  // ── Sonsuz kaydırma (MedTouchTable / MedDataGrid) ─────────────────────────────
   //
   // Yeni tablolar sayfa sayfa değil, kaydırdıkça ekleyerek yükler. Bunu
   // kullanan notifier [accumulatePages]'i true yapar; tablo `rows: items`,
@@ -83,21 +83,6 @@ mixin PaginationMixin<T> on ApiRequestMixin {
       notifyListeners();
     }
   }
-  bool get canGoNext => _currentPage < totalPages;
-  bool get canGoPrev => _currentPage > 1;
-
-  bool get hasDateFilter => _dateRange?.start != null || _dateRange?.end != null;
-
-  DateTimeRange? _dateRange;
-  DateTimeRange? get dateRange =>
-      _dateRange ??
-      DateTimeRange(
-        start: _dateRange?.start ?? ServerClock.now().subtract(Duration(days: 1)),
-        end: _dateRange?.end ?? ServerClock.now(),
-      );
-
-  DateTime? get startDate => _dateRange?.start;
-  DateTime? get endDate => _dateRange?.end;
 
   // ── Alt sınıf sözleşmesi ──────────────────────────────────────────────────
   //
