@@ -4515,6 +4515,12 @@ abstract class AppLocalizations {
   /// **'Create a prescription or import one from history'**
   String get prescription_newDialogSubtitle;
 
+  /// New prescription dialog: items list header
+  ///
+  /// In en, this message translates to:
+  /// **'To add to prescription · {count}'**
+  String prescription_itemsToAdd(String count);
+
   /// No description provided for @prescription_tabHistory.
   ///
   /// In en, this message translates to:

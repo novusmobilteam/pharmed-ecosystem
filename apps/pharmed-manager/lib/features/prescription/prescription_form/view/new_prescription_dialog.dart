@@ -9,6 +9,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../prescription.dart';
+import '../../../../widgets/widgets.dart';
 import '../notifier/prescription_template_notifier.dart';
 
 part 'prescription_content_view.dart';
@@ -61,9 +62,13 @@ class _NewPrescriptionDialog extends StatelessWidget {
     final size = MediaQuery.of(context).size;
     final width = (size.width * 0.85).clamp(1200.0, 1600.0);
 
+    // G06: alt başlıkta seçili hastanın adı.
+    final patientName = context.select<PrescriptionFormNotifier, String?>((n) => n.hospitalization?.patient?.fullName);
     return MedDialog(
       title: context.l10n.prescription_newTitle,
-      subtitle: context.l10n.prescription_newDialogSubtitle,
+      subtitle: patientName == null
+          ? context.l10n.prescription_newDialogSubtitle
+          : '${context.l10n.prescription_newDialogSubtitle} · $patientName',
       icon: PhosphorIcons.notepad(),
       width: width,
       maxHeightFactor: 0.85,
@@ -81,48 +86,51 @@ class _NewPrescriptionDialog extends StatelessWidget {
   }
 }
 
-class _ThreeColumnBody extends StatelessWidget {
+class _ThreeColumnBody extends StatefulWidget {
   const _ThreeColumnBody();
 
   @override
+  State<_ThreeColumnBody> createState() => _ThreeColumnBodyState();
+}
+
+class _ThreeColumnBodyState extends State<_ThreeColumnBody> {
+  // G06: Şablonlar önce, Geçmiş sonra.
+  int _tab = 0;
+
+  @override
   Widget build(BuildContext context) {
+    final templateCount = context.select<PrescriptionTemplatesNotifier, int>((n) => n.templates.length);
+    final historyCount = context.select<PrescriptionHistoryNotifier, int>((n) => n.items.length);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          width: 340,
-          child: DefaultTabController(
-            length: 2,
+          width: 320,
+          child: ColoredBox(
+            color: MedColors.surface2,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TabBar(
-                  indicatorWeight: 1,
-                  dividerColor: Colors.transparent,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  tabs: [
-                    Tab(
-                      child: Text(
-                        context.l10n.prescription_tabHistory,
-                        style: MedTextStyles.bodyMd().copyWith(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    Tab(
-                      child: Text(
-                        context.l10n.prescription_tabTemplates,
-                        style: MedTextStyles.bodyMd().copyWith(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
+                SidePanelTabs(
+                  labels: [context.l10n.prescription_tabTemplates, context.l10n.prescription_tabHistory],
+                  counts: [templateCount, historyCount],
+                  selected: _tab,
+                  onChanged: (i) => setState(() => _tab = i),
                 ),
-                Expanded(child: TabBarView(children: [PrescriptionHistoryView(), PrescriptionTemplateView()])),
+                Expanded(
+                  child: IndexedStack(
+                    index: _tab,
+                    children: const [PrescriptionTemplateView(), PrescriptionHistoryView()],
+                  ),
+                ),
               ],
             ),
           ),
         ),
         const VerticalDivider(width: 1, color: MedColors.border2),
-        Expanded(child: PrescriptionContentView()),
+        const Expanded(child: PrescriptionContentView()),
         const VerticalDivider(width: 1, color: MedColors.border2),
-        SizedBox(width: 440, child: PrescriptionFormView()),
+        const SizedBox(width: 440, child: PrescriptionFormView()),
       ],
     );
   }

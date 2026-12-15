@@ -2357,6 +2357,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prescription_newDialogSubtitle => 'Reçete oluştur veya geçmiş reçeteden içe aktar';
 
   @override
+  String prescription_itemsToAdd(String count) {
+    return 'Reçeteye eklenecekler · $count';
+  }
+
+  @override
   String get prescription_tabHistory => 'Geçmiş';
 
   @override

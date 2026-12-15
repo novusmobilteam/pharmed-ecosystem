@@ -1569,6 +1569,8 @@
   "@prescription_newTitle": {},
   "prescription_newDialogSubtitle": "Create a prescription or import one from history",
   "@prescription_newDialogSubtitle": {},
+  "prescription_itemsToAdd": "To add to prescription · {count}",
+  "@prescription_itemsToAdd": {"placeholders": {"count": {"type": "String"}}},
   "prescription_tabHistory": "History",
   "@prescription_tabHistory": {},
   "prescription_tabTemplates": "Templates",

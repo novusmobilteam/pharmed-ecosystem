@@ -2378,6 +2378,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prescription_newDialogSubtitle => 'Créer une ordonnance ou en importer une depuis l\'historique';
 
   @override
+  String prescription_itemsToAdd(String count) {
+    return 'À ajouter à la prescription · $count';
+  }
+
+  @override
   String get prescription_tabHistory => 'Historique';
 
   @override
