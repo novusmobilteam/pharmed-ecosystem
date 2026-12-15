@@ -1,180 +1,335 @@
 part of 'home_screen.dart';
 
-class HomeSidebar extends StatelessWidget {
+/// Manager sol menüsü (tasarım G02 / G12): koyu zemin, tam yükseklik.
+/// Üstte logo ve menü arama (Ctrl K), ortada Ana Sayfa + açılır gruplar,
+/// altta oturumdaki kullanıcı.
+class HomeSidebar extends StatefulWidget {
   const HomeSidebar({super.key});
+
+  static const double width = 240;
+
+  @override
+  State<HomeSidebar> createState() => _HomeSidebarState();
+}
+
+class _HomeSidebarState extends State<HomeSidebar> {
+  /// Açık grupların (üst menü) kimlikleri. Aktif ekranın grubu kendiliğinden açılır.
+  final Set<int> _open = {};
+  int? _autoOpenedFor;
+
+  void _toggle(MenuItem parent) {
+    final id = parent.id;
+    if (id == null) return;
+    setState(() => _open.contains(id) ? _open.remove(id) : _open.add(id));
+  }
 
   @override
   Widget build(BuildContext context) {
     final notifier = context.watch<HomeNotifier>();
+    final active = notifier.activeChildMenu;
+    final activeParent = active == null ? null : notifier.parentOf(active);
+    // Başka bir yerden (menü arama, ana sayfa kartı) açılan ekranın grubu açılsın.
+    if (activeParent?.id != null && _autoOpenedFor != active?.id) {
+      _autoOpenedFor = active?.id;
+      _open.add(activeParent!.id!);
+    }
+    final locale = Localizations.localeOf(context);
+    final user = notifier.currentUser;
 
     return Container(
-      width: 240,
-      decoration: BoxDecoration(
-        color: MedColors.surface,
-        borderRadius: MedRadius.lgAll,
-        border: Border.all(color: MedColors.border),
-        boxShadow: MedShadows.sm,
-      ),
-      child: ClipRRect(
-        borderRadius: MedRadius.lgAll,
-        child: Column(
-          children: [
-            // Menü listesi
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                itemCount: notifier.parentMenuItems.length,
-                itemBuilder: (context, index) {
-                  final parent = notifier.parentMenuItems[index];
-                  final isActive = notifier.activeTab == index;
-                  return _SidebarParentItem(menu: parent, isActive: isActive, onTap: () => notifier.changeTab(parent));
-                },
+      width: HomeSidebar.width,
+      color: MedColors.navBg,
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 40,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: GestureDetector(
+                  onTap: notifier.navigateHome,
+                  behavior: HitTestBehavior.opaque,
+                  child: PharmedLogo(label: context.l10n.managerShell_appLabel, dark: true),
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 16),
+          const _MenuSearchButton(),
+          const SizedBox(height: 16),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                _NavGroupButton(
+                  icon: PhosphorIcons.house(),
+                  label: context.l10n.managerShell_home,
+                  active: active == null,
+                  onTap: notifier.navigateHome,
+                ),
+                for (final parent in notifier.parentMenuItems)
+                  if (parent.children.isEmpty)
+                    // Alt menüsü olmayan üst menü doğrudan ekran açar.
+                    _NavGroupButton(
+                      icon: parent.unicode.toIcon,
+                      label: parent.localizedName(locale),
+                      active: active?.id == parent.id,
+                      onTap: () => _onSelect(context, parent),
+                    )
+                  else ...[
+                    _NavGroupButton(
+                      icon: parent.unicode.toIcon,
+                      label: parent.localizedName(locale),
+                      expanded: _open.contains(parent.id),
+                      // Kapalı grupta içindeki aktif ekran grubu beyaz gösterir.
+                      active: activeParent?.id == parent.id && !_open.contains(parent.id),
+                      onTap: () => _toggle(parent),
+                    ),
+                    if (_open.contains(parent.id))
+                      for (final child in parent.children)
+                        _NavChildButton(
+                          label: child.localizedName(locale),
+                          active: active?.id == child.id,
+                          onTap: () => _onSelect(context, child),
+                        ),
+                  ],
+              ],
+            ),
+          ),
+          if (user != null) ...[const SizedBox(height: 12), _SidebarUserCard(user: user)],
+        ],
       ),
     );
   }
 }
 
-class _SidebarParentItem extends StatefulWidget {
-  const _SidebarParentItem({required this.menu, required this.isActive, required this.onTap});
-
-  final MenuItem menu;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  @override
-  State<_SidebarParentItem> createState() => _SidebarParentItemState();
+/// Menü öğesine tıklama. Bazı route'lar ekran değil eylemdir (dialog açar);
+/// bunlar aktif ekranı değiştirmez.
+void _onSelect(BuildContext context, MenuItem item) {
+  switch (item.route) {
+    case 'changePassword':
+      ChangePasswordView.show(context);
+      return;
+    default:
+      context.read<HomeNotifier>().selectChild(item);
+  }
 }
 
-class _SidebarParentItemState extends State<_SidebarParentItem> {
-  bool _expanded = false;
+class _MenuSearchButton extends StatelessWidget {
+  const _MenuSearchButton();
 
   @override
   Widget build(BuildContext context) {
-    final hasChildren = widget.menu.children.isNotEmpty;
-    final activeChild = context.watch<HomeNotifier>().activeChildMenu;
-    final locale = Localizations.localeOf(context);
-
-    return Column(
-      children: [
-        // Parent satırı
-        InkWell(
-          onTap: () {
-            widget.onTap();
-            if (hasChildren) setState(() => _expanded = !_expanded);
-          },
-          borderRadius: MedRadius.mdAll,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            decoration: BoxDecoration(borderRadius: MedRadius.mdAll),
+    return Material(
+      color: MedColors.navSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: const BorderSide(color: MedColors.navBorder),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => showMenuSearch(context),
+        child: SizedBox(
+          height: 36,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               children: [
-                // İkon
-                Icon(widget.menu.unicode.toIcon, size: 17, color: MedColors.text2),
-                const SizedBox(width: 9),
-
-                // İsim
+                Icon(PhosphorIcons.magnifyingGlass(), size: 15, color: MedColors.navMuted),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    widget.menu.localizedName(locale),
-
-                    style: MedTextStyles.bodyMd(color: MedColors.text2, weight: FontWeight.w600),
+                    context.l10n.managerShell_menuSearch,
+                    style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.navMuted),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-
-                // Chevron — child'ı varsa
-                if (hasChildren)
-                  AnimatedRotation(
-                    turns: _expanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 180),
-                    child: Icon(PhosphorIcons.caretDown(PhosphorIconsStyle.bold), size: 11, color: MedColors.text2),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: MedColors.navBorder),
+                    borderRadius: BorderRadius.circular(4),
                   ),
+                  child: const Text(
+                    'Ctrl K',
+                    style: TextStyle(fontFamily: MedFonts.mono, fontSize: 11, color: MedColors.navMuted),
+                  ),
+                ),
               ],
             ),
           ),
         ),
-
-        // Child'lar
-        AnimatedSize(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          child: _expanded && hasChildren
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: widget.menu.children
-                      .map((child) => _SidebarChildItem(child: child, isActive: activeChild?.id == child.id))
-                      .toList(),
-                )
-              : const SizedBox.shrink(),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _SidebarChildItem extends StatelessWidget {
-  const _SidebarChildItem({required this.child, required this.isActive});
+class _NavGroupButton extends StatelessWidget {
+  const _NavGroupButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.active = false,
+    this.expanded,
+  });
 
-  final MenuItem child;
-  final bool isActive;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool active;
+
+  /// null: grup değil (doğrudan ekran) · true/false: açılır grup.
+  final bool? expanded;
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context);
-
-    return InkWell(
-      onTap: () => _onTap(context),
-      borderRadius: MedRadius.mdAll,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        margin: const EdgeInsets.only(left: 28, right: 6, top: 1, bottom: 1),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-          color: isActive ? MedColors.blueLight : Colors.transparent,
-          borderRadius: MedRadius.mdAll,
-        ),
-        child: Row(
-          children: [
-            // Nokta göstergesi
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              width: 5,
-              height: 5,
-              margin: const EdgeInsets.only(right: 8),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: isActive ? MedColors.blue : MedColors.border),
-            ),
-            Expanded(
-              child: Text(
-                child.localizedName(locale),
-
-                style: MedTextStyles.bodySm(
-                  color: isActive ? MedColors.blue : MedColors.text3,
-                  weight: isActive ? FontWeight.w600 : FontWeight.w400,
-                ).copyWith(fontSize: 12),
-                overflow: TextOverflow.ellipsis,
+    final strong = active || (expanded ?? false);
+    final isLeafActive = active && expanded == null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Material(
+        color: isLeafActive ? MedColors.navActive : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          hoverColor: MedColors.navSurface,
+          onTap: onTap,
+          child: SizedBox(
+            height: 38,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Icon(icon, size: 18, color: strong ? Colors.white : MedColors.navText),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: strong ? Colors.white : MedColors.navText,
+                      ),
+                    ),
+                  ),
+                  if (expanded != null)
+                    Icon(
+                      expanded! ? PhosphorIcons.caretDown() : PhosphorIcons.caretRight(),
+                      size: 14,
+                      color: MedColors.navMuted,
+                    ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
 
-  // Bazı route'lar bir "sayfa" değil, bir "aksiyon" (dialog) temsil eder —
-  // bunlar activeChildMenu'ye HİÇ yazılmaz, ana içerik değişmeden kalır.
-  void _onTap(BuildContext context) {
-    switch (child.route) {
-      case 'changePassword':
-        ChangePasswordView.show(context);
-        return;
-      default:
-        context.read<HomeNotifier>().selectChild(child);
-    }
+class _NavChildButton extends StatelessWidget {
+  const _NavChildButton({required this.label, required this.active, required this.onTap});
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Material(
+        color: active ? MedColors.navActive : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          hoverColor: MedColors.navSurface,
+          onTap: onTap,
+          child: SizedBox(
+            height: 32,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(42, 0, 12, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 13,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                    color: active ? Colors.white : MedColors.navText,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarUserCard extends StatelessWidget {
+  const _SidebarUserCard({required this.user});
+
+  final AppUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(color: MedColors.navSurface, borderRadius: BorderRadius.circular(10)),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: MedColors.navAvatarBg, shape: BoxShape.circle),
+            child: Text(
+              user.initials,
+              style: const TextStyle(
+                fontFamily: MedFonts.title,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: MedColors.navAvatarText,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  user.fullName,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+                if (user.roleName.isNotEmpty)
+                  Text(
+                    user.roleName,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.navMuted),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

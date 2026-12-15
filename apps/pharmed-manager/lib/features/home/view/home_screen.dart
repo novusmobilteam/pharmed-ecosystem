@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -52,6 +53,7 @@ import '../../warning/view/warning_screen.dart';
 import '../notifier/home_notifier.dart';
 
 part 'home_appbar.dart';
+part 'home_menu_search.dart';
 part 'home_sidebar.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -142,33 +144,40 @@ class _HomeScreenState extends State<HomeScreen> {
               return _NoMenuContent();
             }
 
-            return Padding(
-              padding: AppDimensions.pagePadding,
-              child: Column(
-                children: [
-                  HomeAppBar(
-                    isLoggedIn: isLoggedIn,
-                    user: notifier.currentUser,
-                    onHomeTap: () => context.read<HomeNotifier>().navigateHome(),
-                    onLogoutTap: () => context.read<AuthNotifier>().logout(),
-                    onLoginTap: () => _onLoginTap(context),
-                    onSettingsTap: () => SettingsView.show(context),
-                  ),
-                  Expanded(
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: AppDimensions.pagePadding.top),
-                      color: MedColors.bg,
-                      child: Row(
-                        spacing: 16.0,
-                        children: [
-                          if (isLoggedIn) HomeSidebar(),
-                          Expanded(child: _HomeContent()),
-                        ],
+            // Kabuk (G02/G12): solda tam yükseklik koyu menü; sağda üst bar ve içerik.
+            final shell = Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (isLoggedIn) const HomeSidebar(),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      HomeAppBar(
+                        isLoggedIn: isLoggedIn,
+                        user: notifier.currentUser,
+                        onLogoutTap: () => context.read<AuthNotifier>().logout(),
+                        onLoginTap: () => _onLoginTap(context),
+                        onSettingsTap: () => SettingsView.show(context),
                       ),
-                    ),
+                      Expanded(
+                        child: ColoredBox(
+                          color: MedColors.bg,
+                          child: Padding(padding: AppDimensions.pagePadding, child: const _HomeContent()),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
+            );
+            if (!isLoggedIn) return shell;
+            // Ctrl K: menü arama — odak içerikte (tablo, form) olsa da çalışır.
+            return CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.keyK, control: true): () => showMenuSearch(context),
+              },
+              child: Focus(autofocus: true, child: shell),
             );
           },
         ),
