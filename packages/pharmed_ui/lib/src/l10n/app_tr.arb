@@ -9074,6 +9074,26 @@
   "@cabinTemperature_table_cabinColumn": {
     "description": "Table column header — cabin name, cabin temperature screen"
   },
+  "cabinTemperature_header_dateTime": "Tarih · saat",
+  "@cabinTemperature_header_dateTime": {"description": "Temperature report column"},
+  "cabinTemperature_header_inside": "İç sıcaklık",
+  "@cabinTemperature_header_inside": {"description": "Temperature report column"},
+  "cabinTemperature_header_outside": "Dış sıcaklık",
+  "@cabinTemperature_header_outside": {"description": "Temperature report column"},
+  "cabinTemperature_header_humidity": "Nem",
+  "@cabinTemperature_header_humidity": {"description": "Temperature report column"},
+  "cabinTemperature_header_status": "Durum",
+  "@cabinTemperature_header_status": {"description": "Temperature report column"},
+  "cabinTemperature_onlyOutOfRange": "Yalnızca limit dışı",
+  "@cabinTemperature_onlyOutOfRange": {"description": "Temperature report toggle"},
+  "cabinTemperature_limitsHint": "Limitler Isı Kontrol ekranından",
+  "@cabinTemperature_limitsHint": {"description": "Temperature report hint next to the out-of-range toggle"},
+  "cabinTemperature_statusNormal": "Normal",
+  "@cabinTemperature_statusNormal": {"description": "Temperature report status when all values are within limits"},
+  "cabinTemperature_statusAbove": "{measure} > {limit}",
+  "@cabinTemperature_statusAbove": {"description": "Temperature report status: value above its upper limit, e.g. 'Inside temp. > 25 °C'", "placeholders": {"measure": {"type": "String"}, "limit": {"type": "String"}}},
+  "cabinTemperature_statusBelow": "{measure} < {limit}",
+  "@cabinTemperature_statusBelow": {"description": "Temperature report status: value below its lower limit", "placeholders": {"measure": {"type": "String"}, "limit": {"type": "String"}}},
   "@cabinTemperature_table_insideTempColumn": {
     "description": "Table column header — inside temperature value in °C, cabin temperature screen"
   },
