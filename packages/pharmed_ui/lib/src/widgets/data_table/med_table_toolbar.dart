@@ -272,7 +272,19 @@ class _MedSearchFieldState extends State<MedSearchField> {
                 onSubmitted: widget.onSubmitted,
                 style: TextStyle(fontFamily: MedFonts.sans, fontSize: compact ? 13 : 16, color: MedColors.text),
                 cursorColor: MedColors.blue,
-                decoration: InputDecoration.collapsed(
+                textAlignVertical: TextAlignVertical.center,
+                // Uygulama temasındaki inputDecorationTheme kenarları hap kutusunun
+                // içine sızmasın: tüm kenar durumları açıkça kapatılır.
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
                   hintText: widget.hintText ?? context.l10n.common_searchHint,
                   hintStyle: TextStyle(fontFamily: MedFonts.sans, fontSize: compact ? 13 : 16, color: MedColors.text4),
                 ),

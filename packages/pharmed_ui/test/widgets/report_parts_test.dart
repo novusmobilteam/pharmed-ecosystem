@@ -1,5 +1,5 @@
 // [SWREQ-UI-LAYOUT-001] [SWREQ-UI-TABLE-006] [SWREQ-UI-TABLE-002]
-// Rapor ekranı parçaları (#516) testleri.
+// Rapor ekranı parçaları (#516, #528) testleri.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -82,5 +82,44 @@ void main() {
       medFormatDateRange(ctx, DateTimeRange(start: DateTime(2026, 11, 28), end: DateTime(2026, 12, 8))),
       '28 Kasım – 8 Aralık 2026',
     );
+  });
+
+  testWidgets('manager başlığı taşmaz; başlıkla aynı açıklama yazılmaz', (tester) async {
+    tester.view.physicalSize = const Size(1400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: [MedDensity.compact]),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('tr'),
+        home: const Scaffold(
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [MedPageHeader(title: 'Order Edilmiş Yüklenmemiş', subtitle: 'Order Edilmiş Yüklenmemiş')],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Order Edilmiş Yüklenmemiş'), findsOneWidget);
+  });
+
+  testWidgets('arama alanında tema kenarı yok', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          inputDecorationTheme: const InputDecorationTheme(enabledBorder: OutlineInputBorder()),
+        ),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('tr'),
+        home: const Scaffold(body: Center(child: MedSearchField())),
+      ),
+    );
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.decoration!.enabledBorder, InputBorder.none);
+    expect(field.decoration!.focusedBorder, InputBorder.none);
   });
 }
