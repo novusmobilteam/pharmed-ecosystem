@@ -8,6 +8,7 @@ class RedirectedOrder {
   final String? materialName;
   final PrescriptionItem? prescriptionItem;
   final int? hospitalizationId;
+  final int? patientId;
   final int? stationId;
   final String? stationName;
   final int? serviceId;
@@ -37,6 +38,7 @@ class RedirectedOrder {
     this.materialName,
     this.prescriptionItem,
     this.hospitalizationId,
+    this.patientId,
     this.stationId,
     this.stationName,
     this.serviceId,

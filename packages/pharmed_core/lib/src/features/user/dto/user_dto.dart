@@ -50,7 +50,8 @@ class UserDto {
       name: json['name'] as String?,
       surname: json['surname'] as String?,
       roleId: json['roleId'] as int?,
-      role: json['role'] as String?,
+      // `role` bazı servislerde rol adı (String), bazılarında Role nesnesi olarak geliyor.
+      role: json['role'] is Map ? (json['role'] as Map)['name'] as String? : json['role'] as String?,
       isActive: (json['isActive'] as bool?) ?? false,
       type: json['usageKind'] as int?,
       validUntil: json['validUntil'] != null ? DateTime.tryParse(json['validUntil']) : null,
