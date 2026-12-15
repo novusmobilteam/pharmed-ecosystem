@@ -61,6 +61,9 @@ mixin PaginationMixin<T> on ApiRequestMixin {
   bool _isLoadingMore = false;
   bool get isLoadingMore => _isLoadingMore;
 
+  /// Bu fetch loadMore'dan mı geldi — yalnızca o durumda sayfa eklenir.
+  bool _appending = false;
+
   bool _loadFailed = false;
 
   /// Son ilk-sayfa isteği başarısız oldu (tablo hata durumu için).
@@ -74,11 +77,13 @@ mixin PaginationMixin<T> on ApiRequestMixin {
   Future<void> loadMore() async {
     if (!accumulatePages || _isLoadingMore || !hasMore) return;
     _isLoadingMore = true;
+    _appending = true;
     _currentPage++;
     notifyListeners();
     try {
       await fetch();
     } finally {
+      _appending = false;
       _isLoadingMore = false;
       notifyListeners();
     }
@@ -160,13 +165,17 @@ mixin PaginationMixin<T> on ApiRequestMixin {
     OperationKey? op,
     required Future<Result<ApiResponse<List<T>>?>> Function(int skip, int take) fetchMethod,
   }) async {
+    // Biriktirmeli tabloda loadMore dışındaki her fetch (kaydet/sil sonrası
+    // yenileme, filtre değişimi) listeyi baştan kurar; aksi halde aynı sayfa
+    // listeye ikinci kez eklenirdi.
+    if (accumulatePages && !_appending) _currentPage = 1;
+    final appending = accumulatePages && _appending && _currentPage > 1;
     final skip = (_currentPage - 1) * _pageSize;
 
     await execute(
       op ?? const OperationKey.fetch(),
       operation: () => fetchMethod(skip, _pageSize),
       onData: (apiResponse) {
-        final appending = accumulatePages && _currentPage > 1;
         if (apiResponse?.isSuccess == true) {
           final page = apiResponse?.data ?? <T>[];
           _items = appending ? [..._items, ...page] : page;
@@ -183,7 +192,7 @@ mixin PaginationMixin<T> on ApiRequestMixin {
         notifyListeners();
       },
       onFailed: (_) async {
-        if (accumulatePages && _currentPage > 1) {
+        if (appending) {
           _currentPage--;
         } else {
           _items = [];

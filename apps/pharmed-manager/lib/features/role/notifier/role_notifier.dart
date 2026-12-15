@@ -2,6 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class RoleNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Role>, SidePanelMixin<Role, Never> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetRolesUseCase _getRolesUseCase;
   final DeleteRoleUseCase _deleteRoleUseCase;
 

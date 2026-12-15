@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class MedicineNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Medicine> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetMedicinesUseCase _getMedicinesUseCase;
   final DeleteMedicineUseCase _deleteMedicineUseCase;
 

@@ -7,24 +7,23 @@ class TableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<Medicine>(
-      data: notifier.items,
+    return ManagerTableView<Medicine>(
+      columnDefs: _buildColumnDefs(context),
+      rows: notifier.items,
+      rowKey: (medicine) => medicine.id ?? identityHashCode(medicine),
+      onSearch: notifier.search,
       isLoading: notifier.isLoading(notifier.fetchOp) || notifier.isLoading(notifier.deleteOp),
-      enableExcel: true,
-      enableSearch: true,
-      onSearchChanged: notifier.search,
-      actions: [
-        TableActionItem.edit(
-          context: context,
-          onPressed: (medicine) => notifier.openPanel(medicine: medicine),
-        ),
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      onOpenDetail: (medicine) => notifier.openPanel(medicine: medicine),
+      rowActions: [
+        TableActionItem.edit(context: context, onPressed: (medicine) => notifier.openPanel(medicine: medicine)),
         TableActionItem.delete(context: context, onPressed: (medicine) => _onDelete(context, notifier, medicine)),
       ],
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      onPageChanged: (page) => notifier.setPage(page),
-      columnDefs: _buildColumnDefs(context),
     );
   }
 }

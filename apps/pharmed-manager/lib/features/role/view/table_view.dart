@@ -7,31 +7,35 @@ class TableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<Role>(
-      data: notifier.items,
-      isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableSearch: true,
-      enablePDF: true,
-      enablePagination: true,
-      currentPage: notifier.currentPage,
-      onPageChanged: (page) {
-        notifier.setPage(page);
-        notifier.fetch();
-      },
-      onSearchChanged: notifier.search,
+    return ManagerTableView<Role>(
       columnDefs: _buildColumnDefs(context),
-      actions: [
-        TableActionItem(
-          icon: PhosphorIcons.trash(),
-          tooltip: context.l10n.common_deleteTooltip,
-          onPressed: (role) => notifier.deleteRole(role, successMessage: context.l10n.role_deleteSuccessMessage),
-          isVisible: (role) => role.type == null,
-        ),
+      rows: notifier.items,
+      rowKey: (role) => role.id ?? identityHashCode(role),
+      onSearch: notifier.search,
+      isLoading: notifier.isFetching || notifier.isDeleting,
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      enablePdf: true,
+      // Sistem rolleri (type != null) düzenlenemez.
+      onOpenDetail: (role) {
+        if (role.type == null) notifier.openPanel(item: role);
+      },
+      rowActions: [
         TableActionItem(
           icon: PhosphorIcons.pen(),
           tooltip: context.l10n.common_editTooltip,
           onPressed: (role) => notifier.openPanel(item: role),
+          isVisible: (role) => role.type == null,
+        ),
+        TableActionItem(
+          icon: PhosphorIcons.trash(),
+          tooltip: context.l10n.common_deleteTooltip,
+          color: Colors.red,
+          onPressed: (role) => notifier.deleteRole(role, successMessage: context.l10n.role_deleteSuccessMessage),
           isVisible: (role) => role.type == null,
         ),
       ],
