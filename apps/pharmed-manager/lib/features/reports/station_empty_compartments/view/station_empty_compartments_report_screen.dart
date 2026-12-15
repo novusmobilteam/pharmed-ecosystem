@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/core.dart';
@@ -25,12 +24,9 @@ class StationEmptyCompartmentsReportScreen extends StatelessWidget {
       child: MedResponsiveLayout(
         mobile: MedMobileLayout(),
         tablet: MedTabletLayout(),
-        desktop: MedDesktopLayout(
-          menu: menu,
-          child: Consumer<StationEmptyCompartmentsReportNotifier>(
-            builder: (context, notifier, _) => TableView(notifier: notifier),
+        desktop: Consumer<StationEmptyCompartmentsReportNotifier>(
+            builder: (context, notifier, _) => TableView(notifier: notifier, menu: menu),
           ),
-        ),
       ),
     );
   }

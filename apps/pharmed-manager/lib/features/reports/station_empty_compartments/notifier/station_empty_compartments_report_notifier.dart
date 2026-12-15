@@ -8,6 +8,10 @@ import 'package:pharmed_manager/core/core.dart';
 /// o çekmecenin boş gözleri ayrı servisten çekilir.
 class StationEmptyCompartmentsReportNotifier extends ChangeNotifier
     with ApiRequestMixin, PaginationMixin<StationEmptyCompartment> {
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   final GetStationsUseCase _getStationsUseCase;
   final GetStationEmptyCompartmentsUseCase _getStationEmptyCompartmentsUseCase;
   final GetStationEmptyCompartmentDetailsUseCase _getStationEmptyCompartmentDetailsUseCase;

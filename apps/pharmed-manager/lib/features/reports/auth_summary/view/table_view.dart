@@ -1,37 +1,28 @@
 part of 'auth_summary_report_screen.dart';
 
 class TableView extends StatelessWidget {
-  const TableView({super.key, required this.notifier});
+  const TableView({super.key, required this.notifier, required this.menu});
 
   final AuthSummaryReportNotifier notifier;
+  final MenuItem menu;
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<UserAuthorizationSummary>(
-      data: notifier.items,
-      isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableSearch: true,
-      enablePDF: true,
-
-      // Pagination
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      serverTotalCount: notifier.totalCount,
-      onPageChanged: notifier.setPage,
-
-      onSearchChanged: notifier.search,
-      actions: [
-        TableActionItem(
-          icon: PhosphorIcons.dotsThreeVertical(),
-          tooltip: context.l10n.authorization_summary_viewDetailsTooltip,
-          onPressed: (summary) {
-            showAuthSummaryView(context, summary.userId ?? 0);
-          },
-        ),
-      ],
+    return ReportView<UserAuthorizationSummary>(
+      menu: menu,
       columnDefs: _buildColumnDefs(context),
+      rows: notifier.items,
+      rowKey: (item) => item.userId ?? identityHashCode(item),
+      onSearch: notifier.search,
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoading: notifier.isFetching,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      // Yetki detayı: göz ikonu, çift tık ya da Enter.
+      onOpenDetail: (summary) => showAuthSummaryView(context, summary.userId ?? 0),
     );
   }
 }
