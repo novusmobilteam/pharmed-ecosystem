@@ -29,8 +29,11 @@ class MedPageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = MedDensity.of(context).isCompact;
     final back = compact ? 34.0 : 56.0;
-    return SizedBox(
-      height: compact ? 40 : 56,
+    // Açıklama başlıkla aynıysa (menü verisinde sık) tekrar yazılmaz.
+    final sub = (subtitle == null || subtitle!.trim().isEmpty || subtitle!.trim() == title.trim()) ? null : subtitle;
+    // Sabit yükseklik yok: başlık + açıklama yazı tipine göre taşabiliyordu.
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: compact ? 40 : 56),
       child: Row(
         children: [
           if (onBack != null) ...[
@@ -56,6 +59,7 @@ class MedPageHeader extends StatelessWidget {
           ],
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -72,10 +76,10 @@ class MedPageHeader extends StatelessWidget {
                     color: MedColors.text,
                   ),
                 ),
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
+                if (sub != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    subtitle!,
+                    sub,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontFamily: MedFonts.sans, fontSize: compact ? 13 : 15, color: MedColors.text3),
