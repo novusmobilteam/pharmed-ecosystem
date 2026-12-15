@@ -14,24 +14,26 @@ class ServiceTableView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<ServiceNotifier>(
       builder: (context, notifier, _) {
-        return MedTable<HospitalService>(
-          data: notifier.items,
+        return ManagerTableView<HospitalService>(
+          columnDefs: _buildColumnDefs(context),
+          rows: notifier.items,
+          rowKey: (service) => service.id ?? identityHashCode(service),
+          onSearch: notifier.search,
           isLoading: notifier.isLoading(notifier.fetchOp) || notifier.isLoading(notifier.deleteOp),
-          enableExcel: true,
-          enableSearch: true,
-          onSearchChanged: notifier.search,
-          actions: [
+          totalCount: notifier.totalCount,
+          hasMore: notifier.hasMore,
+          isLoadingMore: notifier.isLoadingMore,
+          onLoadMore: notifier.loadMore,
+          hasError: notifier.hasLoadError,
+          onRetry: notifier.fetch,
+          onOpenDetail: (service) => context.read<StationSetupNotifier>().openServicePanel(service: service),
+          rowActions: [
             TableActionItem.edit(
               context: context,
               onPressed: (service) => context.read<StationSetupNotifier>().openServicePanel(service: service),
             ),
             TableActionItem.delete(context: context, onPressed: (service) => _onDelete(context, notifier, service)),
           ],
-          enablePagination: true,
-          pageSize: notifier.pageSize,
-          currentPage: notifier.currentPage,
-          onPageChanged: (page) => notifier.setPage(page),
-          columnDefs: _buildColumnDefs(context),
         );
       },
     );

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class ServiceNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<HospitalService> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetServicesUseCase _getServicesUseCase;
   final DeleteServiceUseCase _deleteServiceUseCase;
 

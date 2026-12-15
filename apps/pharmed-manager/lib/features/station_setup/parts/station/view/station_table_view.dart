@@ -14,24 +14,26 @@ class StationTableView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<StationNotifier>(
       builder: (context, notifier, _) {
-        return MedTable<Station>(
-          data: notifier.items,
+        return ManagerTableView<Station>(
+          columnDefs: _buildColumnDefs(context),
+          rows: notifier.items,
+          rowKey: (station) => station.id ?? identityHashCode(station),
+          onSearch: notifier.search,
           isLoading: notifier.isLoading(notifier.fetchOp) || notifier.isLoading(notifier.deleteOp),
-          enableExcel: true,
-          enableSearch: true,
-          onSearchChanged: notifier.search,
-          actions: [
+          totalCount: notifier.totalCount,
+          hasMore: notifier.hasMore,
+          isLoadingMore: notifier.isLoadingMore,
+          onLoadMore: notifier.loadMore,
+          hasError: notifier.hasLoadError,
+          onRetry: notifier.fetch,
+          onOpenDetail: (station) => context.read<StationSetupNotifier>().openStationPanel(station: station),
+          rowActions: [
             TableActionItem.edit(
               context: context,
               onPressed: (station) => context.read<StationSetupNotifier>().openStationPanel(station: station),
             ),
             TableActionItem.delete(context: context, onPressed: (station) => _onDelete(context, notifier, station)),
           ],
-          enablePagination: true,
-          pageSize: notifier.pageSize,
-          currentPage: notifier.currentPage,
-          onPageChanged: (page) => notifier.setPage(page),
-          columnDefs: _buildColumnDefs(context),
         );
       },
     );

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class WarehouseNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Warehouse> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetWarehousesUseCase _getWarehousesUseCase;
   final DeleteWarehouseUseCase _deleteWarehouseUseCase;
 

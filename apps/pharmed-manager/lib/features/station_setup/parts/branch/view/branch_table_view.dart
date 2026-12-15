@@ -12,24 +12,26 @@ class BranchTableView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<BranchNotifier>(
       builder: (context, notifier, _) {
-        return MedTable<Branch>(
-          data: notifier.items,
+        return ManagerTableView<Branch>(
+          columnDefs: _buildColumnDefs(context),
+          rows: notifier.items,
+          rowKey: (branch) => branch.id ?? identityHashCode(branch),
+          onSearch: notifier.search,
           isLoading: notifier.isLoading(notifier.deleteOp) || notifier.isLoading(notifier.fetchOp),
-          enableExcel: true,
-          enableSearch: true,
-          onSearchChanged: notifier.search,
-          actions: [
+          totalCount: notifier.totalCount,
+          hasMore: notifier.hasMore,
+          isLoadingMore: notifier.isLoadingMore,
+          onLoadMore: notifier.loadMore,
+          hasError: notifier.hasLoadError,
+          onRetry: notifier.fetch,
+          onOpenDetail: (branch) => context.read<StationSetupNotifier>().openBranchPanel(branch: branch),
+          rowActions: [
             TableActionItem.edit(
               context: context,
               onPressed: (branch) => context.read<StationSetupNotifier>().openBranchPanel(branch: branch),
             ),
             TableActionItem.delete(context: context, onPressed: (branch) => _onDelete(context, notifier, branch)),
           ],
-          enablePagination: true,
-          pageSize: notifier.pageSize,
-          currentPage: notifier.currentPage,
-          onPageChanged: (page) => notifier.setPage(page),
-          columnDefs: _buildColumnDefs(context),
         );
       },
     );

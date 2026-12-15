@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class BranchNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Branch> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetBranchesUseCase _getBranchesUseCase;
   final DeleteBranchUseCase _deleteBranchUseCase;
 
