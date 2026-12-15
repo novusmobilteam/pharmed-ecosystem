@@ -38,9 +38,10 @@ class _StationFormPanelState extends State<StationFormPanel> {
             title: isNew
                 ? context.l10n.stationSetup_station_formTitleNew
                 : context.l10n.stationSetup_station_formTitleEdit,
+            // Düzenlemede "Şube › Depo" yolu (G16).
             subtitle: isNew
                 ? context.l10n.stationSetup_station_formSubtitleNew
-                : context.l10n.stationSetup_station_formSubtitleEdit,
+                : stationPath(setupNotifier.selectedStation!) ?? context.l10n.stationSetup_station_formSubtitleEdit,
             isLoading: formNotifier.isSubmitting,
             onClose: setupNotifier.closePanel,
             onSave: () async {
@@ -73,35 +74,43 @@ class _StationFormPanelState extends State<StationFormPanel> {
   }
 
   Form _buildForm(GlobalKey<FormState> formKey) {
+    final l10n = context.l10n;
     return Form(
       key: formKey,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppDimensions.registrationDialogSpacing,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 22,
         children: [
-          _NameField(),
-          Row(
-            spacing: AppDimensions.registrationDialogSpacing,
-            children: [
-              Expanded(flex: 2, child: _MaterialWarehouseField()),
-              Expanded(child: _DrugStatusField()),
-            ],
+          PanelSection(
+            title: l10n.stationSetup_station_sectionGeneral,
+            children: const [_NameField(), _ServiceField(), _ProvidedServices(), _StationTypeField()],
           ),
-          Row(
-            spacing: AppDimensions.registrationDialogSpacing,
-            children: [
-              Expanded(flex: 2, child: _ConsumableWarehouseField()),
-              Expanded(child: _ConsumablesStatusField()),
-            ],
+          PanelSection(
+            title: l10n.stationSetup_station_sectionWarehouses,
+            children: const [_MaterialWarehouseField(), _ConsumableWarehouseField()],
           ),
-          _ServiceField(),
-          _ProvidedServices(),
-          _StationTypeField(),
-          _EmergenyAccessField(),
+          // G16 "İstasyon izinleri": order'sız alım (drugStatus) ve acil hasta.
+          PanelSection(
+            title: l10n.stationSetup_station_sectionPermissions,
+            hint: l10n.stationSetup_station_permissionsHint,
+            children: const [_DrugStatusField(), _ConsumablesStatusField(), _EmergenyAccessField()],
+          ),
         ],
       ),
     );
   }
+}
+
+/// İstasyonun şubesi: servisinin (yoksa sunduğu ilk servisin) şubesi.
+String? stationBranchName(Station s) =>
+    s.service?.branch?.name ?? s.services.map((e) => e.branch?.name).whereType<String>().firstOrNull;
+
+int? stationBranchId(Station s) => s.service?.branch?.id ?? s.services.map((e) => e.branch?.id).whereType<int>().firstOrNull;
+
+/// "Merkez Şube › Ana Depo".
+String? stationPath(Station s) {
+  final parts = [stationBranchName(s), s.materialWarehouse?.name].whereType<String>().where((e) => e.isNotEmpty);
+  return parts.isEmpty ? null : parts.join(' › ');
 }
 
 class _NameField extends StatelessWidget {

@@ -307,3 +307,39 @@ class SidePanelTabs extends StatelessWidget {
     );
   }
 }
+
+/// Form paneli bölümü: küçük büyük harfli başlık + alanlar (G16 "İSTASYON İZİNLERİ").
+class PanelSection extends StatelessWidget {
+  const PanelSection({super.key, required this.title, required this.children, this.hint});
+
+  final String title;
+  final String? hint;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          title.toUpperCase(),
+          style: const TextStyle(
+            fontFamily: MedFonts.sans,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.6,
+            color: MedColors.text3,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ...[
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 12), children[i]],
+        ],
+        if (hint != null) ...[
+          const SizedBox(height: 8),
+          Text(hint!, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text4)),
+        ],
+      ],
+    );
+  }
+}

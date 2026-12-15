@@ -3975,6 +3975,78 @@ abstract class AppLocalizations {
   /// **'Branch Definition'**
   String get stationSetup_screen_branchTabTitle;
 
+  /// Station setup: organisation tree title
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation'**
+  String get stationSetup_orgTitle;
+
+  /// Station setup: add branch button in the organisation tree
+  ///
+  /// In en, this message translates to:
+  /// **'Add branch'**
+  String get stationSetup_addBranch;
+
+  /// Station setup tree: bed count of a service
+  ///
+  /// In en, this message translates to:
+  /// **'{count} beds'**
+  String stationSetup_bedCount(String count);
+
+  /// Station form section
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get stationSetup_station_sectionGeneral;
+
+  /// Station form section
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouses'**
+  String get stationSetup_station_sectionWarehouses;
+
+  /// Station form section: order-less intake and emergency patient
+  ///
+  /// In en, this message translates to:
+  /// **'Station permissions'**
+  String get stationSetup_station_sectionPermissions;
+
+  /// Station form: permissions hint
+  ///
+  /// In en, this message translates to:
+  /// **'These permissions control the client intake screen: the order-less tab and “Create emergency patient”.'**
+  String get stationSetup_station_permissionsHint;
+
+  /// Station table column
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get stationSetup_station_branchColumn;
+
+  /// Station table column
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get stationSetup_station_servicesColumn;
+
+  /// Station table column: whether a client device is installed
+  ///
+  /// In en, this message translates to:
+  /// **'Client setup'**
+  String get stationSetup_station_clientSetupColumn;
+
+  /// Station table: client installed with cabin count
+  ///
+  /// In en, this message translates to:
+  /// **'Installed · {count} cabins'**
+  String stationSetup_station_installed(String count);
+
+  /// Station table: no client installed
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get stationSetup_station_notInstalled;
+
   /// No description provided for @stationSetup_screen_setupWizardButton.
   ///
   /// In en, this message translates to:

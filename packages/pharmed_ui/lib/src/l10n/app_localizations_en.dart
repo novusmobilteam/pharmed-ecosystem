@@ -2075,6 +2075,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stationSetup_screen_branchTabTitle => 'Branch Definition';
 
   @override
+  String get stationSetup_orgTitle => 'Organisation';
+
+  @override
+  String get stationSetup_addBranch => 'Add branch';
+
+  @override
+  String stationSetup_bedCount(String count) {
+    return '$count beds';
+  }
+
+  @override
+  String get stationSetup_station_sectionGeneral => 'General';
+
+  @override
+  String get stationSetup_station_sectionWarehouses => 'Warehouses';
+
+  @override
+  String get stationSetup_station_sectionPermissions => 'Station permissions';
+
+  @override
+  String get stationSetup_station_permissionsHint => 'These permissions control the client intake screen: the order-less tab and “Create emergency patient”.';
+
+  @override
+  String get stationSetup_station_branchColumn => 'Branch';
+
+  @override
+  String get stationSetup_station_servicesColumn => 'Services';
+
+  @override
+  String get stationSetup_station_clientSetupColumn => 'Client setup';
+
+  @override
+  String stationSetup_station_installed(String count) {
+    return 'Installed · $count cabins';
+  }
+
+  @override
+  String get stationSetup_station_notInstalled => 'Not installed';
+
+  @override
   String get stationSetup_screen_setupWizardButton => 'Setup Wizard';
 
   @override

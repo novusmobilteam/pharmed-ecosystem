@@ -12,15 +12,18 @@ class ServiceTableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final setup = context.watch<StationSetupNotifier>();
     return Consumer<ServiceNotifier>(
       builder: (context, notifier, _) {
+        final branchId = setup.branchFilterId;
         return ManagerTableView<HospitalService>(
           columnDefs: _buildColumnDefs(context),
-          rows: notifier.items,
+          rows: branchId == null ? notifier.items : notifier.items.where((s) => s.branch?.id == branchId).toList(),
+          activeRowKey: setup.panelType == StationPanelType.service ? setup.selectedService?.id : null,
           rowKey: (service) => service.id ?? identityHashCode(service),
           onSearch: notifier.search,
           isLoading: notifier.isLoading(notifier.fetchOp) || notifier.isLoading(notifier.deleteOp),
-          totalCount: notifier.totalCount,
+          totalCount: branchId == null ? notifier.totalCount : null,
           hasMore: notifier.hasMore,
           isLoadingMore: notifier.isLoadingMore,
           onLoadMore: notifier.loadMore,
