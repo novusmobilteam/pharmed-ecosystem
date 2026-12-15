@@ -31,6 +31,8 @@ class TableView extends StatelessWidget {
 }
 
 
+/// Kolonlar SKT'si Geçmiş Malzemeler raporuyla aynı (aynı CabinStock modeli,
+/// aynı başlık anahtarları).
 List<TableColumnDef<CabinStock>> _buildColumnDefs(BuildContext context) {
   final l10n = context.l10n;
   String qty(CabinStock item, num? value) => '${value.formatFractional} ${item.medicine?.pieceUnitLabel ?? ''}';

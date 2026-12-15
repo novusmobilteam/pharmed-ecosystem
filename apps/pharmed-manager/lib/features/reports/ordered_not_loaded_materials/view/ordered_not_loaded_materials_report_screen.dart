@@ -21,12 +21,9 @@ class OrderedNotLoadedMaterialsReportScreen extends StatelessWidget {
       child: MedResponsiveLayout(
         mobile: MedMobileLayout(),
         tablet: MedTabletLayout(),
-        desktop: MedDesktopLayout(
-          menu: menu,
-          child: Consumer<OrderedNotLoadedMaterialsReportNotifier>(
-            builder: (context, notifier, _) => TableView(notifier: notifier),
+        desktop: Consumer<OrderedNotLoadedMaterialsReportNotifier>(
+            builder: (context, notifier, _) => TableView(notifier: notifier, menu: menu),
           ),
-        ),
       ),
     );
   }

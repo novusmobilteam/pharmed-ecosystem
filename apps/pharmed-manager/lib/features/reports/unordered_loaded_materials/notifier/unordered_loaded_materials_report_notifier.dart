@@ -7,6 +7,10 @@ import 'package:pharmed_manager/core/core.dart';
 /// hiçbir istasyon seçili değilse tüm istasyonlar listelenir.
 class UnorderedLoadedMaterialsReportNotifier extends ChangeNotifier
     with ApiRequestMixin, PaginationMixin<UnorderedLoadedMaterial> {
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   final GetStationsUseCase _getStationsUseCase;
   final GetUnorderedLoadedMaterialsUseCase _getUnorderedLoadedMaterialsUseCase;
 

@@ -270,3 +270,60 @@ class _PopoverOptionState extends State<_PopoverOption> {
     );
   }
 }
+
+/// Çoklu seçim düğmesi: "İstasyon · Tümü / Acil Servis / 3 seçili"; işaret
+/// kutulu liste, Temizle / Uygula (sütun filtresiyle aynı panel).
+class MedToolbarMultiSelect<T> extends StatelessWidget {
+  const MedToolbarMultiSelect({
+    super.key,
+    required this.title,
+    required this.options,
+    required this.idOf,
+    required this.labelOf,
+    required this.selectedIds,
+    required this.onChanged,
+    this.icon,
+  });
+
+  final String title;
+  final List<T> options;
+  final Object Function(T option) idOf;
+  final String Function(T option) labelOf;
+
+  /// Boş küme → filtre yok ("Tümü").
+  final Set<Object> selectedIds;
+  final ValueChanged<Set<Object>> onChanged;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final selected = options.where((o) => selectedIds.contains(idOf(o))).toList();
+    final value = switch (selected.length) {
+      0 => l10n.report_allOption,
+      1 => labelOf(selected.single),
+      final n => l10n.report_selectedCount('$n'),
+    };
+    return Builder(
+      builder: (btnCtx) => MedToolbarSelectButton(
+        icon: icon ?? PhosphorIcons.buildings(),
+        title: title,
+        value: value,
+        onPressed: options.isEmpty
+            ? null
+            : () async {
+                final result = await showMedColumnFilter(
+                  btnCtx,
+                  anchor: medGlobalRect(btnCtx),
+                  title: title,
+                  filter: MedColumnFilter(
+                    options: [for (final o in options) MedColumnFilterOption(value: idOf(o), label: labelOf(o))],
+                  ),
+                  selected: selectedIds,
+                );
+                if (result != null) onChanged(result);
+              },
+      ),
+    );
+  }
+}

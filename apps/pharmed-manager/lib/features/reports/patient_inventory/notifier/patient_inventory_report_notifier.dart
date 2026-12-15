@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class PatientInventoryReportNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<PrescriptionItem> {
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   final GetHospitalizationsUseCase _getHospitalizationsUseCase;
   final GetPatientInventoryUseCase _getPatientInventoryUseCase;
 
@@ -47,7 +51,7 @@ class PatientInventoryReportNotifier extends ChangeNotifier with ApiRequestMixin
 
   void selectHospitalization(Hospitalization hosp) {
     _selectedHospitalization = hosp;
-    fetch();
+    reloadFromStart();
     notifyListeners();
   }
 

@@ -8,6 +8,10 @@ import 'package:pharmed_manager/core/core.dart';
 /// Tarih aralığı servise `startDate` / `endDate` query parametreleriyle gönderilir.
 class InertMaterialsReportNotifier extends ChangeNotifier
     with ApiRequestMixin, PaginationMixin<InertMaterial> {
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   final GetStationsUseCase _getStationsUseCase;
   final GetInertMaterialsUseCase _getInertMaterialsUseCase;
 

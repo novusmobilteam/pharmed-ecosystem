@@ -2637,6 +2637,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get report_emptyRangeMessage => 'Élargissez la période ou effacez les filtres.';
 
   @override
+  String report_selectedCount(String count) {
+    return '$count sélectionnés';
+  }
+
+  @override
+  String get report_allOption => 'Tous';
+
+  @override
+  String get report_patientLabel => 'Patient';
+
+  @override
+  String get report_selectPatientTitle => 'Choisissez un patient';
+
+  @override
+  String get report_selectPatientMessage => 'Le rapport se charge une fois le patient choisi.';
+
+  @override
   String get refillList_cellValueYes => 'Oui';
 
   @override
