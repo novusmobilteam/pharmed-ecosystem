@@ -1,44 +1,38 @@
 part of 'station_empty_compartments_report_screen.dart';
 
 class TableView extends StatelessWidget {
-  const TableView({super.key, required this.notifier});
+  const TableView({super.key, required this.notifier, required this.menu});
 
   final StationEmptyCompartmentsReportNotifier notifier;
+  final MenuItem menu;
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<StationEmptyCompartment>(
-      data: notifier.items,
-      isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableSearch: true,
-      enablePDF: true,
-
-      // Pagination
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      serverTotalCount: notifier.totalCount,
-      onPageChanged: notifier.setPage,
-
-      // Search
-      onSearchChanged: notifier.search,
-
-      // İstasyonlar (çoklu seçim)
-      categories: notifier.tableCategories,
-      selectedCategoryIds: notifier.selectedCategoryIds,
-      onCategorySelectionChanged: notifier.onCategorySelectionChanged,
-      categoryTitle: context.l10n.report_stationsCategoryTitle,
-
+    return ReportView<StationEmptyCompartment>(
+      menu: menu,
       columnDefs: _buildColumnDefs(context, notifier),
-
-      actions: [
-        TableActionItem<StationEmptyCompartment>(
-          icon: PhosphorIcons.dotsThreeVertical(),
-          tooltip: context.l10n.report_stationEmptyCompartment_detailTooltip,
-          onPressed: (item) => StationEmptyCompartmentDetailDialog.show(context, item: item),
+      rows: notifier.items,
+      rowKey: identityHashCode,
+      filters: [
+        MedToolbarMultiSelect<Station>(
+          title: context.l10n.report_stationLabel,
+          options: notifier.stations,
+          idOf: (s) => s.id ?? -1,
+          labelOf: (s) => s.name ?? '-',
+          selectedIds: notifier.selectedStationIds,
+          onChanged: (ids) => notifier.onCategorySelectionChanged(ids.map((id) => '$id').toSet()),
         ),
       ],
+      onSearch: notifier.search,
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoading: notifier.isFetching,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      // Boş göz detayı: göz ikonu, çift tık ya da Enter.
+      onOpenDetail: (item) => StationEmptyCompartmentDetailDialog.show(context, item: item),
     );
   }
 }
