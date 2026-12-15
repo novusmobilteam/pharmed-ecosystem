@@ -272,3 +272,36 @@ bool _isDestructive(TableActionItem a) {
   // TableActionItem.delete Colors.red kullanır; tasarım sistemi kırmızısı da sayılır.
   return c.toARGB32() == Colors.red.toARGB32() || c.toARGB32() == MedColors.red.toARGB32();
 }
+
+/// İki seviyeli yan kategori ağacının (istasyon → kabin) araç çubuğu karşılığı:
+/// yalnızca alt öğeler seçilebilir, etiket "Üst · Alt" biçimindedir.
+class ManagerTreeSelect extends StatelessWidget {
+  const ManagerTreeSelect({
+    super.key,
+    required this.title,
+    required this.categories,
+    required this.selectedId,
+    required this.onChanged,
+  });
+
+  final String title;
+  final List<TableSideCategory> categories;
+  final String? selectedId;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final options = [
+      for (final parent in categories)
+        for (final child in parent.children ?? const <TableSideCategory>[])
+          (id: child.id, label: '${parent.label} · ${child.label}'),
+    ];
+    return MedToolbarSelect<({String id, String label})>(
+      title: title,
+      options: options,
+      labelOf: (o) => o.label,
+      value: options.where((o) => o.id == selectedId).firstOrNull,
+      onChanged: (o) => onChanged(o.id),
+    );
+  }
+}

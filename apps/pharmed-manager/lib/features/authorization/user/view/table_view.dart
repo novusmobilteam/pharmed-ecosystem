@@ -23,26 +23,23 @@ class UserTableView extends StatelessWidget {
       value: context.read<UserTableNotifier>(),
       child: Consumer<UserTableNotifier>(
         builder: (context, notifier, child) {
-          return MedTable<User>(
-            data: notifier.items,
+          return ManagerTableView<User>(
+            columnDefs: _buildColumnDefs(context),
+            rows: notifier.items,
+            rowKey: (user) => user.id ?? identityHashCode(user),
+            onSearch: notifier.search,
             isLoading: notifier.isFetching,
-            enableSearch: true,
-            enableExcel: true,
-            enablePDF: true,
-            onSearchChanged: notifier.search,
-            enablePagination: true,
-            pageSize: notifier.pageSize,
-            currentPage: notifier.currentPage,
-            serverTotalCount: notifier.totalCount,
-
-            onPageChanged: (page) {
-              notifier.setPage(page);
-              notifier.fetch();
-            },
-            actions: [
+            totalCount: notifier.totalCount,
+            hasMore: notifier.hasMore,
+            isLoadingMore: notifier.isLoadingMore,
+            onLoadMore: notifier.loadMore,
+            hasError: notifier.hasLoadError,
+            onRetry: notifier.fetch,
+            enablePdf: true,
+            onOpenDetail: onEdit,
+            rowActions: [
               TableActionItem(icon: PhosphorIcons.pen(), tooltip: context.l10n.common_editTooltip, onPressed: onEdit),
             ],
-            columnDefs: _buildColumnDefs(context),
           );
         },
       ),

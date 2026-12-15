@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../core/core.dart';
 
 class UserNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<User>, SidePanelMixin<User, Never> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetUsersUseCase _getUsersUseCase;
   final DeleteUserUseCase _deleteUserUseCase;
   final BulkUpdateValidDateUseCase _bulkUpdateValidDateUseCase;
@@ -18,8 +22,6 @@ class UserNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<
   final OperationKey deleteOp = OperationKey.delete();
   final OperationKey updateValidDateOp = OperationKey.custom('update_valid_date');
 
-  final Map<UserType, List<User>> _usersByType = {UserType.normal: [], UserType.timeBased: [], UserType.temporary: []};
-
   final Map<UserType, int> _totalCountByType = {UserType.normal: 0, UserType.timeBased: 0, UserType.temporary: 0};
 
   UserType _selectedCategory = UserType.normal;
@@ -31,7 +33,14 @@ class UserNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<
   bool get isFetching => isTableLoading;
   bool get showValidDateIcon => _selectedCategory == UserType.timeBased && _selectedUsers.isNotEmpty;
 
-  List<User> get users => _usersByType[_selectedCategory] ?? [];
+  /// Seçili tipin yüklenmiş kullanıcıları (kaydırdıkça sayfa eklenir).
+  List<User> get users => items;
+
+  /// Sekme sayacı (tip başına toplam kayıt).
+  int countOf(UserType type) => _totalCountByType[type] ?? 0;
+
+  /// Toplu işlem için seçili kullanıcılar.
+  List<User> get selectedUsers => List.unmodifiable(_selectedUsers);
 
   /// Pagination footer için: seçili tipin toplam kayıt sayısı
   int get currentTypeTotal => _totalCountByType[_selectedCategory] ?? 0;
@@ -54,31 +63,27 @@ class UserNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<
     ),
   ];
 
-  Future<void> init() => _fetchAllTypes();
+  /// İlk açılış: sekme sayıları + seçili tipin ilk sayfası.
+  Future<void> init() async {
+    await Future.wait([_refreshCounts(), fetch()]);
+  }
 
-  Future<void> _fetchAllTypes() async {
+  /// Üç tipin toplam kayıt sayısı (sekme sayaçları) — take=1 sorgularıyla.
+  Future<void> _refreshCounts() async {
     try {
       final results = await Future.wait([
-        _getUsersUseCase.call(GetUsersParams(type: UserType.normal, skip: 0, take: pageSize)),
-        _getUsersUseCase.call(GetUsersParams(type: UserType.timeBased, skip: 0, take: pageSize)),
-        _getUsersUseCase.call(GetUsersParams(type: UserType.temporary, skip: 0, take: pageSize)),
+        for (final type in UserType.values) _getUsersUseCase.call(GetUsersParams(type: type, skip: 0, take: 1)),
       ]);
-
-      _usersByType[UserType.normal] = results[0].data?.data ?? [];
-      _usersByType[UserType.timeBased] = results[1].data?.data ?? [];
-      _usersByType[UserType.temporary] = results[2].data?.data ?? [];
-
-      _totalCountByType[UserType.normal] = results[0].data?.totalCount ?? 0;
-      _totalCountByType[UserType.timeBased] = results[1].data?.totalCount ?? 0;
-      _totalCountByType[UserType.temporary] = results[2].data?.totalCount ?? 0;
-
+      for (var i = 0; i < UserType.values.length; i++) {
+        _totalCountByType[UserType.values[i]] = results[i].data?.totalCount ?? 0;
+      }
       notifyListeners();
     } catch (e, st) {
-      // #351 — sessizce yutulmuyor; liste boş kalırsa nedeni logda görünür.
+      // #351 — sessizce yutulmuyor; sayılar boş kalırsa nedeni logda görünür.
       MedLogger.error(
         unit: LogUnit.ui,
         swreq: 'SWREQ-MGR-USER-001',
-        message: 'Kullanıcı listeleri yüklenemedi',
+        message: 'Kullanıcı sayıları yüklenemedi',
         error: e,
         stackTrace: st,
       );
@@ -94,7 +99,6 @@ class UserNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<
         );
       },
     );
-    _usersByType[_selectedCategory] = items;
     _totalCountByType[_selectedCategory] = totalCount;
     notifyListeners();
   }
@@ -117,7 +121,8 @@ class UserNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<
     await executeVoid(
       deleteOp,
       operation: () => _deleteUserUseCase.call(user.id ?? 0),
-      onSuccess: () => _fetchAllTypes(), // tüm count + listeleri tazele
+      // Sayaçlar + seçili tipin listesi tazelenir.
+      onSuccess: () => Future.wait([_refreshCounts(), fetch()]),
       successMessage: successMessage,
     );
   }
