@@ -2327,6 +2327,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prescription_checkWarningDialogTitle => 'Kontrol Uyarısı';
 
   @override
+  String get prescription_approveDespiteWarnings => 'Uyarılara rağmen onayla';
+
+  @override
+  String get prescription_selectPatientTitle => 'Bir yatış seçin';
+
+  @override
+  String get prescription_selectPatientHint => 'Reçeteleri görmek için soldaki listeden bir hasta seçin.';
+
+  @override
   String get prescription_saveWithTemplateSuccess => 'Reçete ve şablon başarıyla kaydedildi.';
 
   @override

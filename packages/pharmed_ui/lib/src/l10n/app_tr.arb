@@ -2781,6 +2781,12 @@
   "@prescription_checkWarningDialogTitle": {
     "description": "Confirm dialog title for the check-warning flow before approving a prescription"
   },
+  "prescription_approveDespiteWarnings": "Uyarılara rağmen onayla",
+  "@prescription_approveDespiteWarnings": {"description": "Prescription check warning dialog: confirm button"},
+  "prescription_selectPatientTitle": "Bir yatış seçin",
+  "@prescription_selectPatientTitle": {"description": "Prescription screen: empty detail title"},
+  "prescription_selectPatientHint": "Reçeteleri görmek için soldaki listeden bir hasta seçin.",
+  "@prescription_selectPatientHint": {"description": "Prescription screen: empty detail hint"},
   "prescription_saveWithTemplateSuccess": "Reçete ve şablon başarıyla kaydedildi.",
   "@prescription_saveWithTemplateSuccess": {
     "description": "Success message shown when both the prescription and its template are saved"

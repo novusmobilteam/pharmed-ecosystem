@@ -46,17 +46,43 @@ class PrescriptionScreen extends StatelessWidget {
             desktop: MedDesktopLayout(
               menu: menu,
               actions: [
+                // Hastasız yeni reçete (hasta dialogda seçilir); seçili hasta
+                // için olan düğme detay başlığında.
                 MedButton(
                   label: context.l10n.prescription_newTitle,
                   size: MedButtonSize.sm,
+                  variant: MedButtonVariant.secondary,
+                  prefixIcon: Icon(PhosphorIcons.plus(), size: 14),
                   onPressed: () => showPrescriptionFormDialog(context),
                 ),
               ],
-              child: SidePanelWrapper(
-                isOpen: notifier.isPanelOpen,
-                width: 700,
-                panel: PrescriptionDetailPanel(key: ValueKey(notifier.selectedHospitalization?.id ?? 'detail')),
-                child: TableView(notifier: notifier),
+              // G08: solda yatış listesi, sağda seçili yatışın reçeteleri.
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(width: 360, child: HospitalizationList(notifier: notifier)),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: notifier.selectedHospitalization == null
+                        ? Container(
+                            decoration: BoxDecoration(
+                              color: MedColors.surface,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: MedColors.border),
+                            ),
+                            child: EmptyStateWidget(
+                              icon: PhosphorIcons.prescription(),
+                              variant: EmptyStateVariant.custom,
+                              title: context.l10n.prescription_selectPatientTitle,
+                              description: context.l10n.prescription_selectPatientHint,
+                            ),
+                          )
+                        : PrescriptionDetailPanel(
+                            key: ValueKey(notifier.selectedHospitalization?.id ?? 'detail'),
+                            embedded: true,
+                          ),
+                  ),
+                ],
               ),
             ),
           );
