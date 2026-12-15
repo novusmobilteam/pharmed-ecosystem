@@ -1,11 +1,19 @@
 part of 'user_screen.dart';
 
-class UserFormPanel extends StatelessWidget {
+class UserFormPanel extends StatefulWidget {
   const UserFormPanel({super.key});
 
   @override
+  State<UserFormPanel> createState() => _UserFormPanelState();
+}
+
+class _UserFormPanelState extends State<UserFormPanel> {
+  /// build dışında tutulur: her yeniden çizimde yeni anahtar formu baştan
+  /// kuruyor, odak ve doğrulama mesajları kayboluyordu.
+  final formKey = GlobalKey<FormState>();
+
+  @override
   Widget build(BuildContext context) {
-    final formKey = GlobalKey<FormState>();
     final userNotifier = context.watch<UserNotifier>();
     final selectedUser = userNotifier.selectedItem;
 

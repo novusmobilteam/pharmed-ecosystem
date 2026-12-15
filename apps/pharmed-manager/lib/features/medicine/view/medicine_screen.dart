@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../widgets/side_panel.dart';
 
-import '../../active_ingredient/view/active_ingredient_dialog.dart';
-import '../../drug_class/view/drug_class_dialog.dart';
-import '../../drug_type/view/drug_type_dialog.dart';
+import '../../definitions/definition_kinds.dart';
 import '../../kit/view/kit_list_dialog.dart';
-import '../../material_type/view/material_type_view.dart';
 import 'drug_form_panel.dart';
 import 'medical_consumable_form_view.dart';
 import '../notifier/medicine_notifier.dart';

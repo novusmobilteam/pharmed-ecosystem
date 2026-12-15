@@ -9,13 +9,21 @@ import '../notifier/service_notifier.dart';
 
 part 'room_field.dart';
 
-class ServiceFormPanel extends StatelessWidget {
+class ServiceFormPanel extends StatefulWidget {
   const ServiceFormPanel({super.key});
+
+  @override
+  State<ServiceFormPanel> createState() => _ServiceFormPanelState();
+}
+
+class _ServiceFormPanelState extends State<ServiceFormPanel> {
+  /// build dışında tutulur: her yeniden çizimde yeni anahtar formu baştan
+  /// kuruyor, odak ve doğrulama mesajları kayboluyordu.
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     final setupNotifier = context.watch<StationSetupNotifier>();
-    final formKey = GlobalKey<FormState>();
     final isNew = setupNotifier.selectedService == null;
 
     return ChangeNotifierProvider(

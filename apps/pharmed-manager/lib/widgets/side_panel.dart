@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:pharmed_manager/core/core.dart';
 
+/// Tablo + sağ form paneli yerleşimi (G14 kalıbı). Panel açıkken tablonun
+/// yanında, 16 px aralıkla durur; tabloyu örtmez (önceden üstüne biniyordu).
 class SidePanelWrapper extends StatelessWidget {
   const SidePanelWrapper({
     super.key,
@@ -10,6 +13,8 @@ class SidePanelWrapper extends StatelessWidget {
     required this.child,
   });
 
+  static const double gap = 16;
+
   final bool isOpen;
   final double width;
   final Widget panel;
@@ -17,24 +22,41 @@ class SidePanelWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        child,
-        AnimatedPositioned(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeInOut,
-          right: isOpen ? 0 : (-width - 50),
-          top: 0,
-          bottom: 0,
-          width: width,
-          child: isOpen ? panel : const SizedBox.shrink(),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Dar pencerede tablo için en az ~360 px kalsın.
+        final panelWidth = constraints.maxWidth.isFinite
+            ? width.clamp(0.0, (constraints.maxWidth - gap - 360).clamp(320.0, double.infinity))
+            : width;
+        final slot = panelWidth + gap;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: child),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              width: isOpen ? slot : 0,
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.centerRight,
+                  minWidth: slot,
+                  maxWidth: slot,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: gap),
+                    child: isOpen ? panel : const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
+/// Sağ form paneli (G14): başlık + kapat, form, alt çubuk (Sil · Vazgeç · Kaydet).
 class SidePanel extends StatelessWidget {
   const SidePanel({
     super.key,
@@ -52,30 +74,39 @@ class SidePanel extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Başlığın altında bilgi notu (ör. "HBYS'den gelir, düzenlenemez").
   final String? badge;
   final Widget child;
   final VoidCallback? onClose;
   final VoidCallback? onSave;
+
+  /// Verilirse alt çubuğun solunda kırmızı "Sil".
   final VoidCallback? onDelete;
   final String? saveLabel;
   final bool isLoading;
+
+  /// true → içerik kendi kaydırmasını yönetir.
   final bool disableScroll;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(left: BorderSide(color: Color(0xFFDDE3EC))),
-        boxShadow: [BoxShadow(color: Color(0x140F192D), blurRadius: 24, offset: Offset(-4, 0))],
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: MedColors.border),
+        boxShadow: MedShadows.sm,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _SidePanelHeader(title: title, subtitle: subtitle, badge: badge, onClose: onClose),
           Expanded(
             child: disableScroll
-                ? child // scroll yok, child kendi yönetir
-                : SingleChildScrollView(padding: const EdgeInsets.all(14), child: child),
+                ? child
+                : SingleChildScrollView(padding: const EdgeInsets.fromLTRB(18, 4, 18, 16), child: child),
           ),
           _SidePanelFooter(
             saveLabel: saveLabel,
@@ -90,8 +121,6 @@ class SidePanel extends StatelessWidget {
   }
 }
 
-// ── Header ────────────────────────────────────────────────────────
-
 class _SidePanelHeader extends StatelessWidget {
   const _SidePanelHeader({required this.title, this.subtitle, this.badge, this.onClose});
 
@@ -102,80 +131,63 @@ class _SidePanelHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF4F7FF), Color(0xFFEEF2FB)],
-        ),
-        border: Border(bottom: BorderSide(color: Color(0xFFE8ECF3))),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 14, 12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(color: const Color(0xFFE8F1FC), borderRadius: BorderRadius.circular(6)),
-                child: const Icon(Icons.edit_outlined, size: 14, color: Color(0xFF1A6FD8)),
-              ),
-              const SizedBox(width: 9),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Sora',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A2332),
+                        fontFamily: MedFonts.sans,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: MedColors.text,
                       ),
                     ),
-                    if (subtitle != null)
+                    if (subtitle != null && subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 10, color: Color(0xFF7A8FA8)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12.5, color: MedColors.text3),
                       ),
+                    ],
                   ],
                 ),
               ),
-              GestureDetector(
-                onTap: () => onClose != null ? onClose!() : null,
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: const Color(0xFFDDE3EC)),
-                  ),
-                  child: const Icon(Icons.close_rounded, size: 13, color: Color(0xFF7A8FA8)),
+              if (onClose != null)
+                MedIconButton(
+                  icon: PhosphorIcons.x(),
+                  tooltip: context.l10n.common_closeButton,
+                  variant: MedButtonVariant.secondary,
+                  size: MedButtonSize.sm,
+                  onPressed: onClose,
                 ),
-              ),
             ],
           ),
           if (badge != null) ...[
-            const SizedBox(height: 7),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(color: const Color(0xFFE8F1FC), borderRadius: BorderRadius.circular(4)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: BorderRadius.circular(8)),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.info_outline_rounded, size: 10, color: Color(0xFF1A6FD8)),
-                  const SizedBox(width: 4),
-                  Text(
-                    badge!,
-                    style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF1A6FD8),
+                  Icon(PhosphorIcons.info(), size: 14, color: MedColors.blueText),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      badge!,
+                      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12.5, color: MedColors.blueText),
                     ),
                   ),
                 ],
@@ -199,32 +211,37 @@ class _SidePanelFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
-      decoration: BoxDecoration(
-        color: MedColors.surface2,
-        border: Border(top: BorderSide(color: MedColors.border)),
-      ),
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: MedColors.border2))),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          MedButton(
-            label: context.l10n.common_cancelButton,
-            onPressed: () => onClose != null ? onClose!() : null,
-            size: MedButtonSize.sm,
-            variant: MedButtonVariant.error,
-          ),
-          const SizedBox(width: 6),
-          if (onSave != null)
-            SizedBox(
-              width: 150,
-              child: MedButton(
-                label: saveLabel ?? context.l10n.common_saveButton,
-                size: MedButtonSize.sm,
-                onPressed: isLoading ? null : onSave,
-                isLoading: isLoading,
-              ),
+          if (onDelete != null)
+            MedButton(
+              label: l10n.common_deleteTooltip,
+              variant: MedButtonVariant.danger,
+              size: MedButtonSize.sm,
+              prefixIcon: Icon(PhosphorIcons.trash(), size: 14, color: Colors.white),
+              onPressed: isLoading ? null : onDelete,
             ),
+          const Spacer(),
+          MedButton(
+            label: l10n.common_dismissButton,
+            variant: MedButtonVariant.secondary,
+            size: MedButtonSize.sm,
+            onPressed: isLoading ? null : onClose,
+          ),
+          if (onSave != null) ...[
+            const SizedBox(width: 8),
+            MedButton(
+              label: saveLabel ?? l10n.common_saveButton,
+              size: MedButtonSize.sm,
+              prefixIcon: Icon(PhosphorIcons.check(), size: 14, color: Colors.white),
+              onPressed: isLoading ? null : onSave,
+              isLoading: isLoading,
+            ),
+          ],
         ],
       ),
     );

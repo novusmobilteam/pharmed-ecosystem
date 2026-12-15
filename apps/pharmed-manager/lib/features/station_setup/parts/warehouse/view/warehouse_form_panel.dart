@@ -8,13 +8,21 @@ import '../../../notifier/station_setup_notifier.dart';
 import '../notifier/warehouse_form_notifier.dart';
 import '../notifier/warehouse_notifier.dart';
 
-class WarehouseFormPanel extends StatelessWidget {
+class WarehouseFormPanel extends StatefulWidget {
   const WarehouseFormPanel({super.key});
+
+  @override
+  State<WarehouseFormPanel> createState() => _WarehouseFormPanelState();
+}
+
+class _WarehouseFormPanelState extends State<WarehouseFormPanel> {
+  /// build dışında tutulur: her yeniden çizimde yeni anahtar formu baştan
+  /// kuruyor, odak ve doğrulama mesajları kayboluyordu.
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     final setupNotifier = context.watch<StationSetupNotifier>();
-    final formKey = GlobalKey<FormState>();
     final isNew = setupNotifier.selectedWarehouse == null;
 
     return ChangeNotifierProvider(

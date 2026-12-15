@@ -2172,6 +2172,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get managerDash_empty => 'Kayıt yok';
 
   @override
+  String get defDialog_searchHint => 'Ara';
+
+  @override
+  String get defDialog_nameLabel => 'Ad';
+
+  @override
+  String get defDialog_activeLabel => 'Aktif';
+
+  @override
+  String get defDialog_new => 'Yeni';
+
+  @override
+  String get defDialog_newItemTitle => 'Yeni kayıt';
+
+  @override
+  String get defDialog_selectAndClose => 'Seç ve kapat';
+
+  @override
+  String get defDialog_inactive => 'Pasif';
+
+  @override
   String get dashboardDrugActivityPanelTitle => 'İLAÇ HAREKETLERİ';
 
   @override

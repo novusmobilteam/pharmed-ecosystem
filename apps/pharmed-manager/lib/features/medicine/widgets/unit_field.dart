@@ -20,7 +20,8 @@ class UnitField extends StatelessWidget {
       readOnly: true,
       onTap: () async {
         final unit = await showUnitView(context);
-        onChanged(unit);
+        // Seçmeden kapatmak mevcut değeri silmesin.
+        if (unit != null) onChanged(unit);
       },
     );
   }

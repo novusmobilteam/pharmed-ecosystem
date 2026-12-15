@@ -41,10 +41,25 @@ void _onDelete(BuildContext context, FirmNotifier notifier, Firm item) {
   );
 }
 
+/// G14 sırası: no · firma adı · tip · vergi no · vergi dairesi.
 List<TableColumnDef<Firm>> _buildColumnDefs(BuildContext context) => [
-  TableColumnDef(title: context.l10n.tableCore_firmIdColumn, displayValue: (item) => item.id?.toString()),
-  TableColumnDef(title: context.l10n.tableCore_firmNameColumn, displayValue: (item) => item.name),
-  TableColumnDef(title: context.l10n.tableCore_firmTypeColumn, displayValue: (item) => item.type?.label),
+  TableColumnDef(
+    title: context.l10n.tableCore_firmIdColumn,
+    flex: 0.5,
+    displayValue: (item) => item.id?.toString(),
+    sortValue: (item) => item.id,
+    cellBuilder: (item) => MedTableCell.mono(item.id?.toString()),
+  ),
+  TableColumnDef(title: context.l10n.tableCore_firmNameColumn, flex: 2, displayValue: (item) => item.name),
+  TableColumnDef(
+    title: context.l10n.tableCore_firmTypeColumn,
+    displayValue: (item) => item.type?.label,
+    cellBuilder: (item) => item.type == null ? null : MedTableCell.badge(item.type!.label, tone: MedTone.neutral),
+  ),
+  TableColumnDef(
+    title: context.l10n.tableCore_firmTaxNoColumn,
+    displayValue: (item) => item.taxNo?.toString(),
+    cellBuilder: (item) => MedTableCell.mono(item.taxNo?.toString()),
+  ),
   TableColumnDef(title: context.l10n.tableCore_firmTaxOfficeColumn, displayValue: (item) => item.taxOffice),
-  TableColumnDef(title: context.l10n.tableCore_firmTaxNoColumn, displayValue: (item) => item.taxNo?.toString()),
 ];
