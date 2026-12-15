@@ -3485,6 +3485,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get user_formEditTitle => 'Edit User';
 
   @override
+  String get user_sectionIdentity => 'Identity';
+
+  @override
+  String get user_sectionAccess => 'Role and access';
+
+  @override
+  String get user_sectionSignIn => 'Sign-in';
+
+  @override
+  String get user_sectionPersonalPermissions => 'Personal permissions';
+
+  @override
+  String get user_passwordUnchangedHint => 'If left blank when editing, the password is not changed.';
+
+  @override
+  String get user_fullNameColumn => 'Full name';
+
+  @override
+  String get user_stationsColumn => 'Stations';
+
+  @override
+  String user_stationCount(String count) {
+    return '$count stations';
+  }
+
+  @override
   String get user_formCreateTitle => 'Create User';
 
   @override

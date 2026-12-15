@@ -14,8 +14,17 @@ class UserTableView extends StatelessWidget {
         displayValue: (u) => u.registrationNumber ?? '-',
         cellBuilder: (u) => MedTableCell.mono(u.registrationNumber),
       ),
-      TableColumnDef<User>(title: context.l10n.user_nameLabel, displayValue: (u) => u.name ?? '-'),
-      TableColumnDef<User>(title: context.l10n.user_surnameLabel, displayValue: (u) => u.surname ?? '-'),
+      // G11: ad soyad + e-posta tek sütunda.
+      TableColumnDef<User>(
+        title: context.l10n.user_fullNameColumn,
+        flex: 1.6,
+        displayValue: (u) => u.fullName,
+        cellBuilder: (u) => MedTableCell.twoLine(u.fullName, u.email),
+      ),
+      TableColumnDef<User>(
+        title: context.l10n.user_stationsColumn,
+        displayValue: (u) => _stationsLabel(context, u),
+      ),
       if (isNormal)
         TableColumnDef<User>(title: context.l10n.user_roleTypeLabel, displayValue: (u) => u.role?.name ?? '-')
       else
@@ -39,6 +48,12 @@ class UserTableView extends StatelessWidget {
         ),
       ),
     ];
+  }
+
+  /// İstasyon özeti: bağlı istasyon yoksa "—", tek ise sayı yerine "1 istasyon".
+  static String _stationsLabel(BuildContext context, User u) {
+    final n = u.stationIds?.length ?? 0;
+    return n == 0 ? '—' : context.l10n.user_stationCount(n.toString());
   }
 
   String _typeLabel(BuildContext context, UserType type) => switch (type) {

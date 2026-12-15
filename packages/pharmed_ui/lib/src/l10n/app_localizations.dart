@@ -6699,6 +6699,54 @@ abstract class AppLocalizations {
   /// **'Edit User'**
   String get user_formEditTitle;
 
+  /// User panel section
+  ///
+  /// In en, this message translates to:
+  /// **'Identity'**
+  String get user_sectionIdentity;
+
+  /// User panel section
+  ///
+  /// In en, this message translates to:
+  /// **'Role and access'**
+  String get user_sectionAccess;
+
+  /// User panel section
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in'**
+  String get user_sectionSignIn;
+
+  /// User panel section
+  ///
+  /// In en, this message translates to:
+  /// **'Personal permissions'**
+  String get user_sectionPersonalPermissions;
+
+  /// User panel sign-in section hint
+  ///
+  /// In en, this message translates to:
+  /// **'If left blank when editing, the password is not changed.'**
+  String get user_passwordUnchangedHint;
+
+  /// Users table column
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get user_fullNameColumn;
+
+  /// Users table column
+  ///
+  /// In en, this message translates to:
+  /// **'Stations'**
+  String get user_stationsColumn;
+
+  /// Users table: number of stations
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stations'**
+  String user_stationCount(String count);
+
   /// No description provided for @user_formCreateTitle.
   ///
   /// In en, this message translates to:

@@ -3474,6 +3474,32 @@ class AppLocalizationsTr extends AppLocalizations {
   String get user_formEditTitle => 'Kullanıcı Düzenle';
 
   @override
+  String get user_sectionIdentity => 'Kimlik';
+
+  @override
+  String get user_sectionAccess => 'Rol ve erişim';
+
+  @override
+  String get user_sectionSignIn => 'Giriş';
+
+  @override
+  String get user_sectionPersonalPermissions => 'Kişisel izinler';
+
+  @override
+  String get user_passwordUnchangedHint => 'Düzenlemede boş bırakılırsa şifre değişmez.';
+
+  @override
+  String get user_fullNameColumn => 'Ad soyad';
+
+  @override
+  String get user_stationsColumn => 'İstasyonlar';
+
+  @override
+  String user_stationCount(String count) {
+    return '$count istasyon';
+  }
+
+  @override
   String get user_formCreateTitle => 'Kullanıcı Oluştur';
 
   @override

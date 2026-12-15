@@ -3498,6 +3498,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get user_formEditTitle => 'Modifier l\'utilisateur';
 
   @override
+  String get user_sectionIdentity => 'Identité';
+
+  @override
+  String get user_sectionAccess => 'Rôle et accès';
+
+  @override
+  String get user_sectionSignIn => 'Connexion';
+
+  @override
+  String get user_sectionPersonalPermissions => 'Autorisations personnelles';
+
+  @override
+  String get user_passwordUnchangedHint => 'Laissé vide lors de la modification, le mot de passe ne change pas.';
+
+  @override
+  String get user_fullNameColumn => 'Nom complet';
+
+  @override
+  String get user_stationsColumn => 'Stations';
+
+  @override
+  String user_stationCount(String count) {
+    return '$count stations';
+  }
+
+  @override
   String get user_formCreateTitle => 'Créer un utilisateur';
 
   @override
