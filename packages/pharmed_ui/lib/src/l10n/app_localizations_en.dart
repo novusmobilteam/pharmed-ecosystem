@@ -2105,6 +2105,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_cabinListStaleLabel => 'Cabinet list is out of date';
 
   @override
+  String get managerDash_subtitle => 'Live overview of the institution';
+
+  @override
+  String get managerDash_shortageTitle => 'Missing stock reports';
+
+  @override
+  String get managerDash_shortageSubtitle => 'From mobile cabins · the only panel that needs action';
+
+  @override
+  String managerDash_pendingCount(String count) {
+    return '$count awaiting approval';
+  }
+
+  @override
+  String get managerDash_cabinsTitle => 'Cabins';
+
+  @override
+  String managerDash_cabinCount(String count) {
+    return '$count cabins';
+  }
+
+  @override
+  String get managerDash_cabinsActive => 'Active';
+
+  @override
+  String managerDash_cabinsPassive(String count) {
+    return '$count inactive';
+  }
+
+  @override
+  String managerDash_cabinsStale(String time) {
+    return 'Cabin list is not up to date · last updated $time';
+  }
+
+  @override
+  String get managerDash_unappliedTitle => 'Unapplied prescriptions';
+
+  @override
+  String managerDash_itemCount(String count) {
+    return '$count items';
+  }
+
+  @override
+  String get managerDash_overdue => 'Overdue';
+
+  @override
+  String get managerDash_waiting => 'Waiting';
+
+  @override
+  String get managerDash_upcomingTitle => 'Upcoming treatments';
+
+  @override
+  String managerDash_upcomingSubtitle(String hours) {
+    return 'Next $hours hours';
+  }
+
+  @override
+  String get managerDash_activitiesTitle => 'Drug movements';
+
+  @override
+  String get managerDash_allStations => 'All stations';
+
+  @override
+  String get managerDash_expiredTitle => 'Expired materials';
+
+  @override
+  String get managerDash_viewAll => 'View all';
+
+  @override
+  String get managerDash_refresh => 'Refresh';
+
+  @override
+  String get managerDash_empty => 'No records';
+
+  @override
   String get dashboardDrugActivityPanelTitle => 'DRUG ACTIVITY';
 
   @override
