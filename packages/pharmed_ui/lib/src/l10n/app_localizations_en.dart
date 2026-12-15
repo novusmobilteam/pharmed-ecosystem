@@ -8632,6 +8632,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movement_loadErrorMessage => 'Stock movements could not be loaded.';
 
   @override
+  String get movement_group_all => 'All';
+
+  @override
+  String get movement_group_refill => 'Refill';
+
+  @override
+  String get movement_group_intake => 'Intake';
+
+  @override
+  String get movement_group_refund => 'Return';
+
+  @override
+  String get movement_group_waste => 'Waste / Disposal';
+
+  @override
+  String get movement_header_date => 'DATE';
+
+  @override
+  String get movement_header_type => 'OPERATION';
+
+  @override
+  String get movement_header_material => 'DRUG';
+
+  @override
+  String get movement_header_location => 'LOCATION';
+
+  @override
+  String get movement_header_quantity => 'QUANTITY';
+
+  @override
+  String get movement_header_patient => 'PATIENT';
+
+  @override
+  String get movement_header_user => 'USER';
+
+  @override
+  String movement_stat_quantity(String quantity) {
+    return '$quantity units';
+  }
+
+  @override
+  String movement_stat_patients(String count) {
+    return '$count patients';
+  }
+
+  @override
+  String get movement_chart_dailyTitle => 'Daily movements (count)';
+
+  @override
+  String get movement_cabinFilterTitle => 'CABINETS';
+
+  @override
+  String get movement_searchHint => 'Search drug, patient or barcode';
+
+  @override
   String get stationStock_drugColumn => 'Medicine';
 
   @override

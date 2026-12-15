@@ -15789,6 +15789,108 @@ abstract class AppLocalizations {
   /// **'Stock movements could not be loaded.'**
   String get movement_loadErrorMessage;
 
+  /// Stock movement tab: all movements
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get movement_group_all;
+
+  /// Stock movement tab and summary card: refills
+  ///
+  /// In en, this message translates to:
+  /// **'Refill'**
+  String get movement_group_refill;
+
+  /// Stock movement tab and summary card: patient intakes
+  ///
+  /// In en, this message translates to:
+  /// **'Intake'**
+  String get movement_group_intake;
+
+  /// Stock movement tab and summary card: returns
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get movement_group_refund;
+
+  /// Stock movement tab and summary card: wastage and destruction
+  ///
+  /// In en, this message translates to:
+  /// **'Waste / Disposal'**
+  String get movement_group_waste;
+
+  /// Stock movement table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'DATE'**
+  String get movement_header_date;
+
+  /// Stock movement table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'OPERATION'**
+  String get movement_header_type;
+
+  /// Stock movement table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'DRUG'**
+  String get movement_header_material;
+
+  /// Stock movement table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'LOCATION'**
+  String get movement_header_location;
+
+  /// Stock movement table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'QUANTITY'**
+  String get movement_header_quantity;
+
+  /// Stock movement table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'PATIENT'**
+  String get movement_header_patient;
+
+  /// Stock movement table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'USER'**
+  String get movement_header_user;
+
+  /// Stock movement summary card: total quantity
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} units'**
+  String movement_stat_quantity(String quantity);
+
+  /// Stock movement summary card: distinct patients
+  ///
+  /// In en, this message translates to:
+  /// **'{count} patients'**
+  String movement_stat_patients(String count);
+
+  /// Stock movement chart title
+  ///
+  /// In en, this message translates to:
+  /// **'Daily movements (count)'**
+  String get movement_chart_dailyTitle;
+
+  /// Stock movement filter popover section title (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'CABINETS'**
+  String get movement_cabinFilterTitle;
+
+  /// Stock movement search field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search drug, patient or barcode'**
+  String get movement_searchHint;
+
   /// No description provided for @stationStock_drugColumn.
   ///
   /// In en, this message translates to:
