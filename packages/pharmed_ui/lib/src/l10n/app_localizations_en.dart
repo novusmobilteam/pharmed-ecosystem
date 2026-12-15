@@ -2366,6 +2366,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prescription_newDialogSubtitle => 'Create a prescription or import one from history';
 
   @override
+  String prescription_itemsToAdd(String count) {
+    return 'To add to prescription · $count';
+  }
+
+  @override
   String get prescription_tabHistory => 'History';
 
   @override

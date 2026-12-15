@@ -75,7 +75,7 @@ class Footer extends StatelessWidget {
           const Spacer(),
           MedButton(
             label: context.l10n.common_cancelButton,
-            variant: MedButtonVariant.ghost,
+            variant: MedButtonVariant.secondary,
             onPressed: () => _onClose(context, notifier),
           ),
           const SizedBox(width: 12),

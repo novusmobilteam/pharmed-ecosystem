@@ -1340,6 +1340,8 @@
   "@prescription_newTitle": {},
   "prescription_newDialogSubtitle": "Créer une ordonnance ou en importer une depuis l'historique",
   "@prescription_newDialogSubtitle": {},
+  "prescription_itemsToAdd": "À ajouter à la prescription · {count}",
+  "@prescription_itemsToAdd": {"placeholders": {"count": {"type": "String"}}},
   "prescription_tabHistory": "Historique",
   "@prescription_tabHistory": {},
   "prescription_tabTemplates": "Modèles",

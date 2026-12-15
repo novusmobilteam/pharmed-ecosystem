@@ -12,6 +12,20 @@ class PrescriptionContentView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // G06: "Reçeteye eklenecekler · n" başlığı.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              context.l10n.prescription_itemsToAdd(notifier.items.length.toString()).toUpperCase(),
+              style: const TextStyle(
+                fontFamily: MedFonts.sans,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.6,
+                color: MedColors.text3,
+              ),
+            ),
+          ),
           MedButton(
             label: context.l10n.common_action_add,
             variant: MedButtonVariant.secondary,

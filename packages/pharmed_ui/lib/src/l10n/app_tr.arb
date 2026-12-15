@@ -2815,6 +2815,8 @@
   "@prescription_newDialogSubtitle": {
     "description": "Subtitle on the new-prescription dialog"
   },
+  "prescription_itemsToAdd": "Reçeteye eklenecekler · {count}",
+  "@prescription_itemsToAdd": {"description": "New prescription dialog: items list header", "placeholders": {"count": {"type": "String"}}},
   "prescription_tabHistory": "Geçmiş",
   "@prescription_tabHistory": {
     "description": "Tab label for the prescription history tab"
