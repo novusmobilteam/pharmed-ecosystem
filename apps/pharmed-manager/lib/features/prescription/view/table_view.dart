@@ -7,23 +7,38 @@ class TableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<Hospitalization>(
-      data: notifier.items,
-      enableExcel: true,
-      enableSearch: true,
-      enablePDF: true,
-
+    return ManagerTableView<Hospitalization>(
+      columnDefs: _buildColumnDefs(context),
+      rows: notifier.items,
+      rowKey: (h) => h.id ?? identityHashCode(h),
+      filters: [
+        // Aktif / taburcu — eski araç çubuğu ikon düğmesinin yerine.
+        MedSegmentedButton(
+          labels: [context.l10n.hospitalization_tabActive, context.l10n.hospitalization_tabDischarged],
+          selectedIndex: notifier.showDischarged ? 1 : 0,
+          onChanged: (i) {
+            if ((i == 1) != notifier.showDischarged) notifier.toggleDischarged();
+          },
+        ),
+        MedDateRangeField(value: notifier.dateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
+      ],
+      onSearch: notifier.search,
       isLoading: notifier.isFetching,
-      onSearchChanged: notifier.search,
-      enableDateFilter: true,
-
-      initialDateRange: notifier.dateRange,
-      onDateRangeChanged: notifier.setDateRange,
-      actions: [
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      enablePdf: true,
+      // Satıra tıklamak reçete detay panelini açar; açık olan satır vurgulu.
+      activeRowKey: notifier.isPanelOpen ? notifier.selectedHospitalization?.id : null,
+      onRowTap: notifier.openPanel,
+      onOpenDetail: notifier.openPanel,
+      rowActions: [
         TableActionItem<Hospitalization>(
           icon: PhosphorIcons.receipt(),
           tooltip: context.l10n.prescription_contentTooltip,
-          color: context.colorScheme.onSurface,
           onPressed: notifier.openPanel,
         ),
         TableActionItem<Hospitalization>(
@@ -32,23 +47,6 @@ class TableView extends StatelessWidget {
           onPressed: (hosp) => showPrescriptionFormDialog(context, hospitalization: hosp),
         ),
       ],
-      toolbarActions: [
-        MedRectangleIconButton(
-          tooltip: notifier.showDischarged
-              ? context.l10n.prescription_showActiveButton
-              : context.l10n.prescription_showDischargedButton,
-          iconData: notifier.showDischarged ? PhosphorIcons.userMinus() : PhosphorIcons.userCheck(),
-          color: MedColors.amberLight,
-          iconColor: MedColors.amber,
-          onPressed: notifier.toggleDischarged,
-        ),
-      ],
-
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      onPageChanged: (page) => notifier.setPage(page),
-      columnDefs: _buildColumnDefs(context),
     );
   }
 }

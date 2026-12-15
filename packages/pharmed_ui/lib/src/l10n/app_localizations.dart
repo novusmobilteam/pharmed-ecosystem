@@ -5613,6 +5613,18 @@ abstract class AppLocalizations {
   /// **'Show discharged patients'**
   String get hospitalization_showDischargedTooltip;
 
+  /// Hospitalization/prescription tables: segment showing active (not discharged) admissions
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get hospitalization_tabActive;
+
+  /// Hospitalization/prescription tables: segment showing discharged admissions
+  ///
+  /// In en, this message translates to:
+  /// **'Discharged'**
+  String get hospitalization_tabDischarged;
+
   /// No description provided for @hospitalization_createButton.
   ///
   /// In en, this message translates to:
@@ -13514,6 +13526,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show Overdue'**
   String get unapplied_showOverdueTooltip;
+
+  /// Unapplied prescriptions screen: segment showing hospitalizations with unapplied prescription items
+  ///
+  /// In en, this message translates to:
+  /// **'Not applied'**
+  String get unapplied_tabUnapplied;
+
+  /// Unapplied prescriptions screen: segment showing overdue applications
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue applications'**
+  String get unapplied_tabOverdue;
 
   /// No description provided for @stationStock_table_cabinNameColumn.
   ///

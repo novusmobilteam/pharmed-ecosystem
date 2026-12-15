@@ -8,6 +8,10 @@ import 'package:pharmed_manager/core/core.dart';
 /// geldiği için detay paneli ayrı servis çağırmadan satırdaki kalemleri gösterir.
 class UnappliedPrescriptionsNotifier extends ChangeNotifier
     with ApiRequestMixin, PaginationMixin<UnappliedHospitalization> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetUnappliedPrescriptionsUseCase _getUnappliedPrescriptionsUseCase;
 
   UnappliedPrescriptionsNotifier({required GetUnappliedPrescriptionsUseCase getUnappliedPrescriptionsUseCase})

@@ -5,61 +5,56 @@ class TableView extends StatelessWidget {
 
   final HospitalizationNotifier notifier;
 
+  void _open(Hospitalization h, HospitalizationPanelMode mode) {
+    notifier.selectHospitalization(h);
+    notifier.openPanel(mode);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MedTable<Hospitalization>(
-      data: notifier.items,
+    return ManagerTableView<Hospitalization>(
+      columnDefs: _buildColumnDefs(context),
+      rows: notifier.items,
+      rowKey: (h) => h.id ?? identityHashCode(h),
+      filters: [
+        // Aktif / taburcu — eski araç çubuğu ikon düğmesinin yerine.
+        MedSegmentedButton(
+          labels: [context.l10n.hospitalization_tabActive, context.l10n.hospitalization_tabDischarged],
+          selectedIndex: notifier.showDischarged ? 1 : 0,
+          onChanged: (i) {
+            if ((i == 1) != notifier.showDischarged) notifier.toggleDischarged();
+          },
+        ),
+        MedDateRangeField(value: notifier.dateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
+      ],
+      onSearch: notifier.search,
       isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableSearch: true,
-      enablePDF: true,
-      enableDateFilter: true,
-      onSearchChanged: notifier.search,
-      initialDateRange: notifier.dateRange,
-      onDateRangeChanged: notifier.setDateRange,
-      actions: [
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      enablePdf: true,
+      activeRowKey: notifier.selectedHospitalization?.id,
+      onOpenDetail: (h) => _open(h, HospitalizationPanelMode.editHospitalization),
+      rowActions: [
         TableActionItem(
           icon: PhosphorIcons.pen(),
           tooltip: context.l10n.hospitalization_formTitleEdit,
-          onPressed: (hospitalization) {
-            notifier.selectHospitalization(hospitalization);
-            notifier.openPanel(HospitalizationPanelMode.editHospitalization);
-          },
+          onPressed: (h) => _open(h, HospitalizationPanelMode.editHospitalization),
         ),
         TableActionItem(
           icon: PhosphorIcons.user(),
           tooltip: context.l10n.hospitalization_editPatientTooltip,
-          onPressed: (hospitalization) {
-            notifier.selectHospitalization(hospitalization);
-            notifier.openPanel(HospitalizationPanelMode.editPatient);
-          },
+          onPressed: (h) => _open(h, HospitalizationPanelMode.editPatient),
         ),
         TableActionItem(
           icon: PhosphorIcons.plus(),
           tooltip: context.l10n.hospitalization_formTitleNew,
-          onPressed: (hospitalization) {
-            notifier.selectHospitalization(hospitalization);
-            notifier.openPanel(HospitalizationPanelMode.newHospitalizationWithPatient);
-          },
+          onPressed: (h) => _open(h, HospitalizationPanelMode.newHospitalizationWithPatient),
         ),
       ],
-      toolbarActions: [
-        MedRectangleIconButton(
-          tooltip: notifier.showDischarged
-              ? context.l10n.hospitalization_showActiveTooltip
-              : context.l10n.hospitalization_showDischargedTooltip,
-          iconData: notifier.showDischarged ? PhosphorIcons.userMinus() : PhosphorIcons.userCheck(),
-          color: MedColors.amberLight,
-          iconColor: MedColors.amber,
-          onPressed: notifier.toggleDischarged,
-        ),
-      ],
-
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      onPageChanged: (page) => notifier.setPage(page),
-      columnDefs: _buildColumnDefs(context),
     );
   }
 }

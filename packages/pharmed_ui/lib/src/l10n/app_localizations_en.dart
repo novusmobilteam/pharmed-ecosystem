@@ -2914,6 +2914,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hospitalization_showDischargedTooltip => 'Show discharged patients';
 
   @override
+  String get hospitalization_tabActive => 'Active';
+
+  @override
+  String get hospitalization_tabDischarged => 'Discharged';
+
+  @override
   String get hospitalization_createButton => 'Create New Admission';
 
   @override
@@ -7307,6 +7313,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unapplied_showOverdueTooltip => 'Show Overdue';
+
+  @override
+  String get unapplied_tabUnapplied => 'Not applied';
+
+  @override
+  String get unapplied_tabOverdue => 'Overdue applications';
 
   @override
   String get stationStock_table_cabinNameColumn => 'Cabin Name';

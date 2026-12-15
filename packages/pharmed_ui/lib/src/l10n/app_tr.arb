@@ -3687,6 +3687,10 @@
   "@hospitalization_showDischargedTooltip": {
     "description": "Toolbar icon tooltip to show discharged patients"
   },
+  "hospitalization_tabActive": "Aktif",
+  "@hospitalization_tabActive": {"description": "Hospitalization/prescription tables: segment showing active (not discharged) admissions"},
+  "hospitalization_tabDischarged": "Taburcu",
+  "@hospitalization_tabDischarged": {"description": "Hospitalization/prescription tables: segment showing discharged admissions"},
   "hospitalization_createButton": "Yeni Yatış Oluştur",
   "@hospitalization_createButton": {
     "description": "Header action button to create a new admission"
@@ -9703,6 +9707,10 @@
   "@unapplied_showOverdueTooltip": {
     "description": "Toggle tooltip — switches the list to show medications that are overdue for application"
   },
+  "unapplied_tabUnapplied": "Uygulanmayanlar",
+  "@unapplied_tabUnapplied": {"description": "Unapplied prescriptions screen: segment showing hospitalizations with unapplied prescription items"},
+  "unapplied_tabOverdue": "Geciken uygulamalar",
+  "@unapplied_tabOverdue": {"description": "Unapplied prescriptions screen: segment showing overdue applications"},
   "stationStock_table_cabinNameColumn": "Kabin Adı",
   "@stationStock_table_cabinNameColumn": {
     "description": "Table column header — shows the cabin name in the station stock list screen"
