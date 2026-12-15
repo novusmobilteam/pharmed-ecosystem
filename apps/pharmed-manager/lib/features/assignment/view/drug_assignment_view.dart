@@ -25,8 +25,18 @@ class DrugAssignmentView extends StatelessWidget {
               return Row(
                 spacing: 12.0,
                 children: [
+                  // G21: kabin görünümü solda, atama tablosu sağda.
                   Expanded(
-                    flex: 6,
+                    flex: 3,
+                    child: CabinAssignmentMiniPanel(
+                      groups: notifier.groups,
+                      assignments: notifier.assignments,
+                      selectedUnitId: notifier.selectedUnitId,
+                      onCellTap: (unit, {required isEmpty}) => _onEditAssignment(context, notifier, unitId: unit.id!),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 4,
                     child: ManagerTableView<MedicineAssignment>(
                       columnDefs: _buildColumnDefs(context, notifier.assignments),
                       rows: notifier.assignments,
@@ -87,15 +97,6 @@ class DrugAssignmentView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Expanded(
-                    flex: 2,
-                    child: CabinAssignmentMiniPanel(
-                      groups: notifier.groups,
-                      assignments: notifier.assignments,
-                      selectedUnitId: notifier.selectedUnitId,
-                      onCellTap: (unit, {required isEmpty}) => _onEditAssignment(context, notifier, unitId: unit.id!),
-                    ),
-                  ),
                 ],
               );
             },
@@ -131,20 +132,43 @@ void _onEditAssignment(
 
 List<TableColumnDef<MedicineAssignment>> _buildColumnDefs(BuildContext context, List<MedicineAssignment> assignments) {
   return [
-    TableColumnDef(title: context.l10n.assignment_idle_columnDrug, displayValue: (item) => item.medicine?.name),
+    // G21: göz konumu (Ç<sıra> · <göz>) ilk sütun.
     TableColumnDef(
-      title: context.l10n.assignment_idle_columnMin,
-      displayValue: (item) => _quantityLabel(context, item.minQuantity, item),
+      title: context.l10n.assignment_columnCell,
+      flex: 0.7,
+      displayValue: (item) => _cellLabel(item),
+      sortValue: (item) => (item.drawerUnit?.drawerSlot?.orderNumber ?? 0) * 1000 + (item.drawerUnit?.orderNo ?? 0),
+      cellBuilder: (item) => MedTableCell.mono(_cellLabel(item)),
     ),
     TableColumnDef(
-      title: context.l10n.assignment_idle_columnCritical,
-      displayValue: (item) => _quantityLabel(context, item.criticalQuantity, item),
+      title: context.l10n.assignment_idle_columnDrug,
+      flex: 2,
+      displayValue: (item) => item.medicine?.name,
     ),
+    // Min / Kritik / Maks tek sütunda.
     TableColumnDef(
-      title: context.l10n.assignment_idle_columnMax,
-      displayValue: (item) => _quantityLabel(context, item.maxQuantity, item),
+      title: context.l10n.assignment_columnThresholds,
+      displayValue: (item) => [
+        _quantityLabel(context, item.minQuantity, item),
+        _quantityLabel(context, item.criticalQuantity, item),
+        _quantityLabel(context, item.maxQuantity, item),
+      ].join(' / '),
+      cellBuilder: (item) => MedTableCell.mono(
+        [
+          _quantityLabel(context, item.minQuantity, item),
+          _quantityLabel(context, item.criticalQuantity, item),
+          _quantityLabel(context, item.maxQuantity, item),
+        ].join(' / '),
+      ),
     ),
   ];
+}
+
+String _cellLabel(MedicineAssignment a) {
+  final slot = a.drawerUnit?.drawerSlot?.orderNumber;
+  final cell = a.drawerUnit?.compartmentNo;
+  if (slot == null && cell == null) return '—';
+  return [if (slot != null) 'Ç$slot', if (cell != null) '$cell'].join(' · ');
 }
 
 String _quantityLabel(BuildContext context, num? quantity, MedicineAssignment assignment) {

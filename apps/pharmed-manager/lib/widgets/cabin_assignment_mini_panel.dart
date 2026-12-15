@@ -59,7 +59,7 @@ class CabinAssignmentMiniPanel extends StatelessWidget {
             ),
           ),
           const Divider(height: 1),
-          //const Padding(padding: MedSpacing.insetLg, child: _MiniLegend()),
+          const Padding(padding: MedSpacing.insetLg, child: _MiniLegend()),
         ],
       ),
     );
@@ -261,6 +261,42 @@ class _MiniCell extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// G21 lejantı: Atanmış · Seçili · Atanmamış · Arızalı (renkler [_MiniCell] ile aynı).
+class _MiniLegend extends StatelessWidget {
+  const _MiniLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(Color bg, Color border, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: bg,
+            border: Border.all(color: border, width: 1.2),
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+        Text(label, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 11.5, color: MedColors.text2)),
+      ],
+    );
+    final faulty = CabinWorkingStatus.values.firstWhere((s) => s != CabinWorkingStatus.working);
+    return Wrap(
+      spacing: 14,
+      runSpacing: 6,
+      children: [
+        item(MedColors.blueLight, MedColors.blue, context.l10n.assignment_legendAssigned),
+        item(MedColors.blue, MedColors.blue, context.l10n.assignment_legendSelected),
+        item(MedColors.surface, MedColors.border, context.l10n.assignment_legendEmpty),
+        item(faulty.color.withAlpha(30), faulty.color, context.l10n.assignment_legendFaulty),
+      ],
     );
   }
 }

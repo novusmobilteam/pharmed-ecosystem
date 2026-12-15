@@ -2950,6 +2950,16 @@
   "@cabinTemperature_insideBottomLabel": {
     "description": "Field label / table column header for the inside-bottom temperature reading"
   },
+  "cabinTemperature_limitsTitle": "{cabin} · sensör limitleri",
+  "@cabinTemperature_limitsTitle": {"description": "Cabin temperature form title", "placeholders": {"cabin": {"type": "String"}}},
+  "cabinTemperature_groupInsideTemp": "İç sıcaklık",
+  "@cabinTemperature_groupInsideTemp": {"description": "Limit group title"},
+  "cabinTemperature_groupOutsideTemp": "Dış sıcaklık",
+  "@cabinTemperature_groupOutsideTemp": {"description": "Limit group title"},
+  "cabinTemperature_groupHumidity": "Nem",
+  "@cabinTemperature_groupHumidity": {"description": "Limit group title"},
+  "cabinTemperature_rangeError": "Alt limit üst limitten büyük olamaz.",
+  "@cabinTemperature_rangeError": {"description": "Cabin temperature validation error"},
   "cabinTemperature_insideTopLabel": "İç Üst Sıcaklık",
   "@cabinTemperature_insideTopLabel": {
     "description": "Field label / table column header for the inside-top temperature reading"
@@ -9878,6 +9888,18 @@
   "@assignment_idle_columnDrug": {
     "description": "Column header for the drug name in the assignments table"
   },
+  "assignment_columnCell": "Göz",
+  "@assignment_columnCell": {"description": "Assignment table: cabin cell column"},
+  "assignment_columnThresholds": "Min / Kr / Maks",
+  "@assignment_columnThresholds": {"description": "Assignment table: thresholds column"},
+  "assignment_legendAssigned": "Atanmış",
+  "@assignment_legendAssigned": {"description": "Cabin legend"},
+  "assignment_legendSelected": "Seçili",
+  "@assignment_legendSelected": {"description": "Cabin legend"},
+  "assignment_legendEmpty": "Atanmamış",
+  "@assignment_legendEmpty": {"description": "Cabin legend"},
+  "assignment_legendFaulty": "Arızalı",
+  "@assignment_legendFaulty": {"description": "Cabin legend"},
   "@assignment_idle_columnMin": {
     "description": "Column header for minimum quantity in the assignments table"
   },

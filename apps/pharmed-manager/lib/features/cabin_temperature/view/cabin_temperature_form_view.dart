@@ -11,38 +11,51 @@ class CabinTemperatureFormView extends StatelessWidget {
     // böylece initialValue'lar yeni CabinTemperature'dan okunur.
     final cabinId = context.select<CabinTemperatureNotifier, int?>((n) => n.selectedCabin?.id);
 
+    final cabinName = context.select<CabinTemperatureNotifier, String?>((n) => n.selectedCabin?.name);
     return Container(
-      padding: MedSpacing.insetXl,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: MedColors.border),
+        boxShadow: MedShadows.sm,
+      ),
       child: Form(
         key: formKey,
         child: Column(
           key: ValueKey('cabin_temp_form_$cabinId'),
-          crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: AppDimensions.registrationDialogSpacing,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
           children: [
-            _CabinField(),
-            Row(
-              spacing: AppDimensions.registrationDialogSpacing,
-              children: [
-                Expanded(child: _InsideBottomTempField()),
-                Expanded(child: _InsideTopTempField()),
-              ],
+            Text(
+              context.l10n.cabinTemperature_limitsTitle(cabinName ?? '-'),
+              style: const TextStyle(
+                fontFamily: MedFonts.title,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: MedColors.text,
+              ),
+            ),
+            Text(
+              context.l10n.cabinTemperature_limitsHint,
+              style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12.5, color: MedColors.text3),
+            ),
+            _LimitGroup(
+              title: context.l10n.cabinTemperature_groupInsideTemp,
+              children: const [_InsideBottomTempField(), _InsideTopTempField()],
+            ),
+            _LimitGroup(
+              title: context.l10n.cabinTemperature_groupOutsideTemp,
+              children: const [_OutsideBottomTempField(), _OutsideTopTempField()],
+            ),
+            _LimitGroup(
+              title: context.l10n.cabinTemperature_groupHumidity,
+              children: const [_BottomHumidityField(), _TopHumidityField()],
             ),
             Row(
-              spacing: AppDimensions.registrationDialogSpacing,
-              children: [
-                Expanded(child: _OutsideBottomTempField()),
-                Expanded(child: _OutsideTopTempField()),
-              ],
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [_SubmitButton(formKey: formKey)],
             ),
-            Row(
-              spacing: AppDimensions.registrationDialogSpacing,
-              children: [
-                Expanded(child: _BottomHumidityField()),
-                Expanded(child: _TopHumidityField()),
-              ],
-            ),
-            _SubmitButton(),
           ],
         ),
       ),
@@ -50,23 +63,43 @@ class CabinTemperatureFormView extends StatelessWidget {
   }
 }
 
-class _CabinField extends StatelessWidget {
-  const _CabinField();
+/// Alt/üst limit çifti — G22'deki limit kartı.
+class _LimitGroup extends StatelessWidget {
+  const _LimitGroup({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CabinTemperatureNotifier>(
-      builder: (context, notifier, _) {
-        return MedDropdownInputField<Cabin>(
-          key: key,
-          label: context.l10n.tableCore_inconsistencyCabinColumn,
-          initialValue: notifier.temperature.cabin,
-          labelBuilder: (value) => value?.name,
-          validator: (value) => Validators.cannotBlankValidator(value?.name),
-          options: notifier.cabins,
-          onChanged: (Cabin? value) => notifier.selectCabin(value),
-        );
-      },
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: MedColors.surface2,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: MedColors.border2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Text(
+            title.toUpperCase(),
+            style: const TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.6,
+              color: MedColors.text3,
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [for (final c in children) Expanded(child: c)],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -186,7 +219,9 @@ class _TopHumidityField extends StatelessWidget {
 }
 
 class _SubmitButton extends StatelessWidget {
-  const _SubmitButton();
+  const _SubmitButton({required this.formKey});
+
+  final GlobalKey<FormState> formKey;
 
   @override
   Widget build(BuildContext context) {
@@ -195,10 +230,22 @@ class _SubmitButton extends StatelessWidget {
         return MedButton(
           label: context.l10n.common_saveButton,
           size: MedButtonSize.sm,
-          onPressed: () => notifier.submit(
-            onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
-            onSuccess: () => MessageUtils.showSuccessSnackbar(context, context.l10n.common_defaultSuccessMessage),
-          ),
+          onPressed: () {
+            if (!(formKey.currentState?.validate() ?? true)) return;
+            // Alt limit üst limiti aşamaz — sunucuya geçersiz aralık gönderilmez.
+            final t = notifier.temperature;
+            bool bad(num? lo, num? hi) => lo != null && hi != null && lo > hi;
+            if (bad(t.bottomTemperatureInside, t.topTemperatureInside) ||
+                bad(t.bottomTemperatureOutside, t.topTemperatureOutside) ||
+                bad(t.bottomLimitHumidity, t.topLimitHumidity)) {
+              MessageUtils.showErrorSnackbar(context, context.l10n.cabinTemperature_rangeError);
+              return;
+            }
+            notifier.submit(
+              onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
+              onSuccess: () => MessageUtils.showSuccessSnackbar(context, context.l10n.common_defaultSuccessMessage),
+            );
+          },
           isLoading: notifier.isLoading(notifier.submitOp),
         );
       },

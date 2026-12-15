@@ -2466,6 +2466,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinTemperature_insideBottomLabel => 'İç Alt Sıcaklık';
 
   @override
+  String cabinTemperature_limitsTitle(String cabin) {
+    return '$cabin · sensör limitleri';
+  }
+
+  @override
+  String get cabinTemperature_groupInsideTemp => 'İç sıcaklık';
+
+  @override
+  String get cabinTemperature_groupOutsideTemp => 'Dış sıcaklık';
+
+  @override
+  String get cabinTemperature_groupHumidity => 'Nem';
+
+  @override
+  String get cabinTemperature_rangeError => 'Alt limit üst limitten büyük olamaz.';
+
+  @override
   String get cabinTemperature_insideTopLabel => 'İç Üst Sıcaklık';
 
   @override
@@ -7613,6 +7630,24 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get assignment_idle_columnDrug => 'İlaç';
+
+  @override
+  String get assignment_columnCell => 'Göz';
+
+  @override
+  String get assignment_columnThresholds => 'Min / Kr / Maks';
+
+  @override
+  String get assignment_legendAssigned => 'Atanmış';
+
+  @override
+  String get assignment_legendSelected => 'Seçili';
+
+  @override
+  String get assignment_legendEmpty => 'Atanmamış';
+
+  @override
+  String get assignment_legendFaulty => 'Arızalı';
 
   @override
   String get assignment_idle_columnMin => 'Min';
