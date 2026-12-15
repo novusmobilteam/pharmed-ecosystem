@@ -8562,6 +8562,61 @@ class AppLocalizationsTr extends AppLocalizations {
   String get movement_loadErrorMessage => 'Stok hareketleri yüklenemedi.';
 
   @override
+  String get movement_group_all => 'Tümü';
+
+  @override
+  String get movement_group_refill => 'Dolum';
+
+  @override
+  String get movement_group_intake => 'Alım';
+
+  @override
+  String get movement_group_refund => 'İade';
+
+  @override
+  String get movement_group_waste => 'Fire / İmha';
+
+  @override
+  String get movement_header_date => 'TARİH';
+
+  @override
+  String get movement_header_type => 'İŞLEM';
+
+  @override
+  String get movement_header_material => 'İLAÇ';
+
+  @override
+  String get movement_header_location => 'KONUM';
+
+  @override
+  String get movement_header_quantity => 'MİKTAR';
+
+  @override
+  String get movement_header_patient => 'HASTA';
+
+  @override
+  String get movement_header_user => 'KULLANICI';
+
+  @override
+  String movement_stat_quantity(String quantity) {
+    return '$quantity adet';
+  }
+
+  @override
+  String movement_stat_patients(String count) {
+    return '$count hasta';
+  }
+
+  @override
+  String get movement_chart_dailyTitle => 'Günlük hareket (adet)';
+
+  @override
+  String get movement_cabinFilterTitle => 'KABİNLER';
+
+  @override
+  String get movement_searchHint => 'İlaç, hasta veya barkod ara';
+
+  @override
   String get stationStock_drugColumn => 'İlaç';
 
   @override

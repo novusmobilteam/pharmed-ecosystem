@@ -8680,6 +8680,61 @@ class AppLocalizationsFr extends AppLocalizations {
   String get movement_loadErrorMessage => 'Impossible de charger les mouvements de stock.';
 
   @override
+  String get movement_group_all => 'Tous';
+
+  @override
+  String get movement_group_refill => 'Remplissage';
+
+  @override
+  String get movement_group_intake => 'Prélèvement';
+
+  @override
+  String get movement_group_refund => 'Retour';
+
+  @override
+  String get movement_group_waste => 'Perte / Destruction';
+
+  @override
+  String get movement_header_date => 'DATE';
+
+  @override
+  String get movement_header_type => 'OPÉRATION';
+
+  @override
+  String get movement_header_material => 'MÉDICAMENT';
+
+  @override
+  String get movement_header_location => 'EMPLACEMENT';
+
+  @override
+  String get movement_header_quantity => 'QUANTITÉ';
+
+  @override
+  String get movement_header_patient => 'PATIENT';
+
+  @override
+  String get movement_header_user => 'UTILISATEUR';
+
+  @override
+  String movement_stat_quantity(String quantity) {
+    return '$quantity unités';
+  }
+
+  @override
+  String movement_stat_patients(String count) {
+    return '$count patients';
+  }
+
+  @override
+  String get movement_chart_dailyTitle => 'Mouvements quotidiens (nombre)';
+
+  @override
+  String get movement_cabinFilterTitle => 'ARMOIRES';
+
+  @override
+  String get movement_searchHint => 'Rechercher médicament, patient ou code-barres';
+
+  @override
   String get stationStock_drugColumn => 'Médicament';
 
   @override

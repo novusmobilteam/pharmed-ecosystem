@@ -107,7 +107,7 @@ class DashboardRouteContent extends ConsumerWidget {
               stationCabinsContext != null
                   ? RefillListView(stationContext: stationCabinsContext)
                   : const SizedBox.shrink(),
-            'stock-movements' => StockMovementScreen(),
+            'stock-movements' => StockMovementScreen(menu: activeMenu!),
             _ => Center(child: Text(context.l10n.common_pageNotFound)),
           },
         ),

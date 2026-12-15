@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
+import 'package:pharmed_ui/pharmed_ui.dart' show MedSort, MedTone;
 import 'package:pharmed_utils/pharmed_utils.dart';
 
 import '../../../core/mixins/mixins.dart';
@@ -12,6 +13,34 @@ final stockMovementNotifierProvider = ChangeNotifierProvider.autoDispose<StockMo
 );
 
 enum StockMovementRangePreset { today, last7Days, last30Days, custom }
+
+/// Ekrandaki işlem grupları (Claude Design "Rapor – Client Stok Hareket"
+/// sekmeleri ve özet kartları). Sayım ve boşaltma yalnızca "Tümü"nde görünür.
+enum StockMovementGroup {
+  all([], MedTone.neutral),
+  refill([StationTransactionType.refill], MedTone.info),
+  intake([StationTransactionType.materialPurchasing], MedTone.success),
+  refund([StationTransactionType.refund, StationTransactionType.refundInward], MedTone.warning),
+  waste([StationTransactionType.wastage, StationTransactionType.destruction], MedTone.error);
+
+  const StockMovementGroup(this.types, this.tone);
+  final List<StationTransactionType> types;
+  final MedTone tone;
+
+  bool contains(StationTransactionType? type) => this == all || types.contains(type);
+
+  /// Bir hareketin rozet grubu (sayım/boşaltma/çıkış → all, gri).
+  static StockMovementGroup of(StationTransactionType? type) =>
+      values.skip(1).firstWhere((g) => g.types.contains(type), orElse: () => all);
+}
+
+/// Bir grubun özet kartı değerleri.
+class StockMovementGroupStat {
+  const StockMovementGroupStat({required this.count, required this.quantity, required this.patients});
+  final int count;
+  final double quantity;
+  final int patients;
+}
 
 /// Stok Hareket ekranı — istasyon hareketlerinin grafiksel sunumu.
 ///
@@ -51,8 +80,27 @@ class StockMovementNotifier extends ChangeNotifier with ApiRequestMixin {
 
   List<StationTransaction> _items = [];
 
-  Set<StationTransactionType> _selectedTypes = {};
-  Set<StationTransactionType> get selectedTypes => Set.unmodifiable(_selectedTypes);
+  StockMovementGroup _group = StockMovementGroup.all;
+  StockMovementGroup get group => _group;
+
+  String _search = '';
+  String get search => _search;
+
+  /// Tablo sıralaması (istemcide). Varsayılan: en yeni üstte.
+  MedSort _sort = const MedSort('date', descending: true);
+  MedSort get sort => _sort;
+
+  List<StationTransaction> _cabinFiltered = [];
+  List<StationTransaction> _rows = [];
+
+  /// Tabloda gösterilen hareketler: kabin + grup + arama, sıralı.
+  List<StationTransaction> get rows => _rows;
+
+  Map<StockMovementGroup, StockMovementGroupStat> _stats = {};
+
+  /// Sekme sayaçları ve özet kartları (grup filtresinden bağımsız).
+  StockMovementGroupStat statOf(StockMovementGroup group) =>
+      _stats[group] ?? const StockMovementGroupStat(count: 0, quantity: 0, patients: 0);
 
   Set<int?> _selectedCabinIds = {};
   Set<int?> get selectedCabinIds => Set.unmodifiable(_selectedCabinIds);
@@ -103,8 +151,21 @@ class StockMovementNotifier extends ChangeNotifier with ApiRequestMixin {
     await fetch();
   }
 
-  void toggleType(StationTransactionType type) {
-    _selectedTypes = _toggled(_selectedTypes, type);
+  void selectGroup(StockMovementGroup group) {
+    if (_group == group) return;
+    _group = group;
+    _recompute();
+  }
+
+  void setSearch(String value) {
+    final v = value.trim();
+    if (v == _search) return;
+    _search = v;
+    _recompute();
+  }
+
+  void setSort(MedSort sort) {
+    _sort = sort;
     _recompute();
   }
 
@@ -114,10 +175,13 @@ class StockMovementNotifier extends ChangeNotifier with ApiRequestMixin {
   }
 
   void clearFilters() {
-    _selectedTypes = {};
+    _group = StockMovementGroup.all;
     _selectedCabinIds = {};
+    _search = '';
     _recompute();
   }
+
+  bool get hasFilter => _group != StockMovementGroup.all || _selectedCabinIds.isNotEmpty || _search.isNotEmpty;
 
   Future<void> fetch() async {
     final stationId = _stationId;
@@ -177,14 +241,49 @@ class StockMovementNotifier extends ChangeNotifier with ApiRequestMixin {
   }
 
   void _recompute() {
-    final filtered = _items.where((t) {
-      final typeOk = _selectedTypes.isEmpty || _selectedTypes.contains(t.transactionType);
-      final cabinOk = _selectedCabinIds.isEmpty || _selectedCabinIds.contains(t.cabinId);
-      return typeOk && cabinOk;
-    }).toList();
+    _cabinFiltered = _items
+        .where((t) => _selectedCabinIds.isEmpty || _selectedCabinIds.contains(t.cabinId))
+        .toList();
 
-    _summary = aggregator.aggregate(filtered, rangeStart: _rangeStart, rangeEnd: _rangeEnd);
+    _stats = {
+      for (final g in StockMovementGroup.values) g: _statFor(_cabinFiltered.where((t) => g.contains(t.transactionType))),
+    };
+
+    final grouped = _cabinFiltered.where((t) => _group.contains(t.transactionType)).toList();
+    _summary = aggregator.aggregate(grouped, rangeStart: _rangeStart, rangeEnd: _rangeEnd);
+
+    final q = _search.toLowerCase();
+    _rows = q.isEmpty
+        ? grouped
+        : grouped.where((t) {
+            bool has(String? v) => v != null && v.toLowerCase().contains(q);
+            return has(t.material) || has(t.patient) || has(t.barcode) || has(t.protocolCode) || has(t.performedBy);
+          }).toList();
+    _rows.sort(_compare);
     notifyListeners();
+  }
+
+  int _compare(StationTransaction a, StationTransaction b) {
+    final r = switch (_sort.columnId) {
+      'type' => (a.transactionType?.index ?? -1).compareTo(b.transactionType?.index ?? -1),
+      'material' => (a.material ?? '').toLowerCase().compareTo((b.material ?? '').toLowerCase()),
+      'quantity' => (a.quantity ?? 0).compareTo(b.quantity ?? 0),
+      _ => (a.transactionDate ?? DateTime(0)).compareTo(b.transactionDate ?? DateTime(0)),
+    };
+    return _sort.descending ? -r : r;
+  }
+
+  static StockMovementGroupStat _statFor(Iterable<StationTransaction> items) {
+    var count = 0;
+    var quantity = 0.0;
+    final patients = <String>{};
+    for (final t in items) {
+      count++;
+      quantity += t.quantity ?? 0;
+      final p = t.protocolCode ?? t.patient;
+      if (p != null && p.isNotEmpty) patients.add(p);
+    }
+    return StockMovementGroupStat(count: count, quantity: quantity, patients: patients.length);
   }
 
   void _applyPreset(StockMovementRangePreset preset) {
