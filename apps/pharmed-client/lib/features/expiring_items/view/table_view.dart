@@ -5,38 +5,75 @@ class TableView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(expiringItemsNotifierProvider);
-    final notifier = ref.read(expiringItemsNotifierProvider);
+    final notifier = ref.watch(expiringItemsNotifierProvider);
 
-    return MedTable<CabinStock>(
-      data: notifier.items,
+    return MedTouchTable<CabinStock>(
+      columns: _columns(context),
+      rows: notifier.items,
+      rowKey: (item) => item.id ?? Object.hash(item.cabinDrawerDetailId, item.miadDate, item.materialId),
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
       isLoading: notifier.isLoading(notifier.fetchOp),
-      emptyWidget: EmptyStateWidget(variant: EmptyStateVariant.noResults),
-      enableDateFilter: false,
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      serverTotalCount: notifier.totalCount,
-      onPageChanged: (page) => notifier.setPage(page),
-      onDateRangeChanged: (range) => notifier.setDateRange(range),
-      columnDefs: _buildColumnDefs(context),
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      footerLabel: context.l10n.expiringItems_footer('${notifier.days}', '${notifier.totalCount}'),
     );
   }
 }
 
-List<TableColumnDef<CabinStock>> _buildColumnDefs(BuildContext context) => [
-  TableColumnDef(title: context.l10n.drugActivity_table_medicineColumn, displayValue: (item) => item.medicine?.name),
-  TableColumnDef(
-    title: context.l10n.expiredItems_table_expiryDateColumn,
-    displayValue: (item) => item.miadDate.formattedDate,
-  ),
-  TableColumnDef(
-    title: context.l10n.expiredItems_table_remainingDaysColumn,
-    displayValue: (item) => item.remainingDayText,
-  ),
-  TableColumnDef(title: context.l10n.expiredItems_table_locationColumn, displayValue: (item) => item.position),
-  TableColumnDef(
-    title: context.l10n.expiredItems_table_quantityColumn,
-    displayValue: (item) => item.medicine?.stockLabel(item.quantity) ?? item.quantity.formatFractional,
-  ),
-];
+/// Kalan süre rozeti: geçmiş ve 7 gün içi kırmızı, 30 gün içi amber, ötesi gri.
+Widget _remainingBadge(BuildContext context, CabinStock item) {
+  final days = item.remainingDay;
+  if (item.miadDate == null || days == null) return MedTableCell.empty();
+  if (days < 0) return MedTableCell.badge(context.l10n.expiringItems_expired, tone: MedTone.error);
+  final tone = days <= 7 ? MedTone.error : (days <= 30 ? MedTone.warning : MedTone.neutral);
+  return MedTableCell.badge(context.l10n.expiringItems_remainingDays('$days'), tone: tone);
+}
+
+List<MedColumn<CabinStock>> _columns(BuildContext context) {
+  final l10n = context.l10n;
+  return [
+    MedColumn(
+      id: 'medicine',
+      title: l10n.expiringItems_header_medicine,
+      flex: 2,
+      cellBuilder: (_, item) => MedTableCell.text(item.medicine?.name),
+    ),
+    MedColumn(
+      id: 'barcode',
+      title: l10n.expiringItems_header_barcode,
+      width: 190,
+      cellBuilder: (_, item) => MedTableCell.mono(item.medicine?.barcode),
+    ),
+    MedColumn(
+      id: 'location',
+      title: l10n.expiringItems_header_location,
+      width: 200,
+      cellBuilder: (_, item) => MedTableCell.text(item.position.trim(), emphasized: false),
+    ),
+    MedColumn(
+      id: 'quantity',
+      title: l10n.expiringItems_header_quantity,
+      width: 130,
+      align: MedColumnAlign.end,
+      cellBuilder: (_, item) => MedTableCell.text(
+        item.medicine?.stockLabel(item.quantity) ?? item.quantity.formatFractional,
+        emphasized: false,
+      ),
+    ),
+    MedColumn(
+      id: 'expiry',
+      title: l10n.expiringItems_header_expiry,
+      width: 150,
+      cellBuilder: (_, item) => MedTableCell.mono(item.miadDate.formattedDate),
+    ),
+    MedColumn(
+      id: 'remaining',
+      title: l10n.expiringItems_header_remaining,
+      width: 170,
+      cellBuilder: _remainingBadge,
+    ),
+  ];
+}

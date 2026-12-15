@@ -51,6 +51,7 @@ class MedTouchTable<T> extends StatefulWidget {
     this.emptyMessage,
     this.onClearFilters,
     this.scrollController,
+    this.footerLabel,
   }) : assert(columns.length <= 7, 'Dokunmatik tabloda en fazla 7 sütun (tasarım kuralı).');
 
   final List<MedColumn<T>> columns;
@@ -96,6 +97,9 @@ class MedTouchTable<T> extends StatefulWidget {
   final VoidCallback? onClearFilters;
 
   final ScrollController? scrollController;
+
+  /// Alt bilgideki metin. null → "N kayıttan M tanesi gösteriliyor".
+  final String? footerLabel;
 
   static const double headerHeight = 52;
   static const double rowMinHeight = 64;
@@ -260,7 +264,7 @@ class _MedTouchTableState<T> extends State<MedTouchTable<T>> {
             Expanded(child: body),
             if (state == MedTableViewState.data)
               MedTableFooter(
-                label: context.l10n.table_showingOfTotal('$total', '${widget.rows.length}'),
+                label: widget.footerLabel ?? context.l10n.table_showingOfTotal('$total', '${widget.rows.length}'),
                 onScrollTop: () {
                   if (_scroll.hasClients) {
                     _scroll.animateTo(0, duration: MedMotion.medium, curve: MedMotion.standard);

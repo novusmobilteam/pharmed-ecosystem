@@ -9079,6 +9079,26 @@
   "@expiredItems_table_remainingDaysColumn": {
     "description": "Table column header — days remaining until expiry, expired items screen"
   },
+  "expiringItems_header_medicine": "İLAÇ",
+  "@expiringItems_header_medicine": {"description": "Expiring items table header (uppercase)"},
+  "expiringItems_header_barcode": "BARKOD",
+  "@expiringItems_header_barcode": {"description": "Expiring items table header (uppercase)"},
+  "expiringItems_header_location": "KONUM",
+  "@expiringItems_header_location": {"description": "Expiring items table header (uppercase)"},
+  "expiringItems_header_quantity": "MİKTAR",
+  "@expiringItems_header_quantity": {"description": "Expiring items table header (uppercase)"},
+  "expiringItems_header_expiry": "SKT",
+  "@expiringItems_header_expiry": {"description": "Expiring items table header (uppercase)"},
+  "expiringItems_header_remaining": "KALAN SÜRE",
+  "@expiringItems_header_remaining": {"description": "Expiring items table header (uppercase)"},
+  "expiringItems_tab_days": "{days} gün",
+  "@expiringItems_tab_days": {"description": "Expiring items window tab, e.g. '30 days'", "placeholders": {"days": {"type": "String"}}},
+  "expiringItems_remainingDays": "{days} gün",
+  "@expiringItems_remainingDays": {"description": "Remaining days until expiry badge", "placeholders": {"days": {"type": "String"}}},
+  "expiringItems_expired": "Süresi geçti",
+  "@expiringItems_expired": {"description": "Badge for an item whose expiry date has passed"},
+  "expiringItems_footer": "{days} gün içinde dolacak {count} kalem",
+  "@expiringItems_footer": {"description": "Expiring items table footer", "placeholders": {"days": {"type": "String"}, "count": {"type": "String"}}},
   "@hospitalStock_table_serviceColumn": {
     "description": "Table column header — service name, hospital stock screen"
   },

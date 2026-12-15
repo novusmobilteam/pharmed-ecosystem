@@ -10833,6 +10833,66 @@ abstract class AppLocalizations {
   /// **'Remaining Days'**
   String get expiredItems_table_remainingDaysColumn;
 
+  /// Expiring items table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'DRUG'**
+  String get expiringItems_header_medicine;
+
+  /// Expiring items table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'BARCODE'**
+  String get expiringItems_header_barcode;
+
+  /// Expiring items table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'LOCATION'**
+  String get expiringItems_header_location;
+
+  /// Expiring items table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'QUANTITY'**
+  String get expiringItems_header_quantity;
+
+  /// Expiring items table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRY'**
+  String get expiringItems_header_expiry;
+
+  /// Expiring items table header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'TIME LEFT'**
+  String get expiringItems_header_remaining;
+
+  /// Expiring items window tab, e.g. '30 days'
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String expiringItems_tab_days(String days);
+
+  /// Remaining days until expiry badge
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String expiringItems_remainingDays(String days);
+
+  /// Badge for an item whose expiry date has passed
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expiringItems_expired;
+
+  /// Expiring items table footer
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items expiring within {days} days'**
+  String expiringItems_footer(String days, String count);
+
   /// No description provided for @hospitalStock_table_serviceColumn.
   ///
   /// In en, this message translates to:

@@ -67,7 +67,7 @@ class MockCabinStockRepository implements ICabinStockRepository {
   }
 
   @override
-  Future<Result<ApiResponse<List<CabinStock>>?>> getExpiringStocks({PagedQueryParams? params}) async {
+  Future<Result<ApiResponse<List<CabinStock>>?>> getExpiringStocks({PagedQueryParams? params, int days = 14}) async {
     await Future.delayed(_delay);
     return const Result.ok(null);
   }

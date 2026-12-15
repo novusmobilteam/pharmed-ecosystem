@@ -9,6 +9,7 @@ class GetExpiringStocksUseCase {
 
   GetExpiringStocksUseCase(this._repository);
 
-  Future<Result<ApiResponse<List<CabinStock>>?>> call({PagedQueryParams? params}) =>
-      _repository.getExpiringStocks(params: params);
+  /// [days]: son kullanma tarihi kaç gün içinde dolanlar (varsayılan 14).
+  Future<Result<ApiResponse<List<CabinStock>>?>> call({PagedQueryParams? params, int days = 14}) =>
+      _repository.getExpiringStocks(params: params, days: days);
 }
