@@ -74,14 +74,14 @@ class _HomeSidebarState extends State<HomeSidebar> {
                   if (parent.children.isEmpty)
                     // Alt menüsü olmayan üst menü doğrudan ekran açar.
                     _NavGroupButton(
-                      icon: parent.unicode.toIcon,
+                      icon: parent.unicode.toIcon ?? PhosphorIcons.squaresFour(),
                       label: parent.localizedName(locale),
                       active: active?.id == parent.id,
                       onTap: () => _onSelect(context, parent),
                     )
                   else ...[
                     _NavGroupButton(
-                      icon: parent.unicode.toIcon,
+                      icon: parent.unicode.toIcon ?? PhosphorIcons.squaresFour(),
                       label: parent.localizedName(locale),
                       expanded: _open.contains(parent.id),
                       // Kapalı grupta içindeki aktif ekran grubu beyaz gösterir.
