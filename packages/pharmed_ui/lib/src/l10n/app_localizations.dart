@@ -17985,6 +17985,30 @@ abstract class AppLocalizations {
   /// **'Pharmacy Refund List'**
   String get report_refund_pharmacyTypeTooltip;
 
+  /// Refund report: type segment label for patient refunds
+  ///
+  /// In en, this message translates to:
+  /// **'Patient return'**
+  String get report_refund_tabPatient;
+
+  /// Refund report: type segment label for refunds
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get report_refund_tabRefund;
+
+  /// Refund report: type segment label for missing refunds
+  ///
+  /// In en, this message translates to:
+  /// **'Missing return'**
+  String get report_refund_tabMissing;
+
+  /// Refund report: type segment label for refunds to pharmacy
+  ///
+  /// In en, this message translates to:
+  /// **'Return to pharmacy'**
+  String get report_refund_tabPharmacy;
+
   /// No description provided for @report_refund_cabinColumn.
   ///
   /// In en, this message translates to:

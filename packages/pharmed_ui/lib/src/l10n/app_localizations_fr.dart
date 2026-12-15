@@ -9916,6 +9916,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get report_refund_pharmacyTypeTooltip => 'Liste des retours à la pharmacie';
 
   @override
+  String get report_refund_tabPatient => 'Retour patient';
+
+  @override
+  String get report_refund_tabRefund => 'Retour';
+
+  @override
+  String get report_refund_tabMissing => 'Retour manquant';
+
+  @override
+  String get report_refund_tabPharmacy => 'Retour à la pharmacie';
+
+  @override
   String get report_refund_cabinColumn => 'Armoire';
 
   @override
