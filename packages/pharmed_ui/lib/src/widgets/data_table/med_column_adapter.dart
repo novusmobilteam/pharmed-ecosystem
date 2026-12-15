@@ -25,6 +25,14 @@ MedColumn<T> medColumnFromDef<T>(TableColumnDef<T> def, int index) {
     align: def.numeric ? MedColumnAlign.end : MedColumnAlign.start,
     sortable: sortable,
     exportValue: def.displayValue == null ? null : (row) => def.displayValue!(row) ?? '',
+    // Sunucu tarafı değer filtresi (huni). Seçim alan adına çevrilerek bildirilir.
+    filter: def.serverFilter == null
+        ? null
+        : MedColumnFilter(
+            options: [
+              for (final o in def.serverFilter!.options) MedColumnFilterOption(value: o.value, label: o.label),
+            ],
+          ),
     cellBuilder: (context, row) {
       final custom = def.cellBuilder?.call(row);
       if (custom != null) return custom;
@@ -67,3 +75,16 @@ List<T> medSortRowsByDefs<T>(List<T> rows, List<MedSort> sorts, List<TableColumn
   });
   return out;
 }
+
+/// Sütun kimliği ("c3") ↔ sunucu alanı ("transactionId") eşlemesi:
+/// MedDataGrid filtreleri sütun kimliğiyle, notifier'lar alan adıyla çalışır.
+Map<String, Set<Object>> medGridFiltersFromServer<T>(List<TableColumnDef<T>> defs, Map<String, Set<Object>> byField) => {
+  for (var i = 0; i < defs.length; i++)
+    if (defs[i].serverFilter case final f? when (byField[f.field] ?? const {}).isNotEmpty) 'c$i': byField[f.field]!,
+};
+
+Map<String, Set<Object>> medServerFiltersFromGrid<T>(List<TableColumnDef<T>> defs, Map<String, Set<Object>> byColumn) => {
+  for (final e in byColumn.entries)
+    if (int.tryParse(e.key.substring(1)) case final i? when i >= 0 && i < defs.length && defs[i].serverFilter != null)
+      defs[i].serverFilter!.field: e.value,
+};

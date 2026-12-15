@@ -52,6 +52,8 @@ class ReportView<T> extends StatefulWidget {
     this.extraActions = const [],
     this.summary,
     this.exportSummaryRow,
+    this.serverFilters = const {},
+    this.onServerFiltersChanged,
   });
 
   final MenuItem menu;
@@ -100,6 +102,11 @@ class ReportView<T> extends StatefulWidget {
 
   /// Excel/PDF çıktısının sonuna eklenen satır (sütun sayısı kadar).
   final List<String>? exportSummaryRow;
+
+  /// Sütun başı sunucu filtreleri (alan adı → seçili değerler). Sütunda
+  /// TableColumnDef.serverFilter tanımlıysa başlıkta huni çıkar.
+  final Map<String, Set<Object>> serverFilters;
+  final ValueChanged<Map<String, Set<Object>>>? onServerFiltersChanged;
 
   @override
   State<ReportView<T>> createState() => _ReportViewState<T>();
@@ -173,6 +180,14 @@ class _ReportViewState<T> extends State<ReportView<T>> {
             MedTableToolbar(
               children: widget.filters,
               trailing: [
+                if (widget.onServerFiltersChanged != null && widget.serverFilters.values.any((v) => v.isNotEmpty))
+                  MedButton(
+                    label: l10n.table_clearFilters,
+                    variant: MedButtonVariant.text,
+                    size: MedButtonSize.sm,
+                    prefixIcon: Icon(PhosphorIcons.x(), size: 14),
+                    onPressed: () => widget.onServerFiltersChanged!(const {}),
+                  ),
                 if (widget.onSearch != null)
                   MedSearchField(focusNode: _searchFocus, hintText: widget.searchHint, onChanged: widget.onSearch),
               ],
@@ -197,6 +212,10 @@ class _ReportViewState<T> extends State<ReportView<T>> {
                     rows: _sortedRows,
                     sorts: _sorts,
                     onSortChanged: (s) => setState(() => _sorts = s),
+                    filters: medGridFiltersFromServer(widget.columnDefs, widget.serverFilters),
+                    onFiltersChanged: widget.onServerFiltersChanged == null
+                        ? null
+                        : (f) => widget.onServerFiltersChanged!(medServerFiltersFromGrid(widget.columnDefs, f)),
                     rowKey: widget.rowKey,
                     totalCount: widget.totalCount,
                     hasMore: widget.hasMore,
