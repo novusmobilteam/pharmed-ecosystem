@@ -44,47 +44,39 @@ class RefillListScreen extends StatelessWidget {
                 ),
               ],
 
-              child: MedTable<RefillList>(
-                data: notifier.items,
-                isLoading: notifier.isTableLoading,
-                enableExcel: true,
-                enableSearch: false,
-                enableDateFilter: true,
-                onDateRangeChanged: notifier.setDateRange,
-                rowColor: (item) => _RefillListTone.of(item).row,
-                // Araç çubuğu yüksekliği dar ve genişliği sınırsız — MedSegmentedButton
-                // (genişliğe yayılan, 50 px) burada çalışmıyor; sekmeler chip.
-                toolbarActions: [
-                  for (final tab in RefillListTab.values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: MedSpacing.sm),
-                      child: MedChip(
-                        label: _tabLabel(context, tab),
-                        count: notifier.countOf(tab),
-                        size: MedChipSize.sm,
-                        mono: false,
-                        style: notifier.tab == tab ? MedChipStyle.info : MedChipStyle.neutral,
-                        onTap: () => notifier.selectTab(tab),
-                      ),
-                    ),
+              child: ManagerTableView<RefillList>(
+                columnDefs: _buildColumnDefs(context),
+                rows: notifier.items,
+                rowKey: (item) => item.id ?? identityHashCode(item),
+                filters: [
+                  // Durum sekmeleri sayılarıyla (yüklü listeden).
+                  MedSegmentedButton(
+                    labels: [for (final tab in RefillListTab.values) _tabLabel(context, tab)],
+                    counts: [for (final tab in RefillListTab.values) notifier.countOf(tab)],
+                    selectedIndex: RefillListTab.values.indexOf(notifier.tab),
+                    onChanged: (i) => notifier.selectTab(RefillListTab.values[i]),
+                  ),
+                  ReportStationSelect(
+                    stations: notifier.stations,
+                    value: notifier.selectedStation,
+                    onChanged: notifier.selectStation,
+                  ),
+                  MedDateRangeField(value: notifier.dateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
                 ],
-                categories: notifier.tableCategories,
-                categoryTitle: context.l10n.report_stationsCategoryTitle,
-                onCategoryChanged: (id) =>
-                    notifier.selectStation(notifier.stations.firstWhere((s) => s.id.toString() == id)),
-                selectedCategoryId: notifier.selectedStationId,
-
-                actions: [
+                // Servis araması yok; yüklü listede yerel arama.
+                isLoading: notifier.isTableLoading,
+                totalCount: notifier.items.length,
+                // Çift tık: menüdeki "Düzenle" ile aynı.
+                onOpenDetail: (item) => _openForm(context, notifier, item: item),
+                rowActions: [
                   TableActionItem(
                     icon: PhosphorIcons.pencilSimple(),
                     tooltip: context.l10n.common_editTooltip,
-                    color: MedColors.blue,
                     onPressed: (item) => _openForm(context, notifier, item: item),
                   ),
                   TableActionItem(
                     icon: PhosphorIcons.printer(),
                     tooltip: context.l10n.refillList_printTooltip,
-                    color: MedColors.text2,
                     onPressed: (item) =>
                         printRefillList(context: context, list: item, station: notifier.selectedStation),
                   ),
@@ -92,7 +84,6 @@ class RefillListScreen extends StatelessWidget {
                   TableActionItem(
                     icon: PhosphorIcons.arrowCircleRight(),
                     tooltip: context.l10n.refillList_updateStatusTooltip,
-                    color: MedColors.green,
                     isVisible: (item) => !item.isCancel,
                     onPressed: (record) => notifier.updateRefillListStatus(
                       record,
@@ -114,7 +105,6 @@ class RefillListScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-                columnDefs: _buildColumnDefs(context),
               ),
             ),
           );
@@ -160,7 +150,7 @@ String _tabLabel(BuildContext context, RefillListTab tab) => switch (tab) {
 String _statusLabel(BuildContext context, RefillList item) =>
     item.isCancel ? context.l10n.refillList_badge_cancelled : (item.status?.label ?? '-');
 
-/// Liste durumuna göre renk: satır zemini + durum rozeti.
+/// Liste durumuna göre renk: durum rozeti (row: eski tablodaki satır zemini, kullanılmıyor).
 ///   Toplanacak → nötr · Toplandı → turuncu · Gönderildi → mavi ·
 ///   Kısmen tamamlandı → açık yeşil · Tamamlandı → yeşil · İptal → kırmızı
 class _RefillListTone {

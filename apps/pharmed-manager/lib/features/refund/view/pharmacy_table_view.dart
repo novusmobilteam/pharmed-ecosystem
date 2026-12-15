@@ -7,34 +7,33 @@ class TableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<Refund>(
-      data: notifier.items,
+    return ManagerTableView<Refund>(
+      columnDefs: notifier.showCompleted ? _buildCompletedColumnDefs(context) : _buildColumnDefs(context),
+      rows: notifier.items,
+      rowKey: (refund) => refund.id ?? identityHashCode(refund),
+      onSearch: notifier.search,
       isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableSearch: true,
-      enablePDF: true,
-      enableDateFilter: true,
-
-      // Pagination
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      serverTotalCount: notifier.totalCount,
-      onPageChanged: notifier.setPage,
-
-      // Filter & Search
-      initialDateRange: notifier.dateRange,
-      onDateRangeChanged: notifier.setDateRange,
-      onSearchChanged: notifier.search,
-
-      // Kategori
-      categories: notifier.tableCategories,
-      selectedCategoryId: notifier.selectedCategoryId,
-      onCategoryChanged: (id) => notifier.selectStation(notifier.stations.firstWhere((s) => s.id.toString() == id)),
-      categoryTitle: context.l10n.report_stationsCategoryTitle,
-
-      actions: [
-        if (!notifier.showCompleted)
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      enablePdf: true,
+      filters: [
+        MedSegmentedButton(
+          labels: [context.l10n.refund_tabPending, context.l10n.refund_tabCompleted],
+          selectedIndex: notifier.showCompleted ? 1 : 0,
+          onChanged: (i) {
+            if ((i == 1) != notifier.showCompleted) notifier.toggleCompleted();
+          },
+        ),
+        ReportStationSelect(stations: notifier.stations, value: notifier.selectedStation, onChanged: notifier.selectStation),
+        MedDateRangeField(value: notifier.dateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
+      ],
+      // Onay bekleyenlerde: al (onayla) ve gerekçeli sil.
+      rowActions: [
+        if (!notifier.showCompleted) ...[
           TableActionItem(
             icon: PhosphorIcons.arrowFatDown(),
             tooltip: context.l10n.refund_takeTooltip,
@@ -44,25 +43,11 @@ class TableView extends StatelessWidget {
               onSuccess: (msg) => MessageUtils.showSuccessSnackbar(context, msg),
             ),
           ),
-        if (!notifier.showCompleted)
           TableActionItem.delete(context: context, onPressed: (refund) => showDeleteDescriptionView(context, refund)),
+        ],
       ],
-
-      toolbarActions: [
-        MedRectangleIconButton(
-          tooltip: !notifier.showCompleted
-              ? context.l10n.refund_showCompletedTooltip
-              : context.l10n.refund_showIncompleteTooltip,
-          iconData: !notifier.showCompleted ? PhosphorIcons.checkCircle() : PhosphorIcons.hourglass(),
-          color: MedColors.amberLight,
-          iconColor: MedColors.amber,
-          onPressed: notifier.toggleCompleted,
-        ),
-      ],
-
-      columnDefs: notifier.showCompleted ? _buildCompletedColumnDefs(context) : _buildColumnDefs(context),
-
       pdfTitle: context.l10n.refund_pdf_title,
+      exportFileName: context.l10n.refund_pdf_title,
       pdfHeaderBuilder: PdfReportHeader.build(
         title: context.l10n.refund_pdf_title,
         infoLines: [

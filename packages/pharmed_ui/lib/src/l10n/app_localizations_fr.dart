@@ -2690,6 +2690,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inconsistency_showUnsolvedTooltip => 'Afficher les incohérences non résolues';
 
   @override
+  String get inconsistency_tabUnsolved => 'Non résolues';
+
+  @override
+  String get inconsistency_tabSolved => 'Résolues';
+
+  @override
   String get inconsistency_showSolvedTooltip => 'Afficher les incohérences résolues';
 
   @override
@@ -5418,6 +5424,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refund_showIncompleteTooltip => 'Afficher les Non Terminés';
 
   @override
+  String get refund_tabPending => 'En attente';
+
+  @override
+  String get refund_tabCompleted => 'Approuvés';
+
+  @override
+  String get refund_tabDrawer => 'Tiroir de retour';
+
+  @override
+  String get refund_tabReturnBox => 'Boîte de retour';
+
+  @override
   String get refund_takeTooltip => 'Prendre le retour';
 
   @override
@@ -7442,6 +7460,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unscannedBarcodes_action_showUnscanned => 'Afficher les codes non scannés';
+
+  @override
+  String get unscannedBarcodes_tabUnscanned => 'Non scannés';
+
+  @override
+  String get unscannedBarcodes_tabScanned => 'Scannés';
+
+  @override
+  String get unscannedBarcodes_tabDeleted => 'Supprimés';
 
   @override
   String get unscannedBarcodes_action_enableWarning => 'Activer l\'alerte';

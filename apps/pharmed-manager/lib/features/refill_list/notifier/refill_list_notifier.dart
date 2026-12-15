@@ -34,6 +34,7 @@ class RefillListNotifier extends ChangeNotifier with ApiRequestMixin {
   RefillListTab get tab => _tab;
 
   DateTimeRange? _dateRange;
+  DateTimeRange? get dateRange => _dateRange;
 
   RefillListTab tabOf(RefillList list) {
     if (list.isCancel) return RefillListTab.cancelled;

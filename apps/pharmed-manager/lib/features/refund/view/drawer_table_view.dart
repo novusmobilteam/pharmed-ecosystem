@@ -7,35 +7,32 @@ class TableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<Refund>(
-      data: notifier.items,
-      isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableSearch: true,
-      enablePDF: true,
-      enableDateFilter: true,
-
-      // Pagination
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      serverTotalCount: notifier.totalCount,
-      onPageChanged: notifier.setPage,
-
-      // Filter & Search
-      initialDateRange: notifier.dateRange,
-      onDateRangeChanged: notifier.setDateRange,
-      onSearchChanged: notifier.search,
-
-      // Kategori
-      categories: notifier.tableCategories,
-      selectedCategoryId: notifier.selectedCategoryId,
-      onCategoryChanged: (id) => notifier.selectStation(notifier.stations.firstWhere((s) => s.id.toString() == id)),
-      categoryTitle: context.l10n.report_stationsCategoryTitle,
-
+    return ManagerTableView<Refund>(
       columnDefs: _buildColumnDefs(context),
-
+      rows: notifier.items,
+      rowKey: (refund) => refund.id ?? identityHashCode(refund),
+      onSearch: notifier.search,
+      isLoading: notifier.isFetching,
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      enablePdf: true,
+      filters: [
+        MedSegmentedButton(
+          labels: [context.l10n.refund_tabDrawer, context.l10n.refund_tabReturnBox],
+          selectedIndex: notifier.showReturnBox ? 1 : 0,
+          onChanged: (i) {
+            if ((i == 1) != notifier.showReturnBox) notifier.toggleView();
+          },
+        ),
+        ReportStationSelect(stations: notifier.stations, value: notifier.selectedStation, onChanged: notifier.selectStation),
+        MedDateRangeField(value: notifier.dateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
+      ],
       pdfTitle: context.l10n.refund_pdf_title,
+      exportFileName: context.l10n.refund_pdf_title,
       pdfHeaderBuilder: PdfReportHeader.build(
         title: context.l10n.refund_pdf_title,
         infoLines: [
@@ -47,18 +44,6 @@ class TableView extends StatelessWidget {
             ),
         ],
       ),
-
-      toolbarActions: [
-        MedRectangleIconButton(
-          tooltip: !notifier.showReturnBox
-              ? context.l10n.refund_showToReturnBoxTooltip
-              : context.l10n.refund_showToDrawerTooltip,
-          iconData: notifier.showReturnBox ? PhosphorIcons.dresser() : PhosphorIcons.boxArrowUp(),
-          color: MedColors.amberLight,
-          iconColor: MedColors.amber,
-          onPressed: notifier.toggleView,
-        ),
-      ],
     );
   }
 }

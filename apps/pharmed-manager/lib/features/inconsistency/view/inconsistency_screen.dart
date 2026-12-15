@@ -31,25 +31,6 @@ class InconsistencyScreen extends StatelessWidget {
               menu: menu,
               child: TableView(notifier: notifier),
 
-              // child: MedTable<Inconsistency>(
-              //   data: notifier.items,
-              //   enableExcel: true,
-              //   enableSearch: true,
-              //   onSearchChanged: notifier.search,
-              //   actions: [
-              //     TableActionItem(
-              //       icon: PhosphorIcons.qrCode(),
-              //       tooltip: context.l10n.inconsistency_viewTooltip,
-              //       onPressed: (data) {},
-              //     ),
-              //     TableActionItem(
-              //       icon: PhosphorIcons.camera(),
-              //       tooltip: context.l10n.inconsistency_photoTooltip,
-              //       onPressed: (_) {},
-              //     ),
-              //   ],
-              //   columnDefs: [],
-              // ),
             ),
           );
         },
