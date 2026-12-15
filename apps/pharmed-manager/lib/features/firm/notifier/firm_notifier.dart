@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class FirmNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Firm> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetFirmsUseCase _getFirmsUseCase;
   final DeleteFirmUseCase _deleteFirmUseCase;
 

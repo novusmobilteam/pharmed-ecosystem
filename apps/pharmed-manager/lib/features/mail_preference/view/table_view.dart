@@ -7,10 +7,10 @@ class TableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<MailPreference>(
-      data: notifier.preferences,
+    return ManagerTableView<MailPreference>(
       columnDefs: _buildColumnDefs(context),
-      toolbarActions: [MedButton(label: 'Ekle')],
+      rows: notifier.preferences,
+      rowKey: (p) => p.id ?? identityHashCode(p),
     );
   }
 }

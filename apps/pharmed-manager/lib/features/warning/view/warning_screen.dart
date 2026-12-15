@@ -36,17 +36,15 @@ class WarningScreen extends StatelessWidget {
                 isOpen: notifier.isPanelOpen,
                 width: 480,
                 panel: WarningFormPanel(),
-                child: MedTable<Warning>(
-                  data: notifier.items,
-                  isLoading: notifier.isLoading(notifier.deleteOp),
-                  enableExcel: true,
-                  enableSearch: true,
-                  //onSearchChanged: notifier.search,
-                  actions: [
-                    TableActionItem.edit(
-                      context: context,
-                      onPressed: (warning) => notifier.openPanel(warning: warning),
-                    ),
+                child: ManagerTableView<Warning>(
+                  columnDefs: _buildColumnDefs(context),
+                  rows: notifier.items,
+                  rowKey: (warning) => warning.id ?? identityHashCode(warning),
+                  // Servis aramayı desteklemiyor: yüklü satırlarda yerel arama.
+                  isLoading: notifier.isLoading(notifier.fetchOp) || notifier.isLoading(notifier.deleteOp),
+                  onOpenDetail: (warning) => notifier.openPanel(warning: warning),
+                  rowActions: [
+                    TableActionItem.edit(context: context, onPressed: (warning) => notifier.openPanel(warning: warning)),
                     TableActionItem.delete(
                       context: context,
                       onPressed: (warning) => notifier.deleteWarning(
@@ -57,7 +55,6 @@ class WarningScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                  columnDefs: _buildColumnDefs(context),
                 ),
               ),
             ),
