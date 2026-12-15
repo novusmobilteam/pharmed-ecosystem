@@ -56,6 +56,21 @@ class HomeNotifier extends ChangeNotifier with ApiRequestMixin {
   List<MenuItem> get parentMenuItems =>
       _menuTree.where((menu) => menu.parentId == null && menu.label != 'Diğer').toList();
 
+  /// Bir alt menünün üst menüsü (breadcrumb, sol menüde grubun açılması).
+  /// Üst menünün kendisi verilirse null.
+  MenuItem? parentOf(MenuItem item) {
+    for (final parent in parentMenuItems) {
+      if (parent.children.any((c) => c.id == item.id)) return parent;
+    }
+    return null;
+  }
+
+  /// Menü aramasında seçilebilen ekranlar: alt menüler ve alt menüsü olmayan üst menüler.
+  List<MenuItem> get navigableMenus => [
+    for (final parent in parentMenuItems)
+      if (parent.children.isEmpty) parent else ...parent.children,
+  ];
+
   List<MenuItem> getChildMenuItems(int parentIndex) {
     final parents = parentMenuItems;
     if (parentIndex >= parents.length) return [];

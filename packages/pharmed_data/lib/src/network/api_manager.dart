@@ -13,6 +13,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import 'auth_token_provider.dart';
 import 'network_log_interceptor.dart';
 import 'server_clock_interceptor.dart';
+import 'server_reachability.dart';
 import 'token_interceptor.dart';
 
 class APIManager {
@@ -31,12 +32,17 @@ class APIManager {
            headers: {'Content-Type': 'application/json'},
          ),
        ) {
+    // [SWREQ-NET-008] Üst bardaki sunucu göstergesi için adres.
+    final host = Uri.tryParse(baseUrl)?.host;
+    if (host != null && host.isNotEmpty) ServerReachability.host ??= host;
     // NetworkLogInterceptor en sonda: token eklenmiş, nihai isteği loglar.
     _dio.interceptors.addAll([
       // [SWREQ-DATA-AUTH-005] 401 → refresh → aynı Dio ile tek tekrar deneme.
       TokenInterceptor(tokenProvider: tokenProvider, retryDio: _dio),
       // [SWREQ-CORE-007] Sunucu saati (Date başlığı) → ServerClock.
       ServerClockInterceptor(),
+      // [SWREQ-NET-008] Yanıt geldi mi / bağlantı kurulamadı mı → ServerReachability.
+      ServerReachabilityInterceptor(),
       ...?extraInterceptors,
       NetworkLogInterceptor(),
     ]);

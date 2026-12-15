@@ -1642,6 +1642,50 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune autorisation d\'accès n\'est définie pour votre compte.\nVeuillez contacter votre administrateur système pour obtenir un accès.';
 
   @override
+  String get managerShell_appLabel => 'MANAGER';
+
+  @override
+  String get managerShell_home => 'Accueil';
+
+  @override
+  String get managerShell_menuSearch => 'Rechercher dans le menu';
+
+  @override
+  String get managerShell_menuSearchHint => 'Saisissez un nom de menu';
+
+  @override
+  String get managerShell_menuSearchMatches => 'CORRESPONDANCES';
+
+  @override
+  String get managerShell_menuSearchAll => 'TOUS LES MENUS';
+
+  @override
+  String get managerShell_menuSearchEmpty => 'Aucun menu correspondant';
+
+  @override
+  String get managerShell_outOfCabin => 'Articles hors armoire';
+
+  @override
+  String get managerShell_serverUnreachable => 'Serveur injoignable · nouvelle tentative';
+
+  @override
+  String get managerShell_changePassword => 'Changer le mot de passe';
+
+  @override
+  String get managerShell_settings => 'Paramètres';
+
+  @override
+  String managerShell_language(String language) {
+    return 'Langue : $language';
+  }
+
+  @override
+  String get managerShell_logout => 'Se déconnecter';
+
+  @override
+  String get managerShell_login => 'Se connecter';
+
+  @override
   String get branch_listDialogTitle => 'Définition de la spécialité';
 
   @override

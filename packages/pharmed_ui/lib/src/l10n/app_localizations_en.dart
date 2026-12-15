@@ -1631,6 +1631,50 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account has no access permissions defined.\nPlease contact your system administrator to obtain access.';
 
   @override
+  String get managerShell_appLabel => 'MANAGER';
+
+  @override
+  String get managerShell_home => 'Home';
+
+  @override
+  String get managerShell_menuSearch => 'Search menu';
+
+  @override
+  String get managerShell_menuSearchHint => 'Type a menu name';
+
+  @override
+  String get managerShell_menuSearchMatches => 'MATCHES';
+
+  @override
+  String get managerShell_menuSearchAll => 'ALL MENUS';
+
+  @override
+  String get managerShell_menuSearchEmpty => 'No matching menu';
+
+  @override
+  String get managerShell_outOfCabin => 'Out-of-cabin items';
+
+  @override
+  String get managerShell_serverUnreachable => 'Cannot reach server · retrying';
+
+  @override
+  String get managerShell_changePassword => 'Change password';
+
+  @override
+  String get managerShell_settings => 'Settings';
+
+  @override
+  String managerShell_language(String language) {
+    return 'Language: $language';
+  }
+
+  @override
+  String get managerShell_logout => 'Sign out';
+
+  @override
+  String get managerShell_login => 'Sign in';
+
+  @override
   String get branch_listDialogTitle => 'Branch Definition';
 
   @override

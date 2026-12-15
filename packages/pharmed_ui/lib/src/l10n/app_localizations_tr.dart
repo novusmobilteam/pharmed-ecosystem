@@ -1623,6 +1623,50 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hesabınıza tanımlanmış erişim yetkisi bulunmamaktadır.\nErişim sağlamak için sistem yöneticiniz ile iletişime geçiniz.';
 
   @override
+  String get managerShell_appLabel => 'MANAGER';
+
+  @override
+  String get managerShell_home => 'Ana Sayfa';
+
+  @override
+  String get managerShell_menuSearch => 'Menüde ara';
+
+  @override
+  String get managerShell_menuSearchHint => 'Menü adı yazın';
+
+  @override
+  String get managerShell_menuSearchMatches => 'EŞLEŞENLER';
+
+  @override
+  String get managerShell_menuSearchAll => 'TÜM MENÜLER';
+
+  @override
+  String get managerShell_menuSearchEmpty => 'Eşleşen menü yok';
+
+  @override
+  String get managerShell_outOfCabin => 'Kabin dışı malzemeler';
+
+  @override
+  String get managerShell_serverUnreachable => 'Sunucuya bağlanılamıyor · yeniden deneniyor';
+
+  @override
+  String get managerShell_changePassword => 'Şifre değiştir';
+
+  @override
+  String get managerShell_settings => 'Ayarlar';
+
+  @override
+  String managerShell_language(String language) {
+    return 'Dil: $language';
+  }
+
+  @override
+  String get managerShell_logout => 'Oturumu kapat';
+
+  @override
+  String get managerShell_login => 'Giriş yap';
+
+  @override
   String get branch_listDialogTitle => 'Branş Tanımlama';
 
   @override

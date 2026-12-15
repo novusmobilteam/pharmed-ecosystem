@@ -1,3 +1,4 @@
+export 'brand/pharmed_logo.dart';
 export 'indicators/indicators.dart';
 export 'charts/charts.dart';
 export 'buttons/buttons.dart';

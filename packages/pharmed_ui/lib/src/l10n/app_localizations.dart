@@ -3123,6 +3123,90 @@ abstract class AppLocalizations {
   /// **'Your account has no access permissions defined.\nPlease contact your system administrator to obtain access.'**
   String get home_noAuthorizedMenuDescription;
 
+  /// Manager shell: app label next to the Pharmed logo in the sidebar
+  ///
+  /// In en, this message translates to:
+  /// **'MANAGER'**
+  String get managerShell_appLabel;
+
+  /// Manager shell: sidebar item and breadcrumb for the dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get managerShell_home;
+
+  /// Manager shell: sidebar button that opens the menu search (Ctrl K)
+  ///
+  /// In en, this message translates to:
+  /// **'Search menu'**
+  String get managerShell_menuSearch;
+
+  /// Manager shell: placeholder of the menu search input
+  ///
+  /// In en, this message translates to:
+  /// **'Type a menu name'**
+  String get managerShell_menuSearchHint;
+
+  /// Manager shell: section header for matching menus in menu search (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'MATCHES'**
+  String get managerShell_menuSearchMatches;
+
+  /// Manager shell: section header listing all menus in menu search (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'ALL MENUS'**
+  String get managerShell_menuSearchAll;
+
+  /// Manager shell: empty result in menu search
+  ///
+  /// In en, this message translates to:
+  /// **'No matching menu'**
+  String get managerShell_menuSearchEmpty;
+
+  /// Manager shell: top bar chip for ordered items without stock in station cabins
+  ///
+  /// In en, this message translates to:
+  /// **'Out-of-cabin items'**
+  String get managerShell_outOfCabin;
+
+  /// Manager shell: top bar server chip when the last request could not reach the server
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach server · retrying'**
+  String get managerShell_serverUnreachable;
+
+  /// Manager shell: user menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get managerShell_changePassword;
+
+  /// Manager shell: user menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get managerShell_settings;
+
+  /// Manager shell: user menu item showing current language; opens language choices
+  ///
+  /// In en, this message translates to:
+  /// **'Language: {language}'**
+  String managerShell_language(String language);
+
+  /// Manager shell: user menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get managerShell_logout;
+
+  /// Manager shell: top bar button when signed out
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get managerShell_login;
+
   /// No description provided for @branch_listDialogTitle.
   ///
   /// In en, this message translates to:

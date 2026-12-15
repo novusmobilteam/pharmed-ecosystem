@@ -146,6 +146,19 @@ abstract final class MedColors {
   static const Color cellCriticalBorder = Color(0xFFE05A5A);
   static const Color cellEmpty = Color(0xFFEEF1F6);
   static const Color cellEmptyBorder = Color(0xFFC3CCD8);
+
+  // ── Koyu yan menü (manager kabuğu) ──────────────────────────────
+  static const Color navBg = Color(0xFF121922);
+  static const Color navSurface = Color(0xFF18212C);
+  static const Color navBorder = Color(0xFF263241);
+  static const Color navActive = Color(0xFF1D2B3C);
+  static const Color navText = Color(0xFFAAB6C5);
+  static const Color navMuted = Color(0xFF7F8DA0);
+  static const Color navAvatarBg = Color(0xFF1D3554);
+  static const Color navAvatarText = Color(0xFF8DBCF5);
+
+  /// Pharmed logo işaretinin (iki kapsül) rengi.
+  static const Color brandMark = Color(0xFFE8475C);
 }
 
 // ─────────────────────────────────────────────────────────────────
