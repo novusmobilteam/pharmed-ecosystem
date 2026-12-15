@@ -2117,6 +2117,81 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_cabinListStaleLabel => 'La liste des cabines n\'est pas à jour';
 
   @override
+  String get managerDash_subtitle => 'Vue d\'ensemble de l\'établissement';
+
+  @override
+  String get managerDash_shortageTitle => 'Signalements de stock manquant';
+
+  @override
+  String get managerDash_shortageSubtitle => 'Des armoires mobiles · seul panneau nécessitant une action';
+
+  @override
+  String managerDash_pendingCount(String count) {
+    return '$count en attente d\'approbation';
+  }
+
+  @override
+  String get managerDash_cabinsTitle => 'Armoires';
+
+  @override
+  String managerDash_cabinCount(String count) {
+    return '$count armoires';
+  }
+
+  @override
+  String get managerDash_cabinsActive => 'Actif';
+
+  @override
+  String managerDash_cabinsPassive(String count) {
+    return '$count inactive(s)';
+  }
+
+  @override
+  String managerDash_cabinsStale(String time) {
+    return 'Liste des armoires non à jour · dernière mise à jour $time';
+  }
+
+  @override
+  String get managerDash_unappliedTitle => 'Prescriptions non administrées';
+
+  @override
+  String managerDash_itemCount(String count) {
+    return '$count lignes';
+  }
+
+  @override
+  String get managerDash_overdue => 'En retard';
+
+  @override
+  String get managerDash_waiting => 'En attente';
+
+  @override
+  String get managerDash_upcomingTitle => 'Traitements à venir';
+
+  @override
+  String managerDash_upcomingSubtitle(String hours) {
+    return 'Prochaines $hours heures';
+  }
+
+  @override
+  String get managerDash_activitiesTitle => 'Mouvements de médicaments';
+
+  @override
+  String get managerDash_allStations => 'Toutes les stations';
+
+  @override
+  String get managerDash_expiredTitle => 'Matériels périmés';
+
+  @override
+  String get managerDash_viewAll => 'Tout voir';
+
+  @override
+  String get managerDash_refresh => 'Actualiser';
+
+  @override
+  String get managerDash_empty => 'Aucun enregistrement';
+
+  @override
   String get dashboardDrugActivityPanelTitle => 'MOUVEMENTS DE MÉDICAMENTS';
 
   @override

@@ -2097,6 +2097,81 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashboard_cabinListStaleLabel => 'Kabin listesi güncel değil';
 
   @override
+  String get managerDash_subtitle => 'Kurumun anlık özeti';
+
+  @override
+  String get managerDash_shortageTitle => 'Eksik stok bildirimleri';
+
+  @override
+  String get managerDash_shortageSubtitle => 'Mobil kabinlerden · eylem gerektiren tek panel';
+
+  @override
+  String managerDash_pendingCount(String count) {
+    return '$count onay bekliyor';
+  }
+
+  @override
+  String get managerDash_cabinsTitle => 'Kabinler';
+
+  @override
+  String managerDash_cabinCount(String count) {
+    return '$count kabin';
+  }
+
+  @override
+  String get managerDash_cabinsActive => 'Aktif';
+
+  @override
+  String managerDash_cabinsPassive(String count) {
+    return '$count pasif';
+  }
+
+  @override
+  String managerDash_cabinsStale(String time) {
+    return 'Kabin listesi güncel değil · son güncelleme $time';
+  }
+
+  @override
+  String get managerDash_unappliedTitle => 'Uygulanmamış reçeteler';
+
+  @override
+  String managerDash_itemCount(String count) {
+    return '$count kalem';
+  }
+
+  @override
+  String get managerDash_overdue => 'Gecikmiş';
+
+  @override
+  String get managerDash_waiting => 'Bekliyor';
+
+  @override
+  String get managerDash_upcomingTitle => 'Yaklaşan tedaviler';
+
+  @override
+  String managerDash_upcomingSubtitle(String hours) {
+    return 'Sonraki $hours saat';
+  }
+
+  @override
+  String get managerDash_activitiesTitle => 'İlaç hareketleri';
+
+  @override
+  String get managerDash_allStations => 'Tüm istasyonlar';
+
+  @override
+  String get managerDash_expiredTitle => 'SKT geçmiş malzemeler';
+
+  @override
+  String get managerDash_viewAll => 'Tümü';
+
+  @override
+  String get managerDash_refresh => 'Yenile';
+
+  @override
+  String get managerDash_empty => 'Kayıt yok';
+
+  @override
   String get dashboardDrugActivityPanelTitle => 'İLAÇ HAREKETLERİ';
 
   @override

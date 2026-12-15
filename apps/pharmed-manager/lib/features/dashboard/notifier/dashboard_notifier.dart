@@ -3,10 +3,38 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:pharmed_utils/pharmed_utils.dart';
 
 // [SWREQ-MGR-DASH-004]
-// Manager dashboard state yönetimi.
+// Manager ana sayfa (G01) — kurumun anlık özeti.
+// İstasyon filtresi "Tümü" iken istasyon bazlı uçlar (mac / stationId) her
+// istasyon için çağrılıp birleştirilir; bir istasyon seçilince yalnızca o.
 // Sınıf: Class B
+
+/// Kabin listesinden türetilen istasyon (kabinler istasyona göre gruplanır).
+class DashboardStation {
+  const DashboardStation({required this.id, required this.name, required this.mac, required this.cabins});
+
+  final int id;
+  final String name;
+  final String? mac;
+  final List<Cabin> cabins;
+
+  bool get hasMobile => cabins.any((c) => c.type?.isMobile ?? false);
+  bool get hasMaster => cabins.any((c) => !(c.type?.isMobile ?? false));
+  int get passiveCount => cabins.where((c) => c.status == Status.passive).length;
+  bool get hasMac => mac != null && mac!.isNotEmpty;
+}
+
+/// Yaklaşan tedavi satırı (tedavi kaydının kalemlerine açılmış hali).
+class UpcomingDose {
+  const UpcomingDose({required this.time, required this.patient, required this.medicine, required this.stationName});
+
+  final DateTime time;
+  final String patient;
+  final String medicine;
+  final String stationName;
+}
 
 class DashboardNotifier extends ChangeNotifier {
   DashboardNotifier({
@@ -18,6 +46,7 @@ class DashboardNotifier extends ChangeNotifier {
     required GetUpcomingTreatmentsUseCase getUpcomingTreatments,
     required GetDrugActivitiesUseCase getDrugActivities,
     required GetExpiringMaterialsUseCase getExpiredStocks,
+    DateTime Function()? now,
   }) : _getCabins = getCabins,
        _getMissingStocks = getMissingStocks,
        _approveMissingStock = approveMissingStock,
@@ -25,7 +54,8 @@ class DashboardNotifier extends ChangeNotifier {
        _getUnappliedPrescriptions = getUnappliedPrescriptions,
        _getUpcomingTreatments = getUpcomingTreatments,
        _getDrugActivities = getDrugActivities,
-       _getExpiredStocks = getExpiredStocks;
+       _getExpiredStocks = getExpiredStocks,
+       _now = now ?? ServerClock.now;
 
   final GetDashboardCabinsUseCase _getCabins;
   final GetMissingStocksUseCase _getMissingStocks;
@@ -35,17 +65,27 @@ class DashboardNotifier extends ChangeNotifier {
   final GetUpcomingTreatmentsUseCase _getUpcomingTreatments;
   final GetDrugActivitiesUseCase _getDrugActivities;
   final GetExpiringMaterialsUseCase _getExpiredStocks;
+  final DateTime Function() _now;
+
+  /// Panoların sessiz yenilenme aralığı (önceki kabin döngüsünün yerine).
+  static const refreshInterval = Duration(minutes: 2);
+
+  /// "Yaklaşan tedaviler" penceresi.
+  static const upcomingWindow = Duration(hours: 4);
 
   bool _disposed = false;
+  Timer? _refreshTimer;
 
-  List<Cabin> _cabins = const [];
+  /// Her yeniden yükleme bir nesil; eski nesle ait geç yanıtlar yazılmaz
+  /// (istasyon filtresi hızlı değiştirildiğinde karışmasın).
+  int _generation = 0;
+
+  // ── Kabinler / istasyonlar ──
+  List<Cabin> _cabins = [];
   List<Cabin> get cabins => _cabins;
 
-  int? _selectedCabinId;
-  int? get selectedCabinId => _selectedCabinId;
-
-  Cabin? get selectedCabin => _cabins.where((c) => c.id == _selectedCabinId).firstOrNull;
-  bool get isMobileSelected => selectedCabin?.type?.isMobile ?? false;
+  List<DashboardStation> _stations = [];
+  List<DashboardStation> get stations => _stations;
 
   bool _cabinsLoading = false;
   bool get cabinsLoading => _cabinsLoading;
@@ -53,12 +93,29 @@ class DashboardNotifier extends ChangeNotifier {
   String? _cabinsError;
   String? get cabinsError => _cabinsError;
 
-  bool _cabinsStale = false;
-  bool get cabinsStale => _cabinsStale;
+  DateTime? _cabinsLoadedAt;
+  DateTime? get cabinsLoadedAt => _cabinsLoadedAt;
+
+  /// Kabin listesi son denemede yenilenemedi, eski liste gösteriliyor.
+  bool get cabinsStale => _cabins.isNotEmpty && _cabinsError != null;
 
   bool get showFullScreenError => _cabins.isEmpty && _cabinsError != null;
   bool get isInitialLoading => _cabins.isEmpty && _cabinsLoading;
 
+  /// Kurumda mobil kabin var mı — yoksa eksik stok paneli hiç çizilmez.
+  bool get hasMobileCabins => _stations.any((s) => s.hasMobile);
+
+  /// null = Tümü.
+  int? _selectedStationId;
+  int? get selectedStationId => _selectedStationId;
+  DashboardStation? get selectedStation => _stations.where((s) => s.id == _selectedStationId).firstOrNull;
+
+  List<DashboardStation> get _scope {
+    final selected = selectedStation;
+    return selected == null ? _stations : [selected];
+  }
+
+  // ── Bölümler ──
   DashboardSection<List<PrescriptionItem>> _shortage = const DashboardSection();
   DashboardSection<List<PrescriptionItem>> get shortage => _shortage;
 
@@ -68,21 +125,16 @@ class DashboardNotifier extends ChangeNotifier {
   DashboardSection<List<PrescriptionItem>> _unappliedPrescriptions = const DashboardSection();
   DashboardSection<List<PrescriptionItem>> get unappliedPrescriptions => _unappliedPrescriptions;
 
-  DashboardSection<List<UpcomingTreatment>> _upcomingTreatments = const DashboardSection();
-  DashboardSection<List<UpcomingTreatment>> get upcomingTreatments => _upcomingTreatments;
+  DashboardSection<List<UpcomingDose>> _upcoming = const DashboardSection();
+  DashboardSection<List<UpcomingDose>> get upcoming => _upcoming;
 
   DashboardSection<List<PrescriptionItemMovement>> _drugActivities = const DashboardSection();
   DashboardSection<List<PrescriptionItemMovement>> get drugActivities => _drugActivities;
 
-  // ── Onay/red işlem id'leri (item bazlı loading) ──
+  /// Onay/ret isteği uçuşta olan eksik stok kalemleri.
   final Set<int> _processingIds = {};
-  bool isProcessing(int itemId) => _processingIds.contains(itemId);
+  bool isProcessing(int id) => _processingIds.contains(id);
 
-  // ── Otomatik döngü ──
-  static const _rotateInterval = Duration(minutes: 4);
-  Timer? _rotateTimer;
-
-  /// Dispose sonrası gelen async cevaplar notify etmesin.
   void _safeNotify() {
     if (_disposed) return;
     notifyListeners();
@@ -90,23 +142,35 @@ class DashboardNotifier extends ChangeNotifier {
 
   Future<void> init() async {
     await fetchCabins();
-    _startRotation();
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer.periodic(refreshInterval, (_) => refresh(silent: true));
   }
 
-  Future<void> fetchCabins() async {
+  /// Yenile düğmesi: kabin listesi + tüm panolar.
+  Future<void> refresh({bool silent = false}) async {
+    await fetchCabins(silent: silent);
+  }
+
+  Future<void> fetchCabins({bool silent = false}) async {
     _cabinsLoading = true;
-    _cabinsError = null;
+    if (!silent) _cabinsError = null;
     _safeNotify();
 
     final result = await _getCabins.call();
     if (_disposed) return;
 
     result.when(
-      ok: (value) => _applyCabins(value, stale: false),
+      ok: (value) {
+        _cabins = value;
+        _stations = _groupByStation(value);
+        _cabinsLoading = false;
+        _cabinsError = null;
+        _cabinsLoadedAt = _now();
+        if (_selectedStationId != null && selectedStation == null) _selectedStationId = null;
+      },
       error: (error) {
         _cabinsLoading = false;
         _cabinsError = error.message;
-        _safeNotify();
         MedLogger.error(
           unit: LogUnit.dashboard,
           swreq: 'SWREQ-MGR-DASH-004',
@@ -115,112 +179,39 @@ class DashboardNotifier extends ChangeNotifier {
         );
       },
     );
-  }
-
-  void _applyCabins(List<Cabin> data, {required bool stale}) {
-    _cabins = data;
-    _cabinsLoading = false;
-    _cabinsError = null;
-    _cabinsStale = stale;
-
-    final stillExists = data.any((c) => c.id == _selectedCabinId);
-    if (!stillExists) {
-      _selectedCabinId = data.isNotEmpty ? data.first.id : null;
-    }
-
     _safeNotify();
-    _loadSelectedCabinData(silent: false);
+    if (_stations.isNotEmpty) await _loadSections(silent: silent);
   }
 
-  void selectCabin(int cabinId) {
-    if (cabinId == _selectedCabinId) return;
-    _selectedCabinId = cabinId;
+  /// İstasyon filtresi (null = Tümü).
+  void selectStation(int? stationId) {
+    if (stationId == _selectedStationId) return;
+    _selectedStationId = stationId;
     _safeNotify();
-
-    _restartRotation();
-    _loadSelectedCabinData(silent: false);
+    _loadSections(silent: false);
   }
 
-  /// Seçili kabinin tüm bölüm verilerini çeker.
-  /// Uygulanmamış reçete global; eksik stok yalnızca mobil; SKT geçmiş yalnızca master
-  /// (Dashboard/miadDate, kabinin istasyonuna göre); yaklaşan tedavi mac'e bağlı.
-  Future<void> _loadSelectedCabinData({required bool silent}) async {
-    final cabin = selectedCabin;
-    if (cabin == null) return;
-
-    // Uygulanmamış reçete global — mac'ten bağımsız, her turda çek
-    _loadUnapplied(silent: silent);
-
-    // SKT geçmiş malzemeler yalnızca master panelinde gösterilir — kabinin istasyonuna göre
-    if (cabin.type?.isMobile ?? false) {
-      _expiredStocks = const DashboardSection();
-    } else {
-      _loadExpiredStocks(_stationIdOf(cabin), silent: silent);
+  static List<DashboardStation> _groupByStation(List<Cabin> cabins) {
+    final byId = <int, List<Cabin>>{};
+    for (final c in cabins) {
+      final id = _stationIdOf(c);
+      if (id == null) continue;
+      byId.putIfAbsent(id, () => []).add(c);
     }
-
-    final mac = cabin.station?.macAddress;
-
-    // Mac yoksa mac'e bağlı bölümler çekilemez
-    if (mac == null || mac.isEmpty) {
-      _shortage = const DashboardSection(data: []);
-      _upcomingTreatments = const DashboardSection(data: []);
-      _drugActivities = const DashboardSection(data: []);
-      _safeNotify();
-      MedLogger.error(
-        unit: LogUnit.dashboard,
-        swreq: 'SWREQ-MGR-DASH-004',
-        message: 'Seçili kabinin mac adresi yok, mac bağlı veriler çekilemedi',
-        context: {'cabinId': cabin.id},
-      );
-      return;
-    }
-
-    // Eksik stok yalnızca mobil; değilse temizle
-    if (cabin.type?.isMobile ?? false) {
-      _loadMissingStocks(mac, silent: silent);
-    } else {
-      _shortage = const DashboardSection();
-      _safeNotify();
-    }
-
-    _loadUpcoming(mac, silent: silent);
-    _loadDrugActivities(mac, silent: silent);
+    final stations = [
+      for (final e in byId.entries)
+        DashboardStation(
+          id: e.key,
+          name: e.value.map((c) => c.station?.name).whereType<String>().firstOrNull ?? '#${e.key}',
+          mac: e.value.map((c) => c.station?.macAddress).whereType<String>().where((m) => m.isNotEmpty).firstOrNull,
+          cabins: e.value,
+        ),
+    ]..sort((a, b) => a.name.compareTo(b.name));
+    return stations;
   }
 
-  Future<void> _loadMissingStocks(String mac, {required bool silent}) async {
-    _shortage = _shortage.copyWith(isLoading: true, error: null);
-    _safeNotify();
-
-    final result = await _getMissingStocks.call(mac: mac);
-    if (_disposed) return;
-
-    result.when(
-      ok: (data) {
-        // Listede olmayan processing id'leri temizle
-        final liveIds = data.map((e) => e.id).whereType<int>().toSet();
-        _processingIds.removeWhere((id) => !liveIds.contains(id));
-        _shortage = DashboardSection(data: data, isLoading: false);
-      },
-      error: (e) {
-        if (silent) {
-          // Otomatik tur: eski veriyi koru, panel-içi hata gösterme
-          _shortage = _shortage.copyWith(isLoading: false);
-          MedLogger.error(
-            unit: LogUnit.dashboard,
-            swreq: 'SWREQ-MGR-DASH-004',
-            message: 'Otomatik turda eksik stok yenilenemedi (sessiz)',
-            context: {'error': e.message},
-          );
-        } else {
-          _shortage = _shortage.copyWith(isLoading: false, error: e.message);
-        }
-      },
-    );
-    _safeNotify();
-  }
-
-  /// Kabinin istasyon id'si — iç içe station nesnesi yoksa üst seviye stationId (dynamic) kullanılır.
-  int? _stationIdOf(Cabin cabin) {
+  /// Kabinin istasyon id'si — iç içe station nesnesi yoksa üst seviye stationId (dynamic).
+  static int? _stationIdOf(Cabin cabin) {
     final nested = cabin.station?.id;
     if (nested != null) return nested;
     final raw = cabin.stationId;
@@ -228,156 +219,187 @@ class DashboardNotifier extends ChangeNotifier {
     return int.tryParse(raw?.toString() ?? '');
   }
 
-  /// [SWREQ-MGR-DASH-004] SKT geçmiş malzemeler — dashboard'a özel `Dashboard/miadDate?stationId=X`
-  /// isteğinden beslenir (seçili kabinin istasyonu). Rapor ekranındaki
-  /// `Report/expiredMiadDate/{stationId}` isteği değişmeden kalır.
-  Future<void> _loadExpiredStocks(int? stationId, {required bool silent}) async {
-    if (stationId == null) {
-      _expiredStocks = const DashboardSection(data: []);
-      _safeNotify();
-      MedLogger.error(
-        unit: LogUnit.dashboard,
-        swreq: 'SWREQ-MGR-DASH-004',
-        message: 'Seçili kabinin istasyon id\'si yok, SKT geçmiş malzemeler çekilemedi',
-        context: {'cabinId': selectedCabin?.id},
+  Future<void> _loadSections({required bool silent}) async {
+    final gen = ++_generation;
+    await Future.wait([
+      _loadUnapplied(gen, silent: silent),
+      _loadShortage(gen, silent: silent),
+      _loadExpired(gen, silent: silent),
+      _loadUpcoming(gen, silent: silent),
+      _loadActivities(gen, silent: silent),
+    ]);
+  }
+
+  /// İstasyon bazlı bir ucu kapsamdaki her istasyon için çağırıp birleştirir.
+  /// Hepsi başarısızsa hata; bir kısmı başarısızsa gelen veri gösterilir ve
+  /// eksik kalan istasyonlar loglanır.
+  Future<({List<T>? data, String? error})> _gather<T>(
+    List<DashboardStation> stations,
+    Future<Result<List<T>?>> Function(DashboardStation s) call,
+    String what,
+  ) async {
+    if (stations.isEmpty) return (data: <T>[], error: null);
+    final results = await Future.wait(stations.map(call));
+    final merged = <T>[];
+    String? firstError;
+    var failures = 0;
+    for (var i = 0; i < results.length; i++) {
+      results[i].when(
+        ok: (list) => merged.addAll(list ?? const []),
+        error: (e) {
+          failures++;
+          firstError ??= e.message;
+          MedLogger.error(
+            unit: LogUnit.dashboard,
+            swreq: 'SWREQ-MGR-DASH-004',
+            message: '$what istasyon için çekilemedi',
+            context: {'stationId': stations[i].id, 'error': e.message},
+          );
+        },
       );
-      return;
     }
+    if (failures == results.length) return (data: null, error: firstError);
+    return (data: merged, error: null);
+  }
 
-    _expiredStocks = _expiredStocks.copyWith(isLoading: true, error: null);
-    _safeNotify();
+  DashboardSection<List<T>> _apply<T>(
+    DashboardSection<List<T>> previous,
+    ({List<T>? data, String? error}) r, {
+    required bool silent,
+  }) {
+    if (r.data != null) return DashboardSection(data: r.data, savedAt: _now());
+    // Sessiz turda eski veri korunur, panel-içi hata gösterilmez.
+    if (silent) return previous.copyWith(isLoading: false);
+    return DashboardSection(data: null, error: r.error);
+  }
 
-    final result = await _getExpiredStocks.call(stationId: stationId, forceRefresh: !silent);
-    if (_disposed) return;
-
-    result.when(
-      ok: (data) {
-        _expiredStocks = DashboardSection(data: data, isLoading: false);
-      },
-      error: (e) {
-        if (silent) {
-          _expiredStocks = _expiredStocks.copyWith(isLoading: false);
-          MedLogger.error(
-            unit: LogUnit.dashboard,
-            swreq: 'SWREQ-MGR-DASH-004',
-            message: 'Otomatik turda SKT geçmiş malzemeler yenilenemedi (sessiz)',
-            context: {'error': e.message},
-          );
-        } else {
-          _expiredStocks = _expiredStocks.copyWith(isLoading: false, error: e.message);
-        }
-      },
+  Future<void> _loadShortage(int gen, {required bool silent}) async {
+    if (!silent) _shortage = _shortage.copyWith(isLoading: true, error: null);
+    final targets = _scope.where((s) => s.hasMobile && s.hasMac).toList();
+    final r = await _gather<PrescriptionItem>(
+      targets,
+      (s) => _getMissingStocks.call(mac: s.mac!),
+      'Eksik stok bildirimleri',
     );
+    if (_disposed || gen != _generation) return;
+    final next = _apply(_shortage, r, silent: silent);
+    final data = [...?next.data]..sort((a, b) => (b.activityDate ?? DateTime(0)).compareTo(a.activityDate ?? DateTime(0)));
+    _shortage = next.data == null ? next : DashboardSection(data: data, savedAt: next.savedAt);
+    final liveIds = data.map((e) => e.id).whereType<int>().toSet();
+    _processingIds.removeWhere((id) => !liveIds.contains(id));
     _safeNotify();
   }
 
-  Future<void> _loadUnapplied({required bool silent}) async {
-    _unappliedPrescriptions = _unappliedPrescriptions.copyWith(isLoading: true, error: null);
+  /// SKT geçmiş malzemeler — master kabinli istasyonlar (`Dashboard/miadDate?stationId=X`).
+  Future<void> _loadExpired(int gen, {required bool silent}) async {
+    if (!silent) _expiredStocks = _expiredStocks.copyWith(isLoading: true, error: null);
+    final targets = _scope.where((s) => s.hasMaster).toList();
+    final r = await _gather<CabinStock>(
+      targets,
+      (s) => _getExpiredStocks.call(stationId: s.id, forceRefresh: !silent),
+      'SKT geçmiş malzemeler',
+    );
+    if (_disposed || gen != _generation) return;
+    final next = _apply(_expiredStocks, r, silent: silent);
+    _expiredStocks = next.data == null
+        ? next
+        : DashboardSection(
+            data: [...next.data!]
+              ..sort((a, b) => (a.miadDate ?? DateTime(9999)).compareTo(b.miadDate ?? DateTime(9999))),
+            savedAt: next.savedAt,
+          );
     _safeNotify();
+  }
 
+  /// Uygulanmamış reçeteler kurum geneli (istasyondan bağımsız uç).
+  Future<void> _loadUnapplied(int gen, {required bool silent}) async {
+    if (!silent) _unappliedPrescriptions = _unappliedPrescriptions.copyWith(isLoading: true, error: null);
     final result = await _getUnappliedPrescriptions.call();
-    if (_disposed) return;
-
+    if (_disposed || gen != _generation) return;
     result.when(
-      ok: (data) {
-        _unappliedPrescriptions = DashboardSection(data: data, isLoading: false);
-      },
+      ok: (data) => _unappliedPrescriptions = DashboardSection(data: data, savedAt: _now()),
       error: (e) {
-        if (silent) {
-          _unappliedPrescriptions = _unappliedPrescriptions.copyWith(isLoading: false);
-          MedLogger.error(
-            unit: LogUnit.dashboard,
-            swreq: 'SWREQ-MGR-DASH-004',
-            message: 'Otomatik turda uygulanmamış reçete yenilenemedi (sessiz)',
-            context: {'error': e.message},
-          );
-        } else {
-          _unappliedPrescriptions = _unappliedPrescriptions.copyWith(isLoading: false, error: e.message);
-        }
+        MedLogger.error(
+          unit: LogUnit.dashboard,
+          swreq: 'SWREQ-MGR-DASH-004',
+          message: 'Uygulanmamış reçeteler çekilemedi',
+          context: {'error': e.message},
+        );
+        _unappliedPrescriptions = silent
+            ? _unappliedPrescriptions.copyWith(isLoading: false)
+            : DashboardSection(data: null, error: e.message);
       },
     );
     _safeNotify();
   }
 
-  Future<void> _loadUpcoming(String mac, {required bool silent}) async {
-    _upcomingTreatments = _upcomingTreatments.copyWith(isLoading: true, error: null);
-    _safeNotify();
-
-    final result = await _getUpcomingTreatments.call(mac: mac);
-    if (_disposed) return;
-
-    result.when(
-      ok: (data) {
-        _upcomingTreatments = DashboardSection(data: data, isLoading: false);
-      },
-      error: (e) {
-        if (silent) {
-          _upcomingTreatments = _upcomingTreatments.copyWith(isLoading: false);
-          MedLogger.error(
-            unit: LogUnit.dashboard,
-            swreq: 'SWREQ-MGR-DASH-004',
-            message: 'Otomatik turda yaklaşan tedavi yenilenemedi (sessiz)',
-            context: {'error': e.message},
-          );
-        } else {
-          _upcomingTreatments = _upcomingTreatments.copyWith(isLoading: false, error: e.message);
-        }
-      },
+  Future<void> _loadUpcoming(int gen, {required bool silent}) async {
+    if (!silent) _upcoming = _upcoming.copyWith(isLoading: true, error: null);
+    final targets = _scope.where((s) => s.hasMac).toList();
+    final r = await _gather<UpcomingDose>(
+      targets,
+      (s) async => (await _getUpcomingTreatments.call(mac: s.mac!)).when(
+        ok: (list) => Result<List<UpcomingDose>?>.ok(expandUpcoming(list, s.name)),
+        error: (e) => Result<List<UpcomingDose>?>.error(e),
+      ),
+      'Yaklaşan tedaviler',
     );
+    if (_disposed || gen != _generation) return;
+    final next = _apply(_upcoming, r, silent: silent);
+    if (next.data != null) {
+      final now = _now();
+      final until = now.add(upcomingWindow);
+      final rows = next.data!.where((d) => !d.time.isBefore(now) && !d.time.isAfter(until)).toList()
+        ..sort((a, b) => a.time.compareTo(b.time));
+      _upcoming = DashboardSection(data: rows, savedAt: next.savedAt);
+    } else {
+      _upcoming = next;
+    }
     _safeNotify();
   }
 
-  Future<void> _loadDrugActivities(String mac, {required bool silent}) async {
-    _drugActivities = _drugActivities.copyWith(isLoading: true, error: null);
-    _safeNotify();
+  /// Tedavi kayıtlarını uygulama saati satırlarına açar.
+  @visibleForTesting
+  static List<UpcomingDose> expandUpcoming(List<UpcomingTreatment> list, String stationName) => [
+    for (final t in list)
+      for (final d in t.details ?? const <TreatmentDetail>[])
+        if (d.time != null)
+          UpcomingDose(
+            time: d.time!,
+            patient: t.patientFullName ?? [t.patientName, t.patientSurname].whereType<String>().join(' '),
+            medicine: d.medicine?.name ?? d.materialName ?? '-',
+            stationName: stationName,
+          ),
+  ];
 
-    final result = await _getDrugActivities.call(mac: mac);
-    if (_disposed) return;
-
-    result.when(
-      ok: (data) {
-        _drugActivities = DashboardSection(data: data ?? const [], isLoading: false);
-      },
-      error: (e) {
-        if (silent) {
-          _drugActivities = _drugActivities.copyWith(isLoading: false);
-          MedLogger.error(
-            unit: LogUnit.dashboard,
-            swreq: 'SWREQ-MGR-DASH-004',
-            message: 'Otomatik turda ilaç hareketleri yenilenemedi (sessiz)',
-            context: {'error': e.message},
-          );
-        } else {
-          _drugActivities = _drugActivities.copyWith(isLoading: false, error: e.message);
-        }
-      },
+  Future<void> _loadActivities(int gen, {required bool silent}) async {
+    if (!silent) _drugActivities = _drugActivities.copyWith(isLoading: true, error: null);
+    final targets = _scope.where((s) => s.hasMac).toList();
+    final r = await _gather<PrescriptionItemMovement>(
+      targets,
+      (s) => _getDrugActivities.call(mac: s.mac!),
+      'İlaç hareketleri',
     );
+    if (_disposed || gen != _generation) return;
+    final next = _apply(_drugActivities, r, silent: silent);
+    _drugActivities = next.data == null
+        ? next
+        : DashboardSection(
+            data: [...next.data!]
+              ..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0))),
+            savedAt: next.savedAt,
+          );
     _safeNotify();
   }
 
-  // ── Retry'lar (panel-içi) ──
-  Future<void> retryShortage() async {
-    final mac = selectedCabin?.station?.macAddress;
-    if (mac != null && mac.isNotEmpty) await _loadMissingStocks(mac, silent: false);
-  }
+  // ── Panel-içi yeniden dene ──
+  Future<void> retryShortage() => _loadShortage(_generation, silent: false);
+  Future<void> retryUnapplied() => _loadUnapplied(_generation, silent: false);
+  Future<void> retryExpiredStocks() => _loadExpired(_generation, silent: false);
+  Future<void> retryUpcoming() => _loadUpcoming(_generation, silent: false);
+  Future<void> retryDrugActivities() => _loadActivities(_generation, silent: false);
 
-  Future<void> retryUnapplied() => _loadUnapplied(silent: false);
-
-  Future<void> retryExpiredStocks() async {
-    final cabin = selectedCabin;
-    if (cabin != null) await _loadExpiredStocks(_stationIdOf(cabin), silent: false);
-  }
-
-  Future<void> retryUpcoming() async {
-    final mac = selectedCabin?.station?.macAddress;
-    if (mac != null && mac.isNotEmpty) await _loadUpcoming(mac, silent: false);
-  }
-
-  Future<void> retryDrugActivities() async {
-    final mac = selectedCabin?.station?.macAddress;
-    if (mac != null && mac.isNotEmpty) await _loadDrugActivities(mac, silent: false);
-  }
-
+  // ── Eksik stok onay / ret ──
   Future<void> approveMissingStock(int id) => _runMovementAction(id, _approveMissingStock.call, 'onaylandı');
 
   Future<void> rejectMissingStock(int id) => _runMovementAction(id, _rejectMissingStock.call, 'reddedildi');
@@ -400,12 +422,7 @@ class DashboardNotifier extends ChangeNotifier {
           context: {'prescriptionDetailId': itemId},
         );
         _processingIds.remove(itemId);
-        final mac = selectedCabin?.station?.macAddress;
-        if (mac != null && mac.isNotEmpty && (selectedCabin?.type?.isMobile ?? false)) {
-          await _loadMissingStocks(mac, silent: false);
-        } else {
-          _safeNotify();
-        }
+        await _loadShortage(_generation, silent: false);
       },
       error: (e) {
         _processingIds.remove(itemId);
@@ -421,34 +438,10 @@ class DashboardNotifier extends ChangeNotifier {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // Otomatik döngü
-  // ─────────────────────────────────────────────────────────────
-
-  void _startRotation() {
-    _rotateTimer?.cancel();
-    _rotateTimer = Timer.periodic(_rotateInterval, (_) => _rotateToNextCabin());
-  }
-
-  void _restartRotation() => _startRotation();
-
-  void _rotateToNextCabin() {
-    // Döngü kabin LİSTESİNİ yenilemez — yalnızca seçili kabini değiştirir.
-    if (_cabins.length < 2) {
-      _loadSelectedCabinData(silent: true);
-      return;
-    }
-    final currentIndex = _cabins.indexWhere((c) => c.id == _selectedCabinId);
-    final nextIndex = (currentIndex + 1) % _cabins.length;
-    _selectedCabinId = _cabins[nextIndex].id;
-    _safeNotify();
-    _loadSelectedCabinData(silent: true);
-  }
-
   @override
   void dispose() {
     _disposed = true;
-    _rotateTimer?.cancel();
+    _refreshTimer?.cancel();
     super.dispose();
   }
 }

@@ -4035,6 +4035,132 @@ abstract class AppLocalizations {
   /// **'Cabinet list is out of date'**
   String get dashboard_cabinListStaleLabel;
 
+  /// Manager home page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Live overview of the institution'**
+  String get managerDash_subtitle;
+
+  /// Manager home: missing stock panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Missing stock reports'**
+  String get managerDash_shortageTitle;
+
+  /// Manager home: missing stock panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'From mobile cabins · the only panel that needs action'**
+  String get managerDash_shortageSubtitle;
+
+  /// Manager home: badge with the number of missing stock reports awaiting approval
+  ///
+  /// In en, this message translates to:
+  /// **'{count} awaiting approval'**
+  String managerDash_pendingCount(String count);
+
+  /// Manager home: cabins panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Cabins'**
+  String get managerDash_cabinsTitle;
+
+  /// Manager home: number of cabins in a station
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cabins'**
+  String managerDash_cabinCount(String count);
+
+  /// Manager home: station status chip when all its cabins are active
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get managerDash_cabinsActive;
+
+  /// Manager home: station status chip with the number of inactive cabins
+  ///
+  /// In en, this message translates to:
+  /// **'{count} inactive'**
+  String managerDash_cabinsPassive(String count);
+
+  /// Manager home: banner when the cabin list could not be refreshed
+  ///
+  /// In en, this message translates to:
+  /// **'Cabin list is not up to date · last updated {time}'**
+  String managerDash_cabinsStale(String time);
+
+  /// Manager home: unapplied prescriptions panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Unapplied prescriptions'**
+  String get managerDash_unappliedTitle;
+
+  /// Manager home: number of prescription items of a patient
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String managerDash_itemCount(String count);
+
+  /// Manager home: chip for a patient with overdue unapplied items
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get managerDash_overdue;
+
+  /// Manager home: chip for a patient whose unapplied items are not yet due
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get managerDash_waiting;
+
+  /// Manager home: upcoming treatments panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming treatments'**
+  String get managerDash_upcomingTitle;
+
+  /// Manager home: upcoming treatments panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Next {hours} hours'**
+  String managerDash_upcomingSubtitle(String hours);
+
+  /// Manager home: drug movements panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Drug movements'**
+  String get managerDash_activitiesTitle;
+
+  /// Manager home: scope label when no station filter is applied
+  ///
+  /// In en, this message translates to:
+  /// **'All stations'**
+  String get managerDash_allStations;
+
+  /// Manager home: expired materials panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Expired materials'**
+  String get managerDash_expiredTitle;
+
+  /// Manager home: link that opens the related full screen
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get managerDash_viewAll;
+
+  /// Manager home: refresh button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get managerDash_refresh;
+
+  /// Manager home: empty panel text
+  ///
+  /// In en, this message translates to:
+  /// **'No records'**
+  String get managerDash_empty;
+
   /// No description provided for @dashboardDrugActivityPanelTitle.
   ///
   /// In en, this message translates to:
