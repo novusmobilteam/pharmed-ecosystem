@@ -94,4 +94,35 @@ void main() {
     expect(range!.start, DateTime(2026, 12, 9));
     expect(find.text('9 – 15 Aralık 2026'), findsOneWidget);
   });
+
+  testWidgets('çoklu seçici: Tümü → seçim → "2 seçili"', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var ids = <Object>{};
+    await tester.pumpWidget(
+      _host(
+        StatefulBuilder(
+          builder: (context, setState) => MedToolbarMultiSelect<int>(
+            title: 'İstasyon',
+            options: const [1, 2, 3],
+            idOf: (i) => i,
+            labelOf: (i) => 'İstasyon $i',
+            selectedIds: ids,
+            onChanged: (v) => setState(() => ids = v),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Tümü'), findsOneWidget);
+    await tester.tap(find.text('Tümü'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('İstasyon 1'));
+    await tester.tap(find.text('İstasyon 3'));
+    await tester.pump();
+    await tester.tap(find.text('Uygula'));
+    await tester.pumpAndSettle();
+    expect(ids, {1, 3});
+    expect(find.text('2 seçili'), findsOneWidget);
+  });
 }

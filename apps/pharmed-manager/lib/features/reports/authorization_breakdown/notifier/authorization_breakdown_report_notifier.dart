@@ -7,6 +7,10 @@ import 'package:pharmed_manager/core/core.dart';
 /// tarih aralığı servise query parametresi olarak gider.
 class AuthorizationBreakdownReportNotifier extends ChangeNotifier
     with ApiRequestMixin, PaginationMixin<AuthorizationBreakdown> {
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   final GetStationsUseCase _getStationsUseCase;
   final GetAuthorizationBreakdownsUseCase _getAuthorizationBreakdownsUseCase;
 
@@ -55,7 +59,7 @@ class AuthorizationBreakdownReportNotifier extends ChangeNotifier
       setDateRange(dateRange);
     } else {
       resetPage();
-      fetch();
+      reloadFromStart();
     }
   }
 

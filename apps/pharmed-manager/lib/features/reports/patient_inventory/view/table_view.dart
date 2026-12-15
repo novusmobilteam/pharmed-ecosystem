@@ -1,39 +1,40 @@
 part of 'patient_inventory_report_screen.dart';
 
 class TableView extends StatelessWidget {
-  const TableView({super.key, required this.notifier});
+  const TableView({super.key, required this.notifier, required this.menu});
 
   final PatientInventoryReportNotifier notifier;
+  final MenuItem menu;
 
   @override
   Widget build(BuildContext context) {
-    return MedTable(
-      data: notifier.items,
-      isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableSearch: true,
-      enablePDF: true,
-      enableDateFilter: true,
-
-      // Pagination
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      serverTotalCount: notifier.totalCount,
-      onPageChanged: notifier.setPage,
-
-      // Filter & Search
-      initialDateRange: notifier.dateRange,
-      onDateRangeChanged: notifier.setDateRange,
-      onSearchChanged: notifier.search,
-
-      // Kategori
-      categories: notifier.tableCategories,
-      selectedCategoryId: notifier.selectedCategoryId,
-      onCategoryChanged: (id) =>
-          notifier.selectHospitalization(notifier.hospitalizations.firstWhere((s) => s.id.toString() == id)),
-      categoryTitle: context.l10n.common_patientListTitle,
+    return ReportView(
+      menu: menu,
       columnDefs: _buildColumnDefs(context, notifier.selectedHospitalization?.patient),
+      rows: notifier.items,
+      rowKey: identityHashCode,
+      filters: [
+        MedToolbarSelect<Hospitalization>(
+          title: context.l10n.report_patientLabel,
+          icon: PhosphorIcons.user(),
+          options: notifier.hospitalizations,
+          labelOf: (h) => h.patient?.fullName ?? '-',
+          value: notifier.selectedHospitalization,
+          onChanged: notifier.selectHospitalization,
+        ),
+        MedDateRangeField(value: notifier.activeDateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
+      ],
+      onSearch: notifier.search,
+      needsSelection: notifier.selectedHospitalization == null,
+      selectionTitle: context.l10n.report_selectPatientTitle,
+      selectionMessage: context.l10n.report_selectPatientMessage,
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoading: notifier.isFetching,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
       pdfHeaderBuilder: PdfReportHeader.build(
         title: context.l10n.patientInventory_pdf_title(notifier.selectedHospitalization?.patient?.fullName ?? '-'),
         infoLines: [
@@ -50,12 +51,6 @@ class TableView extends StatelessWidget {
     );
   }
 }
-
-/// Hasta bilgisi satırın reçetesindeki yatıştan, yoksa seçili yatıştan alınır.
-Patient? _patientOf(PrescriptionItem i, Patient? selected) => i.prescription?.hospitalization?.patient ?? selected;
-
-/// İlaç No = ilacın kodu (yalnızca ilaçlarda; tıbbi sarfta yok).
-String _medicineCode(Medicine? medicine) => medicine is Drug ? (medicine.code ?? '-') : '-';
 
 List<TableColumnDef<PrescriptionItem>> _buildColumnDefs(BuildContext context, Patient? selectedPatient) => [
   TableColumnDef<PrescriptionItem>(

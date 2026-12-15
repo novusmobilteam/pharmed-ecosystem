@@ -2614,6 +2614,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get report_emptyRangeMessage => 'Tarih aralığını genişletin ya da filtreleri temizleyin.';
 
   @override
+  String report_selectedCount(String count) {
+    return '$count seçili';
+  }
+
+  @override
+  String get report_allOption => 'Tümü';
+
+  @override
+  String get report_patientLabel => 'Hasta';
+
+  @override
+  String get report_selectPatientTitle => 'Bir hasta seçin';
+
+  @override
+  String get report_selectPatientMessage => 'Rapor hasta seçilince yüklenir.';
+
+  @override
   String get refillList_cellValueYes => 'Evet';
 
   @override

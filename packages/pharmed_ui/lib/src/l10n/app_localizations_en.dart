@@ -2624,6 +2624,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get report_emptyRangeMessage => 'Widen the date range or clear the filters.';
 
   @override
+  String report_selectedCount(String count) {
+    return '$count selected';
+  }
+
+  @override
+  String get report_allOption => 'All';
+
+  @override
+  String get report_patientLabel => 'Patient';
+
+  @override
+  String get report_selectPatientTitle => 'Select a patient';
+
+  @override
+  String get report_selectPatientMessage => 'The report loads once a patient is selected.';
+
+  @override
   String get refillList_cellValueYes => 'Yes';
 
   @override

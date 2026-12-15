@@ -8,6 +8,10 @@ import 'package:pharmed_manager/core/core.dart';
 /// Tarih aralığı order tarihine (`orderDate`) uygulanır.
 class OrderedNotLoadedMaterialsReportNotifier extends ChangeNotifier
     with ApiRequestMixin, PaginationMixin<OrderedNotLoadedMaterial> {
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   final GetStationsUseCase _getStationsUseCase;
   final GetOrderedNotLoadedMaterialsUseCase _getOrderedNotLoadedMaterialsUseCase;
 

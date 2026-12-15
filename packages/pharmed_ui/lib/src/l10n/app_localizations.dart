@@ -5049,6 +5049,36 @@ abstract class AppLocalizations {
   /// **'Widen the date range or clear the filters.'**
   String get report_emptyRangeMessage;
 
+  /// Toolbar multi-select value when several options are selected
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String report_selectedCount(String count);
+
+  /// Toolbar multi-select value when nothing is filtered
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get report_allOption;
+
+  /// Report toolbar patient selector caption
+  ///
+  /// In en, this message translates to:
+  /// **'Patient'**
+  String get report_patientLabel;
+
+  /// Report empty state when a patient must be chosen first
+  ///
+  /// In en, this message translates to:
+  /// **'Select a patient'**
+  String get report_selectPatientTitle;
+
+  /// Report empty state description when a patient must be chosen first
+  ///
+  /// In en, this message translates to:
+  /// **'The report loads once a patient is selected.'**
+  String get report_selectPatientMessage;
+
   /// No description provided for @refillList_cellValueYes.
   ///
   /// In en, this message translates to:

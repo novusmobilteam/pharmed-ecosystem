@@ -21,12 +21,9 @@ class InertMaterialsReportScreen extends StatelessWidget {
       child: MedResponsiveLayout(
         mobile: MedMobileLayout(),
         tablet: MedTabletLayout(),
-        desktop: MedDesktopLayout(
-          menu: menu,
-          child: Consumer<InertMaterialsReportNotifier>(
-            builder: (context, notifier, _) => TableView(notifier: notifier),
+        desktop: Consumer<InertMaterialsReportNotifier>(
+            builder: (context, notifier, _) => TableView(notifier: notifier, menu: menu),
           ),
-        ),
       ),
     );
   }

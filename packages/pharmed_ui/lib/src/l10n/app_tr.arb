@@ -3293,6 +3293,16 @@
   "@report_emptyRangeTitle": {"description": "Report empty state title"},
   "report_emptyRangeMessage": "Tarih aralığını genişletin ya da filtreleri temizleyin.",
   "@report_emptyRangeMessage": {"description": "Report empty state description"},
+  "report_selectedCount": "{count} seçili",
+  "@report_selectedCount": {"description": "Toolbar multi-select value when several options are selected", "placeholders": {"count": {"type": "String"}}},
+  "report_allOption": "Tümü",
+  "@report_allOption": {"description": "Toolbar multi-select value when nothing is filtered"},
+  "report_patientLabel": "Hasta",
+  "@report_patientLabel": {"description": "Report toolbar patient selector caption"},
+  "report_selectPatientTitle": "Bir hasta seçin",
+  "@report_selectPatientTitle": {"description": "Report empty state when a patient must be chosen first"},
+  "report_selectPatientMessage": "Rapor hasta seçilince yüklenir.",
+  "@report_selectPatientMessage": {"description": "Report empty state description when a patient must be chosen first"},
   "refillList_cellValueYes": "Evet",
   "@refillList_cellValueYes": {
     "description": "Table cell boolean display for a true value in the refill list table"

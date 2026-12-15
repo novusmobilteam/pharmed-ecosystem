@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/core.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../notifier/patient_inventory_report_notifier.dart';
@@ -20,14 +21,11 @@ class PatientInventoryReportScreen extends StatelessWidget {
       child: MedResponsiveLayout(
         mobile: MedMobileLayout(),
         tablet: MedTabletLayout(),
-        desktop: MedDesktopLayout(
-          menu: menu,
-          child: Consumer<PatientInventoryReportNotifier>(
+        desktop: Consumer<PatientInventoryReportNotifier>(
             builder: (context, notifier, _) {
-              return TableView(notifier: notifier);
+              return TableView(notifier: notifier, menu: menu);
             },
           ),
-        ),
       ),
     );
   }
