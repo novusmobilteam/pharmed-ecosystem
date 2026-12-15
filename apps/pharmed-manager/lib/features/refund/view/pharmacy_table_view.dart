@@ -64,30 +64,7 @@ class TableView extends StatelessWidget {
 }
 
 List<TableColumnDef<Refund>> _buildCompletedColumnDefs(BuildContext context) => [
-  TableColumnDef<Refund>(
-    title: context.l10n.refund_table_patientCodeColumn,
-    displayValue: (r) => r.patient?.id?.toString() ?? '-',
-  ),
-  TableColumnDef<Refund>(
-    title: context.l10n.refund_table_patientColumn,
-    displayValue: (r) => r.patient?.fullName ?? '-',
-  ),
-  TableColumnDef<Refund>(
-    title: context.l10n.refund_table_userColumn,
-    displayValue: (r) => r.createdUser?.fullName ?? '-',
-  ),
-  TableColumnDef<Refund>(title: context.l10n.refund_table_medicineColumn, displayValue: (r) => r.medicine?.name ?? '-'),
-  TableColumnDef<Refund>(
-    title: context.l10n.refund_table_quantityColumn,
-    numeric: true,
-    displayValue: (r) => r.quantity?.formatFractional ?? '-',
-    sortValue: (r) => r.quantity,
-  ),
-  TableColumnDef<Refund>(
-    title: context.l10n.refund_table_dateColumn,
-    displayValue: (r) => r.createdDate?.formattedDate ?? '-',
-    sortValue: (r) => r.createdDate,
-  ),
+  ..._commonColumns(context),
   TableColumnDef<Refund>(
     title: context.l10n.refund_table_approvedUserColumn,
     displayValue: (r) => r.approvedUser?.fullName ?? '-',
@@ -100,20 +77,44 @@ List<TableColumnDef<Refund>> _buildCompletedColumnDefs(BuildContext context) => 
 ];
 
 List<TableColumnDef<Refund>> _buildColumnDefs(BuildContext context) => [
+  ..._commonColumns(context),
   TableColumnDef<Refund>(
-    title: context.l10n.refund_table_patientCodeColumn,
-    displayValue: (r) => r.patient?.id?.toCustomString(),
+    title: context.l10n.refund_table_descriptionColumn,
+    flex: 1.4,
+    displayValue: (r) => r.description,
   ),
-  TableColumnDef<Refund>(title: context.l10n.refund_table_patientColumn, displayValue: (r) => r.patient?.fullName),
-  TableColumnDef<Refund>(title: context.l10n.refund_table_userColumn, displayValue: (r) => r.createdUser?.fullName),
-  TableColumnDef<Refund>(title: context.l10n.refund_table_medicineColumn, displayValue: (r) => r.medicine?.name),
-  TableColumnDef<Refund>(
-    title: context.l10n.refund_table_quantityColumn,
-    displayValue: (r) => r.quantity?.formatFractional,
-  ),
+];
+
+/// G26 sütun sırası: Tarih · İlaç · Miktar · Hasta · Hasta kodu · İade eden.
+List<TableColumnDef<Refund>> _commonColumns(BuildContext context) => [
   TableColumnDef<Refund>(
     title: context.l10n.refund_table_dateColumn,
-    displayValue: (r) => r.createdDate?.formattedDate,
+    flex: 0.9,
+    displayValue: (r) => r.createdDate?.formattedDateTime ?? '-',
+    sortValue: (r) => r.createdDate,
+    cellBuilder: (r) => MedTableCell.mono(r.createdDate?.formattedDateTime),
   ),
-  TableColumnDef<Refund>(title: context.l10n.refund_table_descriptionColumn, displayValue: (r) => r.description),
+  TableColumnDef<Refund>(
+    title: context.l10n.refund_table_medicineColumn,
+    flex: 1.8,
+    displayValue: (r) => r.medicine?.name ?? '-',
+  ),
+  TableColumnDef<Refund>(
+    title: context.l10n.refund_table_quantityColumn,
+    numeric: true,
+    flex: 0.6,
+    displayValue: (r) => r.quantity?.formatFractional ?? '-',
+    sortValue: (r) => r.quantity,
+  ),
+  TableColumnDef<Refund>(title: context.l10n.refund_table_patientColumn, displayValue: (r) => r.patient?.fullName ?? '-'),
+  TableColumnDef<Refund>(
+    title: context.l10n.refund_table_patientCodeColumn,
+    flex: 0.7,
+    displayValue: (r) => r.patient?.id?.toString() ?? '-',
+    cellBuilder: (r) => MedTableCell.mono(r.patient?.id?.toString()),
+  ),
+  TableColumnDef<Refund>(
+    title: context.l10n.refund_table_userColumn,
+    displayValue: (r) => r.createdUser?.fullName ?? '-',
+  ),
 ];

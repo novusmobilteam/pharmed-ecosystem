@@ -82,18 +82,23 @@ class _TableView extends StatelessWidget {
 }
 
 List<TableColumnDef<PrescriptionItem>> _buildColumnDefs(BuildContext context, {required bool showWarning}) => [
+  // G25 sütun sırası: Alım · İlaç · Hasta · Kullanıcı · Miktar · Okutulan/Eksik · Uyarı.
+  TableColumnDef(
+    title: context.l10n.patientInventory_table_processDateColumn,
+    flex: 0.9,
+    displayValue: (item) => item.applicationDate.formattedDateTime,
+    sortValue: (item) => item.applicationDate,
+    cellBuilder: (item) => MedTableCell.mono(item.applicationDate.formattedDateTime),
+  ),
+  TableColumnDef(
+    title: context.l10n.enumCore_medicineTypeDrug,
+    flex: 1.8,
+    displayValue: (item) => item.medicine?.name,
+    cellBuilder: (item) => MedTableCell.twoLine(item.medicine?.name ?? '-', item.medicine?.barcode),
+  ),
   TableColumnDef(
     title: context.l10n.drugActivity_table_patientColumn,
     displayValue: (item) => item.prescription?.hospitalization?.patient?.fullName,
-  ),
-  TableColumnDef(
-    title: context.l10n.patientInventory_table_barcodeColumn,
-    displayValue: (item) => item.medicine?.barcode,
-  ),
-  TableColumnDef(title: context.l10n.enumCore_medicineTypeDrug, displayValue: (item) => item.medicine?.name),
-  TableColumnDef(
-    title: context.l10n.patientInventory_table_processDateColumn,
-    displayValue: (item) => item.applicationDate.formattedDate,
   ),
   TableColumnDef(title: context.l10n.movement_performedBy, displayValue: (item) => item.applicationUser?.fullName),
   TableColumnDef(
@@ -111,6 +116,10 @@ List<TableColumnDef<PrescriptionItem>> _buildColumnDefs(BuildContext context, {r
     numeric: true,
     displayValue: (item) => item.missingQrCodeCount?.toString() ?? '-',
     sortValue: (item) => item.missingQrCodeCount ?? 0,
+    cellBuilder: (item) => MedTableCell.number(
+      item.missingQrCodeCount?.toString() ?? '-',
+      tone: (item.missingQrCodeCount ?? 0) > 0 ? MedTone.error : null,
+    ),
   ),
   // Uyarı yalnızca okutulmayan kayıtlarda anlamlı (client dashboard'a düşer).
   if (showWarning)

@@ -3004,6 +3004,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get inconsistency_tabUnsolved => 'Çözülmeyen';
 
   @override
+  String get inconsistency_locationColumn => 'İstasyon · konum';
+
+  @override
   String get inconsistency_tabSolved => 'Çözülen';
 
   @override
@@ -9226,6 +9229,26 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stationStock_drugColumn => 'İlaç';
+
+  @override
+  String get stationStock_levelColumn => 'Seviye';
+
+  @override
+  String get stationStock_levelCritical => 'Kritik';
+
+  @override
+  String get stationStock_levelLow => 'Düşük';
+
+  @override
+  String get stationStock_levelNormal => 'Normal';
+
+  @override
+  String get stationStock_summaryAssignedCells => 'Atanmış göz';
+
+  @override
+  String stationStock_summaryEmptyCells(String count) {
+    return '$count boş göz';
+  }
 
   @override
   String get stationStock_stockColumn => 'Stok';

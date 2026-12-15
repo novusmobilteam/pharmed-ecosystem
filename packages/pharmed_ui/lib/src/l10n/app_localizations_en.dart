@@ -3014,6 +3014,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inconsistency_tabUnsolved => 'Unresolved';
 
   @override
+  String get inconsistency_locationColumn => 'Station · location';
+
+  @override
   String get inconsistency_tabSolved => 'Resolved';
 
   @override
@@ -9296,6 +9299,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stationStock_drugColumn => 'Medicine';
+
+  @override
+  String get stationStock_levelColumn => 'Level';
+
+  @override
+  String get stationStock_levelCritical => 'Critical';
+
+  @override
+  String get stationStock_levelLow => 'Low';
+
+  @override
+  String get stationStock_levelNormal => 'Normal';
+
+  @override
+  String get stationStock_summaryAssignedCells => 'Assigned cells';
+
+  @override
+  String stationStock_summaryEmptyCells(String count) {
+    return '$count empty cells';
+  }
 
   @override
   String get stationStock_stockColumn => 'Stock';

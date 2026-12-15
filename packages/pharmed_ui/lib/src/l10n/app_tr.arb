@@ -3554,6 +3554,8 @@
   "inconsistency_showUnsolvedTooltip": "Çözülmeyen Tutarsızlıkları Göster",
   "inconsistency_tabUnsolved": "Çözülmeyen",
   "@inconsistency_tabUnsolved": {"description": "Inconsistency screen: segment showing unresolved inconsistencies"},
+  "inconsistency_locationColumn": "İstasyon · konum",
+  "@inconsistency_locationColumn": {"description": "Inconsistency table column"},
   "inconsistency_tabSolved": "Çözülen",
   "@inconsistency_tabSolved": {"description": "Inconsistency screen: segment showing resolved inconsistencies"},
 "@inconsistency_showUnappliedTooltip": {
@@ -11689,6 +11691,18 @@
 "@stationStock_drugColumn": {
   "description": "Station stock table column header for the medicine name"
 },
+  "stationStock_levelColumn": "Seviye",
+  "@stationStock_levelColumn": {"description": "Station stock data: stock level column"},
+  "stationStock_levelCritical": "Kritik",
+  "@stationStock_levelCritical": {"description": "Stock level"},
+  "stationStock_levelLow": "Düşük",
+  "@stationStock_levelLow": {"description": "Stock level"},
+  "stationStock_levelNormal": "Normal",
+  "@stationStock_levelNormal": {"description": "Stock level"},
+  "stationStock_summaryAssignedCells": "Atanmış göz",
+  "@stationStock_summaryAssignedCells": {"description": "Station stock data summary tile"},
+  "stationStock_summaryEmptyCells": "{count} boş göz",
+  "@stationStock_summaryEmptyCells": {"description": "Station stock data summary hint", "placeholders": {"count": {"type": "String"}}},
 "stationStock_stockColumn": "Stok",
 "@stationStock_stockColumn": {
   "description": "Station stock table column header for the current stock quantity of the medicine in the selected cabin"
