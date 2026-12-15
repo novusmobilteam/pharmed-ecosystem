@@ -50,6 +50,19 @@ class AuthNotifier extends ChangeNotifier {
   bool get hasAccessedDashboard => _hasAccessedDashboard;
   bool get isLoggedIn => _state is AuthLoggedIn || _state is AuthSessionExpiring;
 
+  /// Kullanıcı istemeden kapanan (zaman aşımı / sunucu) oturumun sahibi.
+  /// Yeniden giriş denemesi sürerken (AuthLoading / AuthError) de korunur;
+  /// başarılı girişte ya da manuel çıkışta temizlenir.
+  AppUser? _lockedUser;
+  AuthLogoutReason _lockReason = AuthLogoutReason.manual;
+  AppUser? get lockedUser => isLoggedIn ? null : _lockedUser;
+  AuthLogoutReason get lockReason => _lockReason;
+
+  /// Hareket bildirimlerini seyreltmek için (her fare hareketinde Timer
+  /// yeniden kurulmasın).
+  DateTime? _lastActivityAt;
+  static const _activityThrottle = Duration(seconds: 5);
+
   AppUser? get currentUser => switch (_state) {
     AuthLoggedIn(:final user) => user,
     AuthSessionExpiring(:final user) => user,
@@ -61,19 +74,31 @@ class AuthNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _restoreSession() async {
-    final token = await _cache.readToken();
-    final user = await _cache.readUser();
+  /// Açılışta kayıtlı oturum okunuyor (giriş sayfası bu arada çizilmez).
+  bool _isRestoring = true;
+  bool get isRestoring => _isRestoring;
 
-    if (token != null && user != null) {
-      _tokenHolder.setToken(token);
-      _setState(
-        AuthLoggedIn(
-          user: user,
-          sessionExpiresAt: DateTime.now().add(Duration(minutes: _config.inactivityTimeoutMinutes)),
-        ),
-      );
-      _startSessionTimer();
+  Future<void> _restoreSession() async {
+    try {
+      final token = await _cache.readToken();
+      final user = await _cache.readUser();
+
+      if (token != null && user != null) {
+        _tokenHolder.setToken(token);
+        _isRestoring = false;
+        _setState(
+          AuthLoggedIn(
+            user: user,
+            sessionExpiresAt: DateTime.now().add(Duration(minutes: _config.inactivityTimeoutMinutes)),
+          ),
+        );
+        _startSessionTimer();
+      }
+    } finally {
+      if (_isRestoring) {
+        _isRestoring = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -90,6 +115,8 @@ class AuthNotifier extends ChangeNotifier {
     result.when(
       ok: (authToken) {
         _tokenHolder.setToken(authToken.accessToken);
+        _lockedUser = null;
+        _lockReason = AuthLogoutReason.manual;
         _setState(
           AuthLoggedIn(
             user: authToken.user,
@@ -110,9 +137,23 @@ class AuthNotifier extends ChangeNotifier {
 
   Future<void> logout() async {
     _cancelTimers();
+    _lockedUser = null;
+    _lockReason = AuthLogoutReason.manual;
     _tokenHolder.setToken(null);
     await _cache.clear();
     _setState(const AuthLoggedOut());
+  }
+
+  /// Oturumu kullanıcı istemeden kapatır ve kilitler: token ve önbellek
+  /// silinir (yeniden giriş şart), açık ekran arkada korunur.
+  Future<void> _lock(AuthLogoutReason reason) async {
+    final user = currentUser;
+    _cancelTimers();
+    _lockedUser = user;
+    _lockReason = reason;
+    _tokenHolder.setToken(null);
+    _setState(AuthLoggedOut(reason: reason, previousUser: user));
+    await _cache.clear();
   }
 
   /// [SWREQ-DATA-AUTH-005] 401 alındı ve refresh token ile yenileme de
@@ -130,10 +171,8 @@ class AuthNotifier extends ChangeNotifier {
       event: 'auth.session_expired',
     );
 
-    _cancelTimers();
-    _tokenHolder.setToken(null);
     _logoutUseCase();
-    _setState(const AuthLoggedOut(sessionExpired: true));
+    _lock(AuthLogoutReason.serverExpired);
   }
 
   void extendSession() {
@@ -149,10 +188,16 @@ class AuthNotifier extends ChangeNotifier {
     _startSessionTimer();
   }
 
+  /// Fare / klavye hareketi: hareketsizlik sayacını baştan başlatır.
+  /// Uyarı açıkken ([AuthSessionExpiring]) sayılmaz — uyarı yalnızca
+  /// "Devam Et" ile kapanır. En fazla 5 sn'de bir işlenir.
   void onUserActivity() {
-    if (_state is AuthLoggedIn) {
-      _startSessionTimer();
-    }
+    if (_state is! AuthLoggedIn) return;
+    final now = DateTime.now();
+    final last = _lastActivityAt;
+    if (last != null && now.difference(last) < _activityThrottle) return;
+    _lastActivityAt = now;
+    _startSessionTimer();
   }
 
   void _startSessionTimer() {
@@ -175,7 +220,14 @@ class AuthNotifier extends ChangeNotifier {
 
       if (_countdown <= 0) {
         t.cancel();
-        logout();
+        MedLogger.info(
+          unit: LogUnit.auth,
+          swreq: 'SWREQ-MGR-AUTH-001',
+          message: 'Hareketsizlik nedeniyle oturum kilitlendi',
+          context: {'userId': currentUser?.id},
+          event: 'auth.inactivity_lock',
+        );
+        _lock(AuthLogoutReason.inactivity);
         return;
       }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +10,8 @@ import '../../../../core/core.dart';
 import '../../assignment/view/assignment_screen.dart';
 import '../../auth/notifier/auth_notifier.dart';
 import '../../auth/notifier/auth_state.dart';
-import '../../auth/view/session_expired_dialog.dart';
+import '../../auth/view/manager_login.dart';
+import '../../auth/view/session_warning_dialog.dart';
 import '../../authorization/authorization_screen.dart';
 import '../../cabin_temperature/view/cabin_temperature_screen.dart';
 import '../../change_password/view/change_password_view.dart';
@@ -64,100 +66,126 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  /// Bu oturumda menüler çekildi mi. Logout'ta sıfırlanır, tekrar login'de
-  /// yeniden çekilir. Kalıcı token (Loading→LoggedIn) ve modal login
+  /// Bu oturumda menüler çekildi mi. Çıkışta/kilitte sıfırlanır, tekrar
+  /// girişte yeniden çekilir. Kalıcı token (Loading→LoggedIn) ve modal login
   /// (LoggedOut→LoggedIn) geçişlerini tek noktadan kapsar.
   bool _menusFetchedForSession = false;
-  bool _isLoginModalOpen = false; // ardışık dokunuşlarda çift modal açılmasın
+
+  bool _warningOpen = false;
+  bool _lockDialogOpen = false;
 
   late final AuthNotifier _authNotifier;
-  bool _wasLoggedIn = false;
 
   @override
   void initState() {
     super.initState();
     _authNotifier = context.read<AuthNotifier>();
-    _wasLoggedIn = _authNotifier.isLoggedIn;
     _authNotifier.addListener(_onAuthChanged);
+    // Klavye de hareket sayılır (form doldururken oturum kapanmasın).
+    HardwareKeyboard.instance.addHandler(_onKey);
   }
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
     _authNotifier.removeListener(_onAuthChanged);
     super.dispose();
   }
 
-  /// [SWREQ-DATA-AUTH-005] Açık oturum sunucu tarafında sona erdiyse
-  /// (401 + başarısız refresh) kullanıcı dialog ile bilgilendirilir ve
-  /// girişe yönlendirilir. Manuel çıkışta/zaman aşımında dialog çıkmaz.
+  bool _onKey(KeyEvent event) {
+    if (event is KeyDownEvent) _authNotifier.onUserActivity();
+    return false; // olayı tüketme
+  }
+
+  /// [SWREQ-MGR-AUTH-001] [HAZ-009] Oturum durumuna göre dialoglar:
+  /// - Süre bitiyor → "Oturumunuz kapanmak üzere" (geri sayım, Devam Et).
+  /// - Oturum kilitlendi (hareketsizlik / sunucu 401) → açık dialog ve
+  ///   paneller kapanır; ekran bulanık arkada kalır, üstünde yeniden giriş.
   void _onAuthChanged() {
     final state = _authNotifier.state;
-    final loggedIn = _authNotifier.isLoggedIn;
-    final expired = _wasLoggedIn && state is AuthLoggedOut && state.sessionExpired;
-    _wasLoggedIn = loggedIn;
-    if (!expired) return;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // Oturum kapandı: açık kalan dialog/panel'ler (form, ayarlar vb.)
-      // artık geçersiz — kapatılıp dialog ana ekranın üstünde açılır.
-      Navigator.of(context).popUntil((route) => route.isFirst);
-      unawaited(showSessionExpiredDialog(context, onLogin: () => _onLoginTap(context)));
-    });
+    if (state is AuthSessionExpiring && !_warningOpen) {
+      _warningOpen = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await showSessionWarningDialog(context);
+        _warningOpen = false;
+      });
+    }
+
+    final locked = _authNotifier.lockedUser;
+    if (locked != null && state is AuthLoggedOut && !_lockDialogOpen) {
+      _lockDialogOpen = true;
+      final reason = state.reason;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        // Oturum kapandı: açık kalan dialog/panel'ler (form, ayarlar, uyarı)
+        // artık geçersiz — kapatılıp giriş dialogu ana ekranın üstünde açılır.
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        await showLockedSessionDialog(context, user: locked, reason: reason);
+        _lockDialogOpen = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // GestureDetector'ın onTap kararı için Consumer2'nin dışında,
-    // build başında hesaplanıyor — içerideki hesaplama da kalabilir
-    // (aynı provider'ı izliyor), tekrar aynı sonucu üretir, zararsız.
-    final isLoggedInForTap = context.watch<AuthNotifier>().state is AuthLoggedIn;
-
     return Scaffold(
-      body: GestureDetector(
-        // Giriş yapılmışken davranış değişmiyor (null → child kendi
-        // gesture'larını normal işler). Çıkış yapılmışken herhangi bir
-        // yere tıklamak giriş modalını açar.
-        onTap: isLoggedInForTap ? null : () => _onLoginTap(context),
+      // Fare tıklaması ve tekerlek de hareket sayılır; olaylar tüketilmez.
+      body: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _authNotifier.onUserActivity(),
+        onPointerSignal: (_) => _authNotifier.onUserActivity(),
         child: Consumer2<HomeNotifier, AuthNotifier>(
           builder: (context, notifier, authNotifier, _) {
-            final isLoggedIn = authNotifier.state is AuthLoggedIn;
+            final isLoggedIn = authNotifier.isLoggedIn; // uyarı süresi de dahil
+            final lockedUser = authNotifier.lockedUser;
+            final isLocked = lockedUser != null;
 
-            // Login'e geçiş yakalandı + bu oturumda henüz çekilmedi → menüleri çek
+            if (authNotifier.isRestoring) {
+              return const Center(child: CircularProgressIndicator.adaptive());
+            }
+
+            // Oturum yok (açılış ya da manuel çıkış): tam sayfa giriş (G04).
+            if (!isLoggedIn && !isLocked) {
+              _menusFetchedForSession = false;
+              return const ManagerLoginPage();
+            }
+
+            // Girişe geçiş yakalandı + bu oturumda henüz çekilmedi → menüleri çek
             if (isLoggedIn && !_menusFetchedForSession) {
               _menusFetchedForSession = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) context.read<HomeNotifier>().fetchMenus();
               });
-            } else if (!isLoggedIn && _menusFetchedForSession) {
-              // Logout → bayrağı sıfırla (sonraki login'de yeniden çekilsin)
+            } else if (!isLoggedIn) {
               _menusFetchedForSession = false;
             }
 
-            // Login olduğunda menü yükleniyorsa (ya da istek henüz başlamadıysa) spinner
-            if (isLoggedIn && notifier.isEmpty && (notifier.isFetching || !notifier.menusResolved)) {
+            // Menü yükleniyor: ilk giriş ya da kilitli oturuma başka kullanıcı girdi
+            // (önceki kullanıcının ekranı yeni kullanıcıya gösterilmez).
+            final waitingMenus = notifier.isFetching || !notifier.menusResolved;
+            if (isLoggedIn && (notifier.isEmpty || notifier.isSwitchingUserAfterLock) && waitingMenus) {
               return const Center(child: CircularProgressIndicator.adaptive());
             }
 
-            // Login olmuş ama yetkili menü yok → mevcut boş durum ekranı
+            // Giriş yapılmış ama yetkili menü yok → boş durum ekranı
             if (isLoggedIn && notifier.isEmpty) {
-              return _NoMenuContent();
+              return const _NoMenuContent();
             }
 
             // Kabuk (G02/G12): solda tam yükseklik koyu menü; sağda üst bar ve içerik.
             final shell = Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (isLoggedIn) const HomeSidebar(),
+                const HomeSidebar(),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       HomeAppBar(
-                        isLoggedIn: isLoggedIn,
-                        user: notifier.currentUser,
+                        user: authNotifier.currentUser ?? lockedUser,
                         onLogoutTap: () => context.read<AuthNotifier>().logout(),
-                        onLoginTap: () => _onLoginTap(context),
                         onSettingsTap: () => SettingsView.show(context),
                       ),
                       Expanded(
@@ -171,7 +199,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             );
-            if (!isLoggedIn) return shell;
+
+            // Kilitli oturum (G13): açık ekran korunur ama okunamaz ve
+            // etkileşime kapalıdır — üstünde yeniden giriş dialogu açık.
+            if (isLocked) {
+              return ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                child: IgnorePointer(child: ExcludeFocus(child: shell)),
+              );
+            }
+
             // Ctrl K: menü arama — odak içerikte (tablo, form) olsa da çalışır.
             return CallbackShortcuts(
               bindings: {
@@ -184,46 +221,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
-  Future<void> _onLoginTap(BuildContext context) async {
-    if (_isLoginModalOpen) return;
-    _isLoginModalOpen = true;
-
-    final authNotifier = context.read<AuthNotifier>();
-
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.35),
-      builder: (dialogContext) {
-        // AuthNotifier'ı dinleyerek isLoading ve başarı durumunu yönet
-        return Consumer<AuthNotifier>(
-          builder: (ctx, auth, _) {
-            // Login başarılı olunca modal'ı kapat
-            if (auth.state is AuthLoggedIn) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (Navigator.of(ctx).canPop()) Navigator.of(ctx).pop();
-              });
-            }
-            return Dialog(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              child: LoginModal(
-                isLoading: auth.state is AuthLoading,
-                // Menüler login sonrası HomeScreen build'inde
-                // (_menusFetchedForSession) çekilir; burada tekrar çekilmez.
-                onLogin: (email, password, onError) =>
-                    authNotifier.login(email: email, password: password, onError: onError),
-                currentLanguage: ctx.watch<SettingsNotifier>().language,
-                onLanguageChanged: (lang) => context.read<SettingsNotifier>().setLanguage(lang),
-              ),
-            );
-          },
-        );
-      },
-    );
-    _isLoginModalOpen = false;
-  }
 }
 
 class _HomeContent extends StatelessWidget {
@@ -231,7 +228,9 @@ class _HomeContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLoggedIn = context.watch<AuthNotifier>().state is AuthLoggedIn;
+    final auth = context.watch<AuthNotifier>();
+    // Kilitli oturumda da açık ekran (bulanık) korunur.
+    final isLoggedIn = auth.isLoggedIn || auth.lockedUser != null;
     final notifier = context.watch<HomeNotifier>();
     final activeMenu = isLoggedIn ? notifier.activeChildMenu : null;
     final contentKey = isLoggedIn ? (activeMenu?.route ?? 'dashboard') : 'dashboard';

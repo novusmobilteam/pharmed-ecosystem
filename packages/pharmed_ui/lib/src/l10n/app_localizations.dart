@@ -3201,6 +3201,66 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get managerShell_logout;
 
+  /// Manager login page: title of the sign-in card
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get managerLogin_title;
+
+  /// Manager login page: checkbox that remembers the e-mail address on this computer (never the password)
+  ///
+  /// In en, this message translates to:
+  /// **'Remember me'**
+  String get managerLogin_rememberMe;
+
+  /// Manager login card footer: label before the language selector
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get managerLogin_language;
+
+  /// Tooltip of the eye icon in password fields
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get managerLogin_showPassword;
+
+  /// Tooltip of the eye icon in password fields when the password is visible
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get managerLogin_hidePassword;
+
+  /// Manager re-login dialog title after the inactivity timeout
+  ///
+  /// In en, this message translates to:
+  /// **'Session timed out'**
+  String get session_timeoutTitle;
+
+  /// Manager re-login dialog subtitle after the inactivity timeout
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue. The open screen is kept in the background.'**
+  String get session_lockedSubtitle;
+
+  /// Manager inactivity warning dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Your session is about to close'**
+  String get session_warningTitle;
+
+  /// Manager inactivity warning dialog text; {time} is the remaining time as m:ss, rendered bold
+  ///
+  /// In en, this message translates to:
+  /// **'Due to inactivity, the session will close in {time}.'**
+  String session_warningMessage(String time);
+
+  /// Change password dialog: minimum length hint and validation message for the new password
+  ///
+  /// In en, this message translates to:
+  /// **'Must be at least {count} characters.'**
+  String changePassword_minLengthHint(String count);
+
   /// Manager shell: top bar button when signed out
   ///
   /// In en, this message translates to:

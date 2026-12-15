@@ -4,15 +4,33 @@ sealed class AuthState {
   const AuthState();
 }
 
+/// Oturumun neden kapandığı.
+enum AuthLogoutReason {
+  /// Kullanıcı "Oturumu kapat" dedi ya da hiç giriş yapılmadı.
+  manual,
+
+  /// [HAZ-009] Hareketsizlik zaman aşımı (uyarıda "Devam Et" denmedi).
+  inactivity,
+
+  /// [SWREQ-DATA-AUTH-005] 401 + başarısız refresh: sunucu tarafında sona erdi
+  /// (aynı hesapla başka yerden giriş, refresh token süresi doldu).
+  serverExpired,
+}
+
 /// Kullanıcı giriş yapmamış veya oturum düşmüş.
 final class AuthLoggedOut extends AuthState {
-  /// [SWREQ-DATA-AUTH-005] `true` → açık oturum, 401 + başarısız refresh
-  /// nedeniyle sunucu tarafında sona erdi (başka yerden giriş, refresh token
-  /// süresi doldu). UI kullanıcıyı dialog ile bilgilendirip girişe yönlendirir.
-  /// Manuel çıkış ve hareketsizlik zaman aşımında `false`.
-  const AuthLoggedOut({this.sessionExpired = false});
+  const AuthLoggedOut({this.reason = AuthLogoutReason.manual, this.previousUser});
 
-  final bool sessionExpired;
+  final AuthLogoutReason reason;
+
+  /// Kilitlenen oturumun kullanıcısı (manuel çıkışta null).
+  final AppUser? previousUser;
+
+  bool get sessionExpired => reason == AuthLogoutReason.serverExpired;
+
+  /// Oturum kullanıcı istemeden kapandı: açık ekran arkada korunur, üstünde
+  /// yeniden giriş dialogu açılır (G13).
+  bool get isLocked => reason != AuthLogoutReason.manual && previousUser != null;
 }
 
 /// Giriş işlemi devam ediyor.

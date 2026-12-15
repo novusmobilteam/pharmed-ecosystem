@@ -21,6 +21,14 @@ class ChangePasswordNotifier extends ChangeNotifier with ApiRequestMixin {
   String _newPassword = '';
   String get newPassword => _newPassword;
 
+  /// "Yeni şifre (tekrar)" — önceden bu alan da [changeNew]'a yazıyordu;
+  /// eşleşme kontrolü hiç çalışmıyor, sunucuya tekrar alanı gidiyordu.
+  String _confirmPassword = '';
+  String get confirmPassword => _confirmPassword;
+
+  /// Tasarım (G13) kuralı: yeni şifre en az 8 karakter.
+  static const int minLength = 8;
+
   bool get isSubmitting => isLoading(submitOp);
   String? get statusMessage => message(submitOp);
 
@@ -34,8 +42,14 @@ class ChangePasswordNotifier extends ChangeNotifier with ApiRequestMixin {
     notifyListeners();
   }
 
+  void changeConfirm(String value) {
+    _confirmPassword = value;
+    notifyListeners();
+  }
+
   Future<void> changePassword() async {
-    if (_currentPassword.isEmpty && _newPassword.isEmpty) return;
+    if (_currentPassword.isEmpty || _newPassword.isEmpty) return;
+    if (_newPassword != _confirmPassword) return;
 
     await executeVoid(
       submitOp,

@@ -2,24 +2,17 @@ part of 'home_screen.dart';
 
 /// Manager üst barı (tasarım G12): solda breadcrumb; sağda kabin dışı
 /// malzemeler uyarısı, sunucu durumu, tarih-saat ve kullanıcı menüsü.
+/// Yalnızca oturum açıkken (ya da kilitli oturumun bulanık arka planında)
+/// çizilir; oturum yokken tam sayfa giriş ekranı gösterilir.
 class HomeAppBar extends StatelessWidget {
-  const HomeAppBar({
-    super.key,
-    required this.isLoggedIn,
-    this.user,
-    this.onLogoutTap,
-    this.onSettingsTap,
-    this.onLoginTap,
-  });
+  const HomeAppBar({super.key, this.user, this.onLogoutTap, this.onSettingsTap});
 
   static const double height = 56;
 
-  final bool isLoggedIn;
   final AppUser? user;
 
   final VoidCallback? onLogoutTap;
   final VoidCallback? onSettingsTap;
-  final VoidCallback? onLoginTap;
 
   @override
   Widget build(BuildContext context) {
@@ -32,31 +25,22 @@ class HomeAppBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (isLoggedIn) const Expanded(child: _Breadcrumb()) else const Spacer(),
+          const Expanded(child: _Breadcrumb()),
           const SizedBox(width: 16),
-          if (isLoggedIn) ...[
-            // Kabin dışı malzeme uyarısı (tüm istasyonlar, #315); yoksa çizilmez.
-            Consumer<OutOfCabinAlertNotifier>(
-              builder: (context, alert, _) => alert.count > 0
-                  ? Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: _OutOfCabinChip(count: alert.count, onTap: () => showOutOfCabinDialog(context)),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ],
+          // Kabin dışı malzeme uyarısı (tüm istasyonlar, #315); yoksa çizilmez.
+          Consumer<OutOfCabinAlertNotifier>(
+            builder: (context, alert, _) => alert.count > 0
+                ? Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: _OutOfCabinChip(count: alert.count, onTap: () => showOutOfCabinDialog(context)),
+                  )
+                : const SizedBox.shrink(),
+          ),
           const _ServerChip(),
           const SizedBox(width: 10),
           const _ClockLabel(),
           const SizedBox(width: 10),
-          if (!isLoggedIn)
-            MedButton(
-              label: context.l10n.managerShell_login,
-              size: MedButtonSize.sm,
-              prefixIcon: Icon(PhosphorIcons.signIn(), size: 15, color: Colors.white),
-              onPressed: onLoginTap,
-            )
-          else if (user != null)
+          if (user != null)
             _UserMenuButton(user: user!, onSettingsTap: onSettingsTap, onLogoutTap: onLogoutTap),
         ],
       ),

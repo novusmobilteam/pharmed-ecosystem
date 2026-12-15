@@ -1683,6 +1683,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get managerShell_logout => 'Se déconnecter';
 
   @override
+  String get managerLogin_title => 'Connectez-vous';
+
+  @override
+  String get managerLogin_rememberMe => 'Se souvenir de moi';
+
+  @override
+  String get managerLogin_language => 'Langue';
+
+  @override
+  String get managerLogin_showPassword => 'Afficher le mot de passe';
+
+  @override
+  String get managerLogin_hidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get session_timeoutTitle => 'Session expirée';
+
+  @override
+  String get session_lockedSubtitle => 'Reconnectez-vous pour continuer. L\'écran ouvert est conservé en arrière-plan.';
+
+  @override
+  String get session_warningTitle => 'Votre session va bientôt se fermer';
+
+  @override
+  String session_warningMessage(String time) {
+    return 'En raison d\'inactivité, la session se fermera dans $time.';
+  }
+
+  @override
+  String changePassword_minLengthHint(String count) {
+    return 'Doit contenir au moins $count caractères.';
+  }
+
+  @override
   String get managerShell_login => 'Se connecter';
 
   @override

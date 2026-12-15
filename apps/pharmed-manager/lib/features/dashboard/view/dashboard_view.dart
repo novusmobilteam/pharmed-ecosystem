@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../../core/core.dart';
 import '../../auth/notifier/auth_notifier.dart';
-import '../../auth/notifier/auth_state.dart';
 import '../dashboard.dart';
 
 // [SWREQ-MGR-DASH-001]
@@ -21,7 +20,8 @@ class DashboardView extends StatefulWidget {
 class _DashboardViewState extends State<DashboardView> {
   @override
   Widget build(BuildContext context) {
-    final isLoggedIn = context.watch<AuthNotifier>().state is AuthLoggedIn;
+    // Uyarı süresi (AuthSessionExpiring) de oturum açık sayılır.
+    final isLoggedIn = context.watch<AuthNotifier>().isLoggedIn;
 
     return ChangeNotifierProvider(
       create: (BuildContext context) => DashboardNotifier(
