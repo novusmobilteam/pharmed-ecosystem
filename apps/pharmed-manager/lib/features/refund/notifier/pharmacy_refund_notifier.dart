@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class PharmacyRefundNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Refund> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetStationsUseCase _getStationsUseCase;
   final GetPharmacyRefundsUseCase _getPharmacyRefundsUseCase;
   final GetCompletedPharmacyRefundsUseCase _getCompletedPharmacyRefundsUseCase;

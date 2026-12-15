@@ -9,23 +9,27 @@ class TableView extends StatelessWidget {
   Widget build(BuildContext context) {
     final columnDefs = _buildColumnDefs(context, isMobile: notifier.isMobileStation);
 
-    return MedTable<StationStock>(
-      data: notifier.items,
-      enableExcel: true,
-      enableSearch: false,
+    // Seçim nesne kimliğiyle tutulur (notifier'daki Set<StationStock> ile aynı).
+    Object keyOf(StationStock s) => identityHashCode(s);
 
-      categories: notifier.tableCategories,
-      onCategoryChanged: (id) => notifier.selectStation(notifier.stations.firstWhere((s) => s.id.toString() == id)),
-      selectedCategoryId: notifier.selectedCategoryId,
-
-      selectionMode: TableSelectionMode.multi,
-      onSelectionChanged: notifier.onSelectionChanged,
+    return ManagerTableView<StationStock>(
+      columnDefs: columnDefs,
+      rows: notifier.items,
+      rowKey: keyOf,
+      filters: [
+        ReportStationSelect(stations: notifier.stations, value: notifier.selectedStation, onChanged: notifier.selectStation),
+      ],
+      // Servis araması yok; yüklü stokta yerel arama.
+      isLoading: notifier.isFetching,
+      totalCount: notifier.items.length,
+      selectable: true,
+      selectedKeys: {for (final s in notifier.selectedItems) keyOf(s)},
+      onSelectionChanged: (keys) =>
+          notifier.onSelectionChanged({for (final s in notifier.items) if (keys.contains(keyOf(s))) s}),
       toolbarActions: [
         // Seçim yokken pasif — nedenini tooltip söyler.
         Tooltip(
-          message: notifier.canPrint
-              ? context.l10n.stationStock_printButton
-              : context.l10n.stationStock_printHint,
+          message: notifier.canPrint ? context.l10n.stationStock_printButton : context.l10n.stationStock_printHint,
           child: MedButton(
             label: context.l10n.stationStock_printButton,
             prefixIcon: Icon(PhosphorIcons.printer(), size: 16),
@@ -35,8 +39,6 @@ class TableView extends StatelessWidget {
           ),
         ),
       ],
-
-      columnDefs: columnDefs,
     );
   }
 

@@ -2667,6 +2667,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get inconsistency_showUnsolvedTooltip => 'Çözülmeyen Tutarsızlıkları Göster';
 
   @override
+  String get inconsistency_tabUnsolved => 'Çözülmeyen';
+
+  @override
+  String get inconsistency_tabSolved => 'Çözülen';
+
+  @override
   String get inconsistency_showSolvedTooltip => 'Çözülen Tutarsızlıkları Göster';
 
   @override
@@ -5378,6 +5384,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refund_showIncompleteTooltip => 'Tamamlanmayanları Göster';
 
   @override
+  String get refund_tabPending => 'Onay bekleyen';
+
+  @override
+  String get refund_tabCompleted => 'Onaylanmış';
+
+  @override
+  String get refund_tabDrawer => 'İade çekmecesi';
+
+  @override
+  String get refund_tabReturnBox => 'İade kutusu';
+
+  @override
   String get refund_takeTooltip => 'İade Al';
 
   @override
@@ -7382,6 +7400,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get unscannedBarcodes_action_showUnscanned => 'Okutulmayan Karekodları Göster';
+
+  @override
+  String get unscannedBarcodes_tabUnscanned => 'Okutulmayan';
+
+  @override
+  String get unscannedBarcodes_tabScanned => 'Okutulan';
+
+  @override
+  String get unscannedBarcodes_tabDeleted => 'Silinen';
 
   @override
   String get unscannedBarcodes_action_enableWarning => 'Uyarıyı Aç';

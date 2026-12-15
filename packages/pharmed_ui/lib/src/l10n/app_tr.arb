@@ -3348,6 +3348,10 @@
     "description": "Tooltip on the table action item to view the inconsistency photo"
   },
   "inconsistency_showUnsolvedTooltip": "Çözülmeyen Tutarsızlıkları Göster",
+  "inconsistency_tabUnsolved": "Çözülmeyen",
+  "@inconsistency_tabUnsolved": {"description": "Inconsistency screen: segment showing unresolved inconsistencies"},
+  "inconsistency_tabSolved": "Çözülen",
+  "@inconsistency_tabSolved": {"description": "Inconsistency screen: segment showing resolved inconsistencies"},
 "@inconsistency_showUnappliedTooltip": {
   "description": "Tooltip shown when the current view displays resolved inconsistencies, prompting the user to switch to unresolved ones"
 },
@@ -7062,6 +7066,14 @@
   "@refund_showIncompleteTooltip": {
     "description": "Tooltip for the toggle on the refund screen that filters the list to show incomplete (not yet completed) refund records"
   },
+  "refund_tabPending": "Onay bekleyen",
+  "@refund_tabPending": {"description": "Pharmacy refund screen: segment showing refunds awaiting approval"},
+  "refund_tabCompleted": "Onaylanmış",
+  "@refund_tabCompleted": {"description": "Pharmacy refund screen: segment showing approved refunds"},
+  "refund_tabDrawer": "İade çekmecesi",
+  "@refund_tabDrawer": {"description": "Drawer refund screen: segment showing refunds left in the cabin return drawer"},
+  "refund_tabReturnBox": "İade kutusu",
+  "@refund_tabReturnBox": {"description": "Drawer refund screen: segment showing refunds left in the hardware-less return box"},
   "refund_takeTooltip": "İade Al",
   "@refund_takeTooltip": {
     "description": "PharmacyRefundScreen — tablo satır aksiyonu, iadeyi teslim alma butonunun tooltip'i"
@@ -9836,6 +9848,12 @@
 "@unscannedBarcodes_action_showUnscanned": {
   "description": "Toolbar toggle button tooltip — shown while in 'deleted' mode, tapping switches the table back to unscanned barcodes."
 },
+  "unscannedBarcodes_tabUnscanned": "Okutulmayan",
+  "@unscannedBarcodes_tabUnscanned": {"description": "Unscanned barcodes screen: segment showing items whose QR codes were not scanned"},
+  "unscannedBarcodes_tabScanned": "Okutulan",
+  "@unscannedBarcodes_tabScanned": {"description": "Unscanned barcodes screen: segment showing scanned QR codes"},
+  "unscannedBarcodes_tabDeleted": "Silinen",
+  "@unscannedBarcodes_tabDeleted": {"description": "Unscanned barcodes screen: segment showing deleted records"},
 "unscannedBarcodes_action_enableWarning": "Uyarıyı Aç",
 "@unscannedBarcodes_action_enableWarning": {
   "description": "Manager Unscanned Barcodes screen toolbar button; shown when the selected row's warning is off. Turning it on makes the row appear as an alert on the applying user's client dashboard."

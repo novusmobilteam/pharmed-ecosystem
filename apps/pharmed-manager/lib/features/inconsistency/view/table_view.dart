@@ -5,66 +5,58 @@ class TableView extends StatelessWidget {
 
   final InconsistencyNotifier notifier;
 
+  void _detail(BuildContext context, Inconsistency item) =>
+      showDialog(context: context, builder: (context) => InconsistencyDetailDialog(inconsistency: item));
+
   @override
   Widget build(BuildContext context) {
-    return MedTable<Inconsistency>(
-      data: notifier.items,
-      isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableDateFilter: true,
-      enableSearch: true,
-      onSearchChanged: notifier.search,
-      onDateRangeChanged: notifier.setDateRange,
-      emptyWidget: EmptyStateWidget(variant: EmptyStateVariant.noData),
-
-      // Pagination
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      serverTotalCount: notifier.totalCount,
-      onPageChanged: (page) => notifier.setPage(page),
-
-      // Category
-      categories: notifier.tableCategories,
-      onCategoryChanged: (id) => notifier.selectStation(notifier.stations.firstWhere((s) => s.id.toString() == id)),
-      selectedCategoryId: notifier.selectedCategoryId,
-
+    // Not: notifier.showSolved == true iken liste ÇÖZÜLMEYENLERİ gösterir
+    // (isSolved = !showSolved) — eski düğmenin "sonraki görünüm" anlamından kalma ad.
+    final showingUnsolved = notifier.showSolved;
+    return ManagerTableView<Inconsistency>(
       columnDefs: _buildColumnDefs(context, notifier),
-
-      actions: [
+      rows: notifier.items,
+      rowKey: (item) => item.id ?? identityHashCode(item),
+      filters: [
+        MedSegmentedButton(
+          labels: [context.l10n.inconsistency_tabUnsolved, context.l10n.inconsistency_tabSolved],
+          selectedIndex: showingUnsolved ? 0 : 1,
+          onChanged: (i) {
+            if ((i == 0) != showingUnsolved) notifier.toggleSolved();
+          },
+        ),
+        ReportStationSelect(stations: notifier.stations, value: notifier.selectedStation, onChanged: notifier.selectStation),
+        MedDateRangeField(value: notifier.dateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
+      ],
+      onSearch: notifier.search,
+      isLoading: notifier.isFetching,
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      // Çift tık: çözülmeyende çözüm formu, çözülende detay.
+      onOpenDetail: (item) => showingUnsolved ? showSolveInconsistencyView(context, item) : _detail(context, item),
+      rowActions: [
+        if (showingUnsolved)
+          TableActionItem(
+            icon: PhosphorIcons.checkCircle(),
+            tooltip: context.l10n.enumCore_warningSubjectInconsistencyResolution,
+            onPressed: (item) => showSolveInconsistencyView(context, item),
+          )
+        else
+          TableActionItem(
+            icon: PhosphorIcons.note(),
+            tooltip: context.l10n.unappliedPrescription_viewDetailsTooltip,
+            onPressed: (item) => _detail(context, item),
+          ),
         TableActionItem(
           icon: PhosphorIcons.videoCamera(),
           tooltip: context.l10n.inconsistency_watchRecordingTooltip,
           // operationId yoksa (backend değişikliği öncesi kayıtlar) izlenecek kayıt yok.
           isVisible: (item) => item.operationId != null,
           onPressed: (item) => showOperationRecordingDialog(context, operationId: item.operationId!),
-        ),
-        if (notifier.showSolved)
-          TableActionItem(
-            icon: PhosphorIcons.pen(),
-            tooltip: context.l10n.enumCore_warningSubjectInconsistencyResolution,
-            onPressed: (item) => showSolveInconsistencyView(context, item),
-          ),
-        if (!notifier.showSolved)
-          TableActionItem(
-            icon: PhosphorIcons.note(),
-            tooltip: context.l10n.unappliedPrescription_viewDetailsTooltip,
-            onPressed: (item) => showDialog(
-              context: context,
-              builder: (context) => InconsistencyDetailDialog(inconsistency: item),
-            ),
-          ),
-      ],
-
-      toolbarActions: [
-        MedRectangleIconButton(
-          tooltip: notifier.showSolved
-              ? context.l10n.inconsistency_showSolvedTooltip
-              : context.l10n.inconsistency_showUnsolvedTooltip,
-          iconData: notifier.showSolved ? PhosphorIcons.clockCounterClockwise() : PhosphorIcons.clockClockwise(),
-          color: MedColors.amberLight,
-          iconColor: MedColors.amber,
-          onPressed: notifier.toggleSolved,
         ),
       ],
     );

@@ -4,6 +4,10 @@ import 'package:pharmed_manager/core/core.dart';
 enum BarcodeListMode { unscanned, scanned, deleted }
 
 class UnscannedBarcodesNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<PrescriptionItem> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetUnscannedBarcodesWithStationIdUseCase _getUnscannedBarcodesUseCase;
   final GetStationsUseCase _getStationsUseCase;
   final GetScannedBarcodesUseCase _getScannedBarcodesUseCase;
@@ -118,6 +122,15 @@ class UnscannedBarcodesNotifier extends ChangeNotifier with ApiRequestMixin, Pag
     _selectedStation = station;
     fetch();
     notifyListeners();
+  }
+
+  /// Görünüm sekmesi (Okutulmayan / Okutulan / Silinen).
+  void setMode(BarcodeListMode mode) {
+    if (_mode == mode) return;
+    _mode = mode;
+    _selectedItem = null;
+    notifyListeners();
+    fetch();
   }
 
   Future<void> cycleBarcodeListMode() async {

@@ -5,89 +5,78 @@ class _TableView extends StatelessWidget {
 
   final UnscannedBarcodesNotifier notifier;
 
+  Future<void> _scan(BuildContext context, PrescriptionItem item) async {
+    final outcome = await showQrScanDialog(
+      context,
+      request: QrScanRequest(
+        operationLabel: context.l10n.qrScan_operationUnscanned,
+        medicineName: item.medicine?.name ?? '—',
+        requiredCount: notifier.requiredQrCountOf(item),
+        expectedGtin: notifier.expectedGtinOf(item),
+        allowPartialSubmit: true,
+      ),
+      onSubmit: (codes) => notifier.scanQrCode(item, codes),
+    );
+    if (outcome == QrScanOutcome.submitted) await notifier.fetch();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MedTable<PrescriptionItem>(
-      data: notifier.items,
-      isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableSearch: true,
-      enableDateFilter: true,
-      onSearchChanged: notifier.search,
-
-      selectionMode: notifier.canSelectItem ? TableSelectionMode.single : TableSelectionMode.none,
-      onSingleSelectionChanged: (selectedItem) => notifier.selectedItem = selectedItem,
+    const modes = BarcodeListMode.values;
+    final l10n = context.l10n;
+    return ManagerTableView<PrescriptionItem>(
       columnDefs: _buildColumnDefs(context, showWarning: notifier.mode == BarcodeListMode.unscanned),
-
-      // Pagination
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      serverTotalCount: notifier.totalCount,
-      onPageChanged: notifier.setPage,
-
-      // Filter & Search
-      initialDateRange: notifier.dateRange,
-      onDateRangeChanged: (range) => notifier.setDateRange(range),
-
-      // Kategori
-      categories: notifier.tableCategories,
-      selectedCategoryId: notifier.selectedCategoryId,
-      onCategoryChanged: (id) => notifier.selectStation(notifier.stations.firstWhere((s) => s.id.toString() == id)),
-      categoryTitle: context.l10n.report_stationsCategoryTitle,
-      toolbarActions: [
-        MedRectangleIconButton(
-          tooltip: switch (notifier.mode) {
-            BarcodeListMode.unscanned => context.l10n.unscannedBarcodes_action_showScanned,
-            BarcodeListMode.scanned => context.l10n.unscannedBarcodes_action_showDeleted,
-            BarcodeListMode.deleted => context.l10n.unscannedBarcodes_action_showUnscanned,
-          },
-          iconData: switch (notifier.mode) {
-            BarcodeListMode.unscanned => PhosphorIcons.checkCircle(),
-            BarcodeListMode.scanned => PhosphorIcons.trash(),
-            BarcodeListMode.deleted => PhosphorIcons.qrCode(),
-          },
-          color: MedColors.amberLight,
-          iconColor: MedColors.amber,
-          onPressed: notifier.cycleBarcodeListMode,
+      rows: notifier.items,
+      rowKey: (item) => item.id ?? identityHashCode(item),
+      filters: [
+        MedSegmentedButton(
+          labels: [
+            for (final m in modes)
+              switch (m) {
+                BarcodeListMode.unscanned => l10n.unscannedBarcodes_tabUnscanned,
+                BarcodeListMode.scanned => l10n.unscannedBarcodes_tabScanned,
+                BarcodeListMode.deleted => l10n.unscannedBarcodes_tabDeleted,
+              },
+          ],
+          selectedIndex: modes.indexOf(notifier.mode),
+          onChanged: (i) => notifier.setMode(modes[i]),
         ),
+        ReportStationSelect(stations: notifier.stations, value: notifier.selectedStation, onChanged: notifier.selectStation),
+        MedDateRangeField(value: notifier.dateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
       ],
-
-      actions: [
-        if (notifier.canSelectItem)
+      onSearch: notifier.search,
+      isLoading: notifier.isFetching,
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      onRetry: notifier.fetch,
+      // Okutulmayanda satır seçilir: başlıktaki "Uyarıyı Aç/Kapat" seçili satıra uygulanır.
+      activeRowKey: notifier.canSelectItem ? notifier.selectedItem?.id : null,
+      onRowTap: notifier.canSelectItem ? (item) => notifier.selectedItem = item : null,
+      onOpenDetail: (item) => BarcodeDetailDialog.show(context, item: item, mode: notifier.mode),
+      rowActions: [
+        // Tüm modlarda (okutulmayan / okutulan / silinen) detay.
+        TableActionItem(
+          icon: MedGridIcons.detail,
+          tooltip: l10n.unscannedBarcodes_detailTooltip,
+          onPressed: (item) => BarcodeDetailDialog.show(context, item: item, mode: notifier.mode),
+        ),
+        if (notifier.canSelectItem) ...[
           TableActionItem(
             icon: PhosphorIcons.qrCode(),
-            tooltip: context.l10n.qrScan_dialogTitle,
-            onPressed: (item) async {
-              final outcome = await showQrScanDialog(
-                context,
-                request: QrScanRequest(
-                  operationLabel: context.l10n.qrScan_operationUnscanned,
-                  medicineName: item.medicine?.name ?? '—',
-                  requiredCount: notifier.requiredQrCountOf(item),
-                  expectedGtin: notifier.expectedGtinOf(item),
-                  allowPartialSubmit: true,
-                ),
-                onSubmit: (codes) => notifier.scanQrCode(item, codes),
-              );
-              if (outcome == QrScanOutcome.submitted) await notifier.fetch();
-            },
+            tooltip: l10n.qrScan_dialogTitle,
+            onPressed: (item) => _scan(context, item),
           ),
-        if (notifier.canSelectItem)
           TableActionItem(
             icon: PhosphorIcons.trash(),
             color: MedColors.red,
-            tooltip: context.l10n.common_deleteTooltip,
+            tooltip: l10n.common_deleteTooltip,
             onPressed: (data) => showDeleteDescriptionView(context, data),
           ),
-        // Tüm modlarda (okutulmayan / okutulan / silinen) satır sonunda detay.
-        TableActionItem(
-          icon: PhosphorIcons.dotsThreeVertical(),
-          tooltip: context.l10n.unscannedBarcodes_detailTooltip,
-          onPressed: (item) => BarcodeDetailDialog.show(context, item: item, mode: notifier.mode),
-        ),
+        ],
       ],
-      emptyWidget: EmptyStateWidget(variant: EmptyStateVariant.noResults),
     );
   }
 }

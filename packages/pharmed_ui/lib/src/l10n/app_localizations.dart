@@ -5151,6 +5151,18 @@ abstract class AppLocalizations {
   /// **'Show Unresolved Inconsistencies'**
   String get inconsistency_showUnsolvedTooltip;
 
+  /// Inconsistency screen: segment showing unresolved inconsistencies
+  ///
+  /// In en, this message translates to:
+  /// **'Unresolved'**
+  String get inconsistency_tabUnsolved;
+
+  /// Inconsistency screen: segment showing resolved inconsistencies
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get inconsistency_tabSolved;
+
   /// No description provided for @inconsistency_showSolvedTooltip.
   ///
   /// In en, this message translates to:
@@ -10077,6 +10089,30 @@ abstract class AppLocalizations {
   /// **'Show Incomplete'**
   String get refund_showIncompleteTooltip;
 
+  /// Pharmacy refund screen: segment showing refunds awaiting approval
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get refund_tabPending;
+
+  /// Pharmacy refund screen: segment showing approved refunds
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get refund_tabCompleted;
+
+  /// Drawer refund screen: segment showing refunds left in the cabin return drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Return drawer'**
+  String get refund_tabDrawer;
+
+  /// Drawer refund screen: segment showing refunds left in the hardware-less return box
+  ///
+  /// In en, this message translates to:
+  /// **'Return box'**
+  String get refund_tabReturnBox;
+
   /// No description provided for @refund_takeTooltip.
   ///
   /// In en, this message translates to:
@@ -13718,6 +13754,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show Unscanned Barcodes'**
   String get unscannedBarcodes_action_showUnscanned;
+
+  /// Unscanned barcodes screen: segment showing items whose QR codes were not scanned
+  ///
+  /// In en, this message translates to:
+  /// **'Not scanned'**
+  String get unscannedBarcodes_tabUnscanned;
+
+  /// Unscanned barcodes screen: segment showing scanned QR codes
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned'**
+  String get unscannedBarcodes_tabScanned;
+
+  /// Unscanned barcodes screen: segment showing deleted records
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get unscannedBarcodes_tabDeleted;
 
   /// No description provided for @unscannedBarcodes_action_enableWarning.
   ///

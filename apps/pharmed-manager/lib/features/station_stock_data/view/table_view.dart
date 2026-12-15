@@ -1,7 +1,5 @@
 part of 'station_stock_data_screen.dart';
 
-/// Panelde seçilen göze ait tablo satırlarının zemini. [#418]
-const _selectedRowColor = MedColors.blueLight;
 
 class TableView extends StatelessWidget {
   const TableView({super.key, required this.notifier});
@@ -20,24 +18,30 @@ class TableView extends StatelessWidget {
           // Tablo tipi kabin tipine göre değişir; key ile state'in diğer
           // tipe taşınması engellenir.
           child: isMobile
-              ? MedTable<BedAssignment>(
+              ? ManagerTableView<BedAssignment>(
                   key: const ValueKey('station-stock-mobile'),
-                  data: notifier.tableBedAssignments,
                   columnDefs: _buildMobileColumnDefs(context, notifier),
-                  rowColor: (item) => notifier.isBedAssignmentSelected(item) ? _selectedRowColor : null,
-                  categories: notifier.sideCategories,
-                  selectedCategoryId: notifier.selectedCategoryId,
-                  onCategoryChanged: notifier.selectCategory,
+                  rows: notifier.tableBedAssignments,
+                  rowKey: (item) => identityHashCode(item),
+                  filters: [_CabinSelect(notifier: notifier)],
+                  totalCount: notifier.tableBedAssignments.length,
+                  // Paneldeki seçili göz: satırı listenin başında ve vurgulu.
+                  activeRowKey: switch (notifier.tableBedAssignments) {
+                    [final first, ...] when notifier.isBedAssignmentSelected(first) => identityHashCode(first),
+                    _ => null,
+                  },
                 )
-              : MedTable<MedicineAssignment>(
+              : ManagerTableView<MedicineAssignment>(
                   key: const ValueKey('station-stock-master'),
-                  data: notifier.tableAssignments,
-                  //isLoading: notifier.isFetching,
                   columnDefs: _buildColumnDefs(context),
-                  rowColor: (item) => notifier.isAssignmentSelected(item) ? _selectedRowColor : null,
-                  categories: notifier.sideCategories,
-                  selectedCategoryId: notifier.selectedCategoryId,
-                  onCategoryChanged: notifier.selectCategory,
+                  rows: notifier.tableAssignments,
+                  rowKey: (item) => identityHashCode(item),
+                  filters: [_CabinSelect(notifier: notifier)],
+                  totalCount: notifier.tableAssignments.length,
+                  activeRowKey: switch (notifier.tableAssignments) {
+                    [final first, ...] when notifier.isAssignmentSelected(first) => identityHashCode(first),
+                    _ => null,
+                  },
                 ),
         ),
         Expanded(
@@ -135,4 +139,28 @@ List<TableColumnDef<BedAssignment>> _buildMobileColumnDefs(BuildContext context,
       displayValue: (item) => orDash(item.filledMedicines.map((m) => m.name).nonNulls.join(', ')),
     ),
   ];
+}
+
+/// Kabin seçimi (eski yan paneldeki istasyon → kabin ağacının düz hali).
+class _CabinSelect extends StatelessWidget {
+  const _CabinSelect({required this.notifier});
+
+  final StationStockDataNotifier notifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final cabins = [
+      for (final station in notifier.sideCategories)
+        for (final cabin in station.children ?? const <TableSideCategory>[])
+          (id: cabin.id, label: '${station.label} · ${cabin.label}'),
+    ];
+    final selected = notifier.selectedCategoryId;
+    return MedToolbarSelect<({String id, String label})>(
+      title: context.l10n.stationStock_table_cabinNameColumn,
+      options: cabins,
+      labelOf: (c) => c.label,
+      value: cabins.where((c) => c.id == selected).firstOrNull,
+      onChanged: (c) => notifier.selectCategory(c.id),
+    );
+  }
 }

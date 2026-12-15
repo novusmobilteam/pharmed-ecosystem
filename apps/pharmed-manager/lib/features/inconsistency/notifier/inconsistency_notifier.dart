@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class InconsistencyNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Inconsistency> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetStationsUseCase _getStationsUseCase;
   final GetInconsistenciesUseCase _getInconsistenciesUseCase;
   final SolveInconsistencyUseCase _solveUseCase;
