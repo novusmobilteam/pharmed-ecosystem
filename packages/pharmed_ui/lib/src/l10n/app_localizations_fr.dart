@@ -2710,6 +2710,83 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medicine_section_equivalentsTitle => 'Médicaments Équivalents';
 
   @override
+  String get medicine_tabGeneral => 'Général';
+
+  @override
+  String get medicine_tabFlags => 'Indicateurs de sécurité';
+
+  @override
+  String get medicine_tabEquivalents => 'Équivalents et restrictions';
+
+  @override
+  String get medicine_flagsHint => 'Les indicateurs modifient le retrait, le retour, le rebut et le remplissage côté client.';
+
+  @override
+  String get medicine_section_restrictionsTitle => 'Restrictions station / service';
+
+  @override
+  String get medicine_equivalentsAfterSaveHint => 'Les équivalents s\'affichent après l\'enregistrement du médicament.';
+
+  @override
+  String medicine_flagsSummary(String count) {
+    return '$count indicateurs de sécurité activés';
+  }
+
+  @override
+  String get medicine_flagQrCode => 'Code QR';
+
+  @override
+  String get medicine_flagWitnessedPurchase => 'Retrait avec témoin';
+
+  @override
+  String get medicine_flagWastageWitnessed => 'Rebut avec témoin';
+
+  @override
+  String get medicine_flagPharmacyApproval => 'Approbation pharmacie';
+
+  @override
+  String get medicine_flagOrderRenewed => 'Ordre renouvelé après rebut';
+
+  @override
+  String get medicine_flagLowerDose => 'Dose inférieure autorisée';
+
+  @override
+  String get medicine_flagRfid => 'RFID';
+
+  @override
+  String get medicine_flagTakeGive => 'Prendre-Donner';
+
+  @override
+  String get medicine_flagCamera => 'Enregistrement caméra';
+
+  @override
+  String get medicine_flagDestroyable => 'Destructible';
+
+  @override
+  String get medicine_flagIndependent => 'Médicament libre';
+
+  @override
+  String get medicine_flagMultiPatient => 'Accès multi-patients';
+
+  @override
+  String get medicine_flagSingleUse => 'Usage unique';
+
+  @override
+  String get medicine_table_formColumn => 'Forme';
+
+  @override
+  String get medicine_table_flagsColumn => 'Indicateurs';
+
+  @override
+  String get medicine_typeConsumable => 'Consommable médical';
+
+  @override
+  String get medicine_newConsumableButton => 'Nouveau consommable';
+
+  @override
+  String get medicine_definitionsMenu => 'Définitions';
+
+  @override
   String get medicine_equivalents_emptyMessage => 'Ce médicament n\'a aucun équivalent défini';
 
   @override
