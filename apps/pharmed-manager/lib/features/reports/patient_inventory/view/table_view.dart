@@ -52,6 +52,12 @@ class TableView extends StatelessWidget {
   }
 }
 
+/// Hasta bilgisi satırın reçetesindeki yatıştan, yoksa seçili yatıştan alınır.
+Patient? _patientOf(PrescriptionItem i, Patient? selected) => i.prescription?.hospitalization?.patient ?? selected;
+
+/// İlaç No = ilacın kodu (yalnızca ilaçlarda; tıbbi sarfta yok).
+String _medicineCode(Medicine? medicine) => medicine is Drug ? (medicine.code ?? '-') : '-';
+
 List<TableColumnDef<PrescriptionItem>> _buildColumnDefs(BuildContext context, Patient? selectedPatient) => [
   TableColumnDef<PrescriptionItem>(
     title: context.l10n.patientInventory_table_tcNoColumn,
