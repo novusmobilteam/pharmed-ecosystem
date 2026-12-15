@@ -6380,6 +6380,72 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsView_sectionComingSoon => 'Le contenu de cette section sera bientôt disponible.';
 
   @override
+  String get settingsMgr_sectionHint => 'Chaque paramètre est enregistré séparément. Sous chacun figurent son rôle et l\'écran concerné.';
+
+  @override
+  String get settingsMgr_saved => 'Enregistré';
+
+  @override
+  String get settingsMgr_notConnected => 'Non relié';
+
+  @override
+  String get settingsMgr_revert => 'Annuler';
+
+  @override
+  String get settingsMgr_unsavedTitle => 'Modifications non enregistrées';
+
+  @override
+  String get settingsMgr_unsavedMessage => 'Certains paramètres ne sont pas enregistrés. Si vous fermez, les modifications seront perdues.';
+
+  @override
+  String get settingsMgr_discardAndClose => 'Fermer sans enregistrer';
+
+  @override
+  String get settingsMgr_collectOrderTimeDesc => 'Dans le retrait client, les ordres dans ce délai à partir de maintenant sont listés.';
+
+  @override
+  String get settingsMgr_collectOrderTimeAffects => 'Client · Liste de retrait';
+
+  @override
+  String get settingsMgr_wasteTimeDesc => 'Un médicament retiré peut être mis au rebut/détruit dans ce délai.';
+
+  @override
+  String get settingsMgr_wasteTimeAffects => 'Client · Rebut / Destruction';
+
+  @override
+  String get settingsMgr_wasteOrderDesc => 'Si activé, l\'ordre peut être repris après un rebut.';
+
+  @override
+  String get settingsMgr_wasteOrderAffects => 'Client · Retrait';
+
+  @override
+  String get settingsMgr_accessDurationDesc => 'Aucun écran ne l\'utilise aujourd\'hui.';
+
+  @override
+  String get settingsMgr_perCellMiadLabel => 'Date de péremption par compartiment dans les tiroirs unidoses';
+
+  @override
+  String get settingsMgr_perCellMiadDesc => 'Si activé, une date de péremption distincte est saisie pour chaque compartiment lors du remplissage.';
+
+  @override
+  String get settingsMgr_perCellMiadAffects => 'Client · Remplissage';
+
+  @override
+  String get settingsMgr_managerCardDesc => 'Si activé, un mot de passe est aussi demandé lors de la connexion par carte gestionnaire.';
+
+  @override
+  String get settingsMgr_managerCardAffects => 'Client · Connexion par carte';
+
+  @override
+  String get settingsMgr_languageLabel => 'Langue';
+
+  @override
+  String get settingsMgr_languageDesc => 'Langue de l\'interface Manager. Concerne uniquement cet ordinateur et s\'applique immédiatement.';
+
+  @override
+  String get settingsMgr_languageAffects => 'Manager · tous les écrans';
+
+  @override
   String get census_mode_allCabin => 'Toute la cabine';
 
   @override

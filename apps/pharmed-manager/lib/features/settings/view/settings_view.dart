@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -7,9 +8,7 @@ import '../../../core/core.dart';
 import '../notifier/section_ids.dart';
 import '../notifier/settings_notifier.dart';
 
-part 'general_settings_view.dart';
-part 'prescription_settings_view.dart';
-part 'appearence_settings_view.dart';
+part 'settings_rows.dart';
 
 /// Manager tarafında Ayarlar modal'ını açan giriş noktası.
 ///
@@ -76,10 +75,11 @@ class _SettingsModalBody extends StatefulWidget {
 
   static Widget _content(String sectionId) {
     return switch (sectionId) {
-      SettingsSectionIds.general => const GeneralSettingsView(),
-      SettingsSectionIds.cabin => const AppearanceSettingsView(),
-      SettingsSectionIds.appearance => const AppearanceSettingsView(),
-      SettingsSectionIds.prescription => const PrescriptionSettingsView(),
+      SettingsSectionIds.general => const _GeneralSection(),
+      // Önceden Kabin Ayarları da Görünüm'ü (dil) gösteriyordu.
+      SettingsSectionIds.cabin => const _CabinSection(),
+      SettingsSectionIds.appearance => const _AppearanceSection(),
+      SettingsSectionIds.prescription => const _PrescriptionSection(),
       _ => const SizedBox.shrink(),
     };
   }
@@ -100,31 +100,71 @@ class _SettingsModalBodyState extends State<_SettingsModalBody> {
     });
   }
 
+  /// Kaydedilmemiş satır varsa kapatmadan önce sor.
+  Future<void> _close(BuildContext context) async {
+    final settings = context.read<SettingsNotifier>();
+    if (!settings.isDirty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final l10n = context.l10n;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => MedAlertDialog(
+        icon: PhosphorIcons.warning(),
+        tone: MedTone.warning,
+        title: l10n.settingsMgr_unsavedTitle,
+        message: l10n.settingsMgr_unsavedMessage,
+        cancelLabel: l10n.common_dismissButton,
+        confirmLabel: l10n.settingsMgr_discardAndClose,
+        confirmVariant: MedButtonVariant.danger,
+        onConfirm: () => Navigator.of(dialogContext).pop(true),
+      ),
+    );
+    if (discard != true || !context.mounted) return;
+    settings.discardChanges();
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsNotifier>();
 
-    return MedSettingsModal(
-      title: context.l10n.settingsView_title,
-      subtitle: context.l10n.settingsView_subtitle,
-      navGroups: _SettingsModalBody._navGroups(context),
-      activeSectionId: settings.activeSectionId,
-      onSectionSelected: settings.goToSection,
-      content: _SettingsModalBody._content(settings.activeSectionId),
-      onClose: () => Navigator.of(context).pop(),
-      isDirty: settings.isDirty,
-      onCancel: () {
-        settings.discardChanges();
-        Navigator.of(context).pop();
+    // Parametreler yüklenmeden satırlar boş değerle çizilmesin.
+    final Widget content;
+    if (settings.isLoading(settings.fetchOp) && settings.systemParameters.isEmpty) {
+      content = const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Center(child: CircularProgressIndicator.adaptive()),
+      );
+    } else if (settings.isFailed(settings.fetchOp) && settings.systemParameters.isEmpty) {
+      content = MedBanner(
+        title: settings.message(settings.fetchOp) ?? context.l10n.common_genericErrorMessage,
+        tone: MedTone.error,
+        actionLabel: context.l10n.common_retryButton,
+        onAction: settings.getSettings,
+      );
+    } else {
+      content = _SettingsModalBody._content(settings.activeSectionId);
+    }
+
+    return PopScope(
+      canPop: !settings.isDirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close(context);
       },
-      onSave: () {
-        settings.saveAllChanges(
-          onSuccess: (_) {
-            MessageUtils.showSuccessSnackbar(context, context.l10n.common_defaultSuccessMessage);
-          },
-          onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
-        );
-      },
+      child: MedSettingsModal(
+        title: context.l10n.settingsView_title,
+        navGroups: _SettingsModalBody._navGroups(context),
+        activeSectionId: settings.activeSectionId,
+        onSectionSelected: settings.goToSection,
+        content: content,
+        onClose: () => _close(context),
+        // G03: satır satır kaydedilir, alt çubuk yok.
+        showFooter: false,
+        onCancel: () => _close(context),
+        onSave: () {},
+      ),
     );
   }
 }

@@ -6358,6 +6358,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsView_sectionComingSoon => 'Content for this section is coming soon.';
 
   @override
+  String get settingsMgr_sectionHint => 'Each parameter is saved separately. Below it you can see what it does and which screen it affects.';
+
+  @override
+  String get settingsMgr_saved => 'Saved';
+
+  @override
+  String get settingsMgr_notConnected => 'Not connected';
+
+  @override
+  String get settingsMgr_revert => 'Revert';
+
+  @override
+  String get settingsMgr_unsavedTitle => 'Unsaved changes';
+
+  @override
+  String get settingsMgr_unsavedMessage => 'Some parameters are not saved. If you close, the changes will be lost.';
+
+  @override
+  String get settingsMgr_discardAndClose => 'Close without saving';
+
+  @override
+  String get settingsMgr_collectOrderTimeDesc => 'In client intake, orders within this time from now are listed.';
+
+  @override
+  String get settingsMgr_collectOrderTimeAffects => 'Client · Drug intake list';
+
+  @override
+  String get settingsMgr_wasteTimeDesc => 'A dispensed drug can be wasted/destroyed within this time.';
+
+  @override
+  String get settingsMgr_wasteTimeAffects => 'Client · Waste / Destruction';
+
+  @override
+  String get settingsMgr_wasteOrderDesc => 'If on, the order can be taken again after waste.';
+
+  @override
+  String get settingsMgr_wasteOrderAffects => 'Client · Drug intake';
+
+  @override
+  String get settingsMgr_accessDurationDesc => 'Not used by any screen today.';
+
+  @override
+  String get settingsMgr_perCellMiadLabel => 'Separate expiry date per compartment in unit-dose drawers';
+
+  @override
+  String get settingsMgr_perCellMiadDesc => 'If on, a separate expiry date is entered for each compartment during refill of unit-dose drawers.';
+
+  @override
+  String get settingsMgr_perCellMiadAffects => 'Client · Refill';
+
+  @override
+  String get settingsMgr_managerCardDesc => 'If on, a password is also required when signing in with a manager card.';
+
+  @override
+  String get settingsMgr_managerCardAffects => 'Client · Card sign-in';
+
+  @override
+  String get settingsMgr_languageLabel => 'Language';
+
+  @override
+  String get settingsMgr_languageDesc => 'Manager interface language. Affects only this computer and applies immediately.';
+
+  @override
+  String get settingsMgr_languageAffects => 'Manager · all screens';
+
+  @override
   String get census_mode_allCabin => 'Whole Cabinet';
 
   @override

@@ -48,6 +48,7 @@ class SettingsNotifier extends ChangeNotifier with ApiRequestMixin {
   /// çekilen değerlere geri döner.
   void discardChanges() {
     _draftSettings.clear();
+    _rowErrors.clear();
     notifyListeners();
   }
   // ─────────────────────────────────────────────────────────────────────────
@@ -101,34 +102,66 @@ class SettingsNotifier extends ChangeNotifier with ApiRequestMixin {
     );
   }
 
-  Future<void> saveAllChanges({Function(String? message)? onSuccess, Function(String? message)? onFailed}) async {
-    if (_draftSettings.isEmpty) return;
+  // ── Satır bazlı kaydetme (G03: "Her parametre ayrı kaydedilir") ──────────
+  final Set<String> _savingKeys = {};
+  final Map<String, String> _rowErrors = {};
 
-    for (final entry in _draftSettings.entries) {
-      final originalParam = _systemParameters.firstWhereOrNull((p) => p.key == entry.key);
-      if (originalParam == null) continue;
+  bool isSaving(String key) => _savingKeys.contains(key);
+  String? rowError(String key) => _rowErrors[key];
 
-      await executeVoid(
-        submitOp,
-        operation: () => _updateSystemParametersUseCase.call(originalParam.copyWith(value: entry.value)),
-        onSuccess: () => onSuccess?.call(null),
-        onFailed: (error) => onFailed?.call(error.message),
-      );
-    }
+  /// Sunucudaki (son çekilen) değer.
+  String savedValue(String key) => getParam(key)?.value ?? '';
 
-    for (final entry in _draftSettings.entries) {
-      final index = _systemParameters.indexWhere((p) => p.key == entry.key);
-      if (index != -1) {
-        _systemParameters[index] = _systemParameters[index].copyWith(value: entry.value);
-      }
-    }
+  /// Satırda kaydedilmemiş değişiklik var mı.
+  bool isDraft(String key) => _draftSettings.containsKey(key);
 
-    _draftSettings.clear();
+  /// Taslağı atar, kayıtlı değere döner.
+  void revert(String key) {
+    _draftSettings.remove(key);
+    _rowErrors.remove(key);
     notifyListeners();
   }
 
+  /// [SWREQ-MGR-SETTINGS-001] Tek parametreyi kaydeder. Başarılıysa yerel
+  /// liste güncellenir ve taslak silinir; başarısızsa taslak korunur ve satıra
+  /// hata yazılır (önceki toplu kayıt başarısız parametreyi de kaydedilmiş
+  /// gibi gösteriyordu).
+  Future<bool> saveParameter(String key) async {
+    final draft = _draftSettings[key];
+    final original = getParam(key);
+    if (draft == null || original == null || _savingKeys.contains(key)) return false;
+
+    _savingKeys.add(key);
+    _rowErrors.remove(key);
+    notifyListeners();
+
+    var ok = false;
+    final op = OperationKey.custom('save-$key');
+    await executeVoid(
+      op,
+      operation: () => _updateSystemParametersUseCase.call(original.copyWith(value: draft)),
+      onSuccess: () {
+        ok = true;
+        final index = _systemParameters.indexWhere((p) => p.key == key);
+        if (index != -1) _systemParameters[index] = _systemParameters[index].copyWith(value: draft);
+        _draftSettings.remove(key);
+      },
+      onFailed: (error) => _rowErrors[key] = error.message,
+    );
+
+    _savingKeys.remove(key);
+    notifyListeners();
+    return ok;
+  }
+
   void _updateDraft(String key, String value) {
-    _draftSettings[key] = value;
+    // Kayıtlı değere geri dönüldüyse taslak değil.
+    if (value == savedValue(key)) {
+      _draftSettings.remove(key);
+    } else {
+      _draftSettings[key] = value;
+    }
+    _rowErrors.remove(key);
     notifyListeners();
   }
 

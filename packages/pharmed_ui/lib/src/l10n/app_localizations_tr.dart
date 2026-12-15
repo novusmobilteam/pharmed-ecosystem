@@ -6339,6 +6339,72 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsView_sectionComingSoon => 'Bu bölüm için içerik yakında eklenecek.';
 
   @override
+  String get settingsMgr_sectionHint => 'Her parametre ayrı kaydedilir. Altında ne işe yaradığı ve hangi ekranı etkilediği yazar.';
+
+  @override
+  String get settingsMgr_saved => 'Kaydedildi';
+
+  @override
+  String get settingsMgr_notConnected => 'Bağlı değil';
+
+  @override
+  String get settingsMgr_revert => 'Geri al';
+
+  @override
+  String get settingsMgr_unsavedTitle => 'Kaydedilmemiş değişiklikler';
+
+  @override
+  String get settingsMgr_unsavedMessage => 'Kaydedilmemiş parametreler var. Kapatırsanız değişiklikler kaybolur.';
+
+  @override
+  String get settingsMgr_discardAndClose => 'Kaydetmeden kapat';
+
+  @override
+  String get settingsMgr_collectOrderTimeDesc => 'Client alımda şu andan itibaren bu süre içindeki order\'lar listelenir.';
+
+  @override
+  String get settingsMgr_collectOrderTimeAffects => 'Client · İlaç Alım listesi';
+
+  @override
+  String get settingsMgr_wasteTimeDesc => 'Alınmış ilaç bu süre içinde fire/imha edilebilir.';
+
+  @override
+  String get settingsMgr_wasteTimeAffects => 'Client · Fire / İmha';
+
+  @override
+  String get settingsMgr_wasteOrderDesc => 'Açıksa fire sonrası order tekrar alınabilir.';
+
+  @override
+  String get settingsMgr_wasteOrderAffects => 'Client · İlaç Alım';
+
+  @override
+  String get settingsMgr_accessDurationDesc => 'Bugün hiçbir ekrana bağlı değil.';
+
+  @override
+  String get settingsMgr_perCellMiadLabel => 'Birim doz çekmecelerde her bölmeye ayrı SKT';
+
+  @override
+  String get settingsMgr_perCellMiadDesc => 'Açıksa birim doz çekmecelerde dolum sırasında her bölmeye ayrı SKT girilir.';
+
+  @override
+  String get settingsMgr_perCellMiadAffects => 'Client · Dolum';
+
+  @override
+  String get settingsMgr_managerCardDesc => 'Açıksa yönetici kartıyla girişte ayrıca şifre istenir.';
+
+  @override
+  String get settingsMgr_managerCardAffects => 'Client · Kartla giriş';
+
+  @override
+  String get settingsMgr_languageLabel => 'Dil';
+
+  @override
+  String get settingsMgr_languageDesc => 'Manager arayüz dili. Yalnızca bu bilgisayarı etkiler ve hemen uygulanır.';
+
+  @override
+  String get settingsMgr_languageAffects => 'Manager · tüm ekranlar';
+
+  @override
   String get census_mode_allCabin => 'Tüm Kabin';
 
   @override
