@@ -11865,6 +11865,138 @@ abstract class AppLocalizations {
   /// **'Content for this section is coming soon.'**
   String get settingsView_sectionComingSoon;
 
+  /// Manager settings: section subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Each parameter is saved separately. Below it you can see what it does and which screen it affects.'**
+  String get settingsMgr_sectionHint;
+
+  /// Manager settings: status of a parameter without unsaved changes
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get settingsMgr_saved;
+
+  /// Manager settings: parameter that no screen uses yet
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get settingsMgr_notConnected;
+
+  /// Manager settings: tooltip of the button that discards an unsaved parameter change
+  ///
+  /// In en, this message translates to:
+  /// **'Revert'**
+  String get settingsMgr_revert;
+
+  /// Manager settings: title of the confirm dialog when closing with unsaved parameters
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get settingsMgr_unsavedTitle;
+
+  /// Manager settings: message of the confirm dialog when closing with unsaved parameters
+  ///
+  /// In en, this message translates to:
+  /// **'Some parameters are not saved. If you close, the changes will be lost.'**
+  String get settingsMgr_unsavedMessage;
+
+  /// Manager settings: confirm button that closes and discards unsaved parameters
+  ///
+  /// In en, this message translates to:
+  /// **'Close without saving'**
+  String get settingsMgr_discardAndClose;
+
+  /// Manager settings: CollectOrderTime description
+  ///
+  /// In en, this message translates to:
+  /// **'In client intake, orders within this time from now are listed.'**
+  String get settingsMgr_collectOrderTimeDesc;
+
+  /// Manager settings: screen affected by CollectOrderTime
+  ///
+  /// In en, this message translates to:
+  /// **'Client · Drug intake list'**
+  String get settingsMgr_collectOrderTimeAffects;
+
+  /// Manager settings: WasteDescrutionTime description
+  ///
+  /// In en, this message translates to:
+  /// **'A dispensed drug can be wasted/destroyed within this time.'**
+  String get settingsMgr_wasteTimeDesc;
+
+  /// Manager settings: screen affected by WasteDescrutionTime
+  ///
+  /// In en, this message translates to:
+  /// **'Client · Waste / Destruction'**
+  String get settingsMgr_wasteTimeAffects;
+
+  /// Manager settings: WasteOrderMayItFall description
+  ///
+  /// In en, this message translates to:
+  /// **'If on, the order can be taken again after waste.'**
+  String get settingsMgr_wasteOrderDesc;
+
+  /// Manager settings: screen affected by WasteOrderMayItFall
+  ///
+  /// In en, this message translates to:
+  /// **'Client · Drug intake'**
+  String get settingsMgr_wasteOrderAffects;
+
+  /// Manager settings: prescription access duration description (not wired yet)
+  ///
+  /// In en, this message translates to:
+  /// **'Not used by any screen today.'**
+  String get settingsMgr_accessDurationDesc;
+
+  /// Manager settings: MiadDate label
+  ///
+  /// In en, this message translates to:
+  /// **'Separate expiry date per compartment in unit-dose drawers'**
+  String get settingsMgr_perCellMiadLabel;
+
+  /// Manager settings: MiadDate description
+  ///
+  /// In en, this message translates to:
+  /// **'If on, a separate expiry date is entered for each compartment during refill of unit-dose drawers.'**
+  String get settingsMgr_perCellMiadDesc;
+
+  /// Manager settings: screen affected by MiadDate
+  ///
+  /// In en, this message translates to:
+  /// **'Client · Refill'**
+  String get settingsMgr_perCellMiadAffects;
+
+  /// Manager settings: ManageCard description
+  ///
+  /// In en, this message translates to:
+  /// **'If on, a password is also required when signing in with a manager card.'**
+  String get settingsMgr_managerCardDesc;
+
+  /// Manager settings: screen affected by ManageCard
+  ///
+  /// In en, this message translates to:
+  /// **'Client · Card sign-in'**
+  String get settingsMgr_managerCardAffects;
+
+  /// Manager settings: appearance language row label
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsMgr_languageLabel;
+
+  /// Manager settings: language description
+  ///
+  /// In en, this message translates to:
+  /// **'Manager interface language. Affects only this computer and applies immediately.'**
+  String get settingsMgr_languageDesc;
+
+  /// Manager settings: screens affected by language
+  ///
+  /// In en, this message translates to:
+  /// **'Manager · all screens'**
+  String get settingsMgr_languageAffects;
+
   /// No description provided for @census_mode_allCabin.
   ///
   /// In en, this message translates to:

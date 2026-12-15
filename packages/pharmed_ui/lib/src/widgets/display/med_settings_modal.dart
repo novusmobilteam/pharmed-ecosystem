@@ -39,6 +39,7 @@ class MedSettingsModal extends StatelessWidget {
     this.cancelLabel = 'İptal',
     this.saveLabel = 'Kaydet',
     this.width = 840,
+    this.showFooter = true,
   });
 
   final String title;
@@ -66,6 +67,10 @@ class MedSettingsModal extends StatelessWidget {
   final String saveLabel;
 
   final double width;
+
+  /// false → alt çubuk (kaydet/iptal) çizilmez; ayarların satır satır
+  /// kaydedildiği ekranlar için (manager G03).
+  final bool showFooter;
 
   /// Modal'ı overlay + blur + slide-up animasyonuyla açar.
   static Future<T?> show<T>(
@@ -127,15 +132,16 @@ class MedSettingsModal extends StatelessWidget {
                     ],
                   ),
                 ),
-                _Footer(
-                  footerLeading: footerLeading,
-                  isDirty: isDirty,
-                  dirtyLabel: dirtyLabel,
-                  onCancel: onCancel,
-                  onSave: onSave,
-                  cancelLabel: cancelLabel,
-                  saveLabel: saveLabel,
-                ),
+                if (showFooter)
+                  _Footer(
+                    footerLeading: footerLeading,
+                    isDirty: isDirty,
+                    dirtyLabel: dirtyLabel,
+                    onCancel: onCancel,
+                    onSave: onSave,
+                    cancelLabel: cancelLabel,
+                    saveLabel: saveLabel,
+                  ),
               ],
             ),
           ),
