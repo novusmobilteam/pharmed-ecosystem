@@ -9790,6 +9790,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get report_refund_pharmacyTypeTooltip => 'Eczaneye İade Listesi';
 
   @override
+  String get report_refund_tabPatient => 'Hasta iade';
+
+  @override
+  String get report_refund_tabRefund => 'İade';
+
+  @override
+  String get report_refund_tabMissing => 'Eksik iade';
+
+  @override
+  String get report_refund_tabPharmacy => 'Eczaneye iade';
+
+  @override
   String get report_refund_cabinColumn => 'Kabin';
 
   @override

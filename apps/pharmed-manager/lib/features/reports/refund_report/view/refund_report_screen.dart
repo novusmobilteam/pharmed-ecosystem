@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/core.dart';
@@ -22,10 +21,7 @@ class RefundReportScreen extends StatelessWidget {
       child: MedResponsiveLayout(
         mobile: MedMobileLayout(),
         tablet: MedTabletLayout(),
-        desktop: MedDesktopLayout(
-          menu: menu,
-          child: Consumer<RefundReportNotifier>(builder: (context, notifier, _) => _TableView(notifier: notifier)),
-        ),
+        desktop: Consumer<RefundReportNotifier>(builder: (context, notifier, _) => _TableView(notifier: notifier, menu: menu)),
       ),
     );
   }
