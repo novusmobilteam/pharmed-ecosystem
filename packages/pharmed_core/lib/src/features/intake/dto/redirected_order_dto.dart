@@ -8,6 +8,7 @@ class RedirectedOrderDto {
   final String? materialName;
   final PrescriptionItemDto? prescriptionItem;
   final int? hospitalizationId;
+  final int? patientId;
   final int? stationId;
   final String? stationName;
   final int? serviceId;
@@ -37,6 +38,7 @@ class RedirectedOrderDto {
     this.materialName,
     this.prescriptionItem,
     this.hospitalizationId,
+    this.patientId,
     this.stationId,
     this.stationName,
     this.serviceId,
@@ -60,40 +62,77 @@ class RedirectedOrderDto {
   });
 
   factory RedirectedOrderDto.fromJson(Map<String, dynamic> json) {
+    // Hastaneye yatış bilgisi gövdede iki yerde olabiliyor: üst seviyede
+    // `patientHospitalization` ve `prescriptionDetail.prescription.patientHospitalization`.
+    // PrescriptionItemDto yalnızca prescriptionDetail'in DOĞRUDAN altındaki
+    // `patientHospitalization`'ı okuduğu için (RedirectedIntakeOrderDTO ile aynı
+    // yaklaşım) bulduğumuzu oraya aktarıyoruz.
+    final hospitalizationJson = _asMap(json['patientHospitalization']) ??
+        _asMap(_asMap(_asMap(json['prescriptionDetail'])?['prescription'])?['patientHospitalization']);
+    final prescriptionDetailJson = _asMap(json['prescriptionDetail']);
+    final patchedDetailJson = prescriptionDetailJson == null
+        ? null
+        : {
+            ...prescriptionDetailJson,
+            if (prescriptionDetailJson['patientHospitalization'] == null && hospitalizationJson != null)
+              'patientHospitalization': hospitalizationJson,
+          };
+
+    // Hasta adı/soyadı üst seviyede boş gelirse `patient` ya da yatıştaki hastadan al.
+    final patientJson = _asMap(json['patient']) ?? _asMap(hospitalizationJson?['patient']);
+
     return RedirectedOrderDto(
       id: json['id'] as int?,
       materialId: json['materialId'] as int?,
       quantity: json['quantity'] as num?,
       isEquivalent: json['isEquivalent'] as bool?,
-      materialName: json['material'] as String?,
-      prescriptionItem: json['prescriptionDetail'] != null
-          ? PrescriptionItemDto.fromJson(json['prescriptionDetail'] as Map<String, dynamic>)
-          : null,
-      hospitalizationId: json['hospitalizationId'] as int?,
+      materialName: _asString(json['material']),
+      prescriptionItem: patchedDetailJson == null ? null : PrescriptionItemDto.fromJson(patchedDetailJson),
+      hospitalizationId: (json['patientHospitalizationId'] ?? hospitalizationJson?['id']) as int?,
+      patientId: (json['patientId'] ?? patientJson?['id']) as int?,
       stationId: json['stationId'] as int?,
-      stationName: json['station'] as String?,
+      stationName: _asString(json['station']),
       serviceId: json['serviceId'] as int?,
-      serviceName: json['service'] as String?,
+      serviceName: _asString(json['service']),
       sendStationId: json['sendStationId'] as int?,
-      sendStationName: json['sendStation'] as String?,
+      sendStationName: _asString(json['sendStation']),
       sendServiceId: json['sendServiceId'] as int?,
-      sendServiceName: json['sendService'] as String?,
+      sendServiceName: _asString(json['sendService']),
       sendUserId: json['sendUserId'] as int?,
-      sendUserName: json['sendUser'] as String?,
-      receivedDate: json['receivedDate'] != null ? DateTime.parse(json['receivedDate']) : null,
-      receivedUserId: json['receivedUserId'] as int?,
-      receivedUserName: json['receivedUserName'] as String?,
+      sendUserName: _asString(json['sendUser']),
+      receivedDate: json['receiveDate'] is String ? DateTime.tryParse(json['receiveDate'] as String) : null,
+      receivedUserId: json['receiveUserId'] as int?,
+      receivedUserName: _asString(json['receiveUser']),
       isCancel: json['isCancel'] as bool?,
       cancelUserId: json['cancelUserId'] as int?,
-      cancelUserName: json['cancelUserName'] as String?,
-      tcNo: json['tcNo'] as String?,
-      patientName: json['name'] as String?,
-      patientSurname: json['surname'] as String?,
-      cabinStocks: (json['cabinDrawrStocks'] != null)
-          ? (json['cabinDrawrStocks'] as List).map((e) => CabinStockDTO.fromJson(e)).toList()
-          : null,
+      cancelUserName: _asString(json['cancelUser']),
+      tcNo: _nonEmpty(json['tcNo']) ?? _nonEmpty(patientJson?['tcNo']),
+      patientName: _nonEmpty(json['name']) ?? _nonEmpty(patientJson?['name']),
+      patientSurname: _nonEmpty(json['surname']) ?? _nonEmpty(patientJson?['surname']),
+      cabinStocks: (json['cabinDrawrStocks'] as List<dynamic>?)
+          ?.whereType<Map<String, dynamic>>()
+          .map(CabinStockDTO.fromJson)
+          .toList(),
     );
   }
+
+  static Map<String, dynamic>? _asMap(dynamic value) => value is Map<String, dynamic> ? value : null;
+
+  /// Bazı alanlar (station/service/sendUser…) backend'de navigation property;
+  /// String gelirse al, nesne gelirse `name` (+ `surname`) birleştir.
+  static String? _asString(dynamic value) {
+    if (value is String) return value;
+    if (value is Map) {
+      final fullName = [value['name'], value['surname']]
+          .whereType<String>()
+          .where((part) => part.trim().isNotEmpty)
+          .join(' ');
+      return fullName.isEmpty ? null : fullName;
+    }
+    return null;
+  }
+
+  static String? _nonEmpty(dynamic value) => value is String && value.trim().isNotEmpty ? value : null;
 
   Map<String, dynamic> toJson() {
     return {
@@ -104,6 +143,7 @@ class RedirectedOrderDto {
       'materialName': materialName,
       'prescriptionItem': prescriptionItem?.toJson(),
       'hospitalizationId': hospitalizationId,
+      'patientId': patientId,
       'stationId': stationId,
       'stationName': stationName,
       'serviceId': serviceId,
