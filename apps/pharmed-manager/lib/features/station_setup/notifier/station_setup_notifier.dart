@@ -13,6 +13,17 @@ class StationSetupNotifier extends ChangeNotifier with SidePanelMixin<void, Stat
     notifyListeners();
   }
 
+  /// Organizasyon ağacında seçili şube (null = tümü). İstasyon ve servis
+  /// tabloları buna göre süzülür.
+  int? _branchFilterId;
+  int? get branchFilterId => _branchFilterId;
+
+  void selectBranchFilter(int? branchId) {
+    if (_branchFilterId == branchId) return;
+    _branchFilterId = branchId;
+    notifyListeners();
+  }
+
   Station? _selectedStation;
   Station? get selectedStation => _selectedStation;
 

@@ -2087,6 +2087,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stationSetup_screen_branchTabTitle => 'Définition des spécialités';
 
   @override
+  String get stationSetup_orgTitle => 'Organisation';
+
+  @override
+  String get stationSetup_addBranch => 'Ajouter une branche';
+
+  @override
+  String stationSetup_bedCount(String count) {
+    return '$count lits';
+  }
+
+  @override
+  String get stationSetup_station_sectionGeneral => 'Général';
+
+  @override
+  String get stationSetup_station_sectionWarehouses => 'Dépôts';
+
+  @override
+  String get stationSetup_station_sectionPermissions => 'Autorisations de la station';
+
+  @override
+  String get stationSetup_station_permissionsHint => 'Ces autorisations pilotent l\'écran de retrait client : l\'onglet sans ordre et « Créer un patient urgent ».';
+
+  @override
+  String get stationSetup_station_branchColumn => 'Branche';
+
+  @override
+  String get stationSetup_station_servicesColumn => 'Services';
+
+  @override
+  String get stationSetup_station_clientSetupColumn => 'Installation client';
+
+  @override
+  String stationSetup_station_installed(String count) {
+    return 'Installé · $count armoires';
+  }
+
+  @override
+  String get stationSetup_station_notInstalled => 'Non installé';
+
+  @override
   String get stationSetup_screen_setupWizardButton => 'Assistant de configuration';
 
   @override

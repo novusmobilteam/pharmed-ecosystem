@@ -2067,6 +2067,46 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stationSetup_screen_branchTabTitle => 'Branş Tanımlama';
 
   @override
+  String get stationSetup_orgTitle => 'Organizasyon';
+
+  @override
+  String get stationSetup_addBranch => 'Şube ekle';
+
+  @override
+  String stationSetup_bedCount(String count) {
+    return '$count yatak';
+  }
+
+  @override
+  String get stationSetup_station_sectionGeneral => 'Genel';
+
+  @override
+  String get stationSetup_station_sectionWarehouses => 'Depolar';
+
+  @override
+  String get stationSetup_station_sectionPermissions => 'İstasyon izinleri';
+
+  @override
+  String get stationSetup_station_permissionsHint => 'Bu izinler client\'ta alım ekranının davranışını belirler: Order\'sız sekmesi ve “Acil Hasta Oluştur”.';
+
+  @override
+  String get stationSetup_station_branchColumn => 'Şube';
+
+  @override
+  String get stationSetup_station_servicesColumn => 'Servisler';
+
+  @override
+  String get stationSetup_station_clientSetupColumn => 'Client kurulumu';
+
+  @override
+  String stationSetup_station_installed(String count) {
+    return 'Kurulu · $count kabin';
+  }
+
+  @override
+  String get stationSetup_station_notInstalled => 'Kurulmadı';
+
+  @override
   String get stationSetup_screen_setupWizardButton => 'Kurulum Sihirbazı';
 
   @override
