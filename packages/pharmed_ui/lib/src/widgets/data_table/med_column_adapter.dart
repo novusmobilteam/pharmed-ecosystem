@@ -43,7 +43,8 @@ List<MedColumn<T>> medColumnsFromDefs<T>(List<TableColumnDef<T>> defs) => [
 List<T> medSortRowsByDefs<T>(List<T> rows, List<MedSort> sorts, List<TableColumnDef<T>> defs) {
   if (sorts.isEmpty) return rows;
   Comparable? keyOf(TableColumnDef<T> def, T row) {
-    final Comparable? v = def.sortValue?.call(row) ?? def.displayValue?.call(row);
+    // sortValue tanımlıysa yalnızca o kullanılır (null → boş); karışık tipler karşılaştırılmaz.
+    final Comparable? v = def.sortValue != null ? def.sortValue!(row) : def.displayValue?.call(row);
     return v is String ? v.toLowerCase() : v;
   }
 
