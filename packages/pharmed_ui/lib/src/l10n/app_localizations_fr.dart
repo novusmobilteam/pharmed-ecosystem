@@ -5970,6 +5970,63 @@ class AppLocalizationsFr extends AppLocalizations {
   String get drugActivity_table_movementColumn => 'Mouvement';
 
   @override
+  String get drugActivity_header_time => 'HEURE';
+
+  @override
+  String get drugActivity_header_patient => 'PATIENT';
+
+  @override
+  String get drugActivity_header_medicine => 'MÉDICAMENT';
+
+  @override
+  String get drugActivity_header_dose => 'DOSE';
+
+  @override
+  String get drugActivity_header_status => 'STATUT';
+
+  @override
+  String get drugActivity_header_actor => 'EFFECTUÉ PAR';
+
+  @override
+  String get drugActivity_tab_all => 'Tous';
+
+  @override
+  String get drugActivity_tab_applied => 'Administré';
+
+  @override
+  String get drugActivity_tab_return => 'Retour';
+
+  @override
+  String get drugActivity_tab_waste => 'Perte / Destruction';
+
+  @override
+  String get drugActivity_detail_date => 'Date';
+
+  @override
+  String get drugActivity_detail_dose => 'Dose';
+
+  @override
+  String get drugActivity_detail_orderTime => 'Heure de prescription';
+
+  @override
+  String get drugActivity_detail_doctor => 'Médecin';
+
+  @override
+  String get drugActivity_detail_service => 'Service';
+
+  @override
+  String get drugActivity_detail_performedBy => 'Effectué par';
+
+  @override
+  String get drugActivity_detail_returnRequestedBy => 'Retour demandé par';
+
+  @override
+  String get drugActivity_detail_returnApprovedBy => 'Retour approuvé par';
+
+  @override
+  String get common_todayLabel => 'Aujourd\'hui';
+
+  @override
   String get rfid_notConnectedError => 'Le lecteur RFID n\'est pas connecté';
 
   @override

@@ -172,6 +172,7 @@ class PrescriptionRemoteDataSource extends BaseRemoteDataSource {
       startDate: params?.startDate,
       endDate: params?.endDate,
       dateField: 'createdDate',
+      filters: params?.filters,
       envelope: ResponseEnvelope.raw,
       parser: BaseRemoteDataSource.apiResponseListParser(PrescriptionItemMovementDto.fromJson),
     );

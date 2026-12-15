@@ -5948,6 +5948,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drugActivity_table_movementColumn => 'Movement';
 
   @override
+  String get drugActivity_header_time => 'TIME';
+
+  @override
+  String get drugActivity_header_patient => 'PATIENT';
+
+  @override
+  String get drugActivity_header_medicine => 'DRUG';
+
+  @override
+  String get drugActivity_header_dose => 'DOSE';
+
+  @override
+  String get drugActivity_header_status => 'STATUS';
+
+  @override
+  String get drugActivity_header_actor => 'PERFORMED BY';
+
+  @override
+  String get drugActivity_tab_all => 'All';
+
+  @override
+  String get drugActivity_tab_applied => 'Applied';
+
+  @override
+  String get drugActivity_tab_return => 'Return';
+
+  @override
+  String get drugActivity_tab_waste => 'Waste / Disposal';
+
+  @override
+  String get drugActivity_detail_date => 'Date';
+
+  @override
+  String get drugActivity_detail_dose => 'Dose';
+
+  @override
+  String get drugActivity_detail_orderTime => 'Order time';
+
+  @override
+  String get drugActivity_detail_doctor => 'Doctor';
+
+  @override
+  String get drugActivity_detail_service => 'Service';
+
+  @override
+  String get drugActivity_detail_performedBy => 'Performed by';
+
+  @override
+  String get drugActivity_detail_returnRequestedBy => 'Return requested by';
+
+  @override
+  String get drugActivity_detail_returnApprovedBy => 'Return approved by';
+
+  @override
+  String get common_todayLabel => 'Today';
+
+  @override
   String get rfid_notConnectedError => 'RFID reader is not connected';
 
   @override

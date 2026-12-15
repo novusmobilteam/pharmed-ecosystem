@@ -230,6 +230,24 @@ enum PrescriptionMovementType {
 }
 
 extension PrescriptionMovementTypeStyle on PrescriptionMovementType {
+  /// Yeni arayüz rozet tonu (Claude Design "Rapor – Client İlaç Aktivite"):
+  /// uygulandı yeşil, bekleyen işler mavi, iade bekleyen/eksik amber,
+  /// fire/imha kırmızı, kapanmış (iade edildi, iptal, red, boşaltma) gri.
+  MedTone get tone => switch (this) {
+    PrescriptionMovementType.applied => MedTone.success,
+    PrescriptionMovementType.pendingApproval ||
+    PrescriptionMovementType.purchasePending ||
+    PrescriptionMovementType.filledWaiting ||
+    PrescriptionMovementType.replenishmentPending => MedTone.info,
+    PrescriptionMovementType.returnPending || PrescriptionMovementType.shortageReported => MedTone.warning,
+    PrescriptionMovementType.wastaged || PrescriptionMovementType.destructed => MedTone.error,
+    PrescriptionMovementType.returned ||
+    PrescriptionMovementType.cancelled ||
+    PrescriptionMovementType.rejected ||
+    PrescriptionMovementType.unloaded ||
+    PrescriptionMovementType.redirected => MedTone.neutral,
+  };
+
   Color get backgroundColor => switch (this) {
     PrescriptionMovementType.pendingApproval => MedColors.amber,
     PrescriptionMovementType.purchasePending || PrescriptionMovementType.filledWaiting => MedColors.blue,

@@ -431,7 +431,7 @@ class MedTableCheckbox extends StatelessWidget {
 /// Tablo + sağda açılan detay paneli (460 px). Panel açılınca tablo daralır,
 /// liste görünür kalır.
 class MedTableDetailLayout extends StatelessWidget {
-  const MedTableDetailLayout({super.key, required this.table, this.detail, this.detailWidth = 460, this.gap = 16});
+  const MedTableDetailLayout({super.key, required this.table, this.detail, this.detailWidth = 460, this.gap = 20});
 
   final Widget table;
 

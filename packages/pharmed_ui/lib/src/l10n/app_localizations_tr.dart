@@ -5929,6 +5929,63 @@ class AppLocalizationsTr extends AppLocalizations {
   String get drugActivity_table_movementColumn => 'Hareket';
 
   @override
+  String get drugActivity_header_time => 'SAAT';
+
+  @override
+  String get drugActivity_header_patient => 'HASTA';
+
+  @override
+  String get drugActivity_header_medicine => 'İLAÇ';
+
+  @override
+  String get drugActivity_header_dose => 'DOZ';
+
+  @override
+  String get drugActivity_header_status => 'DURUM';
+
+  @override
+  String get drugActivity_header_actor => 'İŞLEMİ YAPAN';
+
+  @override
+  String get drugActivity_tab_all => 'Tümü';
+
+  @override
+  String get drugActivity_tab_applied => 'Uygulandı';
+
+  @override
+  String get drugActivity_tab_return => 'İade';
+
+  @override
+  String get drugActivity_tab_waste => 'Fire / İmha';
+
+  @override
+  String get drugActivity_detail_date => 'Tarih';
+
+  @override
+  String get drugActivity_detail_dose => 'Doz';
+
+  @override
+  String get drugActivity_detail_orderTime => 'Order saati';
+
+  @override
+  String get drugActivity_detail_doctor => 'Doktor';
+
+  @override
+  String get drugActivity_detail_service => 'Servis';
+
+  @override
+  String get drugActivity_detail_performedBy => 'İşlemi yapan';
+
+  @override
+  String get drugActivity_detail_returnRequestedBy => 'İade talep eden';
+
+  @override
+  String get drugActivity_detail_returnApprovedBy => 'İade onaylayan';
+
+  @override
+  String get common_todayLabel => 'Bugün';
+
+  @override
   String get rfid_notConnectedError => 'RFID okuyucuya bağlı değil';
 
   @override

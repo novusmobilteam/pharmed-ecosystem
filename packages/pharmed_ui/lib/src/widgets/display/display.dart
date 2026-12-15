@@ -13,3 +13,4 @@ export 'login_modal.dart';
 export 'med_language_selector.dart';
 export 'qr_scan/qr_scan_controller.dart';
 export 'qr_scan/qr_scan_dialog.dart';
+export 'med_detail_panel.dart';
