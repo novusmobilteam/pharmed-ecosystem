@@ -11,6 +11,10 @@ class MaterialUsageReportNotifier extends ChangeNotifier with ApiRequestMixin, P
   }) : _getStationsUseCase = getStationsUseCase,
        _getMaterialUsagesUseCase = getMaterialUsagesUseCase;
 
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   OperationKey fetchStationsOp = OperationKey.fetch();
   OperationKey fetchReportsOp = OperationKey.fetch();
 
@@ -46,7 +50,7 @@ class MaterialUsageReportNotifier extends ChangeNotifier with ApiRequestMixin, P
 
   void selectStation(Station station) {
     _selectedStation = station;
-    fetch();
+    reloadFromStart();
     notifyListeners();
   }
 

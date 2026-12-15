@@ -22,13 +22,9 @@ class ExpiryDateMaterialsReportScreen extends StatelessWidget {
       child: MedResponsiveLayout(
         mobile: const MedMobileLayout(),
         tablet: const MedTabletLayout(),
-        desktop: MedDesktopLayout(
-          menu: menu,
-          showAddButton: false,
-          child: Consumer<ExpiryDateMaterialsReportNotifier>(
-            builder: (context, notifier, _) => TableView(notifier: notifier),
+        desktop: Consumer<ExpiryDateMaterialsReportNotifier>(
+            builder: (context, notifier, _) => TableView(notifier: notifier, menu: menu),
           ),
-        ),
       ),
     );
   }

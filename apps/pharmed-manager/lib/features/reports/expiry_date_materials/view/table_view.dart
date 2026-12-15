@@ -1,46 +1,37 @@
 part of 'expiry_date_materials_report_screen.dart';
 
 class TableView extends StatelessWidget {
-  const TableView({super.key, required this.notifier});
+  const TableView({super.key, required this.notifier, required this.menu});
 
   final ExpiryDateMaterialsReportNotifier notifier;
+  final MenuItem menu;
 
   @override
   Widget build(BuildContext context) {
-    return MedTable<CabinStock>(
-      data: notifier.items,
-      isLoading: notifier.isFetching,
-      enableExcel: true,
-      enableSearch: true,
-      enablePDF: true,
-      enableDateFilter: true,
-
-      // Pagination
-      enablePagination: true,
-      pageSize: notifier.pageSize,
-      currentPage: notifier.currentPage,
-      serverTotalCount: notifier.totalCount,
-      onPageChanged: notifier.setPage,
-
-      // Tarih (miadDate) & Search
-      initialDateRange: notifier.dateRange,
-      onDateRangeChanged: notifier.setDateRange,
-      onSearchChanged: notifier.search,
-
-      // İstasyon (tekli seçim)
-      categories: notifier.tableCategories,
-      selectedCategoryId: notifier.selectedCategoryId,
-      onCategoryChanged: (id) => notifier.selectStation(notifier.stations.firstWhere((s) => s.id.toString() == id)),
-      categoryTitle: context.l10n.report_stationsCategoryTitle,
-
-      emptyWidget: EmptyStateWidget(variant: EmptyStateVariant.noResults),
+    return ReportView<CabinStock>(
+      menu: menu,
       columnDefs: _buildColumnDefs(context),
+      rows: notifier.items,
+      rowKey: (item) => item.id ?? identityHashCode(item),
+      filters: [
+        ReportStationSelect(stations: notifier.stations, value: notifier.selectedStation, onChanged: notifier.selectStation),
+        MedDateRangeField(value: notifier.activeDateRange, onChanged: notifier.setDateRange, now: ServerClock.now),
+      ],
+      onSearch: notifier.search,
+      needsSelection: notifier.selectedStation == null,
+      totalCount: notifier.totalCount,
+      hasMore: notifier.hasMore,
+      isLoading: notifier.isFetching,
+      isLoadingMore: notifier.isLoadingMore,
+      onLoadMore: notifier.loadMore,
+      hasError: notifier.hasLoadError,
+      errorMessage: notifier.statusMessage,
+      onRetry: notifier.fetch,
     );
   }
 }
 
-/// Kolonlar SKT'si Geçmiş Malzemeler raporuyla aynı (aynı CabinStock modeli,
-/// aynı başlık anahtarları).
+
 List<TableColumnDef<CabinStock>> _buildColumnDefs(BuildContext context) {
   final l10n = context.l10n;
   String qty(CabinStock item, num? value) => '${value.formatFractional} ${item.medicine?.pieceUnitLabel ?? ''}';

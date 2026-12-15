@@ -20,14 +20,11 @@ class MaterialUsageReportScreen extends StatelessWidget {
       child: MedResponsiveLayout(
         mobile: MedMobileLayout(),
         tablet: MedTabletLayout(),
-        desktop: MedDesktopLayout(
-          menu: menu,
-          child: Consumer<MaterialUsageReportNotifier>(
+        desktop: Consumer<MaterialUsageReportNotifier>(
             builder: (context, notifier, _) {
-              return TableView(notifier: notifier);
+              return TableView(notifier: notifier, menu: menu);
             },
           ),
-        ),
       ),
     );
   }

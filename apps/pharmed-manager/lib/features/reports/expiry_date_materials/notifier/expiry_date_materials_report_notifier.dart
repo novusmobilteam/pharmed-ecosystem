@@ -15,6 +15,10 @@ class ExpiryDateMaterialsReportNotifier extends ChangeNotifier with ApiRequestMi
   }) : _getExpiryDateStocksUseCase = getExpiryDateStocksUseCase,
        _getStationsUseCase = getStationsUseCase;
 
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   OperationKey fetchStationsOp = OperationKey.fetch();
   OperationKey fetchReportOp = OperationKey.custom('fetch-expiry-date-materials');
 
@@ -49,7 +53,7 @@ class ExpiryDateMaterialsReportNotifier extends ChangeNotifier with ApiRequestMi
     _selectedStation = station;
     resetPage();
     notifyListeners();
-    fetch();
+    reloadFromStart();
   }
 
   @override

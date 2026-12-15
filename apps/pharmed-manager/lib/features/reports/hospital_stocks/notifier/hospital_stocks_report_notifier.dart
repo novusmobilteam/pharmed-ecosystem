@@ -11,6 +11,10 @@ class HospitalStocksReportNotifier extends ChangeNotifier with ApiRequestMixin, 
   }) : _getStationsUseCase = getStationsUseCase,
        _getHospitalStocksUseCase = getHospitalStocksUseCase;
 
+  /// Yeni rapor şablonu (MedDataGrid) sonsuz kaydırmayla yükler.
+  @override
+  bool get accumulatePages => true;
+
   OperationKey fetchStationsOp = OperationKey.fetch();
   OperationKey fetchReportsOp = OperationKey.fetch();
 
@@ -46,7 +50,7 @@ class HospitalStocksReportNotifier extends ChangeNotifier with ApiRequestMixin, 
 
   void selectStation(Station station) {
     _selectedStation = station;
-    fetch();
+    reloadFromStart();
     notifyListeners();
   }
 

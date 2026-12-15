@@ -19,3 +19,4 @@ export '../../widgets/dialog/custom_dialog.dart';
 export '../../widgets/dialog/registration_dialog.dart';
 
 export 'cache/app_settings_cache.dart';
+export '../../widgets/report/report_view.dart';
