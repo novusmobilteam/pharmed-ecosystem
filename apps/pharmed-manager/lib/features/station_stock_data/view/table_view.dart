@@ -148,19 +148,10 @@ class _CabinSelect extends StatelessWidget {
   final StationStockDataNotifier notifier;
 
   @override
-  Widget build(BuildContext context) {
-    final cabins = [
-      for (final station in notifier.sideCategories)
-        for (final cabin in station.children ?? const <TableSideCategory>[])
-          (id: cabin.id, label: '${station.label} · ${cabin.label}'),
-    ];
-    final selected = notifier.selectedCategoryId;
-    return MedToolbarSelect<({String id, String label})>(
-      title: context.l10n.stationStock_table_cabinNameColumn,
-      options: cabins,
-      labelOf: (c) => c.label,
-      value: cabins.where((c) => c.id == selected).firstOrNull,
-      onChanged: (c) => notifier.selectCategory(c.id),
-    );
-  }
+  Widget build(BuildContext context) => ManagerTreeSelect(
+    title: context.l10n.stationStock_table_cabinNameColumn,
+    categories: notifier.sideCategories,
+    selectedId: notifier.selectedCategoryId,
+    onChanged: notifier.selectCategory,
+  );
 }

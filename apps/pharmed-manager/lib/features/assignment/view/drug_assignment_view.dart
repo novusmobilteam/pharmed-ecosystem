@@ -27,14 +27,32 @@ class DrugAssignmentView extends StatelessWidget {
                 children: [
                   Expanded(
                     flex: 6,
-                    child: MedTable<MedicineAssignment>(
-                      data: notifier.assignments,
-                      isLoading: notifier.isFetching,
+                    child: ManagerTableView<MedicineAssignment>(
                       columnDefs: _buildColumnDefs(context, notifier.assignments),
-                      categories: notifier.sideCategories,
-                      selectedCategoryId: notifier.selectedCategoryId,
-                      onCategoryChanged: (id) => notifier.selectCategory(id),
-                      actions: [
+                      rows: notifier.assignments,
+                      rowKey: (a) => a.id ?? identityHashCode(a),
+                      filters: [
+                        ManagerTreeSelect(
+                          title: context.l10n.stationStock_table_cabinNameColumn,
+                          categories: notifier.sideCategories,
+                          selectedId: notifier.selectedCategoryId,
+                          onChanged: notifier.selectCategory,
+                        ),
+                      ],
+                      isLoading: notifier.isFetching,
+                      totalCount: notifier.assignments.length,
+                      // Seçili göz (mini panel) satırı vurgulu; çift tık düzenler.
+                      activeRowKey: notifier.assignments
+                          .where((a) => a.cabinDrawerId != null && a.cabinDrawerId == notifier.selectedUnitId)
+                          .map((a) => a.id ?? identityHashCode(a))
+                          .firstOrNull,
+                      onOpenDetail: (assignment) => _onEditAssignment(
+                        context,
+                        notifier,
+                        unitId: assignment.cabinDrawerId!,
+                        assignment: assignment,
+                      ),
+                      rowActions: [
                         TableActionItem<MedicineAssignment>(
                           icon: PhosphorIcons.pen(),
                           tooltip: context.l10n.common_editTooltip,

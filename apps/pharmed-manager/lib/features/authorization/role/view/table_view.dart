@@ -28,25 +28,23 @@ class RoleTableView extends StatelessWidget {
       value: context.read<RoleTableNotifier>(),
       child: Consumer<RoleTableNotifier>(
         builder: (context, notifier, child) {
-          return MedTable<Role>(
-            data: notifier.items,
+          return ManagerTableView<Role>(
+            columnDefs: _buildColumnDefs(context),
+            rows: notifier.items,
+            rowKey: (role) => role.id ?? identityHashCode(role),
+            onSearch: notifier.search,
             isLoading: notifier.isFetching,
-            enableSearch: true,
-            enableExcel: true,
-            enablePDF: true,
-            enablePagination: true,
-            pageSize: notifier.pageSize,
-            currentPage: notifier.currentPage,
-            serverTotalCount: notifier.totalCount,
-            onSearchChanged: notifier.search,
-            onPageChanged: (page) {
-              notifier.setPage(page);
-              notifier.fetch();
-            },
-            actions: [
+            totalCount: notifier.totalCount,
+            hasMore: notifier.hasMore,
+            isLoadingMore: notifier.isLoadingMore,
+            onLoadMore: notifier.loadMore,
+            hasError: notifier.hasLoadError,
+            onRetry: notifier.fetch,
+            enablePdf: true,
+            onOpenDetail: onEdit,
+            rowActions: [
               TableActionItem(icon: PhosphorIcons.pen(), tooltip: context.l10n.common_editTooltip, onPressed: onEdit),
             ],
-            columnDefs: _buildColumnDefs(context),
           );
         },
       ),
