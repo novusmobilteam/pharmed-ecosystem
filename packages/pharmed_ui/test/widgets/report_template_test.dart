@@ -125,4 +125,47 @@ void main() {
     expect(ids, {1, 3});
     expect(find.text('2 seçili'), findsOneWidget);
   });
+
+  group('sunucu filtre eşlemesi', () {
+    final defs = <TableColumnDef<String>>[
+      TableColumnDef(title: 'A', displayValue: (r) => r),
+      TableColumnDef(
+        title: 'Tür',
+        displayValue: (r) => r,
+        serverFilter: const TableServerFilter(
+          field: 'transactionId',
+          options: [TableFilterOption(value: 1, label: 'Dolum'), TableFilterOption(value: 3, label: 'İade')],
+        ),
+      ),
+    ];
+
+    test('alan adı → sütun kimliği ve geri', () {
+      final grid = medGridFiltersFromServer(defs, {
+        'transactionId': {3},
+      });
+      expect(grid, {
+        'c1': {3},
+      });
+      expect(medServerFiltersFromGrid(defs, grid), {
+        'transactionId': {3},
+      });
+    });
+
+    test('boş seçim ve filtresiz sütun yok sayılır', () {
+      expect(medGridFiltersFromServer(defs, {'transactionId': <Object>{}}), isEmpty);
+      expect(
+        medServerFiltersFromGrid(defs, {
+          'c0': {1},
+          'c9': {1},
+        }),
+        isEmpty,
+      );
+    });
+
+    test('filtreli sütun MedColumn.filter seçeneklerini taşır', () {
+      final cols = medColumnsFromDefs(defs);
+      expect(cols[0].filter, isNull);
+      expect(cols[1].filter!.options.map((o) => o.label), ['Dolum', 'İade']);
+    });
+  });
 }
