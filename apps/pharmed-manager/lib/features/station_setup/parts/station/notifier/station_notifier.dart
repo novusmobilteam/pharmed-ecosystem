@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_manager/core/core.dart';
 
 class StationNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<Station> {
+  /// Yeni tablo kaydırdıkça sonraki sayfayı ekler.
+  @override
+  bool get accumulatePages => true;
+
   final GetStationsUseCase _getStationsUseCase;
   final DeleteStationUseCase _deleteStationUseCase;
 

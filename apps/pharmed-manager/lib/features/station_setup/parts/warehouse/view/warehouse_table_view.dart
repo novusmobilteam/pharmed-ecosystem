@@ -13,24 +13,26 @@ class WarehouseTableView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<WarehouseNotifier>(
       builder: (context, notifier, _) {
-        return MedTable<Warehouse>(
-          data: notifier.items,
+        return ManagerTableView<Warehouse>(
+          columnDefs: _buildColumnDefs(context),
+          rows: notifier.items,
+          rowKey: (warehouse) => warehouse.id ?? identityHashCode(warehouse),
+          onSearch: notifier.search,
           isLoading: notifier.isLoading(notifier.deleteOp) || notifier.isLoading(notifier.fetchOp),
-          enableExcel: true,
-          enableSearch: true,
-          onSearchChanged: notifier.search,
-          actions: [
+          totalCount: notifier.totalCount,
+          hasMore: notifier.hasMore,
+          isLoadingMore: notifier.isLoadingMore,
+          onLoadMore: notifier.loadMore,
+          hasError: notifier.hasLoadError,
+          onRetry: notifier.fetch,
+          onOpenDetail: (warehouse) => context.read<StationSetupNotifier>().openWarehousePanel(warehouse: warehouse),
+          rowActions: [
             TableActionItem.edit(
               context: context,
               onPressed: (warehouse) => context.read<StationSetupNotifier>().openWarehousePanel(warehouse: warehouse),
             ),
             TableActionItem.delete(context: context, onPressed: (warehouse) => _onDelete(context, notifier, warehouse)),
           ],
-          enablePagination: true,
-          pageSize: notifier.pageSize,
-          currentPage: notifier.currentPage,
-          onPageChanged: (page) => notifier.setPage(page),
-          columnDefs: _buildColumnDefs(context),
         );
       },
     );
