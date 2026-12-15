@@ -18,11 +18,34 @@ class HospitalizationNotifier extends ChangeNotifier with ApiRequestMixin, Pagin
   final GetActiveHospitalizationsUseCase _getActiveHospitalizationsUseCase;
   final GetHospitalizationsUseCase _getHospitalizationsUseCase;
 
+  final DischargeHospitalizationUseCase? _dischargeUseCase;
+
   HospitalizationNotifier({
     required GetActiveHospitalizationsUseCase getActiveHospitalizationsUseCase,
     required GetHospitalizationsUseCase getHospitalizationsUseCase,
+    DischargeHospitalizationUseCase? dischargeUseCase,
   }) : _getActiveHospitalizationsUseCase = getActiveHospitalizationsUseCase,
-       _getHospitalizationsUseCase = getHospitalizationsUseCase;
+       _getHospitalizationsUseCase = getHospitalizationsUseCase,
+       _dischargeUseCase = dischargeUseCase;
+
+  OperationKey dischargeOp = OperationKey.custom('discharge');
+
+  /// Satır menüsünden taburcu (onay dialogu view'da).
+  Future<void> discharge(Hospitalization h, {Function(String? msg)? onFailed, VoidCallback? onSuccess}) async {
+    final id = h.id;
+    final useCase = _dischargeUseCase;
+    if (id == null || useCase == null) return;
+    await executeVoid(
+      dischargeOp,
+      operation: () => useCase.call(id),
+      onFailed: (error) => onFailed?.call(error.message),
+      onSuccess: () {
+        if (_selectedHospitalization?.id == id) closePanel();
+        onSuccess?.call();
+        fetch();
+      },
+    );
+  }
 
   HospitalizationPanelMode _panelMode = HospitalizationPanelMode.none;
   HospitalizationPanelMode get panelMode => _panelMode;

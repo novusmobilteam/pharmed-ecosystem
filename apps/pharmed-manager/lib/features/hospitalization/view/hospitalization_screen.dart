@@ -31,6 +31,7 @@ class HospitalizationScreen extends StatelessWidget {
       create: (BuildContext context) => HospitalizationNotifier(
         getActiveHospitalizationsUseCase: context.read(),
         getHospitalizationsUseCase: context.read(),
+        dischargeUseCase: context.read(),
       )..fetch(),
       child: Consumer<HospitalizationNotifier>(
         builder: (context, notifier, _) {
@@ -61,16 +62,17 @@ class HospitalizationScreen extends StatelessWidget {
 
   List<Widget> _buildActions(BuildContext context, HospitalizationNotifier notifier) {
     return [
-      // Yeni Hasta
       MedButton(
         onPressed: () => notifier.openPanel(HospitalizationPanelMode.newPatient),
         size: MedButtonSize.sm,
+        variant: MedButtonVariant.secondary,
+        prefixIcon: Icon(PhosphorIcons.userPlus(), size: 14),
         label: context.l10n.patient_formTitleNew,
       ),
-      // Yeni Yatış
       MedButton(
         onPressed: () => notifier.openPanel(HospitalizationPanelMode.newHospitalization),
         size: MedButtonSize.sm,
+        prefixIcon: Icon(PhosphorIcons.plus(), size: 14, color: Colors.white),
         label: context.l10n.hospitalization_createButton,
       ),
     ];

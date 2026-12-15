@@ -54,6 +54,22 @@ class TableView extends StatelessWidget {
           tooltip: context.l10n.hospitalization_formTitleNew,
           onPressed: (h) => _open(h, HospitalizationPanelMode.newHospitalizationWithPatient),
         ),
+        // Taburcu yalnız aktif yatışta; onaylı (G17 "Taburcu et…").
+        if (!notifier.showDischarged)
+          TableActionItem(
+            icon: PhosphorIcons.signOut(),
+            tooltip: context.l10n.hospitalization_dischargeEllipsis,
+            color: Colors.red,
+            onPressed: (h) => confirmDischarge(
+              context,
+              patientName: h.patient?.fullName,
+              onConfirm: () => notifier.discharge(
+                h,
+                onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
+                onSuccess: () => MessageUtils.showSuccessSnackbar(context, context.l10n.common_operationSuccessMessage),
+              ),
+            ),
+          ),
       ],
     );
   }

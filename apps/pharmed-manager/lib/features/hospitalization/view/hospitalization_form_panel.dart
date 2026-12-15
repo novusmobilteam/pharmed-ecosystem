@@ -49,43 +49,72 @@ class _HospitalizationPanelState extends State<HospitalizationPanel> {
               }
             },
             isLoading: notifier.isLoading(notifier.submitOp),
-            child: SingleChildScrollView(
-              child: Form(
-                key: formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppDimensions.registrationDialogSpacing,
-                  children: [
-                    _CodeField(),
-                    _PatientField(),
-                    _DoctorField(),
-                    Row(
-                      spacing: AppDimensions.registrationDialogSpacing,
-                      children: [_PhysicalServiceField(), _InpatientServiceField()],
-                    ),
-                    Row(spacing: AppDimensions.registrationDialogSpacing, children: [_RoomField(), _BedField()]),
-                    _AdmissionDateField(),
-                    _DescriptionField(),
-                    _BabyToggle(),
-                    if (!notifier.isCreate)
-                      SizedBox(
-                        width: context.width,
-                        child: MedButton(
-                          label: context.l10n.common_action_discharge,
-                          isLoading: notifier.isLoading(notifier.dischargeOp),
-                          onPressed: () => notifier.discharge(
-                            onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
-                            onSuccess: () {
-                              MessageUtils.showSuccessSnackbar(context, context.l10n.common_operationSuccessMessage);
-                              hospNotifier.closePanel();
-                              hospNotifier.fetch();
-                            },
-                          ),
-                          variant: MedButtonVariant.secondary,
-                        ),
+            // Taburcu: onaylı, alt çubuğun solunda (G17 "Taburcu et…").
+            footerLeading: notifier.isCreate
+                ? null
+                : MedButton(
+                    label: context.l10n.hospitalization_dischargeEllipsis,
+                    variant: MedButtonVariant.danger,
+                    size: MedButtonSize.sm,
+                    isLoading: notifier.isLoading(notifier.dischargeOp),
+                    prefixIcon: Icon(PhosphorIcons.signOut(), size: 14, color: Colors.white),
+                    onPressed: () => confirmDischarge(
+                      context,
+                      patientName: notifier.hospitalization?.patient?.fullName,
+                      onConfirm: () => notifier.discharge(
+                        onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
+                        onSuccess: () {
+                          MessageUtils.showSuccessSnackbar(context, context.l10n.common_operationSuccessMessage);
+                          hospNotifier.closePanel();
+                          hospNotifier.fetch();
+                        },
                       ),
-                  ],
-                ),
+                    ),
+                  ),
+            child: Form(
+              key: formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 22,
+                children: [
+                  // G17 "Zincirleme seçim": servis değişince oda ve yatak temizlenir.
+                  PanelSection(
+                    title: context.l10n.hospitalization_chainTitle,
+                    hint: context.l10n.hospitalization_chainHint,
+                    children: [
+                      _Step(
+                        number: 1,
+                        child: const _PatientField(),
+                        footer: notifier.isCreate
+                            ? Align(
+                                alignment: Alignment.centerLeft,
+                                child: MedButton(
+                                  label: context.l10n.patient_formTitleNew,
+                                  variant: MedButtonVariant.text,
+                                  size: MedButtonSize.sm,
+                                  prefixIcon: Icon(PhosphorIcons.userPlus(), size: 14),
+                                  onPressed: () => hospNotifier.openPanel(HospitalizationPanelMode.newPatient),
+                                ),
+                              )
+                            : null,
+                      ),
+                      const _Step(number: 2, selfExpanding: true, child: _PhysicalServiceField()),
+                      const _Step(number: 3, selfExpanding: true, child: _RoomField()),
+                      const _Step(number: 4, selfExpanding: true, child: _BedField()),
+                      const _Step(number: 5, child: _DoctorField()),
+                    ],
+                  ),
+                  PanelSection(
+                    title: context.l10n.hospitalization_detailsTitle,
+                    children: [
+                      const _CodeField(),
+                      const Row(children: [_InpatientServiceField()]),
+                      const _AdmissionDateField(),
+                      const _DescriptionField(),
+                      const _BabyToggle(),
+                    ],
+                  ),
+                ],
               ),
             ),
           );
@@ -93,6 +122,69 @@ class _HospitalizationPanelState extends State<HospitalizationPanel> {
       ),
     );
   }
+}
+
+/// Numaralı zincir adımı (G17). [selfExpanding]: alan kendini Expanded ile sarıyor.
+class _Step extends StatelessWidget {
+  const _Step({required this.number, required this.child, this.selfExpanding = false, this.footer});
+
+  final int number;
+  final Widget child;
+  final bool selfExpanding;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              margin: const EdgeInsets.only(bottom: 8, right: 10),
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: MedColors.blueLight, shape: BoxShape.circle),
+              child: Text(
+                '$number',
+                style: const TextStyle(
+                  fontFamily: MedFonts.mono,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: MedColors.blueText,
+                ),
+              ),
+            ),
+            if (selfExpanding) child else Expanded(child: child),
+          ],
+        ),
+        if (footer != null) Padding(padding: const EdgeInsets.only(left: 28, top: 4), child: footer),
+      ],
+    );
+  }
+}
+
+/// Taburcu onayı (geri alınamaz).
+void confirmDischarge(BuildContext context, {String? patientName, required VoidCallback onConfirm}) {
+  final l10n = context.l10n;
+  showDialog<void>(
+    context: context,
+    builder: (dialogContext) => MedAlertDialog(
+      icon: PhosphorIcons.signOut(),
+      tone: MedTone.warning,
+      title: l10n.hospitalization_dischargeConfirmTitle,
+      message: l10n.hospitalization_dischargeConfirmMessage(patientName ?? '-'),
+      cancelLabel: l10n.common_dismissButton,
+      confirmLabel: l10n.common_action_discharge,
+      confirmVariant: MedButtonVariant.danger,
+      onConfirm: () {
+        Navigator.of(dialogContext).pop();
+        onConfirm();
+      },
+    ),
+  );
 }
 
 class _PatientField extends StatelessWidget {

@@ -6171,6 +6171,60 @@ abstract class AppLocalizations {
   /// **'Discharged'**
   String get hospitalization_tabDischarged;
 
+  /// Hospitalization: discharge action that asks for confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Discharge…'**
+  String get hospitalization_dischargeEllipsis;
+
+  /// Hospitalization form section: patient, service, room, bed, doctor steps
+  ///
+  /// In en, this message translates to:
+  /// **'Chained selection'**
+  String get hospitalization_chainTitle;
+
+  /// Hospitalization form: chained selection hint
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the service clears room and bed.'**
+  String get hospitalization_chainHint;
+
+  /// Hospitalization form section
+  ///
+  /// In en, this message translates to:
+  /// **'Admission details'**
+  String get hospitalization_detailsTitle;
+
+  /// Discharge confirm dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Discharge the patient?'**
+  String get hospitalization_dischargeConfirmTitle;
+
+  /// Discharge confirm dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be discharged. This cannot be undone.'**
+  String hospitalization_dischargeConfirmMessage(String name);
+
+  /// Overdue applications legend: short delay
+  ///
+  /// In en, this message translates to:
+  /// **'< 30 min'**
+  String get unapplied_delayShort;
+
+  /// Overdue applications legend: medium delay
+  ///
+  /// In en, this message translates to:
+  /// **'30 min – 2 h'**
+  String get unapplied_delayMid;
+
+  /// Overdue applications legend: long delay
+  ///
+  /// In en, this message translates to:
+  /// **'> 2 h'**
+  String get unapplied_delayLong;
+
   /// No description provided for @hospitalization_createButton.
   ///
   /// In en, this message translates to:
