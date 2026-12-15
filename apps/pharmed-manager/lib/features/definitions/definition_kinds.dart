@@ -3,7 +3,7 @@
 // İlaç Sınıfı, İlaç Tipi, Birim, Malzeme Tipi — hepsi tek DefinitionDialog.
 // Sınıf: Class B
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide MaterialType;
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 
