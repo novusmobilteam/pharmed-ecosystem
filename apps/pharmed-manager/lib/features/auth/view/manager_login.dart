@@ -203,6 +203,7 @@ class _ManagerLoginCardState extends State<_ManagerLoginCard> {
             ],
             MedTextInputField(
               controller: _emailCtrl,
+              onChanged: (_) {},
               label: l10n.auth_emailLabel,
               keyboardType: TextInputType.emailAddress,
               autoFocus: !hasInitialEmail,
@@ -212,6 +213,7 @@ class _ManagerLoginCardState extends State<_ManagerLoginCard> {
             const SizedBox(height: 16),
             MedTextInputField(
               controller: _passwordCtrl,
+              onChanged: (_) {},
               label: l10n.auth_passwordLabel,
               obscureText: _obscure,
               autoFocus: hasInitialEmail,
