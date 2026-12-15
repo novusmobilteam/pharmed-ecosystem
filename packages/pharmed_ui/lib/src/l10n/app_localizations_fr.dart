@@ -2347,6 +2347,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prescription_checkWarningDialogTitle => 'Avertissement de contrôle';
 
   @override
+  String get prescription_approveDespiteWarnings => 'Approuver malgré les avertissements';
+
+  @override
+  String get prescription_selectPatientTitle => 'Sélectionnez une hospitalisation';
+
+  @override
+  String get prescription_selectPatientHint => 'Sélectionnez un patient dans la liste de gauche pour voir les prescriptions.';
+
+  @override
   String get prescription_saveWithTemplateSuccess => 'L\'ordonnance et le modèle ont été enregistrés avec succès.';
 
   @override

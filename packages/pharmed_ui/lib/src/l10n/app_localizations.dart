@@ -4455,6 +4455,24 @@ abstract class AppLocalizations {
   /// **'Check Warning'**
   String get prescription_checkWarningDialogTitle;
 
+  /// Prescription check warning dialog: confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Approve despite warnings'**
+  String get prescription_approveDespiteWarnings;
+
+  /// Prescription screen: empty detail title
+  ///
+  /// In en, this message translates to:
+  /// **'Select an admission'**
+  String get prescription_selectPatientTitle;
+
+  /// Prescription screen: empty detail hint
+  ///
+  /// In en, this message translates to:
+  /// **'Select a patient from the list on the left to see prescriptions.'**
+  String get prescription_selectPatientHint;
+
   /// No description provided for @prescription_saveWithTemplateSuccess.
   ///
   /// In en, this message translates to:

@@ -16,7 +16,11 @@ import '../../../auth/notifier/auth_notifier.dart';
 import '../../prescription.dart';
 
 class PrescriptionDetailPanel extends StatefulWidget {
-  const PrescriptionDetailPanel({super.key});
+  const PrescriptionDetailPanel({super.key, this.embedded = false});
+
+  /// true → G08 ana–detay yerleşiminde sağ alan (yan panel çerçevesi yok,
+  /// başlıkta "Yeni reçete").
+  final bool embedded;
 
   @override
   State<PrescriptionDetailPanel> createState() => _PrescriptionDetailPanelState();
@@ -43,12 +47,7 @@ class _PrescriptionDetailPanelState extends State<PrescriptionDetailPanel> {
     final hosp = listNotifier.selectedHospitalization;
     final patientName = hosp?.patient?.fullName ?? context.l10n.prescription_detailPanelPatientFallback;
 
-    return SidePanel(
-      title: patientName,
-      disableScroll: true,
-      subtitle: context.l10n.prescription_detailPanelSubtitle,
-      onClose: listNotifier.closePanel,
-      child: Column(
+    final body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (hosp != null) PatientInfoStrip(hospitalization: hosp),
@@ -66,6 +65,58 @@ class _PrescriptionDetailPanelState extends State<PrescriptionDetailPanel> {
           const SizedBox(height: 12),
           const Divider(height: 1),
           Expanded(child: _buildContent(context, detailNotifier)),
+        ],
+      );
+
+    if (!widget.embedded) {
+      return SidePanel(
+        title: patientName,
+        disableScroll: true,
+        subtitle: context.l10n.prescription_detailPanelSubtitle,
+        onClose: listNotifier.closePanel,
+        child: body,
+      );
+    }
+
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: MedColors.border),
+        boxShadow: MedShadows.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    patientName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: MedFonts.title,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: MedColors.text,
+                    ),
+                  ),
+                ),
+                if (hosp != null)
+                  MedButton(
+                    label: context.l10n.prescription_newTitle,
+                    size: MedButtonSize.sm,
+                    prefixIcon: Icon(PhosphorIcons.plus(), size: 14, color: Colors.white),
+                    onPressed: () => showPrescriptionFormDialog(context, hospitalization: hosp),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(child: body),
         ],
       ),
     );
@@ -123,17 +174,22 @@ class _PrescriptionDetailPanelState extends State<PrescriptionDetailPanel> {
       await notifier.checkAndApprove(
         entry.key,
         entry.value,
+        // G19 "Kontrol Uyarısı": sunucunun uyarısı; onaylanırsa işlem sürer.
         onCheckWarning: (message, onContinue) {
-          MessageUtils.showConfirmDialog(
+          showDialog<void>(
             context: context,
-            action: ConfirmAction.custom,
-            customTitle: context.l10n.prescription_checkWarningDialogTitle,
-            customMessage: message,
-            confirmButtonText: context.l10n.session_timeout_continueButton,
-            cancelButtonText: context.l10n.common_dismissButton,
-            iconData: PhosphorIcons.warning(PhosphorIconsStyle.fill),
-            color: MedColors.amberText,
-            onConfirm: onContinue,
+            builder: (dialogContext) => MedAlertDialog(
+              icon: PhosphorIcons.warning(),
+              tone: MedTone.warning,
+              title: context.l10n.prescription_checkWarningDialogTitle,
+              message: message,
+              cancelLabel: context.l10n.common_dismissButton,
+              confirmLabel: context.l10n.prescription_approveDespiteWarnings,
+              onConfirm: () {
+                Navigator.of(dialogContext).pop();
+                onContinue();
+              },
+            ),
           );
         },
         onSuccess: (message) {
