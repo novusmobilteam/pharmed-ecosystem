@@ -11,7 +11,7 @@ abstract class ICabinStockRepository {
   /// dolumunun yapılacağı veren servis.
   Future<Result<CabinStock?>> getMedicineInfo(int medicineId);
 
-  Future<Result<ApiResponse<List<CabinStock>>?>> getExpiringStocks({PagedQueryParams? params});
+  Future<Result<ApiResponse<List<CabinStock>>?>> getExpiringStocks({PagedQueryParams? params, int days = 14});
 
   /// Master kabin dolum işlemi
   Future<Result<int?>> refillMasterCabin(List<dynamic> data);

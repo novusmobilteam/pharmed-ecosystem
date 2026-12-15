@@ -46,8 +46,8 @@ class CabinStockRepositoryImpl implements ICabinStockRepository {
   }
 
   @override
-  Future<Result<ApiResponse<List<CabinStock>>?>> getExpiringStocks({PagedQueryParams? params}) async {
-    final result = await _dataSource.getExpiringStocks(params: params);
+  Future<Result<ApiResponse<List<CabinStock>>?>> getExpiringStocks({PagedQueryParams? params, int days = 14}) async {
+    final result = await _dataSource.getExpiringStocks(params: params, days: days);
     return result.when(
       ok: (apiResponse) => Result.ok(
         ApiResponse<List<CabinStock>>(

@@ -5793,6 +5793,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expiredItems_table_remainingDaysColumn => 'Remaining Days';
 
   @override
+  String get expiringItems_header_medicine => 'DRUG';
+
+  @override
+  String get expiringItems_header_barcode => 'BARCODE';
+
+  @override
+  String get expiringItems_header_location => 'LOCATION';
+
+  @override
+  String get expiringItems_header_quantity => 'QUANTITY';
+
+  @override
+  String get expiringItems_header_expiry => 'EXPIRY';
+
+  @override
+  String get expiringItems_header_remaining => 'TIME LEFT';
+
+  @override
+  String expiringItems_tab_days(String days) {
+    return '$days days';
+  }
+
+  @override
+  String expiringItems_remainingDays(String days) {
+    return '$days days';
+  }
+
+  @override
+  String get expiringItems_expired => 'Expired';
+
+  @override
+  String expiringItems_footer(String days, String count) {
+    return '$count items expiring within $days days';
+  }
+
+  @override
   String get hospitalStock_table_serviceColumn => 'Service';
 
   @override

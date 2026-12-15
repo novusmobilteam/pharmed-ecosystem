@@ -24,10 +24,10 @@ class CabinStockRemoteDataSource extends BaseRemoteDataSource {
     return res.when(ok: (data) => Result.ok(data ?? const <CabinStockDTO>[]), error: Result.error);
   }
 
-  /// Son kullanma tarihi yaklaşan (örneğin 14 gün) ürünleri sayfalı olarak getirir.
-  Future<Result<ApiResponse<List<CabinStockDTO>>?>> getExpiringStocks({PagedQueryParams? params}) async {
+  /// Son kullanma tarihi [days] gün içinde dolan ürünleri sayfalı olarak getirir.
+  Future<Result<ApiResponse<List<CabinStockDTO>>?>> getExpiringStocks({PagedQueryParams? params, int days = 14}) async {
     return await fetchRequest(
-      path: '$_base/expirationDate/14',
+      path: '$_base/expirationDate/$days',
       skip: params?.skip,
       take: params?.take,
       searchQuery: params?.searchQuery,

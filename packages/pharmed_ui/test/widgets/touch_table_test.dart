@@ -167,6 +167,21 @@ void main() {
     expect(retried, 1);
   });
 
+  testWidgets('footerLabel alt bilgiyi değiştirir', (tester) async {
+    await sized(tester);
+    await tester.pumpWidget(
+      _host(
+        MedTouchTable<_Move>(
+          columns: _columns,
+          rows: _rows(2),
+          rowKey: (r) => r.id,
+          footerLabel: '30 gün içinde dolacak 2 kalem',
+        ),
+      ),
+    );
+    expect(find.text('30 gün içinde dolacak 2 kalem'), findsOneWidget);
+  });
+
   testWidgets('ilk yüklemede iskelet satırlar', (tester) async {
     await sized(tester);
     await tester.pumpWidget(

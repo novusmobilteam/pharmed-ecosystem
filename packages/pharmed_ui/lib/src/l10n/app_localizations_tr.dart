@@ -5774,6 +5774,42 @@ class AppLocalizationsTr extends AppLocalizations {
   String get expiredItems_table_remainingDaysColumn => 'Kalan Gün';
 
   @override
+  String get expiringItems_header_medicine => 'İLAÇ';
+
+  @override
+  String get expiringItems_header_barcode => 'BARKOD';
+
+  @override
+  String get expiringItems_header_location => 'KONUM';
+
+  @override
+  String get expiringItems_header_quantity => 'MİKTAR';
+
+  @override
+  String get expiringItems_header_expiry => 'SKT';
+
+  @override
+  String get expiringItems_header_remaining => 'KALAN SÜRE';
+
+  @override
+  String expiringItems_tab_days(String days) {
+    return '$days gün';
+  }
+
+  @override
+  String expiringItems_remainingDays(String days) {
+    return '$days gün';
+  }
+
+  @override
+  String get expiringItems_expired => 'Süresi geçti';
+
+  @override
+  String expiringItems_footer(String days, String count) {
+    return '$days gün içinde dolacak $count kalem';
+  }
+
+  @override
   String get hospitalStock_table_serviceColumn => 'Servis';
 
   @override
