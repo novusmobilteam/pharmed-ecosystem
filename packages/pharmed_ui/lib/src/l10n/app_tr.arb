@@ -10760,6 +10760,18 @@
 "@myPatients_myPatientsPanelTitle": {
   "description": "Header title of the right panel listing patients the current user has assigned to themselves, on My Patients screen."
 },
+  "myPatients_servicePanelTitle": "Servis hastaları",
+  "@myPatients_servicePanelTitle": {"description": "My patients: left panel title"},
+  "myPatients_servicePanelSubtitle": "Aktif servisin yatan hastaları · mobilde kabine atanmış hastalar",
+  "@myPatients_servicePanelSubtitle": {"description": "My patients: left panel subtitle"},
+  "myPatients_myPanelSubtitle": "Alım ekranındaki “Hastalarım” filtresi bu listeyi kullanır",
+  "@myPatients_myPanelSubtitle": {"description": "My patients: right panel subtitle"},
+  "myPatients_inList": "Listede",
+  "@myPatients_inList": {"description": "My patients: badge on a service patient already in the user's list"},
+  "myPatients_addAction": "Ekle",
+  "@myPatients_addAction": {"description": "My patients: add row action"},
+  "myPatients_removeAction": "Çıkar",
+  "@myPatients_removeAction": {"description": "My patients: remove row action"},
 "myPatients_emptyTitle": "Henüz tanımlı hastanız bulunmamaktadır.",
 "@myPatients_emptyTitle": {
   "description": "Title of the empty state shown in the My Patients panel when the current user has no assigned patients yet."

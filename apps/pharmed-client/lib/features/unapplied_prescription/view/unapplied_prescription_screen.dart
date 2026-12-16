@@ -1,4 +1,3 @@
-import 'package:pharmed_client/widgets/hospitalization_panel/patient_detail_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -7,6 +6,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../widgets/empty_widgets/no_data_view.dart';
 import '../../../widgets/empty_widgets/empty_selection_view.dart';
 import '../../../widgets/hospitalization_panel/hospitalization_panel.dart';
+import '../../../widgets/hospitalization_panel/patient_detail_header.dart';
 import '../../../widgets/widgets.dart';
 
 import '../../dashboard/dashboard.dart';
@@ -38,10 +38,11 @@ class UnappliedPrescriptionScreenState extends ConsumerState<UnappliedPrescripti
         ScreenTitle(menu: menu!),
         Expanded(
           child: Row(
-            spacing: 12.0,
+            spacing: 20.0,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(flex: 2, child: _LeftPanel(notifier)),
-              Expanded(flex: 7, child: _RightPanel(notifier)),
+              Expanded(flex: 4, child: _LeftPanel(notifier)),
+              Expanded(flex: 11, child: _RightPanel(notifier)),
             ],
           ),
         ),
@@ -87,6 +88,7 @@ class _RightPanel extends StatelessWidget {
         color: MedColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
       ),
       child: Builder(
         builder: (context) {
@@ -109,19 +111,17 @@ class _RightPanel extends StatelessWidget {
             );
           }
 
-          return Column(
-            spacing: 4.0,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PatientDetailHeader(hospitalization: notifier.selectedHospitalization),
-
-              Expanded(
-                child: Padding(
-                  padding: MedSpacing.insetMd,
-                  child: RxCarousel(items: notifier.items),
-                ),
-              ),
-            ],
+          // C07 ile aynı gösterim: hasta kartı ve güne göre gruplanmış kalem tablosu.
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+            child: Column(
+              spacing: 14,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PatientDetailHeader(hospitalization: notifier.selectedHospitalization, margin: EdgeInsets.zero),
+                Expanded(child: RxDayTable(items: notifier.items)),
+              ],
+            ),
           );
         },
       ),

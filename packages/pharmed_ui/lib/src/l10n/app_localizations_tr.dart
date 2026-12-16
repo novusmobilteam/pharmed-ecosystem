@@ -8528,6 +8528,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get myPatients_myPatientsPanelTitle => 'Hastalarım';
 
   @override
+  String get myPatients_servicePanelTitle => 'Servis hastaları';
+
+  @override
+  String get myPatients_servicePanelSubtitle => 'Aktif servisin yatan hastaları · mobilde kabine atanmış hastalar';
+
+  @override
+  String get myPatients_myPanelSubtitle => 'Alım ekranındaki “Hastalarım” filtresi bu listeyi kullanır';
+
+  @override
+  String get myPatients_inList => 'Listede';
+
+  @override
+  String get myPatients_addAction => 'Ekle';
+
+  @override
+  String get myPatients_removeAction => 'Çıkar';
+
+  @override
   String get myPatients_emptyTitle => 'Henüz tanımlı hastanız bulunmamaktadır.';
 
   @override
