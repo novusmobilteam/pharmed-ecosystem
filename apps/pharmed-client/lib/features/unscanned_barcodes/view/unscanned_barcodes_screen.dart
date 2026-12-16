@@ -11,7 +11,7 @@ import '../notifier/unscanned_barcodes_notifier.dart';
 
 part 'table_view.dart';
 
-/// Okutulmayan Karekodlar (Claude Design C08): kapsam sekmeleri + arama,
+/// Okutulmayan Karekodlar (Claude Design C08): arama,
 /// seçim çubuğu ("n kalem seçildi · m karekod okutulacak", Seçilenleri okut),
 /// dokunmatik tablo; satırda Okut → ortak karekod okutma dialogu.
 class UnscannedBarcodesScreen extends ConsumerStatefulWidget {
@@ -66,18 +66,7 @@ class _UnscannedBarcodesScreenState extends ConsumerState<UnscannedBarcodesScree
         ScreenTitle(menu: widget.menu),
         const SizedBox(height: 20),
         MedTableToolbar(
-          children: [
-            if (notifier.canShowStationScope)
-              MedSegmentedButton(
-                labels: [l10n.unscannedQr_scopeMine, l10n.unscannedQr_scopeStation],
-                counts: [notifier.mineCount, notifier.stationCount],
-                selectedIndex: notifier.stationScope ? 1 : 0,
-                onChanged: (i) {
-                  setState(() => _selected = {});
-                  notifier.setStationScope(i == 1);
-                },
-              ),
-          ],
+          children: const [],
           trailing: [MedSearchField(hintText: l10n.unscannedQr_searchHint, onChanged: notifier.search, width: 380)],
         ),
         const SizedBox(height: 16),
