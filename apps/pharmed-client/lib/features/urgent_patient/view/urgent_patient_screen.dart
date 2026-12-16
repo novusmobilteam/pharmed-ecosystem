@@ -5,14 +5,15 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:pharmed_utils/pharmed_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
+
 import '../../../widgets/empty_widgets/no_data_view.dart';
 import '../../../widgets/hospitalization_panel/hospitalization_panel_notifier.dart';
 import '../../../widgets/widgets.dart';
 import '../../dashboard/dashboard.dart';
 import '../notifier/urgent_patient_notifier.dart';
 
-part 'urgent_patient_panel.dart';
 part 'urgent_patient_medicine_panel.dart';
+part 'urgent_patient_panel.dart';
 part 'urgent_patient_target_panel.dart';
 
 // Claude Design C09 — Acil Hasta Sonlandır:
@@ -81,7 +82,7 @@ class UrgentPatientScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Expanded(child: UrgentPatientDetailPanel(notifier: notifier)),
-                          const _TransferArrow(),
+                          Padding(padding: const EdgeInsets.all(16.0), child: const _TransferArrow()),
                           Expanded(child: _TargetPanel(notifier: notifier)),
                         ],
                       ),

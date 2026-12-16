@@ -69,14 +69,14 @@ class HospitalizationPanelState extends ConsumerState<HospitalizationPanel> {
                     ),
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-                  decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(10)),
-                  child: Text(
-                    '${notifier.filteredHospitalizations.length}',
-                    style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text2),
-                  ),
-                ),
+                // Container(
+                //   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                //   decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(10)),
+                //   child: Text(
+                //     '${notifier.filteredHospitalizations.length}',
+                //     style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text2),
+                //   ),
+                // ),
                 const Spacer(),
                 if (widget.showTypeSelector) ...[
                   Switch(
