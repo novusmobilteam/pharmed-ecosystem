@@ -27,13 +27,14 @@ Kioskun ana ekranı ve tüm ekranların kabuğu. Kullanıcının yetkili olduğu
 
 ## 4. Akış ve ekran durumları
 - **Yükleme iki fazlı:** birincil veri (menüler, güncel istasyon, kabin görsel verisi), ardından ikincil veri (paneller ve uyarılar). İkincil veri periyodik yenilenir.
-- **App bar:** menü ağacı (üst menü + alt menüler), aktif ekran vurgusu, uyarı rozetleri, kullanıcı menüsü (ayarlar, çıkış). Kilitliyken "Giriş Yap".
+- **App bar (C12):** logo (ana sayfaya döner) · istasyon · **Ana Sayfa / Menü** sekmeleri; sağda sayılı uyarı çipleri, sistem durumu ("Sistem normal" / "Dikkat gerektiren durum var" / "Sunucuya bağlanılamıyor"), saat ve kullanıcı menüsü (Ayarlar, Çıkış Yap). Kabin işlemi sürerken sekmelerin yerine "Menü kilitli · işlem sürüyor".
+- **Menü sayfası (C02):** kullanıcıya göre süzülmüş menü ağacı gruplar hâlinde (grup adı + sayı) büyük kartlarla; mobil kabinde mobil olmayan menüler pasif.
 - **Uyarılar** (boşsa görünmez):
   - Okutulmayan karekodlar → dialog, oradan karekod okutma
   - Kabin tutarsızlıkları (yalnızca mobil) → [`excess-mob.md`](excess-mob.md)
   - SKT'si yaklaşan stoklar (14 gün) → liste dialogu
   - Kabin dışı malzemeler (order'ı olup istasyonda stoğu olmayan) → liste dialogu
-- **Paneller:** Yaklaşan tedaviler (ilk tedavi 60 dk içindeyse yanıp söner, yoksa gizli) · İlaç hareketleri · Aktif istasyon + servis kartı · Kabin durumu (kabin görseli) · Kabin telemetrisi (ısı/nem/akü).
+- **Ana sayfa (C01):** okutulmayan karekod varsa en üstte uyarı bandı ("Şimdi okut"). Sol: aktif istasyon + servis ("Servis değiştir"), kabin durumu listesi (kabin başına doluluk yüzdesi, kritik göz sayısı, bağlantı), ortam koşulları (ısı/nem/akü). Orta: hızlı işlemler (kullanıcının yetkili olduğu alım/dolum/sayım/boşaltma/iade), yaklaşan tedaviler (saat sırasıyla; gecikmiş / "n dk kaldı" / sırada; ilk tedavi 60 dk içindeyse satır yanıp söner; vadesi gelmişte "Al" → alım; "Tümü" ayrıntılı panel). Sağ: uygulanmamış reçeteler (ilk 3 + "n kalem daha"), ilaç aktiviteleri ("Tümü" → İlaç Aktivite ekranı). Paneller veri gelene kadar iskelet gösterir.
 - **Ekran içeriği:** seçili menünün rotasına göre ekran açılır; tanımsız rota için "Sayfa bulunamadı".
 
 ## 5. Servisler

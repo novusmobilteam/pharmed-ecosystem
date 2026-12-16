@@ -112,6 +112,92 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_appBarTitle => 'GESTION DES ARMOIRES À MÉDICAMENTS';
 
   @override
+  String get topBar_systemNormal => 'Système normal';
+
+  @override
+  String get topBar_serverUnreachable => 'Serveur injoignable';
+
+  @override
+  String get topBar_homeTab => 'Accueil';
+
+  @override
+  String get topBar_menuTab => 'Menu';
+
+  @override
+  String get topBar_menuLocked => 'Menu verrouillé · opération en cours';
+
+  @override
+  String get topBar_alertQr => 'Code QR';
+
+  @override
+  String get topBar_alertInconsistency => 'Incohérence';
+
+  @override
+  String get topBar_alertExpiry => 'Péremption';
+
+  @override
+  String get topBar_alertOutOfCabin => 'Hors armoire';
+
+  @override
+  String home_qrBannerTitle(String count) {
+    return 'Vous avez $count codes QR non scannés';
+  }
+
+  @override
+  String get home_qrBannerHint => 'Scannez les codes QR des boîtes non scannées lors du retrait.';
+
+  @override
+  String get home_qrBannerAction => 'Scanner';
+
+  @override
+  String get home_activeStationService => 'Station et service actifs';
+
+  @override
+  String home_cabinCount(String count) {
+    return '$count armoires';
+  }
+
+  @override
+  String home_criticalCount(String count) {
+    return '$count critiques';
+  }
+
+  @override
+  String home_upcomingSummary(String patients, String items) {
+    return '$patients patients · $items médicaments';
+  }
+
+  @override
+  String get home_showAll => 'Tout';
+
+  @override
+  String get home_delayed => 'En retard';
+
+  @override
+  String home_minutesLeft(String minutes) {
+    return '$minutes min restantes';
+  }
+
+  @override
+  String get home_queued => 'En attente';
+
+  @override
+  String home_drugCount(String count) {
+    return '$count médicaments';
+  }
+
+  @override
+  String get home_takeAction => 'Prendre';
+
+  @override
+  String get home_unappliedTitle => 'Prescriptions non appliquées';
+
+  @override
+  String home_moreItems(String count) {
+    return '+$count de plus';
+  }
+
+  @override
   String get screenSaver_tagline => 'Système intelligent de gestion des médicaments';
 
   @override

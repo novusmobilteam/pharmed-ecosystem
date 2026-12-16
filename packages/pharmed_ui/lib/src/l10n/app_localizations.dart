@@ -297,6 +297,150 @@ abstract class AppLocalizations {
   /// **'MEDICINE CABINET MANAGEMENT'**
   String get dashboard_appBarTitle;
 
+  /// Top bar status pill: ok
+  ///
+  /// In en, this message translates to:
+  /// **'System normal'**
+  String get topBar_systemNormal;
+
+  /// Top bar status pill: server unreachable
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach server'**
+  String get topBar_serverUnreachable;
+
+  /// Top bar tab
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get topBar_homeTab;
+
+  /// Top bar tab
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get topBar_menuTab;
+
+  /// Top bar: navigation locked during cabin operation
+  ///
+  /// In en, this message translates to:
+  /// **'Menu locked · operation in progress'**
+  String get topBar_menuLocked;
+
+  /// Top bar alert chip: unscanned QR codes
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get topBar_alertQr;
+
+  /// Top bar alert chip: mobile cabin inconsistencies
+  ///
+  /// In en, this message translates to:
+  /// **'Inconsistency'**
+  String get topBar_alertInconsistency;
+
+  /// Top bar alert chip: expiring stock
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get topBar_alertExpiry;
+
+  /// Top bar alert chip: ordered items not stocked in the station
+  ///
+  /// In en, this message translates to:
+  /// **'Not in cabinet'**
+  String get topBar_alertOutOfCabin;
+
+  /// Home: unscanned QR banner title
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} unscanned QR codes'**
+  String home_qrBannerTitle(String count);
+
+  /// Home: unscanned QR banner hint
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR codes of boxes not scanned during intake.'**
+  String get home_qrBannerHint;
+
+  /// Home: unscanned QR banner action
+  ///
+  /// In en, this message translates to:
+  /// **'Scan now'**
+  String get home_qrBannerAction;
+
+  /// Home: station card label
+  ///
+  /// In en, this message translates to:
+  /// **'Active station and service'**
+  String get home_activeStationService;
+
+  /// Home: number of cabins
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cabinets'**
+  String home_cabinCount(String count);
+
+  /// Home: critical cell count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} critical'**
+  String home_criticalCount(String count);
+
+  /// Home: upcoming treatments summary
+  ///
+  /// In en, this message translates to:
+  /// **'{patients} patients · {items} drugs'**
+  String home_upcomingSummary(String patients, String items);
+
+  /// Home: show all button
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get home_showAll;
+
+  /// Home: overdue status
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get home_delayed;
+
+  /// Home: minutes until treatment
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min left'**
+  String home_minutesLeft(String minutes);
+
+  /// Home: later treatment status
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get home_queued;
+
+  /// Home: drug count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drugs'**
+  String home_drugCount(String count);
+
+  /// Home: go to intake for a due treatment
+  ///
+  /// In en, this message translates to:
+  /// **'Take'**
+  String get home_takeAction;
+
+  /// Home: unapplied prescriptions card
+  ///
+  /// In en, this message translates to:
+  /// **'Unapplied prescriptions'**
+  String get home_unappliedTitle;
+
+  /// Home: more items hint
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String home_moreItems(String count);
+
   /// Screen saver: product tagline under the logo
   ///
   /// In en, this message translates to:

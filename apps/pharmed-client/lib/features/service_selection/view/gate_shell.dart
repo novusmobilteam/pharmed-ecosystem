@@ -5,16 +5,10 @@
 // ve ortada içerik.
 // Sınıf: Class B
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
-import 'package:pharmed_utils/pharmed_utils.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-import '../../auth/auth.dart';
+import '../../../widgets/top_bar_items.dart';
 
 class GateShell extends StatelessWidget {
   const GateShell({super.key, required this.stationName, required this.child});
@@ -87,151 +81,10 @@ class _TopBar extends StatelessWidget {
             ),
           ],
           const Spacer(),
-          const _ClockPill(),
+          const TopBarClockPill(),
           const SizedBox(width: 12),
-          const _UserChip(),
+          const TopBarUserChip(),
         ],
-      ),
-    );
-  }
-}
-
-class _ClockPill extends StatefulWidget {
-  const _ClockPill();
-
-  @override
-  State<_ClockPill> createState() => _ClockPillState();
-}
-
-class _ClockPillState extends State<_ClockPill> {
-  late DateTime _now = ServerClock.now();
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final now = ServerClock.now();
-      if (now.minute != _now.minute) setState(() => _now = now);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: MedColors.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: MedColors.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          Icon(PhosphorIcons.clock(), size: 18, color: MedColors.text2),
-          Text(
-            DateFormat('HH:mm').format(_now),
-            style: const TextStyle(
-              fontFamily: MedFonts.mono,
-              fontSize: 17,
-              fontWeight: FontWeight.w500,
-              color: MedColors.text,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Oturumdaki kullanıcı; dokununca "Oturumu kapat" menüsü.
-class _UserChip extends ConsumerWidget {
-  const _UserChip();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authNotifierProvider.select((s) => s is AuthLoggedIn ? s.user : null));
-    if (user == null) return const SizedBox.shrink();
-    final initials = [
-      user.name,
-      user.surname,
-    ].where((p) => p.trim().isNotEmpty).map((p) => p.trim().characters.first.toUpperCase()).join();
-
-    return MenuAnchor(
-      alignmentOffset: const Offset(0, 6),
-      menuChildren: [
-        MenuItemButton(
-          leadingIcon: Icon(PhosphorIcons.signOut(), size: 20, color: MedColors.redText),
-          onPressed: () => ref.read(authNotifierProvider.notifier).logout(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text(
-              context.l10n.stationAccess_logoutButton,
-              style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.redText),
-            ),
-          ),
-        ),
-      ],
-      builder: (context, controller, _) => Material(
-        color: MedColors.surface,
-        shape: const StadiumBorder(side: BorderSide(color: MedColors.border)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: () => controller.isOpen ? controller.close() : controller.open(),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 10,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(color: MedColors.blueLight, shape: BoxShape.circle),
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      fontFamily: MedFonts.title,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: MedColors.blueText,
-                    ),
-                  ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      user.fullName.isNotEmpty ? user.fullName : '${user.name} ${user.surname}'.trim(),
-                      style: const TextStyle(
-                        fontFamily: MedFonts.sans,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: MedColors.text,
-                      ),
-                    ),
-                    if (user.roleName.isNotEmpty)
-                      Text(
-                        user.roleName,
-                        style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text3),
-                      ),
-                  ],
-                ),
-                Icon(PhosphorIcons.caretDown(), size: 16, color: MedColors.text3),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

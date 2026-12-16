@@ -111,6 +111,92 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashboard_appBarTitle => 'İLAÇ KABİN YÖNETİMİ';
 
   @override
+  String get topBar_systemNormal => 'Sistem normal';
+
+  @override
+  String get topBar_serverUnreachable => 'Sunucuya bağlanılamıyor';
+
+  @override
+  String get topBar_homeTab => 'Ana Sayfa';
+
+  @override
+  String get topBar_menuTab => 'Menü';
+
+  @override
+  String get topBar_menuLocked => 'Menü kilitli · işlem sürüyor';
+
+  @override
+  String get topBar_alertQr => 'Karekod';
+
+  @override
+  String get topBar_alertInconsistency => 'Tutarsızlık';
+
+  @override
+  String get topBar_alertExpiry => 'SKT';
+
+  @override
+  String get topBar_alertOutOfCabin => 'Kabin dışı';
+
+  @override
+  String home_qrBannerTitle(String count) {
+    return '$count okutulmayan karekodunuz var';
+  }
+
+  @override
+  String get home_qrBannerHint => 'Alım sırasında okutulmayan kutuların karekodlarını okutun.';
+
+  @override
+  String get home_qrBannerAction => 'Şimdi okut';
+
+  @override
+  String get home_activeStationService => 'Aktif istasyon ve servis';
+
+  @override
+  String home_cabinCount(String count) {
+    return '$count kabin';
+  }
+
+  @override
+  String home_criticalCount(String count) {
+    return '$count kritik';
+  }
+
+  @override
+  String home_upcomingSummary(String patients, String items) {
+    return '$patients hasta · $items ilaç';
+  }
+
+  @override
+  String get home_showAll => 'Tümü';
+
+  @override
+  String get home_delayed => 'Gecikmiş';
+
+  @override
+  String home_minutesLeft(String minutes) {
+    return '$minutes dk kaldı';
+  }
+
+  @override
+  String get home_queued => 'Sırada';
+
+  @override
+  String home_drugCount(String count) {
+    return '$count ilaç';
+  }
+
+  @override
+  String get home_takeAction => 'Al';
+
+  @override
+  String get home_unappliedTitle => 'Uygulanmamış reçeteler';
+
+  @override
+  String home_moreItems(String count) {
+    return '+$count kalem daha';
+  }
+
+  @override
   String get screenSaver_tagline => 'Akıllı ilaç yönetim sistemi';
 
   @override
