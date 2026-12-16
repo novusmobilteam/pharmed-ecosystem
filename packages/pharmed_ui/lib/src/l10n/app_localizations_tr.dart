@@ -69,6 +69,33 @@ class AppLocalizationsTr extends AppLocalizations {
   String get auth_loginSubtitle => 'Sisteme giriş yapın';
 
   @override
+  String get auth_loginTitle => 'Giriş yap';
+
+  @override
+  String get auth_loggingIn => 'Giriş yapılıyor…';
+
+  @override
+  String get auth_orDivider => 'veya';
+
+  @override
+  String get auth_badgeTileTitle => 'Yönetici kartı';
+
+  @override
+  String get auth_badgeTileHint => 'Kartı okuyucuya yaklaştırın';
+
+  @override
+  String get auth_badgeWaitingTitle => 'Kartınızı okuyucuya yaklaştırın';
+
+  @override
+  String get auth_badgeWaitingHint => 'Kart okununca oturum açılır.';
+
+  @override
+  String get auth_badgeFieldLabel => 'Kart numarası';
+
+  @override
+  String get auth_errorHint => 'Bilgilerinizi kontrol edip yeniden deneyin.';
+
+  @override
   String get auth_emailLabel => 'E-posta / Kullanıcı Adı';
 
   @override
@@ -8246,6 +8273,54 @@ class AppLocalizationsTr extends AppLocalizations {
   String get serviceSelection_loadErrorMessage => 'İstasyon için servis bilgisi alınamadı.';
 
   @override
+  String get serviceSelection_question => 'Hangi servis için çalışacaksınız?';
+
+  @override
+  String serviceSelection_description(String station) {
+    return '$station birden çok servise hizmet veriyor. Hasta listeleri seçtiğiniz servise göre süzülür.';
+  }
+
+  @override
+  String get serviceSelection_changeLaterHint => 'Servisi daha sonra ana sayfadan değiştirebilirsiniz.';
+
+  @override
+  String get serviceSelection_continue => 'Devam et';
+
+  @override
+  String serviceSelection_continueWith(String service) {
+    return '$service ile devam et';
+  }
+
+  @override
+  String get serviceSelection_primaryService => 'İstasyonun servisi';
+
+  @override
+  String get serviceSelection_servedService => 'Bu istasyondan da hizmet alıyor';
+
+  @override
+  String get stationAccess_checkingTitle => 'Yetkiniz kontrol ediliyor';
+
+  @override
+  String get stationAccess_deniedHeading => 'Bu istasyonda yetkiniz yok';
+
+  @override
+  String stationAccess_deniedBody(String station) {
+    return '$station için tanımlı değilsiniz. Eczane yöneticinize başvurun.';
+  }
+
+  @override
+  String get stationAccess_notRegisteredHeading => 'Bu cihaz bir istasyona bağlı değil';
+
+  @override
+  String get stationAccess_notRegisteredBody => 'Kurulum yapılmamış ya da silinmiş. Saha teknisyeni kurulumu tamamlamalı.';
+
+  @override
+  String get stationAccess_verifyErrorHeading => 'Yetki doğrulanamadı';
+
+  @override
+  String get stationAccess_verifyErrorBody => 'Sunucuya ulaşılamadı.';
+
+  @override
   String get stationAccess_deniedTitle => 'Bu İstasyonda Yetkiniz Bulunmuyor';
 
   @override
@@ -10215,6 +10290,50 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fingerprint_login_resumeButton => 'Dinle';
+
+  @override
+  String get fingerprint_tile_openingTitle => 'Okuyucu açılıyor';
+
+  @override
+  String get fingerprint_tile_openingHint => 'Birkaç saniye sürebilir.';
+
+  @override
+  String get fingerprint_tile_liftHint => 'Okumaya başlamak için sensör boş olmalı.';
+
+  @override
+  String get fingerprint_tile_listeningTitle => 'Parmağınızı yerleştirin';
+
+  @override
+  String get fingerprint_tile_listeningHint => 'Kayıtlı parmağınızı okuyucuya koyun.';
+
+  @override
+  String get fingerprint_tile_checkingTitle => 'Doğrulanıyor';
+
+  @override
+  String get fingerprint_tile_checkingHint => 'Lütfen parmağınızı kaldırmayın.';
+
+  @override
+  String get fingerprint_tile_successHint => 'Oturum açılıyor…';
+
+  @override
+  String get fingerprint_tile_cooldownTitle => 'Çok fazla deneme';
+
+  @override
+  String fingerprint_tile_cooldownHint(String seconds) {
+    return '$seconds sn sonra yeniden deneyebilirsiniz.';
+  }
+
+  @override
+  String get fingerprint_tile_idleTitle => 'Dinleme durdu';
+
+  @override
+  String get fingerprint_tile_idleHint => 'Uzun süre parmak gelmedi.';
+
+  @override
+  String get fingerprint_tile_unavailableTitle => 'Okuyucu kullanılamıyor';
+
+  @override
+  String get fingerprint_tile_unavailableHint => 'Kablo bağlantısını kontrol edin.';
 
   @override
   String get cabinSelection_stripTitle => 'Kabinler';

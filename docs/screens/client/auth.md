@@ -26,7 +26,7 @@ Kioskta kimin işlem yaptığını kesin belirlemek ve açık bırakılan oturum
 | Cihaz kimliği | Uygulamanın ürettiği kalıcı UUID | Giriş isteğinde istasyon çözümü |
 
 ## 4. Akış ve ekran durumları
-**Giriş dialogu:** e-posta + şifre formu, yönetici kartı okutma, altta parmak izi paneli. Durumlar: boş, gönderiliyor, hata mesajı.
+**Giriş dialogu (C05/C14):** başlık + dil seçici (TR/EN/FR), e-posta + şifre formu ve "Giriş yap"; "veya" altında yönetici kartı kutusu (dokununca kart bekleme görünümü: kart okuyucu klavye gibi yazar, Enter ile gönderir) ve parmak izi kutusu (durumunu kendisi gösterir). Giriş hatası dialog içinde kırmızı bant olarak (sunucu mesajı + "Bilgilerinizi kontrol edip yeniden deneyin."); alan düzenlenince kalkar. Durumlar: boş, gönderiliyor, hata.
 
 **Parmak iziyle giriş:** okuyucu açılıyor → (sensörde parmak varsa) kaldırılması bekleniyor → parmak bekleniyor → sunucuda doğrulanıyor → başarılı. Art arda başarısız denemelerden sonra geri sayımlı bekleme. Uzun süre parmak gelmezse dinleme durur ("Dinle" ile yeniden). Okuyucu yoksa "kullanılamıyor" + tekrar dene.
 

@@ -52,7 +52,7 @@ class _ActiveServiceGateState extends ConsumerState<ActiveServiceGate> {
     final activeService = ref.watch(activeServiceNotifierProvider);
 
     // Router bu widget'ı yalnızca AuthLoggedIn'de gösterir; yine de savunma.
-    if (authState is! AuthLoggedIn) return const _GateLoading();
+    if (authState is! AuthLoggedIn) return const StationAccessCheckingScreen();
     final user = authState.user;
 
     // Kontrol bu kullanıcı için hiç başlatılmadıysa başlat.
@@ -62,7 +62,7 @@ class _ActiveServiceGateState extends ConsumerState<ActiveServiceGate> {
         final n = ref.read(activeServiceNotifierProvider);
         if (n.checkedUserId != user.id && !n.isLoadingServices) _initialize(user);
       });
-      return const _GateLoading();
+      return StationAccessCheckingScreen(station: activeService.station);
     }
 
     switch (activeService.accessStatus) {
@@ -70,7 +70,7 @@ class _ActiveServiceGateState extends ConsumerState<ActiveServiceGate> {
         if (!activeService.isLoadingServices && activeService.hasLoadError) {
           return StationAccessVerifyErrorScreen(onRetry: () => _initialize(user), onLogout: _logout);
         }
-        return const _GateLoading();
+        return StationAccessCheckingScreen(station: activeService.station);
 
       case StationAccessStatus.notRegistered:
         return StationNotRegisteredScreen(onGoToSetup: _goToSetup, onLogout: _logout);
@@ -83,11 +83,4 @@ class _ActiveServiceGateState extends ConsumerState<ActiveServiceGate> {
         return const DashboardScreen();
     }
   }
-}
-
-class _GateLoading extends StatelessWidget {
-  const _GateLoading();
-
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: MedLoadingIndicator()));
 }
