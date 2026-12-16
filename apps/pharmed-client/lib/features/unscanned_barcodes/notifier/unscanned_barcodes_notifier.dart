@@ -83,15 +83,16 @@ class UnscannedBarcodesNotifier extends ChangeNotifier with ApiRequestMixin, Pag
     _ => null,
   };
 
-  Future<Result<ApiResponse<List<PrescriptionItem>>?>> _query(PagedQueryParams params) => _stationScope
-      ? _getStationUnscannedBarcodesUseCase.call(params: params, stationId: _stationId!)
-      : _getUnscannedBarcodesUseCase.call(params: params);
-
   @override
   Future<void> fetch() async {
     await fetchPagedData(
       op: fetchOp,
-      fetchMethod: (skip, take) => _query(PagedQueryParams(searchQuery: searchQuery, skip: skip, take: take)),
+      fetchMethod: (skip, take) {
+        final params = PagedQueryParams(searchQuery: searchQuery, skip: skip, take: take);
+        return _stationScope
+            ? _getStationUnscannedBarcodesUseCase.call(params: params, stationId: _stationId!)
+            : _getUnscannedBarcodesUseCase.call(params: params);
+      },
     );
     if (hasLoadError || hasSearch) return;
     if (_stationScope) {
