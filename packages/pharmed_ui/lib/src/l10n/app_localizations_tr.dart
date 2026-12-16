@@ -9135,6 +9135,100 @@ class AppLocalizationsTr extends AppLocalizations {
   String get qrScan_operationUnscanned => 'Okutulmayan Karekodlar';
 
   @override
+  String get unscannedQr_scopeMine => 'Benim alımlarım';
+
+  @override
+  String get unscannedQr_scopeStation => 'Tüm istasyon';
+
+  @override
+  String get unscannedQr_searchHint => 'İlaç veya hasta';
+
+  @override
+  String unscannedQr_selectionLabel(String items, String codes) {
+    return '$items kalem seçildi · $codes karekod okutulacak';
+  }
+
+  @override
+  String get unscannedQr_scanSelected => 'Seçilenleri okut';
+
+  @override
+  String get unscannedQr_header_medicine => 'İlaç';
+
+  @override
+  String get unscannedQr_header_patient => 'Hasta';
+
+  @override
+  String get unscannedQr_header_intake => 'Alım';
+
+  @override
+  String get unscannedQr_header_missing => 'Eksik kod';
+
+  @override
+  String get unscannedQr_scan => 'Okut';
+
+  @override
+  String get redirectedOrders_tabPending => 'Bekleyen';
+
+  @override
+  String get redirectedOrders_tabAll => 'Tümü';
+
+  @override
+  String get redirectedOrders_searchHint => 'Hasta veya ilaç';
+
+  @override
+  String get redirectedOrders_header_date => 'Tarih';
+
+  @override
+  String get redirectedOrders_header_status => 'Durum';
+
+  @override
+  String get redirectedOrders_statusPending => 'Bekliyor';
+
+  @override
+  String get redirectedOrders_statusCancelling => 'İptal ediliyor';
+
+  @override
+  String get redirectedOrders_statusCancelled => 'İptal edildi';
+
+  @override
+  String get redirectedOrders_statusReceived => 'Alındı';
+
+  @override
+  String get redirectedOrders_cancelAction => 'İptal';
+
+  @override
+  String get redirectedOrders_cancelTitle => 'Yönlendirme iptal edilsin mi?';
+
+  @override
+  String redirectedOrders_cancelMessage(String patient, String drug, String station) {
+    return '$patient için $drug yönlendirmesi iptal edilecek. Order bu istasyonda tekrar alınabilir hale gelir; $station listesinden düşer.';
+  }
+
+  @override
+  String get redirectedOrders_cancelConfirm => 'Yönlendirmeyi iptal et';
+
+  @override
+  String get redirectedOrders_emptyTitle => 'Yönlendirilmiş order yok';
+
+  @override
+  String get stationInventory_searchHint => 'İlaç, barkod veya kabin';
+
+  @override
+  String get stationInventory_header_medicine => 'İlaç';
+
+  @override
+  String get stationInventory_header_cabin => 'Kabin';
+
+  @override
+  String get stationInventory_header_location => 'Konum';
+
+  @override
+  String get stationInventory_header_quantity => 'Miktar';
+
+  @override
+  String get stationInventory_emptyTitle => 'İstasyonda ilaç ataması yok';
+
+  @override
   String get qrScan_closeTooltip => 'Kapat';
 
   @override

@@ -518,6 +518,10 @@ final getUnscannedBarcodesUseCaseProvider = Provider((ref) {
   return GetUnscannedBarcodesUseCase(ref.read(prescriptionRepositoryProvider));
 });
 
+final getUnscannedBarcodesWithStationIdUseCaseProvider = Provider((ref) {
+  return GetUnscannedBarcodesWithStationIdUseCase(ref.read(prescriptionRepositoryProvider));
+});
+
 final scanBarcodeUseCaseProvider = Provider((ref) {
   return ScanBarcodeUseCase(ref.read(prescriptionRepositoryProvider));
 });

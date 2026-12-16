@@ -9239,6 +9239,100 @@ class AppLocalizationsFr extends AppLocalizations {
   String get qrScan_operationUnscanned => 'Codes QR non scannés';
 
   @override
+  String get unscannedQr_scopeMine => 'Mes prises';
+
+  @override
+  String get unscannedQr_scopeStation => 'Toute la station';
+
+  @override
+  String get unscannedQr_searchHint => 'Médicament ou patient';
+
+  @override
+  String unscannedQr_selectionLabel(String items, String codes) {
+    return '$items lignes sélectionnées · $codes codes à scanner';
+  }
+
+  @override
+  String get unscannedQr_scanSelected => 'Scanner la sélection';
+
+  @override
+  String get unscannedQr_header_medicine => 'Médicament';
+
+  @override
+  String get unscannedQr_header_patient => 'Patient';
+
+  @override
+  String get unscannedQr_header_intake => 'Prise';
+
+  @override
+  String get unscannedQr_header_missing => 'Manquants';
+
+  @override
+  String get unscannedQr_scan => 'Scanner';
+
+  @override
+  String get redirectedOrders_tabPending => 'En attente';
+
+  @override
+  String get redirectedOrders_tabAll => 'Tous';
+
+  @override
+  String get redirectedOrders_searchHint => 'Patient ou médicament';
+
+  @override
+  String get redirectedOrders_header_date => 'Date';
+
+  @override
+  String get redirectedOrders_header_status => 'Statut';
+
+  @override
+  String get redirectedOrders_statusPending => 'En attente';
+
+  @override
+  String get redirectedOrders_statusCancelling => 'Annulation…';
+
+  @override
+  String get redirectedOrders_statusCancelled => 'Annulé';
+
+  @override
+  String get redirectedOrders_statusReceived => 'Reçu';
+
+  @override
+  String get redirectedOrders_cancelAction => 'Annuler';
+
+  @override
+  String get redirectedOrders_cancelTitle => 'Annuler la redirection ?';
+
+  @override
+  String redirectedOrders_cancelMessage(String patient, String drug, String station) {
+    return 'La redirection de $drug pour $patient sera annulée. L\'ordre redevient disponible ici et quitte la liste de $station.';
+  }
+
+  @override
+  String get redirectedOrders_cancelConfirm => 'Annuler la redirection';
+
+  @override
+  String get redirectedOrders_emptyTitle => 'Aucun ordre redirigé';
+
+  @override
+  String get stationInventory_searchHint => 'Médicament, code-barres ou armoire';
+
+  @override
+  String get stationInventory_header_medicine => 'Médicament';
+
+  @override
+  String get stationInventory_header_cabin => 'Armoire';
+
+  @override
+  String get stationInventory_header_location => 'Emplacement';
+
+  @override
+  String get stationInventory_header_quantity => 'Quantité';
+
+  @override
+  String get stationInventory_emptyTitle => 'Aucune affectation à cette station';
+
+  @override
   String get qrScan_closeTooltip => 'Fermer';
 
   @override
