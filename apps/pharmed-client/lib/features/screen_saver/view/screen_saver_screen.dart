@@ -88,7 +88,7 @@ class _ScreenSaverScreenState extends ConsumerState<ScreenSaverScreen> {
                               const SizedBox(height: 16),
                               Expanded(child: _ActivityCard(movements: dashboard.drugActivities)),
                               const SizedBox(height: 16),
-                              const Expanded(flex: 2, child: _EnvironmentCard()),
+                              const Expanded(child: _EnvironmentCard()),
                             ],
                           ),
                         ),
@@ -222,7 +222,10 @@ class _Pill extends StatelessWidget {
         spacing: 10,
         children: [
           leading,
-          Text(label, style: TextStyle(fontFamily: MedFonts.sans, fontSize: 16, fontWeight: weight, color: color)),
+          Text(
+            label,
+            style: TextStyle(fontFamily: MedFonts.sans, fontSize: 16, fontWeight: weight, color: color),
+          ),
         ],
       ),
     );
@@ -362,7 +365,10 @@ class _UpcomingCard extends StatelessWidget {
                   ),
                 ),
                 if (next.roomName case final room? when room.isNotEmpty)
-                  Text(room, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text2)),
+                  Text(
+                    room,
+                    style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text2),
+                  ),
               ],
             ),
           ],
@@ -402,7 +408,9 @@ class _ActivityCard extends StatelessWidget {
                 else
                   _EmptyLines(
                     title: l10n.screenSaver_activityCount(list.length.toString()),
-                    hint: last == null ? null : l10n.screenSaver_activityLast(DateFormat('HH:mm').format(last.createdAt!)),
+                    hint: last == null
+                        ? null
+                        : l10n.screenSaver_activityLast(DateFormat('HH:mm').format(last.createdAt!)),
                   ),
               ],
             ),
@@ -429,7 +437,12 @@ class _EmptyLines extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 20, fontWeight: FontWeight.w600, color: MedColors.text),
+          style: const TextStyle(
+            fontFamily: MedFonts.sans,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: MedColors.text,
+          ),
         ),
         if (hint != null)
           Text(
@@ -474,8 +487,9 @@ class _EnvironmentCard extends ConsumerWidget {
     final batteryOk = !(r?.isBatteryCritical ?? false);
     final hasData = r != null && (r.hasTempHumidity || r.hasBattery);
 
-    String range(double? min, double? max, String unit) =>
-        (min == null || max == null) ? '' : l10n.screenSaver_range('${min.toStringAsFixed(0)}–${max.toStringAsFixed(0)} $unit');
+    String range(double? min, double? max, String unit) => (min == null || max == null)
+        ? ''
+        : l10n.screenSaver_range('${min.toStringAsFixed(0)}–${max.toStringAsFixed(0)} $unit');
 
     return _Card(
       child: Column(
@@ -585,7 +599,12 @@ class _EnvTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, fontWeight: FontWeight.w500, color: MedColors.text3),
+            style: const TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: MedColors.text3,
+            ),
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -691,7 +710,12 @@ class _ClockPanelState extends State<_ClockPanel> {
           Text(
             date,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 26, fontWeight: FontWeight.w500, color: MedColors.text2),
+            style: const TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 26,
+              fontWeight: FontWeight.w500,
+              color: MedColors.text2,
+            ),
           ),
           const SizedBox(height: 12),
           Flexible(
@@ -746,7 +770,12 @@ class _TapPrompt extends StatelessWidget {
               context.l10n.screenSaver_tapToStart,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 28, fontWeight: FontWeight.w600, color: MedColors.text),
+              style: const TextStyle(
+                fontFamily: MedFonts.sans,
+                fontSize: 28,
+                fontWeight: FontWeight.w600,
+                color: MedColors.text,
+              ),
             ),
           ),
         ],
@@ -887,9 +916,19 @@ class _Footer extends StatelessWidget {
           if (serviceName case final service? when service.isNotEmpty) ...[
             Text(
               service,
-              style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 18, fontWeight: FontWeight.w600, color: MedColors.text),
+              style: const TextStyle(
+                fontFamily: MedFonts.sans,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: MedColors.text,
+              ),
             ),
-            Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 14), color: MedColors.divider),
+            Container(
+              width: 1,
+              height: 20,
+              margin: const EdgeInsets.symmetric(horizontal: 14),
+              color: MedColors.divider,
+            ),
           ],
           Text(
             stationName ?? '',

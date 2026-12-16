@@ -10,8 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
-import 'package:pharmed_client/features/fingerprint_enrollment/view/fingerprint_labels.dart';
-
+import '../../fingerprint_enrollment/view/fingerprint_labels.dart';
 import '../notifier/fingerprint_login_notifier.dart';
 
 class FingerprintLoginPanel extends ConsumerStatefulWidget {
@@ -50,7 +49,11 @@ class _FingerprintLoginPanelState extends ConsumerState<FingerprintLoginPanel> {
         n.scannerFailure?.label(context) ?? l.fingerprint_tile_unavailableHint,
         MedTone.error,
       ),
-      FingerprintLoginStatus.waitingLift => (l.fingerprint_enroll_liftFinger, l.fingerprint_tile_liftHint, MedTone.warning),
+      FingerprintLoginStatus.waitingLift => (
+        l.fingerprint_enroll_liftFinger,
+        l.fingerprint_tile_liftHint,
+        MedTone.warning,
+      ),
       FingerprintLoginStatus.listening => (l.fingerprint_tile_listeningTitle, l.fingerprint_tile_listeningHint, null),
       FingerprintLoginStatus.checking => (l.fingerprint_tile_checkingTitle, l.fingerprint_tile_checkingHint, null),
       FingerprintLoginStatus.cooldown => (

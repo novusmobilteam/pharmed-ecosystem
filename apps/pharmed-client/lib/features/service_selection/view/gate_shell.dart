@@ -66,10 +66,15 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           if (stationName case final name? when name.isNotEmpty) ...[
-            Container(width: 1, height: 24, margin: const EdgeInsets.symmetric(horizontal: 18), color: MedColors.divider),
-            Flexible(
+            Container(
+              width: 1,
+              height: 24,
+              margin: const EdgeInsets.symmetric(horizontal: 18),
+              color: MedColors.divider,
+            ),
+            Expanded(
               child: Text(
-                name,
+                name.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -134,7 +139,12 @@ class _ClockPillState extends State<_ClockPill> {
           Icon(PhosphorIcons.clock(), size: 18, color: MedColors.text2),
           Text(
             DateFormat('HH:mm').format(_now),
-            style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 17, fontWeight: FontWeight.w500, color: MedColors.text),
+            style: const TextStyle(
+              fontFamily: MedFonts.mono,
+              fontSize: 17,
+              fontWeight: FontWeight.w500,
+              color: MedColors.text,
+            ),
           ),
         ],
       ),
@@ -150,10 +160,10 @@ class _UserChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authNotifierProvider.select((s) => s is AuthLoggedIn ? s.user : null));
     if (user == null) return const SizedBox.shrink();
-    final initials = [user.name, user.surname]
-        .where((p) => p.trim().isNotEmpty)
-        .map((p) => p.trim().characters.first.toUpperCase())
-        .join();
+    final initials = [
+      user.name,
+      user.surname,
+    ].where((p) => p.trim().isNotEmpty).map((p) => p.trim().characters.first.toUpperCase()).join();
 
     return MenuAnchor(
       alignmentOffset: const Offset(0, 6),
