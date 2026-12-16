@@ -112,6 +112,104 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_appBarTitle => 'MEDICINE CABINET MANAGEMENT';
 
   @override
+  String get topBar_systemNormal => 'System normal';
+
+  @override
+  String get topBar_serverUnreachable => 'Cannot reach server';
+
+  @override
+  String get topBar_homeTab => 'Home';
+
+  @override
+  String get topBar_menuTab => 'Menu';
+
+  @override
+  String get menuPage_searchHint => 'Search the menu (e.g. refill, return)';
+
+  @override
+  String get menuPage_lockedHint => 'Menus not available on this cabinet appear locked';
+
+  @override
+  String get menuPage_frequent => 'Frequently used';
+
+  @override
+  String get menuPage_noAccess => 'No access';
+
+  @override
+  String get topBar_menuLocked => 'Menu locked · operation in progress';
+
+  @override
+  String get topBar_alertQr => 'QR code';
+
+  @override
+  String get topBar_alertInconsistency => 'Inconsistency';
+
+  @override
+  String get topBar_alertExpiry => 'Expiry';
+
+  @override
+  String get topBar_alertOutOfCabin => 'Not in cabinet';
+
+  @override
+  String home_qrBannerTitle(String count) {
+    return 'You have $count unscanned QR codes';
+  }
+
+  @override
+  String get home_qrBannerHint => 'Scan the QR codes of boxes not scanned during intake.';
+
+  @override
+  String get home_qrBannerAction => 'Scan now';
+
+  @override
+  String get home_activeStationService => 'Active station and service';
+
+  @override
+  String home_cabinCount(String count) {
+    return '$count cabinets';
+  }
+
+  @override
+  String home_criticalCount(String count) {
+    return '$count critical';
+  }
+
+  @override
+  String home_upcomingSummary(String patients, String items) {
+    return '$patients patients · $items drugs';
+  }
+
+  @override
+  String get home_showAll => 'All';
+
+  @override
+  String get home_delayed => 'Overdue';
+
+  @override
+  String home_minutesLeft(String minutes) {
+    return '$minutes min left';
+  }
+
+  @override
+  String get home_queued => 'Queued';
+
+  @override
+  String home_drugCount(String count) {
+    return '$count drugs';
+  }
+
+  @override
+  String get home_takeAction => 'Take';
+
+  @override
+  String get home_unappliedTitle => 'Unapplied prescriptions';
+
+  @override
+  String home_moreItems(String count) {
+    return '+$count more';
+  }
+
+  @override
   String get screenSaver_tagline => 'Smart medication management system';
 
   @override

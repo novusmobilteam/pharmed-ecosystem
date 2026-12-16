@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:pharmed_client/features/assignment/assignment_view.dart';
 import 'package:pharmed_client/features/cabin_design/view/cabin_design_dialog.dart';
 import 'package:pharmed_client/features/cabin_stock/cabin_stock.dart';
@@ -20,6 +23,7 @@ import 'package:pharmed_utils/pharmed_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../../core/hardware/hardware.dart';
 import '../../../../core/router/navigation_lock_notifier.dart';
+import '../../../../widgets/environment_conditions_card.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../auth/auth.dart';
 import '../../../census/census.dart';
@@ -45,9 +49,9 @@ import '../widgets/unread_qr_codes_dialog.dart';
 import '../../../excess_stock/view/excess_stock_resolve_dialog.dart';
 
 part 'dashboard_route_content.dart';
-part '../widgets/cabin_telemetry_panel.dart';
 part '../widgets/upcoming_treatment_panel.dart';
-part '../widgets/drug_activity_panel.dart';
+part '../widgets/dashboard_home.dart';
+part 'dashboard_menu_page.dart';
 part '../widgets/cabin_selection_view.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -77,9 +81,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     // [SWREQ-UI-NAV-001] Kabin işlemi yürütülürken app bar kilitli.
     final isNavigationLocked = ref.watch(navigationLockProvider.select((l) => l.isLocked));
 
-    final menuTree = notifier.menuTree ?? const <MenuItem>[];
-    final flattenedMenus = notifier.flattenedMenus ?? const <MenuItem>[];
-    final currentRoute = notifier.activeRoute;
 
     ref.listen(authNotifierProvider.select((s) => s is AuthLoggedIn ? s.user.id : null), (previousUserId, nextUserId) {
       final dashboard = ref.read(dashboardNotifierProvider.notifier);
@@ -146,12 +147,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       left: MedSpacing.insetXl.left,
                     ),
                     child: DashboardAppBar(
-                      menuTree: menuTree,
-                      flattenedMenus: flattenedMenus,
-                      currentRoute: currentRoute,
-                      isLoggedIn: isLoggedIn,
+                      stationName: notifier.station?.name,
+                      isHomeActive: notifier.isActiveRouteDashboard && notifier.pendingCabinRoute == null,
                       isNavigationLocked: isNavigationLocked,
-                      user: currentUser,
                       unreadQrCount: notifier.unreadQrCodes.length,
                       onUnreadQrTap: () => guarded(() => showUnreadQrCodesDialog(context)),
                       excessStockCount: notifier.mobileExcessStocks.length,
@@ -170,20 +168,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         notifier.navigateTo('dashboard');
                         notifier.refresh(forceRefresh: false);
                       }),
-                      onLoginTap: () => showLoginDialog(context),
+                      onMenuTap: () => guarded(() => notifier.navigateTo('menu')),
                       onLockedTap: () => _showNavigationLockedWarning(context),
                       onLogoutTap: () => guarded(authNotif.logout),
                       onSettingsTap: () => guarded(() => _showSettingsPopup(context)),
-                      onMenuItemTap: (id) {
-                        if (!isLoggedIn) return;
-                        guarded(() => notifier.navigateTo(id));
-                      },
                     ),
                   ),
                   Expanded(
                     child: Padding(
                       padding: MedSpacing.insetXl,
-                      child: _DashboardBody(isLoggedIn: isLoggedIn),
+                      child: const _DashboardBody(),
                     ),
                   ),
                 ],
@@ -216,9 +210,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 }
 
 class _DashboardBody extends ConsumerWidget {
-  const _DashboardBody({required this.isLoggedIn});
-
-  final bool isLoggedIn;
+  const _DashboardBody();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -237,41 +229,8 @@ class _DashboardBody extends ConsumerWidget {
       );
     }
 
-    if (notifier.isActiveRouteDashboard) {
-      return Row(
-        spacing: MedSpacing.lg,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 3,
-            child: UpcomingTreatmentPanel(
-              section: DashboardSection(data: notifier.upcomingTreatments),
-              maskPatientData: !isLoggedIn,
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: DrugActivityPanel(
-              section: DashboardSection(data: notifier.drugActivities),
-              maskPatientData: !isLoggedIn,
-            ),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                ActiveStationServiceCard(),
-                if (notifier.primaryCabinData() case final cabinData?)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: CabinStatusPanel(cabin: cabinData),
-                  ),
-                CabinTelemetryPanel(),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
+    if (notifier.isActiveRouteDashboard) return const DashboardHome();
+    if (notifier.activeRoute == 'menu') return const DashboardMenuPage();
 
     return DashboardRouteContent();
   }
