@@ -70,6 +70,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_loginSubtitle => 'Sign in to the system';
 
   @override
+  String get auth_loginTitle => 'Sign in';
+
+  @override
+  String get auth_loggingIn => 'Signing in…';
+
+  @override
+  String get auth_orDivider => 'or';
+
+  @override
+  String get auth_badgeTileTitle => 'Manager card';
+
+  @override
+  String get auth_badgeTileHint => 'Hold the card near the reader';
+
+  @override
+  String get auth_badgeWaitingTitle => 'Hold your card near the reader';
+
+  @override
+  String get auth_badgeWaitingHint => 'You will be signed in when the card is read.';
+
+  @override
+  String get auth_badgeFieldLabel => 'Card number';
+
+  @override
+  String get auth_errorHint => 'Check your details and try again.';
+
+  @override
   String get auth_emailLabel => 'Email / Username';
 
   @override
@@ -8301,6 +8328,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serviceSelection_loadErrorMessage => 'Couldn\'t load service information for this station.';
 
   @override
+  String get serviceSelection_question => 'Which service will you work for?';
+
+  @override
+  String serviceSelection_description(String station) {
+    return '$station serves more than one service. Patient lists are filtered by the service you select.';
+  }
+
+  @override
+  String get serviceSelection_changeLaterHint => 'You can change the service later from the home screen.';
+
+  @override
+  String get serviceSelection_continue => 'Continue';
+
+  @override
+  String serviceSelection_continueWith(String service) {
+    return 'Continue with $service';
+  }
+
+  @override
+  String get serviceSelection_primaryService => 'The station\'s own service';
+
+  @override
+  String get serviceSelection_servedService => 'Also served by this station';
+
+  @override
+  String get stationAccess_checkingTitle => 'Checking your access';
+
+  @override
+  String get stationAccess_deniedHeading => 'You have no access at this station';
+
+  @override
+  String stationAccess_deniedBody(String station) {
+    return 'You are not assigned to $station. Contact your pharmacy administrator.';
+  }
+
+  @override
+  String get stationAccess_notRegisteredHeading => 'This device is not linked to a station';
+
+  @override
+  String get stationAccess_notRegisteredBody => 'Setup has not been done or was removed. A field technician must complete the setup.';
+
+  @override
+  String get stationAccess_verifyErrorHeading => 'Access could not be verified';
+
+  @override
+  String get stationAccess_verifyErrorBody => 'The server could not be reached.';
+
+  @override
   String get stationAccess_deniedTitle => 'No Authorization for This Station';
 
   @override
@@ -10288,6 +10363,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fingerprint_login_resumeButton => 'Listen';
+
+  @override
+  String get fingerprint_tile_openingTitle => 'Opening reader';
+
+  @override
+  String get fingerprint_tile_openingHint => 'This may take a few seconds.';
+
+  @override
+  String get fingerprint_tile_liftHint => 'The sensor must be clear to start reading.';
+
+  @override
+  String get fingerprint_tile_listeningTitle => 'Place your finger';
+
+  @override
+  String get fingerprint_tile_listeningHint => 'Place your enrolled finger on the reader.';
+
+  @override
+  String get fingerprint_tile_checkingTitle => 'Verifying';
+
+  @override
+  String get fingerprint_tile_checkingHint => 'Please keep your finger on the reader.';
+
+  @override
+  String get fingerprint_tile_successHint => 'Signing in…';
+
+  @override
+  String get fingerprint_tile_cooldownTitle => 'Too many attempts';
+
+  @override
+  String fingerprint_tile_cooldownHint(String seconds) {
+    return 'You can try again in $seconds s.';
+  }
+
+  @override
+  String get fingerprint_tile_idleTitle => 'Listening stopped';
+
+  @override
+  String get fingerprint_tile_idleHint => 'No finger was detected for a long time.';
+
+  @override
+  String get fingerprint_tile_unavailableTitle => 'Reader unavailable';
+
+  @override
+  String get fingerprint_tile_unavailableHint => 'Check the cable connection.';
 
   @override
   String get cabinSelection_stripTitle => 'Cabinets';

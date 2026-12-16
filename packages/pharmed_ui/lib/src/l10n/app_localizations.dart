@@ -213,6 +213,60 @@ abstract class AppLocalizations {
   /// **'Sign in to the system'**
   String get auth_loginSubtitle;
 
+  /// Login dialog title and submit button
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get auth_loginTitle;
+
+  /// Login: in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get auth_loggingIn;
+
+  /// Login: divider before alternative methods
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get auth_orDivider;
+
+  /// Login: manager card tile title
+  ///
+  /// In en, this message translates to:
+  /// **'Manager card'**
+  String get auth_badgeTileTitle;
+
+  /// Login: manager card tile hint
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the card near the reader'**
+  String get auth_badgeTileHint;
+
+  /// Login: waiting for card
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your card near the reader'**
+  String get auth_badgeWaitingTitle;
+
+  /// Login: waiting for card hint
+  ///
+  /// In en, this message translates to:
+  /// **'You will be signed in when the card is read.'**
+  String get auth_badgeWaitingHint;
+
+  /// Login: card number field
+  ///
+  /// In en, this message translates to:
+  /// **'Card number'**
+  String get auth_badgeFieldLabel;
+
+  /// Login: error banner hint
+  ///
+  /// In en, this message translates to:
+  /// **'Check your details and try again.'**
+  String get auth_errorHint;
+
   /// No description provided for @auth_emailLabel.
   ///
   /// In en, this message translates to:
@@ -15303,6 +15357,90 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load service information for this station.'**
   String get serviceSelection_loadErrorMessage;
 
+  /// Service selection title
+  ///
+  /// In en, this message translates to:
+  /// **'Which service will you work for?'**
+  String get serviceSelection_question;
+
+  /// Service selection description
+  ///
+  /// In en, this message translates to:
+  /// **'{station} serves more than one service. Patient lists are filtered by the service you select.'**
+  String serviceSelection_description(String station);
+
+  /// Service selection footer hint
+  ///
+  /// In en, this message translates to:
+  /// **'You can change the service later from the home screen.'**
+  String get serviceSelection_changeLaterHint;
+
+  /// Service selection: confirm (nothing selected)
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get serviceSelection_continue;
+
+  /// Service selection: confirm with selected service
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with {service}'**
+  String serviceSelection_continueWith(String service);
+
+  /// Service card: station's own service
+  ///
+  /// In en, this message translates to:
+  /// **'The station's own service'**
+  String get serviceSelection_primaryService;
+
+  /// Service card: other served service
+  ///
+  /// In en, this message translates to:
+  /// **'Also served by this station'**
+  String get serviceSelection_servedService;
+
+  /// Gate: checking access
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your access'**
+  String get stationAccess_checkingTitle;
+
+  /// Gate: access denied title
+  ///
+  /// In en, this message translates to:
+  /// **'You have no access at this station'**
+  String get stationAccess_deniedHeading;
+
+  /// Gate: access denied message
+  ///
+  /// In en, this message translates to:
+  /// **'You are not assigned to {station}. Contact your pharmacy administrator.'**
+  String stationAccess_deniedBody(String station);
+
+  /// Gate: device not registered title
+  ///
+  /// In en, this message translates to:
+  /// **'This device is not linked to a station'**
+  String get stationAccess_notRegisteredHeading;
+
+  /// Gate: device not registered message
+  ///
+  /// In en, this message translates to:
+  /// **'Setup has not been done or was removed. A field technician must complete the setup.'**
+  String get stationAccess_notRegisteredBody;
+
+  /// Gate: verify error title
+  ///
+  /// In en, this message translates to:
+  /// **'Access could not be verified'**
+  String get stationAccess_verifyErrorHeading;
+
+  /// Gate: verify error message
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached.'**
+  String get stationAccess_verifyErrorBody;
+
   /// No description provided for @stationAccess_deniedTitle.
   ///
   /// In en, this message translates to:
@@ -18812,6 +18950,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listen'**
   String get fingerprint_login_resumeButton;
+
+  /// Fingerprint tile: opening
+  ///
+  /// In en, this message translates to:
+  /// **'Opening reader'**
+  String get fingerprint_tile_openingTitle;
+
+  /// Fingerprint tile: opening hint
+  ///
+  /// In en, this message translates to:
+  /// **'This may take a few seconds.'**
+  String get fingerprint_tile_openingHint;
+
+  /// Fingerprint tile: lift finger hint
+  ///
+  /// In en, this message translates to:
+  /// **'The sensor must be clear to start reading.'**
+  String get fingerprint_tile_liftHint;
+
+  /// Fingerprint tile: listening
+  ///
+  /// In en, this message translates to:
+  /// **'Place your finger'**
+  String get fingerprint_tile_listeningTitle;
+
+  /// Fingerprint tile: listening hint
+  ///
+  /// In en, this message translates to:
+  /// **'Place your enrolled finger on the reader.'**
+  String get fingerprint_tile_listeningHint;
+
+  /// Fingerprint tile: checking
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get fingerprint_tile_checkingTitle;
+
+  /// Fingerprint tile: checking hint
+  ///
+  /// In en, this message translates to:
+  /// **'Please keep your finger on the reader.'**
+  String get fingerprint_tile_checkingHint;
+
+  /// Fingerprint tile: success hint
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get fingerprint_tile_successHint;
+
+  /// Fingerprint tile: cooldown
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts'**
+  String get fingerprint_tile_cooldownTitle;
+
+  /// Fingerprint tile: cooldown hint
+  ///
+  /// In en, this message translates to:
+  /// **'You can try again in {seconds} s.'**
+  String fingerprint_tile_cooldownHint(String seconds);
+
+  /// Fingerprint tile: idle
+  ///
+  /// In en, this message translates to:
+  /// **'Listening stopped'**
+  String get fingerprint_tile_idleTitle;
+
+  /// Fingerprint tile: idle hint
+  ///
+  /// In en, this message translates to:
+  /// **'No finger was detected for a long time.'**
+  String get fingerprint_tile_idleHint;
+
+  /// Fingerprint tile: unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Reader unavailable'**
+  String get fingerprint_tile_unavailableTitle;
+
+  /// Fingerprint tile: unavailable hint
+  ///
+  /// In en, this message translates to:
+  /// **'Check the cable connection.'**
+  String get fingerprint_tile_unavailableHint;
 
   /// No description provided for @cabinSelection_stripTitle.
   ///

@@ -27,6 +27,7 @@ Kullanıcının `stationIds` listesi güncel istasyonu içermelidir.
 2. Durumlar: doğrulanıyor · yetkili · **yetkisiz** (tüm akış kilitli, servis seçimi bile gösterilmez) · **cihaz kayıtlı değil** (sunucu bu cihaza bağlı istasyon bulamadı → kuruluma yönlendirme) · doğrulanamadı (ağ/5xx, tekrar dene).
 3. Yetkili ve istasyonun birden çok servisi varsa servis seçim ekranı: servis kartına dokunmak yalnızca vurgular, alttaki onay butonu (seçim yapılana kadar pasif) seçimi kesinleştirir.
 4. Dashboard'da aktif istasyon + servis kartı; birden çok servis varsa "servis değiştir".
+6. Bu ekranların hepsi ortak bir kabukta açılır (Claude Design C06/C18): üst barda logo, istasyon, saat ve kullanıcı menüsü ("Çıkış Yap" — servis seçiminde de oturum kapatılabilir). Servis kartları istasyonun kendi servisini ve istasyondan hizmet alan diğer servisleri ayırır; onay butonu seçilen servisin adını taşır ("Acil Servis ile devam et").
 5. Çıkışta aktif servis sıfırlanır.
 
 ## 5. Servisler

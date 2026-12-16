@@ -44,7 +44,7 @@ Future<void> showLoginDialog(BuildContext context) async {
             currentLanguage: ref.watch(settingsNotifierProvider.select((s) => s.language)),
             onLanguageChanged: (lang) => ref.read(settingsNotifierProvider.notifier).setLanguage(lang),
             // [SWREQ-FP-103]
-            footer: FingerprintLoginPanel(
+            alternativeMethod: FingerprintLoginPanel(
               onLoggedIn: () {
                 if (ctx.mounted) Navigator.of(ctx).pop();
               },
