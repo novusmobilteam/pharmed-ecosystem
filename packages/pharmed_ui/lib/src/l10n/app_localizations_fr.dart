@@ -6808,6 +6808,94 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsView_title => 'Paramètres';
 
   @override
+  String get settingsPage_subtitle => 'Paramètres de cette station';
+
+  @override
+  String get settingsPage_languageHint => 'Langue de l\'interface. Le changement s\'applique immédiatement.';
+
+  @override
+  String get settingsPage_debugDescription => 'Outils de développement et de diagnostic. Ces réglages n\'affectent pas les opérations de l\'armoire.';
+
+  @override
+  String get settingsPage_passwordSuccessHint => 'Utilisez votre nouveau mot de passe à la prochaine connexion.';
+
+  @override
+  String get settingsPage_noticeClearsHint => 'Cet avis disparaît lorsque vous modifiez le formulaire.';
+
+  @override
+  String get settingsPage_fingerprintDescription => 'Vos doigts enregistrés. L\'enregistrement d\'un nouveau doigt ouvre un assistant en 3 étapes (mot de passe → consentement → lecture).';
+
+  @override
+  String get settingsPage_fingerDeleteTitle => 'Supprimer l\'empreinte ?';
+
+  @override
+  String settingsPage_fingerDeleteMessage(String finger) {
+    return 'L\'enregistrement $finger sera supprimé. Ce doigt ne permettra plus de se connecter.';
+  }
+
+  @override
+  String get settingsPage_fingerEnrollButton => 'Enregistrer un doigt';
+
+  @override
+  String get settingsPage_fingerSaved => 'Enregistré';
+
+  @override
+  String settingsPage_fingerSavedOn(String date) {
+    return 'Enregistré le $date';
+  }
+
+  @override
+  String get settingsPage_printerDescription => 'Imprimante connectée → ticket de test → enregistrer. Le ticket de test utilise les réglages non enregistrés du formulaire.';
+
+  @override
+  String get settingsPage_saved => 'Enregistré';
+
+  @override
+  String get settingsPage_notSaved => 'Non enregistré';
+
+  @override
+  String get settingsPage_stepSelect => 'Choisir l\'imprimante';
+
+  @override
+  String get settingsPage_stepTest => 'Ticket de test';
+
+  @override
+  String get settingsPage_stepSave => 'Enregistrer';
+
+  @override
+  String get settingsPage_usbPrinters => 'Imprimantes USB connectées';
+
+  @override
+  String get settingsPage_serialPorts => 'Ports série';
+
+  @override
+  String get settingsPage_windowsPrinters => 'Imprimantes Windows';
+
+  @override
+  String get settingsPage_connectionCom => 'COM';
+
+  @override
+  String get settingsPage_comHint => 'Le port COM de l\'armoire n\'est pas listé.';
+
+  @override
+  String get settingsPage_selected => 'Sélectionnée';
+
+  @override
+  String get settingsPage_advanced => 'Avancé';
+
+  @override
+  String get settingsPage_receiptPreview => 'Aperçu du ticket de test';
+
+  @override
+  String get settingsPage_testOkHint => 'Si le ticket est correct, enregistrez.';
+
+  @override
+  String get settingsPage_testAgain => 'Réimprimer le ticket de test';
+
+  @override
+  String get settingsPage_saveAfterTest => 'Ticket correct, enregistrer';
+
+  @override
   String get settingsView_subtitle => 'CONFIGURATION SYSTÈME';
 
   @override

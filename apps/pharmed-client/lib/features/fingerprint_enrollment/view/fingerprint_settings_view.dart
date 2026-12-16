@@ -8,6 +8,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -15,6 +16,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:pharmed_client/core/providers/fingerprint_providers.dart';
 import 'package:pharmed_client/features/auth/auth.dart';
 
+import '../../settings/view/settings_section_widgets.dart';
 import 'fingerprint_enrollment_screen.dart';
 import 'fingerprint_labels.dart';
 
@@ -57,6 +59,34 @@ class _FingerprintSettingsViewState extends ConsumerState<FingerprintSettingsVie
     });
   }
 
+  /// [SWREQ-FP-100] Kayıtlı bir parmağı onayla siler.
+  Future<void> _delete(EnrolledFinger finger) async {
+    final l10n = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => MedAlertDialog(
+        icon: PhosphorIcons.trash(),
+        tone: MedTone.error,
+        title: l10n.settingsPage_fingerDeleteTitle,
+        message: l10n.settingsPage_fingerDeleteMessage(finger.position.label(context)),
+        cancelLabel: l10n.common_dismissButton,
+        confirmLabel: l10n.common_deleteTooltip,
+        onConfirm: () => Navigator.of(ctx).pop(true),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _loading = true);
+    final result = await ref.read(deleteEnrolledFingerUseCaseProvider).call(finger.position);
+    if (!mounted) return;
+    result.when(
+      ok: (_) => _load(),
+      error: (e) => setState(() {
+        _loading = false;
+        _error = e.userMessage;
+      }),
+    );
+  }
+
   Future<void> _openEnrollment() async {
     await FingerprintEnrollmentDialog.show(context);
     if (mounted) await _load();
@@ -77,132 +107,124 @@ class _FingerprintSettingsViewState extends ConsumerState<FingerprintSettingsVie
     });
     final loggedIn = ref.watch(authNotifierProvider) is AuthLoggedIn;
 
+    final l10n = context.l10n;
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: MedRadius.mdAll),
-                child: const Icon(Icons.fingerprint, color: MedColors.blue, size: 26),
-              ),
-              const SizedBox(width: MedSpacing.lg),
-              Expanded(
-                child: Text(
-                  context.l10n.fingerprint_settings_title,
-                  style: MedTextStyles.titleMd(color: MedColors.text),
-                ),
-              ),
-            ],
+          SettingsSectionHeader(
+            title: l10n.fingerprint_settings_title,
+            description: l10n.settingsPage_fingerprintDescription,
           ),
-          const SizedBox(height: MedSpacing.lg),
-          Text(
-            context.l10n.fingerprint_settings_description,
-            style: MedTextStyles.bodyMd(color: MedColors.text2).copyWith(height: 1.5),
-          ),
-          const SizedBox(height: MedSpacing.xl),
-
+          const SizedBox(height: 24),
           if (!loggedIn)
-            _Notice(icon: PhosphorIcons.lock(), text: context.l10n.fingerprint_settings_loginRequired)
-          else ...[
-            if (!FingerprintApi.isAvailable) ...[
-              _Notice(icon: PhosphorIcons.info(), text: context.l10n.fingerprint_settings_simulatedNotice),
-              const SizedBox(height: MedSpacing.lg),
-            ],
-            Container(
-              width: double.infinity,
-              padding: MedSpacing.insetXl,
-              decoration: BoxDecoration(
-                color: MedColors.surface2,
-                border: Border.all(color: MedColors.border),
-                borderRadius: MedRadius.mdAll,
-              ),
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-                  : _error != null
-                  ? Row(
-                      children: [
-                        Expanded(
-                          child: Text(_error!, style: MedTextStyles.bodySm(color: MedColors.red)),
-                        ),
+            SettingsNotice(tone: MedTone.info, title: l10n.fingerprint_settings_loginRequired)
+          else
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  if (!FingerprintApi.isAvailable)
+                    SettingsNotice(tone: MedTone.info, title: l10n.fingerprint_settings_simulatedNotice),
+                  if (_loading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  else if (_error != null)
+                    SettingsNotice(tone: MedTone.error, title: _error!)
+                  else if (_enrolled.isEmpty)
+                    SettingsNotice(tone: MedTone.info, title: l10n.fingerprint_settings_noneEnrolled)
+                  else
+                    for (final f in _enrolled)
+                      _FingerRow(finger: f, onDelete: () => _delete(f)),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      if (_error != null) ...[
                         MedButton(
-                          label: context.l10n.common_retryButton,
-                          size: MedButtonSize.sm,
-                          variant: MedButtonVariant.ghost,
+                          label: l10n.common_retryButton,
+                          size: MedButtonSize.lg,
+                          variant: MedButtonVariant.secondary,
                           onPressed: _load,
                         ),
+                        const SizedBox(width: 12),
                       ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _enrolled.isEmpty
-                              ? context.l10n.fingerprint_settings_noneEnrolled
-                              : context.l10n.fingerprint_settings_enrolledCount(_enrolled.length),
-                          style: MedTextStyles.bodyMd(color: MedColors.text, weight: FontWeight.w600),
-                        ),
-                        if (_enrolled.isNotEmpty) ...[
-                          const SizedBox(height: MedSpacing.md),
-                          Wrap(
-                            spacing: MedSpacing.sm,
-                            runSpacing: MedSpacing.sm,
-                            children: [
-                              for (final f in _enrolled)
-                                MedChip(
-                                  label: f.position.label(context),
-                                  icon: Icons.check_rounded,
-                                  style: MedChipStyle.success,
-                                  mono: false,
-                                ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
+                      MedButton(
+                        label: l10n.settingsPage_fingerEnrollButton,
+                        size: MedButtonSize.lg,
+                        prefixIcon: const Icon(Icons.fingerprint),
+                        onPressed: _loading ? null : _openEnrollment,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: MedSpacing.xl),
-            MedButton(
-              label: _enrolled.isEmpty
-                  ? context.l10n.fingerprint_settings_enrollButton
-                  : context.l10n.fingerprint_settings_manageButton,
-              prefixIcon: const Icon(Icons.fingerprint),
-              onPressed: _loading ? null : _openEnrollment,
-            ),
-          ],
         ],
       ),
     );
   }
 }
 
-class _Notice extends StatelessWidget {
-  const _Notice({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
+/// Kayıtlı parmak satırı: parmak · "Kaydedildi gg.aa.yyyy" · Sil.
+class _FingerRow extends StatelessWidget {
+  const _FingerRow({required this.finger, required this.onDelete});
+
+  final EnrolledFinger finger;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final at = finger.enrolledAt;
     return Container(
-      width: double.infinity,
-      padding: MedSpacing.insetLg,
+      constraints: const BoxConstraints(minHeight: 76),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: MedColors.blueLight,
-        border: Border.all(color: MedColors.blueMid),
-        borderRadius: MedRadius.mdAll,
+        color: MedColors.surface2,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: MedColors.border2),
       ),
       child: Row(
+        spacing: 14,
         children: [
-          Icon(icon, size: 18, color: MedColors.blue),
-          const SizedBox(width: MedSpacing.md),
+          Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(color: MedColors.greenLight, shape: BoxShape.circle),
+            child: const Icon(Icons.fingerprint, size: 26, color: MedColors.greenText),
+          ),
           Expanded(
-            child: Text(
-              text,
-              style: MedTextStyles.bodySm(color: MedColors.blue, weight: FontWeight.w600),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  finger.position.label(context),
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                Text(
+                  at == null
+                      ? l10n.settingsPage_fingerSaved
+                      : l10n.settingsPage_fingerSavedOn(DateFormat('dd.MM.yyyy').format(at.toLocal())),
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.greenText),
+                ),
+              ],
             ),
+          ),
+          MedButton(
+            label: l10n.common_deleteTooltip,
+            variant: MedButtonVariant.secondary,
+            prefixIcon: Icon(PhosphorIcons.trash()),
+            onPressed: onDelete,
           ),
         ],
       ),

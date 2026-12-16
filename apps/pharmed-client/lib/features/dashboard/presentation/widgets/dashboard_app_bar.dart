@@ -20,6 +20,7 @@ class DashboardAppBar extends StatelessWidget {
     super.key,
     required this.stationName,
     required this.isHomeActive,
+    this.isMenuActive = false,
     required this.isNavigationLocked,
     this.unreadQrCount = 0,
     this.onUnreadQrTap,
@@ -38,9 +39,12 @@ class DashboardAppBar extends StatelessWidget {
 
   final String? stationName;
 
-  /// true → "Ana Sayfa" sekmesi seçili; false → "Menü" (menü sayfası ya da
-  /// menüden açılmış bir ekran).
+  /// true → "Ana Sayfa" sekmesi seçili.
   final bool isHomeActive;
+
+  /// true → "Menü" sekmesi seçili (menü sayfası ya da menüden açılmış bir
+  /// ekran). Ayarlar gibi kullanıcı menüsünden açılan sayfalarda ikisi de false.
+  final bool isMenuActive;
 
   /// true → kabin işlemi sürüyor; navigasyon aksiyonları pasif.
   final bool isNavigationLocked;
@@ -205,7 +209,7 @@ class DashboardAppBar extends StatelessWidget {
             _NavTab(
               icon: PhosphorIcons.squaresFour(),
               label: l10n.topBar_menuTab,
-              selected: !isHomeActive,
+              selected: isMenuActive,
               onTap: onMenuTap,
             ),
           ],
