@@ -10878,6 +10878,24 @@
 "@prescriptionReview_selectionEmptyDescription": {
   "description": "Empty state description on the patient prescription review screen's right panel, shown before a patient is selected from the left patient list"
 },
+  "rxReview_rangeAll": "Tümü",
+  "@rxReview_rangeAll": {"description": "Rx review: date range all"},
+  "rxReview_rangeToday": "Bugün",
+  "@rxReview_rangeToday": {"description": "Rx review: today"},
+  "rxReview_rangeLast3": "Son 3 gün",
+  "@rxReview_rangeLast3": {"description": "Rx review: last 3 days"},
+  "rxReview_rangeLast7": "Son 7 gün",
+  "@rxReview_rangeLast7": {"description": "Rx review: last 7 days"},
+  "rxReview_statusAll": "Tümü",
+  "@rxReview_statusAll": {"description": "Rx review: status all"},
+  "rxReview_statusPending": "Bekleyen",
+  "@rxReview_statusPending": {"description": "Rx review: pending items"},
+  "rxReview_statusOverdue": "Gecikmiş",
+  "@rxReview_statusOverdue": {"description": "Rx review: overdue items"},
+  "rxReview_filterEmptyTitle": "Bu filtreye uyan kalem yok",
+  "@rxReview_filterEmptyTitle": {"description": "Rx review: filter empty title"},
+  "rxReview_filterEmptyHint": "Tarih aralığını ya da durumu değiştirin.",
+  "@rxReview_filterEmptyHint": {"description": "Rx review: filter empty hint"},
 
 "refund_selectionEmptyDescription": "İade işlemi hasta bazında yürütülür. Soldaki listeden bir hasta seçtiğinizde, o hastaya uygulanmış ve iade edilebilir ilaçlar burada listelenir.",
 "@refund_selectionEmptyDescription": {

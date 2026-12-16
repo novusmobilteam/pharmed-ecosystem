@@ -8702,6 +8702,33 @@ class AppLocalizationsFr extends AppLocalizations {
       'Lorsque vous sélectionnez un patient dans la liste de gauche, les prescriptions de ce patient s\'affichent ici pour examen.';
 
   @override
+  String get rxReview_rangeAll => 'Tout';
+
+  @override
+  String get rxReview_rangeToday => 'Aujourd\'hui';
+
+  @override
+  String get rxReview_rangeLast3 => '3 derniers jours';
+
+  @override
+  String get rxReview_rangeLast7 => '7 derniers jours';
+
+  @override
+  String get rxReview_statusAll => 'Tout';
+
+  @override
+  String get rxReview_statusPending => 'En attente';
+
+  @override
+  String get rxReview_statusOverdue => 'En retard';
+
+  @override
+  String get rxReview_filterEmptyTitle => 'Aucun élément ne correspond à ce filtre';
+
+  @override
+  String get rxReview_filterEmptyHint => 'Modifiez la période ou le statut.';
+
+  @override
   String get refund_selectionEmptyDescription =>
       'Les retours s\'effectuent par patient. Lorsque vous sélectionnez un patient dans la liste de gauche, les médicaments administrés à ce patient et pouvant être retournés s\'affichent ici.';
 

@@ -8664,6 +8664,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'When you select a patient from the list on the left, that patient\'s orders are listed here for your review.';
 
   @override
+  String get rxReview_rangeAll => 'All';
+
+  @override
+  String get rxReview_rangeToday => 'Today';
+
+  @override
+  String get rxReview_rangeLast3 => 'Last 3 days';
+
+  @override
+  String get rxReview_rangeLast7 => 'Last 7 days';
+
+  @override
+  String get rxReview_statusAll => 'All';
+
+  @override
+  String get rxReview_statusPending => 'Pending';
+
+  @override
+  String get rxReview_statusOverdue => 'Overdue';
+
+  @override
+  String get rxReview_filterEmptyTitle => 'No items match this filter';
+
+  @override
+  String get rxReview_filterEmptyHint => 'Change the date range or status.';
+
+  @override
   String get refund_selectionEmptyDescription =>
       'Returns are processed per patient. When you select a patient from the list on the left, the medications administered to that patient that can be returned are listed here.';
 
