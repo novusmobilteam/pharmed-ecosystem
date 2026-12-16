@@ -1,17 +1,14 @@
-import 'package:pharmed_client/widgets/hospitalization_panel/patient_detail_header.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:pharmed_core/pharmed_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pharmed_client/widgets/empty_widgets/empty_selection_view.dart';
-
+import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../widgets/empty_widgets/empty_selection_view.dart';
 import '../../../widgets/empty_widgets/no_data_view.dart';
 import '../../../widgets/hospitalization_panel/hospitalization_panel.dart';
+import '../../../widgets/hospitalization_panel/patient_detail_header.dart';
 import '../../../widgets/widgets.dart';
-
 import '../../dashboard/dashboard.dart';
 import '../notifier/prescription_notifier.dart';
 
@@ -133,7 +130,7 @@ class _RightPanel extends StatelessWidget {
   }
 }
 
-enum _RxRange { today, last3, last7, custom }
+enum _RxRange { today, last3, last7 }
 
 enum _RxStatusFilter { all, pending, overdue }
 
@@ -160,26 +157,10 @@ class _FilteredRxListState extends State<_FilteredRxList> {
       _RxRange.today => (today, today),
       _RxRange.last3 => (today.subtract(const Duration(days: 2)), today),
       _RxRange.last7 => (today.subtract(const Duration(days: 6)), today),
-      _RxRange.custom => (_custom!.start, _custom!.end),
     };
     final start = DateTime(from.year, from.month, from.day);
     final end = DateTime(to.year, to.month, to.day).add(const Duration(days: 1));
     return !t.isBefore(start) && t.isBefore(end);
-  }
-
-  Future<void> _pickRange() async {
-    final now = DateTime.now();
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year - 2),
-      lastDate: DateTime(now.year + 1),
-      initialDateRange: _custom,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _custom = picked;
-      _range = _RxRange.custom;
-    });
   }
 
   @override
@@ -193,9 +174,6 @@ class _FilteredRxListState extends State<_FilteredRxList> {
       _RxStatusFilter.pending => ranged.where(rxItemIsPending).toList(),
       _RxStatusFilter.overdue => ranged.where(rxItemIsOverdue).toList(),
     };
-    final customLabel = _custom == null
-        ? l10n.rxReview_customRange
-        : '${DateFormat('dd.MM').format(_custom!.start)} – ${DateFormat('dd.MM').format(_custom!.end)}';
 
     return Column(
       spacing: 14,
@@ -205,11 +183,11 @@ class _FilteredRxListState extends State<_FilteredRxList> {
           spacing: 12,
           children: [
             DsSegment(
-              selectedIndex: _range == _RxRange.custom ? -1 : _range.index,
+              selectedIndex: _range.index,
               labels: [l10n.rxReview_rangeToday, l10n.rxReview_rangeLast3, l10n.rxReview_rangeLast7],
               onChanged: (i) => setState(() => _range = _RxRange.values[i]),
             ),
-            _DateButton(label: customLabel, active: _range == _RxRange.custom, onTap: _pickRange),
+
             const Spacer(),
             Wrap(
               spacing: 8,
@@ -249,46 +227,6 @@ class _FilteredRxListState extends State<_FilteredRxList> {
               : RxDayTable(key: ValueKey('${_range.name}|$_custom|${_status.name}'), items: visible),
         ),
       ],
-    );
-  }
-}
-
-class _DateButton extends StatelessWidget {
-  const _DateButton({required this.label, required this.active, required this.onTap});
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = active ? MedColors.blueText : MedColors.text;
-    return Material(
-      color: active ? MedColors.blueLight : MedColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: active ? MedColors.blueText : MedColors.border, width: 1.5),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Container(
-          height: 52,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              Icon(PhosphorIcons.calendarBlank(), size: 18, color: active ? fg : MedColors.blue),
-              Text(
-                label,
-                style: TextStyle(fontFamily: MedFonts.sans, fontSize: 15, fontWeight: FontWeight.w600, color: fg),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

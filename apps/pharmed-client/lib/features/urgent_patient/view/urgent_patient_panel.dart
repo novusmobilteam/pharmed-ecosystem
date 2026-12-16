@@ -1,5 +1,6 @@
 part of 'urgent_patient_screen.dart';
 
+/// C09 sol sütun: "Acil Hastalar" + kırmızı sayı rozeti, acil kayıt satırları.
 class UrgentPatientPanel extends StatelessWidget {
   const UrgentPatientPanel({
     super.key,
@@ -17,13 +18,28 @@ class UrgentPatientPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: MedSpacing.panelInsetPadding,
-      decoration: MedDecoration.panelDecoration,
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+      decoration: _cardDecoration(),
       child: Column(
         spacing: 12.0,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.l10n.urgentPatientTermination_listTitle, style: MedTextStyles.titleSm()),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.urgentPatientTermination_listTitle,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+              ),
+              DsStatusPill.tone(label: '${urgentPatients.length}', tone: MedTone.error),
+            ],
+          ),
           Expanded(
             child: isLoading
                 ? const Center(child: MedLoadingIndicator())
@@ -31,7 +47,7 @@ class UrgentPatientPanel extends StatelessWidget {
                 ? const EmptyStateWidget(variant: EmptyStateVariant.noResults)
                 : ListView.separated(
                     itemCount: urgentPatients.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: MedSpacing.sm),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, i) {
                       final p = urgentPatients[i];
                       return _UrgentPatientListItem(
@@ -57,48 +73,79 @@ class _UrgentPatientListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isMedicineTaken = patient.prescriptionItems?.isNotEmpty ?? false;
-    final label = isMedicineTaken
-        ? context.l10n.urgentPatientTermination_medicineTakenChip
-        : context.l10n.urgentPatientTermination_medicineNotTakenChip;
-    final chipColor = isMedicineTaken ? MedColors.red : MedColors.border;
-    final foregroundColor = isMedicineTaken ? MedColors.amberLight : MedColors.text3;
+    final l10n = context.l10n;
+    final count = patient.prescriptionItems?.length ?? 0;
+    final meta = [
+      _dayTime(patient.admissionDate),
+      patient.inpatientService?.name,
+    ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: MedRadius.mdAll,
-      child: Container(
-        padding: MedSpacing.insetLg,
-        decoration: BoxDecoration(
-          color: isSelected ? MedColors.redLight : MedColors.surface,
-          border: Border.all(color: isSelected ? MedColors.red : MedColors.border),
-          borderRadius: MedRadius.mdAll,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('#${patient.id}', style: MedTextStyles.monoSm()),
-                const SizedBox(height: 4),
-                Text(patient.inpatientService?.name ?? '—', style: MedTextStyles.bodyMd(weight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Text(patient.admissionDate?.formattedDateTime ?? '—', style: MedTextStyles.monoMd()),
-              ],
-            ),
-            Column(
-              children: [
-                MedChip(
-                  label: label,
-                  background: chipColor,
-                  foreground: foregroundColor,
-                  showBorder: false,
-                  size: MedChipSize.md,
+    return Material(
+      color: isSelected ? MedColors.redLight : MedColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: isSelected ? MedColors.red : MedColors.border, width: isSelected ? 2 : 1),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Row(
+            spacing: 14,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.transparent : MedColors.redLight,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ],
-            ),
-          ],
+                child: Icon(PhosphorIcons.siren(), size: 22, color: MedColors.red),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      l10n.urgentPatient_rowTitle(_urgentCode(patient)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: MedColors.text,
+                      ),
+                    ),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+                    ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        count > 0
+                            ? DsStatusPill.tone(
+                                label: '${l10n.urgentPatientTermination_medicineTakenChip} · $count',
+                                tone: MedTone.success,
+                              )
+                            : DsStatusPill.tone(
+                                label: l10n.urgentPatientTermination_medicineNotTakenChip,
+                                tone: MedTone.neutral,
+                              ),
+                        DsStatusPill.tone(label: l10n.urgentPatient_recordOpen, tone: MedTone.info),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

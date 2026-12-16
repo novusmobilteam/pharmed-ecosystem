@@ -99,7 +99,14 @@ class _SegmentButton extends StatelessWidget {
 }
 
 class DsFilterChip extends StatelessWidget {
-  const DsFilterChip({super.key, required this.label, required this.selected, required this.onTap, this.count, this.icon});
+  const DsFilterChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.count,
+    this.icon,
+  });
 
   final String label;
   final int? count;
@@ -130,7 +137,10 @@ class DsFilterChip extends StatelessWidget {
                 style: TextStyle(fontFamily: MedFonts.sans, fontSize: 14, fontWeight: FontWeight.w600, color: fg),
               ),
               if (count != null)
-                Text('$count', style: TextStyle(fontFamily: MedFonts.mono, fontSize: 12, color: fg)),
+                Text(
+                  '$count',
+                  style: TextStyle(fontFamily: MedFonts.mono, fontSize: 12, color: fg),
+                ),
             ],
           ),
         ),
@@ -176,7 +186,7 @@ class DsStatusPill extends StatelessWidget {
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(16)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 8,
+        spacing: 12,
         children: [
           Container(
             width: 8,
