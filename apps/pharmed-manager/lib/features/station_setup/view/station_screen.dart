@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
-import '../../../core/core.dart';
+import 'package:provider/provider.dart';
+
 import '../../../../widgets/side_panel.dart';
+import '../../../core/core.dart';
+import '../notifier/station_setup_notifier.dart';
 import '../parts/branch/notifier/branch_notifier.dart';
 import '../parts/branch/view/branch_form_panel.dart';
 import '../parts/branch/view/branch_table_view.dart';
-import '../parts/service/view/service_form_panel.dart';
-import '../notifier/station_setup_notifier.dart';
-import '../parts/station/view/station_form_panel.dart';
-import '../parts/warehouse/view/warehouse_form_panel.dart';
-import 'station_setup_wizard_view.dart';
-import 'package:provider/provider.dart';
-
 import '../parts/service/notifier/service_notifier.dart';
+import '../parts/service/view/service_form_panel.dart';
 import '../parts/service/view/service_table_view.dart';
 import '../parts/station/notifier/station_notifier.dart';
+import '../parts/station/view/station_form_panel.dart';
 import '../parts/station/view/station_table_view.dart';
 import '../parts/warehouse/notifier/warehouse_notifier.dart';
+import '../parts/warehouse/view/warehouse_form_panel.dart';
 import '../parts/warehouse/view/warehouse_table_view.dart';
+import 'station_setup_wizard_view.dart';
 
 class StationSetupScreen extends StatelessWidget {
   const StationSetupScreen({super.key, required this.menu});
@@ -96,8 +96,8 @@ class StationSetupScreen extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(width: 260, child: _OrgTree()),
-                    const SizedBox(width: 16),
+                    //const SizedBox(width: 260, child: _OrgTree()),
+                    //const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
