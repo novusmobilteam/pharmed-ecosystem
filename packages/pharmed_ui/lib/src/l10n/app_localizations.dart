@@ -321,6 +321,30 @@ abstract class AppLocalizations {
   /// **'Menu'**
   String get topBar_menuTab;
 
+  /// Menu page: search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search the menu (e.g. refill, return)'**
+  String get menuPage_searchHint;
+
+  /// Menu page: locked menus hint
+  ///
+  /// In en, this message translates to:
+  /// **'Menus not available on this cabinet appear locked'**
+  String get menuPage_lockedHint;
+
+  /// Menu page: frequent card caption
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently used'**
+  String get menuPage_frequent;
+
+  /// Menu page: locked menu row
+  ///
+  /// In en, this message translates to:
+  /// **'No access'**
+  String get menuPage_noAccess;
+
   /// Top bar: navigation locked during cabin operation
   ///
   /// In en, this message translates to:

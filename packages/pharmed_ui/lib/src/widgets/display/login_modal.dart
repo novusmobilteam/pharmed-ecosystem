@@ -6,9 +6,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
-import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:pharmed_utils/pharmed_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
+
+import '../../../pharmed_ui.dart';
 
 enum _LoginMode { form, badge }
 
@@ -110,7 +111,7 @@ class _LoginModalState extends State<LoginModal> {
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
+        constraints: const BoxConstraints(maxWidth: 740),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(48),
           child: Column(
@@ -429,7 +430,10 @@ class _ErrorBanner extends StatelessWidget {
                     color: MedColors.text,
                   ),
                 ),
-                Text(hint, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 15, color: MedColors.text2)),
+                Text(
+                  hint,
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 15, color: MedColors.text2),
+                ),
               ],
             ),
           ),

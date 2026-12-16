@@ -138,8 +138,11 @@ class DashboardAppBar extends StatelessWidget {
             ),
           ),
           Container(width: 1, height: 28, margin: const EdgeInsets.symmetric(horizontal: 16), color: MedColors.divider),
+          // Flexible değil: Spacer ile boşluğu paylaşıp sağdaki öğeleri sağa
+          // yaslanmaktan alıkoyuyordu. Uzun ad en fazla 360 px, sonra "…".
           if (stationName case final name? when name.isNotEmpty)
-            Flexible(
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
               child: Container(
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 14),

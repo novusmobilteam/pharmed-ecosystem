@@ -123,6 +123,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get topBar_menuTab => 'Menü';
 
   @override
+  String get menuPage_searchHint => 'Menüde ara (ör. dolum, iade)';
+
+  @override
+  String get menuPage_lockedHint => 'Bu kabinde kullanılamayan menüler kilitli görünür';
+
+  @override
+  String get menuPage_frequent => 'Sık kullanılan';
+
+  @override
+  String get menuPage_noAccess => 'Yetki yok';
+
+  @override
   String get topBar_menuLocked => 'Menü kilitli · işlem sürüyor';
 
   @override

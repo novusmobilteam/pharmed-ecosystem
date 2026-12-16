@@ -51,14 +51,16 @@ class DashboardHome extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const _StationServiceCard(),
+                        // Yükseklik oranları: istasyon 1 · kabinler 2 · ortam 1.
+                        const Expanded(flex: 25, child: _StationServiceCard()),
                         const SizedBox(height: 16),
-                        _CabinsCard(
-                          cabins: notifier.cabins,
-                          dataByCabin: notifier.cabinVisualizerDataByCabin,
+                        Expanded(
+                          flex: 40,
+                          child: _CabinsCard(cabins: notifier.cabins, dataByCabin: notifier.cabinVisualizerDataByCabin),
                         ),
                         const SizedBox(height: 16),
                         Expanded(
+                          flex: 35,
                           child: EnvironmentConditionsCard(
                             subtitle: notifier.cabins
                                 .firstWhereOrNull((c) => c.type == CabinType.master || c.type == CabinType.mobile)
@@ -93,9 +95,11 @@ class DashboardHome extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _UnappliedCard(items: notifier.unappliedPrescriptions),
+                        // Yükseklik oranları: uygulanmamış 5 · aktiviteler 3.
+                        Expanded(flex: 5, child: _UnappliedCard(items: notifier.unappliedPrescriptions)),
                         const SizedBox(height: 16),
                         Expanded(
+                          flex: 3,
                           child: _ActivitiesCard(
                             movements: notifier.drugActivities,
                             onShowAll: hasActivityScreen ? () => notifier.navigateTo('drug-activity') : null,
@@ -173,7 +177,10 @@ class _HomeCard extends StatelessWidget {
                       ),
                     ),
                     if (subtitle != null)
-                      Text(subtitle!, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3)),
+                      Text(
+                        subtitle!,
+                        style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+                      ),
                   ],
                 ),
               ),
@@ -260,7 +267,12 @@ class _TwoLines extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 15, fontWeight: FontWeight.w600, color: MedColors.text),
+          style: const TextStyle(
+            fontFamily: MedFonts.sans,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: MedColors.text,
+          ),
         ),
         if (subtitle != null && subtitle!.isNotEmpty)
           Text(
@@ -354,11 +366,7 @@ class _QrWarningBanner extends StatelessWidget {
               ],
             ),
           ),
-          MedButton(
-            label: l10n.home_qrBannerAction,
-            prefixIcon: Icon(PhosphorIcons.scan()),
-            onPressed: onScan,
-          ),
+          MedButton(label: l10n.home_qrBannerAction, prefixIcon: Icon(PhosphorIcons.scan()), onPressed: onScan),
         ],
       ),
     );
@@ -388,6 +396,7 @@ class _StationServiceCard extends ConsumerWidget {
         boxShadow: MedShadows.sm,
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
@@ -494,9 +503,10 @@ class _CabinsCard extends ConsumerWidget {
     return _HomeCard(
       title: l10n.screenSaver_cabinTitle,
       trailing: _StatusTag(label: connLabel, tone: connTone),
+      expand: true,
       child: cabins.isEmpty
-          ? _EmptyText(l10n.screenSaver_noData)
-          : Column(
+          ? Center(child: _EmptyText(l10n.screenSaver_noData))
+          : ListView(
               children: [
                 for (final cabin in cabins)
                   Builder(
@@ -606,7 +616,7 @@ class _QuickActions extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                   child: Column(
-                    spacing: 10,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
                         width: 52,
@@ -614,6 +624,7 @@ class _QuickActions extends StatelessWidget {
                         decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: BorderRadius.circular(14)),
                         child: Icon(menu.unicode?.toIcon ?? PhosphorIcons.pill(), size: 24, color: MedColors.blueText),
                       ),
+                      SizedBox(height: 14),
                       Text(
                         menu.localizedName(locale),
                         textAlign: TextAlign.center,
@@ -628,8 +639,8 @@ class _QuickActions extends StatelessWidget {
                       ),
                       Text(
                         menu.localizedDescription(locale),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
+                        textAlign: TextAlign.start,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
                       ),
@@ -824,8 +835,6 @@ class _UnappliedCard extends StatelessWidget {
 
   final List<PrescriptionItem>? items;
 
-  static const _maxRows = 3;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -833,33 +842,30 @@ class _UnappliedCard extends StatelessWidget {
     return _HomeCard(
       title: l10n.home_unappliedTitle,
       trailing: list.isEmpty ? null : _StatusTag(label: '${list.length}', tone: MedTone.error),
+      expand: true,
       child: items == null
-          ? const _SkeletonRows(count: 2)
+          ? const SingleChildScrollView(child: _SkeletonRows(count: 4))
           : list.isEmpty
-          ? _EmptyText(l10n.dashboard_unappliedPrescriptionsEmptyTitle)
-          : Column(
-              children: [
-                for (final item in list.take(_maxRows))
-                  _ListRow(
-                    children: [
-                      Expanded(
-                        child: _TwoLines(
-                          title: item.prescription?.hospitalization?.patient?.fullName ?? '—',
-                          subtitle: [item.medicine?.name, if (item.time != null) _hm(item.time)].whereType<String>().join(' · '),
-                        ),
+          ? Center(child: _EmptyText(l10n.dashboard_unappliedPrescriptionsEmptyTitle))
+          : ListView.builder(
+              itemCount: list.length,
+              itemBuilder: (context, i) {
+                final item = list[i];
+                return _ListRow(
+                  children: [
+                    Expanded(
+                      child: _TwoLines(
+                        title: item.prescription?.hospitalization?.patient?.fullName ?? '—',
+                        subtitle: [
+                          item.medicine?.name,
+                          if (item.time != null) _hm(item.time),
+                        ].whereType<String>().join(' · '),
                       ),
-                      _StatusTag(label: l10n.home_delayed, tone: MedTone.error),
-                    ],
-                  ),
-                if (list.length > _maxRows)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      l10n.home_moreItems((list.length - _maxRows).toString()),
-                      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
                     ),
-                  ),
-              ],
+                    _StatusTag(label: l10n.home_delayed, tone: MedTone.error),
+                  ],
+                );
+              },
             ),
     );
   }
@@ -874,8 +880,7 @@ class _ActivitiesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final list = [...?movements]
-      ..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+    final list = [...?movements]..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
     return _HomeCard(
       title: l10n.screenSaver_activityTitle,
       expand: true,

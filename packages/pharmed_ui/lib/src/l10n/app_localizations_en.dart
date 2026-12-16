@@ -124,6 +124,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topBar_menuTab => 'Menu';
 
   @override
+  String get menuPage_searchHint => 'Search the menu (e.g. refill, return)';
+
+  @override
+  String get menuPage_lockedHint => 'Menus not available on this cabinet appear locked';
+
+  @override
+  String get menuPage_frequent => 'Frequently used';
+
+  @override
+  String get menuPage_noAccess => 'No access';
+
+  @override
   String get topBar_menuLocked => 'Menu locked · operation in progress';
 
   @override
