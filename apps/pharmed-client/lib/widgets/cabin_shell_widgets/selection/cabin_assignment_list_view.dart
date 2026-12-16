@@ -1,12 +1,53 @@
+// [SWREQ-CLI-CABIN-SEL-001] [IEC 62304 §5.5]
+// Kabin işlem seçim ekranlarının (dolum, sayım, boşaltma, atama…) sağ ilaç
+// listesi — Claude Design M01: dokunmatik tablo (MedTouchTable), solda işaret
+// kutusu, İlaç (ad + barkod) · Konum · Stok · Min/Kr/Maks · Seviye · SKT.
+// Seçim mantığı (göz / serum avadanlığı / atama bazlı) çağırandadır; tablo
+// yalnızca hangi satırın seçili olduğunu sorar ve değişen satırı bildirir.
+// Sınıf: Class B
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'serum_location_label.dart';
 
-class CabinAssignmentListView extends StatelessWidget {
+/// Stok seviyesi: kritik ≤ kritik miktar, düşük ≤ min miktar.
+MedCellStockLevel assignmentStockLevel(MedicineAssignment a) {
+  final current = a.totalQuantity;
+  if (current <= a.criticalQuantity.toDouble()) return MedCellStockLevel.critical;
+  if (current <= a.minQuantity.toDouble()) return MedCellStockLevel.low;
+  return MedCellStockLevel.ok;
+}
+
+/// Kübik satır harfi: 1 → A, 2 → B …
+String kubikRowLetter(int? row) => row == null || row < 1 ? '?' : String.fromCharCode(64 + row);
+
+/// Kısa göz etiketi — iç yerleşim ızgarası ile listedeki Konum aynı dili
+/// konuşur: birim doz "G2", kübik "C4" (satır harfi + sütun).
+String compactUnitLabel(DrawerUnit? unit, {required bool kubik}) {
+  if (unit == null) return '—';
+  if (kubik) return '${kubikRowLetter(unit.orderNo)}${unit.compartmentNo ?? '?'}';
+  return 'G${unit.compartmentNo ?? unit.orderNo ?? '?'}';
+}
+
+/// Atamanın kısa konumu: "Ç1 · G2", "Ç3 · C4" ya da serum etiketi.
+String compactAssignmentLocation(BuildContext context, List<DrawerGroup> groups, MedicineAssignment a) {
+  final serumCellId = a.cabinDrawerDetailId;
+  if (serumCellId != null) {
+    final cell = a.cabinDrawerDetail?.firstWhereOrNull((c) => c.id == serumCellId);
+    return serumAssignmentLocationLabel(context, groups, a) ??
+        context.l10n.assignment_idle_serumLocationLabel(a.drawerUnit?.orderNo ?? 0, cell?.stepNo ?? 0);
+  }
+  final slot = a.drawerUnit?.drawerSlot;
+  final drawer = a.isKubikType ? (slot?.address ?? slot?.orderNumber) : (slot?.orderNumber ?? slot?.address);
+  return 'Ç${drawer ?? '?'} · ${compactUnitLabel(a.drawerUnit, kubik: a.isKubikType)}';
+}
+
+class CabinAssignmentListView extends StatefulWidget {
   const CabinAssignmentListView({
     super.key,
     required this.items,
@@ -43,15 +84,22 @@ class CabinAssignmentListView extends StatelessWidget {
   final ValueChanged<MedicineAssignment>? onDelete;
   final ValueChanged<MedicineAssignment>? onReplace;
 
-  /// Verilirse "Kabin" sütunu gösterilir — istasyon geneli listelerde satırın
-  /// hangi kabine ait olduğunu belirtir.
+  /// Verilirse konumun başına kabin adı eklenir — istasyon geneli listelerde
+  /// satırın hangi kabine ait olduğunu belirtir.
   final String? Function(MedicineAssignment assignment)? cabinLabelOf;
 
-  /// true → Stok'un yanında "SKT" sütunu: gözdeki stokların EN ERKEN SKT'si.
+  /// true → "SKT" sütunu: gözdeki stokların EN ERKEN SKT'si.
   /// Geçmişse kırmızı, [_expiringSoonDays] gün içindeyse turuncu.
   final bool showMiad;
 
+  @override
+  State<CabinAssignmentListView> createState() => _CabinAssignmentListViewState();
+}
+
+class _CabinAssignmentListViewState extends State<CabinAssignmentListView> {
   static const _expiringSoonDays = 30;
+
+  MedSort? _sort;
 
   /// Pozitif miktarlı stokların en erken anlamlı SKT'si. Boş göz işaret
   /// tarihi (2099) yok sayılır. Serum avadanlığı satırında yalnızca o gözün
@@ -68,220 +116,170 @@ class CabinAssignmentListView extends StatelessWidget {
     return earliest;
   }
 
-  static Color _miadColor(DateTime? miad) {
-    if (miad == null) return MedColors.text3;
-    if (miad.isExpiredMiad) return MedColors.red;
-    if (miad.difference(todayDateOnly()).inDays <= _expiringSoonDays) return MedColors.amber;
-    return MedColors.text;
+  bool get _selectable =>
+      widget.onToggle != null || widget.onToggleCell != null || widget.onToggleAssignment != null;
+
+  /// Satırın kararlı anahtarı (seçim diff'i için).
+  Object _key(MedicineAssignment a) =>
+      a.cabinDrawerDetailId != null ? 'c${a.cabinDrawerDetailId}:${a.id}' : 'u${a.cabinDrawerId}:${a.id}';
+
+  bool _isSelected(MedicineAssignment a) {
+    final serumCellId = a.cabinDrawerDetailId;
+    if (serumCellId != null && widget.isAssignmentSelected != null && widget.onToggleAssignment != null) {
+      return widget.isAssignmentSelected!(a);
+    }
+    if (serumCellId != null && widget.onToggleCell != null) return widget.selectedCellIds.contains(serumCellId);
+    final id = a.cabinDrawerId;
+    return id != null && widget.selectedItemIds.contains(id);
   }
 
-  double _ratio(double v, double max) => max > 0 ? (v / max).clamp(0.0, 1.0) : 0.0;
+  void _toggle(MedicineAssignment a) {
+    final serumCellId = a.cabinDrawerDetailId;
+    if (serumCellId != null && widget.isAssignmentSelected != null && widget.onToggleAssignment != null) {
+      widget.onToggleAssignment!(a);
+    } else if (serumCellId != null && widget.onToggleCell != null) {
+      widget.onToggleCell!(serumCellId);
+    } else if (a.cabinDrawerId case final id? when widget.onToggle != null) {
+      widget.onToggle!(id);
+    }
+  }
 
-  // Sütun genişlikleri (flex) — başlık ve satır aynı değerleri kullanır.
-  static const _medicineFlex = 4;
-  static const _cabinFlex = 3;
-  static const _locationFlex = 3;
-  static const _stockFlex = 2;
-  static const _miadFlex = 2;
+  String _location(MedicineAssignment a) {
+    final loc = compactAssignmentLocation(context, widget.groups, a);
+    final cabin = widget.cabinLabelOf?.call(a);
+    return cabin == null || cabin.isEmpty ? loc : '$cabin · $loc';
+  }
 
-  /// Tüm hücreler aynı boyutta (bodySm); ilaç adı kalın.
-  static TextStyle _cell({Color? color, FontWeight? weight}) =>
-      MedTextStyles.bodySm(color: color ?? MedColors.text, weight: weight);
-
-  static Widget _cellText(String text, {int flex = 1, TextStyle? style}) => Expanded(
-    flex: flex,
-    child: Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style ?? _cell()),
-    ),
-  );
+  List<MedicineAssignment> _sorted() {
+    final sort = _sort;
+    if (sort == null) return widget.items;
+    int cmp(MedicineAssignment a, MedicineAssignment b) => switch (sort.columnId) {
+      'location' => _location(a).compareTo(_location(b)),
+      'stock' => a.totalQuantity.compareTo(b.totalQuantity),
+      'level' => assignmentStockLevel(b).index.compareTo(assignmentStockLevel(a).index),
+      'miad' => (_earliestMiad(a) ?? DateTime(2100)).compareTo(_earliestMiad(b) ?? DateTime(2100)),
+      _ => (a.medicine?.name ?? '').compareTo(b.medicine?.name ?? ''),
+    };
+    return [...widget.items]..sort((a, b) => sort.descending ? cmp(b, a) : cmp(a, b));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = MedTextStyles.titleSm();
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            if (onToggle != null)
-              SizedBox(width: 100, child: Text(context.l10n.cabinAssignmentList_selectColumn, style: textStyle)),
-            _cellText(context.l10n.cabinAssignmentList_medicineColumn, flex: _medicineFlex, style: textStyle),
-            if (cabinLabelOf != null)
-              _cellText(context.l10n.cabinAssignmentList_cabinColumn, flex: _cabinFlex, style: textStyle),
-            _cellText(context.l10n.cabinAssignmentList_locationColumn, flex: _locationFlex, style: textStyle),
-            _cellText(context.l10n.cabinAssignmentList_stockColumn, flex: _stockFlex, style: textStyle),
-            if (showMiad) _cellText(context.l10n.cabinAssignmentList_miadColumn, flex: _miadFlex, style: textStyle),
-            SizedBox(width: 100, child: Text(context.l10n.cabinAssignmentList_fillLevelColumn, style: textStyle)),
-            if (onDelete != null || onReplace != null)
-              SizedBox(width: 96, child: Text(context.l10n.cabinAssignmentList_actionsColumn, style: textStyle)),
-          ],
-        ),
-        SizedBox(height: 12.0),
-        Divider(height: 1, thickness: 2),
-        Expanded(
-          child: ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (BuildContext context, int index) {
-              return Divider(height: 1);
-            },
-            itemBuilder: (BuildContext context, int index) {
-              final assignment = items.elementAt(index);
-              final name = assignment.medicine?.name ?? '-';
-              final serumCellId = assignment.cabinDrawerDetailId;
-              final serumCell = serumCellId == null
-                  ? null
-                  : assignment.cabinDrawerDetail?.firstWhereOrNull((c) => c.id == serumCellId);
-              final konum = serumCellId != null
-                  ? serumAssignmentLocationLabel(context, groups, assignment) ??
-                        context.l10n.assignment_idle_serumLocationLabel(
-                      assignment.drawerUnit?.orderNo ?? 0,
-                      serumCell?.stepNo ?? 0,
-                    )
-                  : assignment.isKubikType
-                  ? context.l10n.cabinAssignmentList_cubicLocationLabel(
-                      assignment.drawerUnit?.drawerSlot?.address ?? '-',
-                      assignment.drawerUnit?.compartmentNo ?? '-',
-                      assignment.drawerUnit?.orderNo ?? '-',
-                    )
-                  : context.l10n.cabinAssignmentList_unitLocationLabel(
-                      assignment.drawerUnit?.drawerSlot?.orderNumber ?? '-',
-                      assignment.drawerUnit?.compartmentNo ?? '-',
-                    );
+    final rows = _sorted();
+    final byKey = {for (final a in rows) _key(a): a};
+    final selectedKeys = {for (final a in rows) if (_isSelected(a)) _key(a)};
 
-              double current = assignment.totalQuantity;
-              double maxQty = assignment.maxQuantity.toDouble();
-              double critQty = assignment.criticalQuantity.toDouble();
-              double minQty = assignment.minQuantity.toDouble();
-              final id = assignment.cabinDrawerId;
-              final bool byAssignment =
-                  serumCellId != null && isAssignmentSelected != null && onToggleAssignment != null;
-              final bool byCell = !byAssignment && serumCellId != null && onToggleCell != null;
-              bool isSelected = byAssignment
-                  ? isAssignmentSelected!(assignment)
-                  : byCell
-                  ? selectedCellIds.contains(serumCellId)
-                  : id != null && selectedItemIds.contains(id);
-              final VoidCallback? onTap = byAssignment
-                  ? () => onToggleAssignment!(assignment)
-                  : byCell
-                  ? () => onToggleCell!(serumCellId)
-                  : (id == null || onToggle == null)
-                  ? null
-                  : () => onToggle!(id);
-
-              MedCellStockLevel level = current <= critQty
-                  ? MedCellStockLevel.critical
-                  : (current <= minQty ? MedCellStockLevel.low : MedCellStockLevel.ok);
-
-              final color = level.color;
-
-              final stock = assignment.stockRatioLabel;
-
-              final pct = _ratio(current, maxQty);
-
-              return GestureDetector(
-                onTap: onTap,
-                child: SizedBox(
-                  height: 50,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      if (onToggle != null)
-                        Container(
-                          alignment: Alignment.centerLeft,
-                          width: 100,
-                          child: Icon(
-                            isSelected ? PhosphorIconsFill.checkSquare : PhosphorIcons.square(),
-                            color: MedColors.blue,
-                          ),
-                        ),
-                      _cellText(name, flex: _medicineFlex, style: _cell(weight: FontWeight.w600)),
-                      if (cabinLabelOf != null) _cellText(cabinLabelOf!(assignment) ?? '—', flex: _cabinFlex),
-                      _cellText(konum, flex: _locationFlex),
-                      _cellText(stock, flex: _stockFlex),
-                      if (showMiad)
-                        () {
-                          final miad = _earliestMiad(assignment);
-                          return _cellText(
-                            miad?.formattedDate ?? '—',
-                            flex: _miadFlex,
-                            style: _cell(
-                              color: _miadColor(miad),
-                              weight: miad != null && miad.isExpiredMiad ? FontWeight.w600 : null,
-                            ),
-                          );
-                        }(),
-                      SizedBox(
-                        width: 100,
-                        child: _StockBar(
-                          pct: pct,
-                          minPct: _ratio(minQty, maxQty),
-                          critPct: _ratio(critQty, maxQty),
-                          color: color,
-                        ),
-                      ),
-                      if (onDelete != null || onReplace != null)
-                        SizedBox(
-                          width: 96,
-                          child:
-                              assignment.totalQuantity <=
-                                  0 // [Madde 10] sadece stok 0'ken
-                              ? Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    if (onReplace != null)
-                                      IconButton(
-                                        icon: Icon(PhosphorIcons.arrowsClockwise(), size: 18, color: MedColors.blue),
-                                        tooltip: context.l10n.cabinAssignmentList_replaceTooltip,
-                                        onPressed: () => onReplace!(assignment),
-                                      ),
-                                    if (onDelete != null)
-                                      IconButton(
-                                        icon: Icon(PhosphorIcons.trash(), size: 18, color: MedColors.red),
-                                        tooltip: context.l10n.cabinAssignmentList_deleteTooltip,
-                                        onPressed: () => onDelete!(assignment),
-                                      ),
-                                  ],
-                                )
-                              : const SizedBox.shrink(),
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
+    return MedTouchTable<MedicineAssignment>(
+      columns: _columns(context),
+      rows: rows,
+      rowKey: _key,
+      sort: _sort,
+      onSortChanged: (s) => setState(() => _sort = s),
+      selectable: _selectable,
+      selectedKeys: selectedKeys,
+      onSelectionChanged: (next) {
+        for (final k in {...next.difference(selectedKeys), ...selectedKeys.difference(next)}) {
+          final a = byKey[k];
+          if (a != null) _toggle(a);
+        }
+      },
+      onRowTap: _selectable ? _toggle : null,
+      footerLabel: context.l10n.cabinAssignmentList_footer('${rows.length}'),
     );
   }
-}
 
-class _StockBar extends StatelessWidget {
-  const _StockBar({required this.pct, required this.minPct, required this.critPct, required this.color});
-
-  final double pct;
-  final double minPct;
-  final double critPct;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 14,
-      child: Align(
-        alignment: Alignment.center,
-        child: ClipRRect(
-          child: LinearProgressIndicator(
-            value: pct,
-            minHeight: 10,
-            backgroundColor: MedColors.surface2,
-            valueColor: AlwaysStoppedAnimation(color),
-          ),
+  List<MedColumn<MedicineAssignment>> _columns(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      MedColumn(
+        id: 'medicine',
+        title: l10n.cabinAssignmentList_medicineColumn,
+        flex: 3,
+        sortable: true,
+        cellBuilder: (_, a) => MedTableCell.twoLine(a.medicine?.name ?? '—', a.medicine?.barcode),
+      ),
+      MedColumn(
+        id: 'location',
+        title: l10n.cabinAssignmentList_locationColumn,
+        flex: 1.6,
+        sortable: true,
+        cellBuilder: (_, a) => MedTableCell.mono(_location(a)),
+      ),
+      MedColumn(
+        id: 'stock',
+        title: l10n.cabinAssignmentList_stockColumn,
+        width: 90,
+        align: MedColumnAlign.end,
+        sortable: true,
+        cellBuilder: (_, a) => MedTableCell.number(_num(a.totalQuantity)),
+      ),
+      MedColumn(
+        id: 'limits',
+        title: l10n.cabinAssignmentList_limitsColumn,
+        width: 150,
+        cellBuilder: (_, a) => MedTableCell.mono(
+          '${_num(a.minQuantity)} / ${_num(a.criticalQuantity)} / ${_num(a.maxQuantity)}',
         ),
       ),
-    );
+      MedColumn(
+        id: 'level',
+        title: l10n.cabinAssignmentList_levelColumn,
+        width: 130,
+        sortable: true,
+        cellBuilder: (_, a) => switch (assignmentStockLevel(a)) {
+          MedCellStockLevel.critical => MedTableCell.badge(l10n.cabinAssignmentList_levelCritical, tone: MedTone.error),
+          MedCellStockLevel.low => MedTableCell.badge(l10n.cabinAssignmentList_levelLow, tone: MedTone.warning),
+          MedCellStockLevel.ok => MedTableCell.badge(l10n.cabinAssignmentList_levelNormal, tone: MedTone.success),
+        },
+      ),
+      if (widget.showMiad)
+        MedColumn(
+          id: 'miad',
+          title: l10n.cabinAssignmentList_miadColumn,
+          width: 110,
+          sortable: true,
+          cellBuilder: (_, a) {
+            final miad = _earliestMiad(a);
+            if (miad == null) return MedTableCell.empty();
+            final color = miad.isExpiredMiad
+                ? MedColors.redText
+                : (miad.difference(todayDateOnly()).inDays <= _expiringSoonDays ? MedColors.amberText : MedColors.text);
+            return Text(
+              DateFormat('MM.yyyy').format(miad),
+              style: TextStyle(fontFamily: MedFonts.mono, fontSize: 15, color: color),
+            );
+          },
+        ),
+      if (widget.onDelete != null || widget.onReplace != null)
+        MedColumn(
+          id: 'actions',
+          title: '',
+          width: 110,
+          align: MedColumnAlign.end,
+          cellBuilder: (_, a) {
+            // [Madde 10] Atama yalnızca stok 0'ken silinir/değiştirilir.
+            if (a.totalQuantity > 0) return const SizedBox.shrink();
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.onReplace != null)
+                  IconButton(
+                    icon: Icon(PhosphorIcons.arrowsClockwise(), size: 20, color: MedColors.blue),
+                    tooltip: l10n.cabinAssignmentList_replaceTooltip,
+                    onPressed: () => widget.onReplace!(a),
+                  ),
+                if (widget.onDelete != null)
+                  IconButton(
+                    icon: Icon(PhosphorIcons.trash(), size: 20, color: MedColors.red),
+                    tooltip: l10n.cabinAssignmentList_deleteTooltip,
+                    onPressed: () => widget.onDelete!(a),
+                  ),
+              ],
+            );
+          },
+        ),
+    ];
   }
+
+  static String _num(num v) => v % 1 == 0 ? v.toInt().toString() : v.toStringAsFixed(1);
 }

@@ -10641,6 +10641,78 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinSelection_stripTitle => 'Kabinler';
 
   @override
+  String get cabinSelection_areaTitle => 'Kabin alanı';
+
+  @override
+  String cabinSelection_drawerCount(String count) {
+    return '$count çekmece';
+  }
+
+  @override
+  String cabinSelection_interiorTitle(String cabin) {
+    return '$cabin · iç yerleşim';
+  }
+
+  @override
+  String get cabinSelection_interiorTitleNoCabin => 'İç yerleşim';
+
+  @override
+  String get cabinSelection_interiorHint => 'Göze dokun: seç · çekmece başlığına dokun: tümü';
+
+  @override
+  String get cabinSelection_interiorHintDrawer => 'Çekmeceye dokun: seç';
+
+  @override
+  String get cabinSelection_legendAssigned => 'Atanmış';
+
+  @override
+  String get cabinSelection_legendSelected => 'Seçili';
+
+  @override
+  String get cabinSelection_legendEmpty => 'Atanmamış';
+
+  @override
+  String get cabinSelection_legendFaulty => 'Arızalı';
+
+  @override
+  String cabinSelection_summaryItems(String count) {
+    return '$count kalem';
+  }
+
+  @override
+  String cabinSelection_summaryDrawers(String count) {
+    return '$count çekmece';
+  }
+
+  @override
+  String cabinSelection_summaryCabins(String count) {
+    return '$count kabin';
+  }
+
+  @override
+  String get cabinSelection_clearSelection => 'Seçimi temizle';
+
+  @override
+  String cabinAssignmentList_footer(String count) {
+    return '$count kalem';
+  }
+
+  @override
+  String get cabinAssignmentList_limitsColumn => 'Min/Kr/Maks';
+
+  @override
+  String get cabinAssignmentList_levelColumn => 'Seviye';
+
+  @override
+  String get cabinAssignmentList_levelCritical => 'Kritik';
+
+  @override
+  String get cabinAssignmentList_levelLow => 'Düşük';
+
+  @override
+  String get cabinAssignmentList_levelNormal => 'Normal';
+
+  @override
   String get cabinSelection_stripHint => 'İç yerleşimi görmek için kabine dokunun';
 
   @override

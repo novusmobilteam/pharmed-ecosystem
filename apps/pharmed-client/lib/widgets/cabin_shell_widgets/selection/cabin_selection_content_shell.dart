@@ -25,6 +25,7 @@ class CabinSelectionContentShell extends StatelessWidget {
     this.menu,
     this.menuTrailing,
     this.showSearch = true,
+    this.footerLeading,
   }) : assert(isLoading || isEmpty || content != null, 'content is required unless isLoading or isEmpty is true');
 
   /// Genelde [CabinSelectionHeader].
@@ -55,6 +56,10 @@ class CabinSelectionContentShell extends StatelessWidget {
   final bool showSearch;
   final MenuItem? menu;
 
+  /// Alt çubuğun solu — genelde seçim özeti ("5 kalem · 3 çekmece · 1 kabin").
+  /// Verilirse alt çubuk ayraçla ayrılır ve [footer] sağa yaslanır (M01).
+  final Widget? footerLeading;
+
   /// [menu] başlığının en sağında gösterilen widget (ör. Yazdır butonu).
   final Widget? menuTrailing;
 
@@ -76,46 +81,83 @@ class CabinSelectionContentShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasFooter = footer != null || footerLeading != null;
     return Container(
-      padding: MedSpacing.insetXl * 1.5,
-      decoration: MedDecoration.panelDecoration,
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (menu != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(menu!.name ?? '-', style: MedTextStyles.titleLg()),
-                            Text(menu!.description ?? '-', style: MedTextStyles.bodyMd()),
-                          ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          menu!.name ?? '-',
+                          style: const TextStyle(
+                            fontFamily: MedFonts.title,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                            color: MedColors.text,
+                          ),
                         ),
-                      ),
-                      ?menuTrailing,
-                    ],
+                        if ((menu!.description ?? '').isNotEmpty)
+                          Text(
+                            menu!.description!,
+                            style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text3),
+                          ),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: 4.0),
-                  Divider(thickness: 1),
+                  ?menuTrailing,
                 ],
               ),
             ),
 
-          ?extra,
-
-          if (showSearch) CabinOperationSearchField(onChanged: onSearchQueryChanged, hintText: searchHint),
-          const SizedBox(height: 16.0),
+          // M01: üst satır — solda sekmeler (extra), sağda arama.
+          if (extra != null && showSearch)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Row(
+                spacing: 16,
+                children: [
+                  Expanded(child: extra!),
+                  SizedBox(
+                    width: 320,
+                    child: CabinOperationSearchField(onChanged: onSearchQueryChanged, hintText: searchHint),
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            ?extra,
+            if (showSearch) ...[
+              CabinOperationSearchField(onChanged: onSearchQueryChanged, hintText: searchHint),
+              const SizedBox(height: 16.0),
+            ],
+          ],
           Expanded(child: _buildBody(context)),
-          if (footer != null) ...[
+          if (hasFooter) ...[
             const SizedBox(height: 16.0),
-            Align(alignment: Alignment.centerRight, child: footer!),
+            const Divider(height: 1, thickness: 1, color: MedColors.border2),
+            const SizedBox(height: 16.0),
+            Row(
+              children: [
+                if (footerLeading != null) Expanded(child: footerLeading!) else const Spacer(),
+                ?footer,
+              ],
+            ),
           ],
         ],
       ),
