@@ -16893,6 +16893,186 @@ abstract class AppLocalizations {
   /// **'Unscanned QR Codes'**
   String get qrScan_operationUnscanned;
 
+  /// Unscanned QR codes: scope tab for the signed-in user's intakes
+  ///
+  /// In en, this message translates to:
+  /// **'My intakes'**
+  String get unscannedQr_scopeMine;
+
+  /// Unscanned QR codes: scope tab for the whole station
+  ///
+  /// In en, this message translates to:
+  /// **'Whole station'**
+  String get unscannedQr_scopeStation;
+
+  /// Unscanned QR codes: search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Drug or patient'**
+  String get unscannedQr_searchHint;
+
+  /// Unscanned QR codes: selection bar label
+  ///
+  /// In en, this message translates to:
+  /// **'{items} items selected · {codes} codes to scan'**
+  String unscannedQr_selectionLabel(String items, String codes);
+
+  /// Unscanned QR codes: bulk scan button
+  ///
+  /// In en, this message translates to:
+  /// **'Scan selected'**
+  String get unscannedQr_scanSelected;
+
+  /// Unscanned QR codes table header
+  ///
+  /// In en, this message translates to:
+  /// **'Drug'**
+  String get unscannedQr_header_medicine;
+
+  /// Unscanned QR codes table header
+  ///
+  /// In en, this message translates to:
+  /// **'Patient'**
+  String get unscannedQr_header_patient;
+
+  /// Unscanned QR codes table header: intake time
+  ///
+  /// In en, this message translates to:
+  /// **'Intake'**
+  String get unscannedQr_header_intake;
+
+  /// Unscanned QR codes table header: missing / total codes
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get unscannedQr_header_missing;
+
+  /// Unscanned QR codes row action
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get unscannedQr_scan;
+
+  /// Redirected orders: pending tab
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get redirectedOrders_tabPending;
+
+  /// Redirected orders: all tab
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get redirectedOrders_tabAll;
+
+  /// Redirected orders: search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Patient or drug'**
+  String get redirectedOrders_searchHint;
+
+  /// Redirected orders table header
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get redirectedOrders_header_date;
+
+  /// Redirected orders table header
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get redirectedOrders_header_status;
+
+  /// Redirected order status
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get redirectedOrders_statusPending;
+
+  /// Redirected order status while cancel request runs
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling'**
+  String get redirectedOrders_statusCancelling;
+
+  /// Redirected order status
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get redirectedOrders_statusCancelled;
+
+  /// Redirected order status: taken at target station
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get redirectedOrders_statusReceived;
+
+  /// Redirected orders row action
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get redirectedOrders_cancelAction;
+
+  /// Redirected order cancel confirm title
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the redirection?'**
+  String get redirectedOrders_cancelTitle;
+
+  /// Redirected order cancel confirm message
+  ///
+  /// In en, this message translates to:
+  /// **'The {drug} redirection for {patient} will be cancelled. The order can be taken at this station again and leaves the {station} list.'**
+  String redirectedOrders_cancelMessage(String patient, String drug, String station);
+
+  /// Redirected order cancel confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel redirection'**
+  String get redirectedOrders_cancelConfirm;
+
+  /// Redirected orders empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No redirected orders'**
+  String get redirectedOrders_emptyTitle;
+
+  /// Station inventory search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Drug, barcode or cabinet'**
+  String get stationInventory_searchHint;
+
+  /// Station inventory table header
+  ///
+  /// In en, this message translates to:
+  /// **'Drug'**
+  String get stationInventory_header_medicine;
+
+  /// Station inventory table header
+  ///
+  /// In en, this message translates to:
+  /// **'Cabinet'**
+  String get stationInventory_header_cabin;
+
+  /// Station inventory table header
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get stationInventory_header_location;
+
+  /// Station inventory table header
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get stationInventory_header_quantity;
+
+  /// Station inventory empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No drug assignments at this station'**
+  String get stationInventory_emptyTitle;
+
   /// No description provided for @qrScan_closeTooltip.
   ///
   /// In en, this message translates to:

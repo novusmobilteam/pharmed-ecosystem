@@ -33,6 +33,11 @@ class RedirectedOrdersNotifier extends ChangeNotifier with ApiRequestMixin {
   bool get isFetchingOrders => isLoading(_getOrdersKey);
   bool get isCancellingOrder => isLoading(_cancelOrderKey);
 
+  int? _cancellingId;
+
+  /// İptal isteği süren order (satırda "İptal ediliyor").
+  int? get cancellingId => _cancellingId;
+
   String get cancelOrderMessage => message(_cancelOrderKey) ?? '';
 
   Future<void> fetchOrders() async {
@@ -47,14 +52,19 @@ class RedirectedOrdersNotifier extends ChangeNotifier with ApiRequestMixin {
   }
 
   Future<void> cancelOrder(int orderId, {Function()? onSuccess, Function(String message)? onError}) async {
+    _cancellingId = orderId;
+    notifyListeners();
     await executeVoid(
       _cancelOrderKey,
       operation: () => _cancelOrder(orderId),
       onSuccess: () {
+        _cancellingId = null;
         fetchOrders();
         onSuccess?.call();
       },
       onFailed: (exception) => onError?.call(exception.message),
     );
+    _cancellingId = null;
+    notifyListeners();
   }
 }
