@@ -2,6 +2,8 @@ export 'cabin_active_patient_card.dart';
 export 'cabin_patient_picker_list.dart';
 
 export 'rx_carousel.dart';
+export 'rx_day_table.dart';
+export 'design_atoms.dart';
 export 'rx_drug_panel.dart';
 export 'rx_group_card.dart';
 export 'rx_item_card.dart';

@@ -15939,6 +15939,78 @@ abstract class AppLocalizations {
   /// **'When you select a patient from the list on the left, that patient\'s orders are listed here for your review.'**
   String get prescriptionReview_selectionEmptyDescription;
 
+  /// Rx review: date range all
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get rxReview_rangeAll;
+
+  /// Rx review: today
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get rxReview_rangeToday;
+
+  /// Rx review: last 3 days
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 days'**
+  String get rxReview_rangeLast3;
+
+  /// Rx review: last 7 days
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get rxReview_rangeLast7;
+
+  /// Rx review: status all
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get rxReview_statusAll;
+
+  /// Rx review: pending items
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get rxReview_statusPending;
+
+  /// Rx review: overdue items
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get rxReview_statusOverdue;
+
+  /// Prescription review: pending item whose time has not come yet
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get rxReview_statusPlanned;
+
+  /// Prescription review: custom date range button
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates'**
+  String get rxReview_customRange;
+
+  /// Prescription review: item count in day group header
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drugs'**
+  String rxReview_dayCount(String count);
+
+  /// Rx review: filter empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No items match this filter'**
+  String get rxReview_filterEmptyTitle;
+
+  /// Rx review: filter empty hint
+  ///
+  /// In en, this message translates to:
+  /// **'Change the date range or status.'**
+  String get rxReview_filterEmptyHint;
+
   /// No description provided for @refund_selectionEmptyDescription.
   ///
   /// In en, this message translates to:

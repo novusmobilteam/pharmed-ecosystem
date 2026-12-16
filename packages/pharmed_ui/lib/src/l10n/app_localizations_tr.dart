@@ -8608,6 +8608,44 @@ class AppLocalizationsTr extends AppLocalizations {
       'Soldaki listeden bir hasta seçtiğinizde, o hastaya ait istemler incelemeniz için burada listelenir.';
 
   @override
+  String get rxReview_rangeAll => 'Tümü';
+
+  @override
+  String get rxReview_rangeToday => 'Bugün';
+
+  @override
+  String get rxReview_rangeLast3 => 'Son 3 gün';
+
+  @override
+  String get rxReview_rangeLast7 => 'Son 7 gün';
+
+  @override
+  String get rxReview_statusAll => 'Tümü';
+
+  @override
+  String get rxReview_statusPending => 'Bekleyen';
+
+  @override
+  String get rxReview_statusOverdue => 'Gecikmiş';
+
+  @override
+  String get rxReview_statusPlanned => 'Planlandı';
+
+  @override
+  String get rxReview_customRange => 'Tarih seç';
+
+  @override
+  String rxReview_dayCount(String count) {
+    return '$count ilaç';
+  }
+
+  @override
+  String get rxReview_filterEmptyTitle => 'Bu filtreye uyan kalem yok';
+
+  @override
+  String get rxReview_filterEmptyHint => 'Tarih aralığını ya da durumu değiştirin.';
+
+  @override
   String get refund_selectionEmptyDescription =>
       'İade işlemi hasta bazında yürütülür. Soldaki listeden bir hasta seçtiğinizde, o hastaya uygulanmış ve iade edilebilir ilaçlar burada listelenir.';
 
