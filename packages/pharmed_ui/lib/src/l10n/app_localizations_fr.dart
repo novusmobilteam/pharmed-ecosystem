@@ -8305,6 +8305,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String get urgentPatientTermination_listTitle => 'Patients urgents';
 
   @override
+  String urgentPatient_rowTitle(String id) {
+    return 'Patient urgent n°$id';
+  }
+
+  @override
+  String get urgentPatient_recordOpen => 'Dossier ouvert';
+
+  @override
+  String get urgentPatient_transferHint => 'médicaments transférés';
+
+  @override
+  String get urgentPatient_sourceEyebrow => 'SOURCE · DOSSIER D\'URGENCE';
+
+  @override
+  String get urgentPatient_targetEyebrow => 'CIBLE · HOSPITALISATION RÉELLE';
+
+  @override
+  String get urgentPatient_targetTitle => 'Patient à associer';
+
+  @override
+  String urgentPatient_openedAt(String time) {
+    return 'Ouvert $time';
+  }
+
+  @override
+  String urgentPatient_admittedAt(String time) {
+    return 'Admis $time';
+  }
+
+  @override
+  String get urgentPatient_selected => 'Sélectionné';
+
+  @override
+  String get urgentPatient_footerNote => 'L\'association est irréversible et demande une confirmation. Un dossier avec des médicaments pris ne peut pas être supprimé.';
+
+  @override
+  String get urgentPatient_deleteRecord => 'Supprimer le dossier';
+
+  @override
+  String urgentPatient_matchConfirmMessage(String code, String patient) {
+    return 'Le dossier d\'urgence n°$code sera associé à $patient puis clôturé. Action irréversible.';
+  }
+
+  @override
   String get urgentPatientTermination_selectHint => 'Sélectionnez un patient urgent pour continuer';
 
   @override

@@ -8274,6 +8274,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get urgentPatientTermination_listTitle => 'Emergency Patients';
 
   @override
+  String urgentPatient_rowTitle(String id) {
+    return 'Emergency patient #$id';
+  }
+
+  @override
+  String get urgentPatient_recordOpen => 'Record open';
+
+  @override
+  String get urgentPatient_transferHint => 'drugs are transferred';
+
+  @override
+  String get urgentPatient_sourceEyebrow => 'SOURCE · EMERGENCY RECORD';
+
+  @override
+  String get urgentPatient_targetEyebrow => 'TARGET · ACTUAL ADMISSION';
+
+  @override
+  String get urgentPatient_targetTitle => 'Patient to match';
+
+  @override
+  String urgentPatient_openedAt(String time) {
+    return 'Opened $time';
+  }
+
+  @override
+  String urgentPatient_admittedAt(String time) {
+    return 'Admitted $time';
+  }
+
+  @override
+  String get urgentPatient_selected => 'Selected';
+
+  @override
+  String get urgentPatient_footerNote => 'Matching cannot be undone and requires confirmation. A record with taken drugs cannot be deleted.';
+
+  @override
+  String get urgentPatient_deleteRecord => 'Delete record';
+
+  @override
+  String urgentPatient_matchConfirmMessage(String code, String patient) {
+    return 'Emergency record #$code will be matched to $patient and closed. This cannot be undone.';
+  }
+
+  @override
   String get urgentPatientTermination_selectHint => 'Select an emergency patient to continue';
 
   @override

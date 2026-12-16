@@ -8219,6 +8219,50 @@ class AppLocalizationsTr extends AppLocalizations {
   String get urgentPatientTermination_listTitle => 'Acil Hastalar';
 
   @override
+  String urgentPatient_rowTitle(String id) {
+    return 'Acil Hasta #$id';
+  }
+
+  @override
+  String get urgentPatient_recordOpen => 'Kayıt Açık';
+
+  @override
+  String get urgentPatient_transferHint => 'ilaçlar aktarılır';
+
+  @override
+  String get urgentPatient_sourceEyebrow => 'KAYNAK · ACİL KAYIT';
+
+  @override
+  String get urgentPatient_targetEyebrow => 'HEDEF · GERÇEK YATIŞ';
+
+  @override
+  String get urgentPatient_targetTitle => 'Eşleştirilecek hasta';
+
+  @override
+  String urgentPatient_openedAt(String time) {
+    return 'Açılış $time';
+  }
+
+  @override
+  String urgentPatient_admittedAt(String time) {
+    return 'Yatış $time';
+  }
+
+  @override
+  String get urgentPatient_selected => 'Seçildi';
+
+  @override
+  String get urgentPatient_footerNote => 'Eşleştirme geri alınamaz; onay istenir. İlaç alınmış kayıt silinemez.';
+
+  @override
+  String get urgentPatient_deleteRecord => 'Kaydı sil';
+
+  @override
+  String urgentPatient_matchConfirmMessage(String code, String patient) {
+    return 'Acil Hasta #$code kaydı $patient hastasıyla eşleştirilip sonlandırılacak. Bu işlem geri alınamaz.';
+  }
+
+  @override
   String get urgentPatientTermination_selectHint => 'Devam etmek için bir acil hasta seçin';
 
   @override

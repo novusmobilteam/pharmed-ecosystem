@@ -15237,6 +15237,78 @@ abstract class AppLocalizations {
   /// **'Emergency Patients'**
   String get urgentPatientTermination_listTitle;
 
+  /// Urgent patient row title
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency patient #{id}'**
+  String urgentPatient_rowTitle(String id);
+
+  /// Urgent patient: open record badge
+  ///
+  /// In en, this message translates to:
+  /// **'Record open'**
+  String get urgentPatient_recordOpen;
+
+  /// Urgent patient: transfer arrow hint
+  ///
+  /// In en, this message translates to:
+  /// **'drugs are transferred'**
+  String get urgentPatient_transferHint;
+
+  /// Urgent patient termination: source panel eyebrow (already uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'SOURCE · EMERGENCY RECORD'**
+  String get urgentPatient_sourceEyebrow;
+
+  /// Urgent patient termination: target panel eyebrow (already uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'TARGET · ACTUAL ADMISSION'**
+  String get urgentPatient_targetEyebrow;
+
+  /// Urgent patient termination: target panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Patient to match'**
+  String get urgentPatient_targetTitle;
+
+  /// Urgent record opening time
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {time}'**
+  String urgentPatient_openedAt(String time);
+
+  /// Hospitalization admission time in target row
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted {time}'**
+  String urgentPatient_admittedAt(String time);
+
+  /// Selected badge on target patient row
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get urgentPatient_selected;
+
+  /// Urgent patient termination footer info note
+  ///
+  /// In en, this message translates to:
+  /// **'Matching cannot be undone and requires confirmation. A record with taken drugs cannot be deleted.'**
+  String get urgentPatient_footerNote;
+
+  /// Urgent patient termination: delete record button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record'**
+  String get urgentPatient_deleteRecord;
+
+  /// Confirm dialog message before matching an urgent record
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency record #{code} will be matched to {patient} and closed. This cannot be undone.'**
+  String urgentPatient_matchConfirmMessage(String code, String patient);
+
   /// No description provided for @urgentPatientTermination_selectHint.
   ///
   /// In en, this message translates to:
