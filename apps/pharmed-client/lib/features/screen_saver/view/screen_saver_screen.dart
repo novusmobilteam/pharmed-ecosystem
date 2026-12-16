@@ -1,7 +1,7 @@
 // [SWREQ-CLI-AUTH-005] [IEC 62304 §5.5]
 // Bekleme ekranı: oturum kapalıyken (manuel çıkış, hareketsizlik zaman aşımı,
-// sunucu oturumu düşürdü) kilitli dashboard yerine gösterilir. Hasta adı
-// göstermez — yalnızca sayılar, saat, kabin/ortam durumu. Ekrana dokunmak giriş
+// sunucu oturumu düşürdü) ve uygulamanın ilk açılışında gösterilir. Hasta adı
+// göstermez — yalnızca sayılar, saat, ortam durumu. Ekrana dokunmak giriş
 // dialogunu açar; giriş başarılı olunca router servis seçimine/dashboard'a geçer.
 // Veri dashboard notifier'ından ve kabin donanım provider'larından okunur;
 // bu ekran kendi isteğini atmaz.
@@ -20,6 +20,7 @@ import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:pharmed_utils/pharmed_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../../core/dev_identity/dev_device_identity_button.dart';
 import '../../../core/hardware/hardware.dart';
 import '../../auth/auth.dart';
 import '../../dashboard/presentation/notifier/dashboard_notifier.dart';
@@ -82,13 +83,12 @@ class _ScreenSaverScreenState extends ConsumerState<ScreenSaverScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Expanded(flex: 20, child: _UpcomingCard(treatments: dashboard.upcomingTreatments)),
+                              // Kabin doluluk kartı (tasarımda var) şimdilik gösterilmiyor.
+                              Expanded(child: _UpcomingCard(treatments: dashboard.upcomingTreatments)),
                               const SizedBox(height: 16),
-                              Expanded(flex: 20, child: _ActivityCard(movements: dashboard.drugActivities)),
+                              Expanded(child: _ActivityCard(movements: dashboard.drugActivities)),
                               const SizedBox(height: 16),
-                              Expanded(flex: 27, child: _CabinCard(data: dashboard.primaryCabinData())),
-                              const SizedBox(height: 16),
-                              const Expanded(flex: 23, child: _EnvironmentCard()),
+                              const Expanded(flex: 2, child: _EnvironmentCard()),
                             ],
                           ),
                         ),
@@ -153,6 +153,9 @@ class _Header extends ConsumerWidget {
             ],
           ),
           const Spacer(),
+          // [SWREQ-CORE-005] Test sürümünde test cihazı seçimi; diğer sürümlerde boş.
+          const DevDeviceIdentityButton(),
+          const SizedBox(width: 12),
           _Pill(
             leading: _BreathingDot(color: attention ? MedColors.amber : MedColors.green),
             label: attention ? l10n.screenSaver_systemsAttention : l10n.screenSaver_systemsNormal,
@@ -449,219 +452,6 @@ class _ValueSkeleton extends StatelessWidget {
       width: 180,
       height: 28,
       decoration: BoxDecoration(color: MedColors.skeleton, borderRadius: BorderRadius.circular(6)),
-    );
-  }
-}
-
-// ── Kabin durumu ─────────────────────────────────────────────────────────────
-
-class _CabinCard extends ConsumerWidget {
-  const _CabinCard({required this.data});
-
-  final CabinVisualizerData? data;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final status = ref.watch(cabinConnectionProvider.select((c) => c.status));
-    final rows = _cabinRows(data?.slots ?? const []);
-    final counts = {for (final s in DrawerStatus.values) s: 0};
-    for (final row in rows) {
-      for (final cell in row) {
-        counts[cell] = counts[cell]! + 1;
-      }
-    }
-
-    final (connLabel, connColor, connBg) = switch (status) {
-      CabinConnectionStatus.connected => (
-        l10n.dashboard_cabinConnectionStatus_connected,
-        MedColors.greenText,
-        MedColors.greenLight,
-      ),
-      CabinConnectionStatus.connecting => (
-        l10n.dashboard_cabinConnectionStatus_connecting,
-        MedColors.amberText,
-        MedColors.amberLight,
-      ),
-      CabinConnectionStatus.error => (
-        l10n.dashboard_cabinConnectionStatus_error,
-        MedColors.redText,
-        MedColors.redLight,
-      ),
-      CabinConnectionStatus.disconnected => (
-        l10n.dashboard_cabinConnectionStatus_disconnected,
-        MedColors.text2,
-        MedColors.surface3,
-      ),
-    };
-
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              _IconTile(icon: PhosphorIcons.squaresFour(), size: 40),
-              const SizedBox(width: 14),
-              Expanded(child: Text(l10n.screenSaver_cabinTitle, style: _cardTitleStyle)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: connBg, borderRadius: BorderRadius.circular(16)),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 8,
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(color: connColor, shape: BoxShape.circle),
-                    ),
-                    Text(
-                      connLabel,
-                      style: TextStyle(
-                        fontFamily: MedFonts.sans,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: connColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: rows.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.screenSaver_noData,
-                      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 15, color: MedColors.text3),
-                    ),
-                  )
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: _CabinMiniGrid(rows: rows)),
-                      const SizedBox(width: 24),
-                      SizedBox(
-                        width: 170,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 10,
-                          children: [
-                            _LegendRow(color: MedColors.blue, label: l10n.drawerStatus_full, count: counts[DrawerStatus.full]!),
-                            _LegendRow(color: MedColors.amber, label: l10n.drawerStatus_low, count: counts[DrawerStatus.low]!),
-                            _LegendRow(
-                              color: MedColors.red,
-                              label: l10n.drawerStatus_critical,
-                              count: counts[DrawerStatus.critical]!,
-                            ),
-                            _LegendRow(
-                              color: MedColors.cellEmptyBorder,
-                              label: l10n.drawerStatus_empty,
-                              count: counts[DrawerStatus.empty]!,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Her fiziksel çekmece bir satır; satırdaki kutular gözlerin stok durumu.
-/// Kübikte iade kutusu birleşik tek kutu olarak eklenir; mobil çekmecelerde
-/// göz bazlı stok görseli olmadığından çekmece tek "dolu" kutu çizilir
-/// (dashboard'daki kabin özetiyle aynı).
-List<List<DrawerStatus>> _cabinRows(List<DrawerSlotVisual> slots) => [
-  for (final slot in slots)
-    switch (slot) {
-      KubicSlotVisual(:final cells, :final mergedReturnStatus) => [...cells, ?mergedReturnStatus],
-      UnitDoseSlotVisual(:final cells) => cells,
-      SerumSlotVisual(:final status) => [status],
-      MobileSlotVisual() => [DrawerStatus.full],
-    },
-].where((r) => r.isNotEmpty).toList();
-
-class _CabinMiniGrid extends StatelessWidget {
-  const _CabinMiniGrid({required this.rows});
-
-  final List<List<DrawerStatus>> rows;
-
-  static (Color, Color) _colors(DrawerStatus s) => switch (s) {
-    DrawerStatus.full => (MedColors.cellFull, MedColors.cellFullBorder),
-    DrawerStatus.low => (MedColors.cellLow, MedColors.cellLowBorder),
-    DrawerStatus.critical => (MedColors.cellCritical, MedColors.cellCriticalBorder),
-    DrawerStatus.empty => (MedColors.cellEmpty, MedColors.cellEmptyBorder),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: MedColors.surface2,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: MedColors.border2),
-      ),
-      child: Column(
-        spacing: 6,
-        children: [
-          for (final row in rows)
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: row.length > 12 ? 3 : 6,
-                children: [
-                  for (final cell in row)
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: _colors(cell).$1,
-                          borderRadius: BorderRadius.circular(row.length > 12 ? 3 : 6),
-                          border: Border.all(color: _colors(cell).$2, width: 1.5),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LegendRow extends StatelessWidget {
-  const _LegendRow({required this.color, required this.label, required this.count});
-
-  final Color color;
-  final String label;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: 10,
-      children: [
-        Container(
-          width: 14,
-          height: 14,
-          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
-        ),
-        Expanded(
-          child: Text(label, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 15, color: MedColors.text2)),
-        ),
-        Text(
-          '$count',
-          style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 15, fontWeight: FontWeight.w500, color: MedColors.text),
-        ),
-      ],
     );
   }
 }

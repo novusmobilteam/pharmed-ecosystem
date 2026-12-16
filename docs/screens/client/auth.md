@@ -4,7 +4,7 @@
 |---|---|
 | **Ekran kimliği** | `SCR-CLI-AUTH` (giriş + oturum zaman aşımı), `SCR-CLI-AUTH-PWD` (şifre değiştir), `SCR-CLI-FP` (parmak iziyle giriş + parmak izi tanıtma), `SCR-CLI-FP-TEST` (okuyucu testi, geliştirici) |
 | **Uygulama** | pharmed-client |
-| **Giriş** | Uygulama açılışı; bekleme ekranına dokunma; Ayarlar › Şifre / Parmak izi |
+| **Giriş** | Bekleme ekranına dokunma (uygulama açılışı dahil); Ayarlar › Şifre / Parmak izi |
 | **Kod** | `features/auth/`, `features/screen_saver/`, `features/change_password/`, `features/fingerprint_login/`, `features/fingerprint_enrollment/`, `features/fingerprint_test/` |
 | **Durum yönetimi** | `AuthNotifier` (Riverpod Notifier), `SessionCountdownNotifier`, `FingerprintLoginNotifier` / `FingerprintEnrollmentNotifier` (ChangeNotifier) |
 | **Güvenlik sınıfı** | Class B |
@@ -26,13 +26,13 @@ Kioskta kimin işlem yaptığını kesin belirlemek ve açık bırakılan oturum
 | Cihaz kimliği | Uygulamanın ürettiği kalıcı UUID | Giriş isteğinde istasyon çözümü |
 
 ## 4. Akış ve ekran durumları
-**Giriş ekranı:** e-posta + şifre formu, yönetici kartı okutma, altta parmak izi paneli. Durumlar: boş, gönderiliyor, hata mesajı.
+**Giriş dialogu:** e-posta + şifre formu, yönetici kartı okutma, altta parmak izi paneli. Durumlar: boş, gönderiliyor, hata mesajı.
 
 **Parmak iziyle giriş:** okuyucu açılıyor → (sensörde parmak varsa) kaldırılması bekleniyor → parmak bekleniyor → sunucuda doğrulanıyor → başarılı. Art arda başarısız denemelerden sonra geri sayımlı bekleme. Uzun süre parmak gelmezse dinleme durur ("Dinle" ile yeniden). Okuyucu yoksa "kullanılamıyor" + tekrar dene.
 
 **Oturum zaman aşımı:** etkileşim yoksa uyarı bandı ("Oturumunuz N saniye içinde kapanacak." + Devam Et). Süre dolarsa, sunucu 401 dönerse ya da kullanıcı çıkış yaparsa **bekleme ekranı** gösterilir. Çekmece açıkken ya da RFID taranırken sayaç durur.
 
-**Bekleme ekranı:** hasta adı içermeyen durum özeti — yaklaşan tedavi sayısı (hasta · kalem) ve sıradaki saat/oda, ilaç hareketi sayısı ve son hareket saati, kabin doluluk görünümü (dolu/düşük/kritik/boş sayıları) ve bağlantı rozeti, ortam koşulları (sıcaklık, nem, akü; aralık dışıysa kırmızı), büyük saat ve tarih, "Başlamak için ekrana dokunun". Üstte genel durum ("Tüm sistemler normal" / "Dikkat gerektiren durum var") ve sunucu bağlantısı; altta servis, istasyon, sürüm. Ekranın herhangi bir yerine dokunmak giriş dialogunu açar; giriş başarılıysa servis seçimine/dashboard'a geçilir. Uygulama ilk açılışta giriş ekranıyla başlar.
+**Bekleme ekranı:** hasta adı içermeyen durum özeti — yaklaşan tedavi sayısı (hasta · kalem) ve sıradaki saat/oda, ilaç hareketi sayısı ve son hareket saati, ortam koşulları (sıcaklık, nem, akü; aralık dışıysa kırmızı), büyük saat ve tarih, "Başlamak için ekrana dokunun". Üstte genel durum ("Tüm sistemler normal" / "Dikkat gerektiren durum var") ve sunucu bağlantısı; altta servis, istasyon, sürüm. Ekranın herhangi bir yerine dokunmak giriş dialogunu açar; giriş başarılıysa servis seçimine/dashboard'a geçilir. Uygulama ilk açılışta da bekleme ekranıyla başlar (ayrı giriş ekranı yoktur). Tasarımdaki kabin doluluk kartı şimdilik gösterilmez.
 
 **Şifre değiştir (Ayarlar):** mevcut şifre, yeni şifre, tekrar. Başarı/hata bildirimi, form yeniden düzenlenince temizlenir.
 
@@ -83,7 +83,7 @@ Parmak izi okuyucu (SecuGen/BioMini DLL, SOUP), yönetici kartı okuyucu (klavye
 - **Varyant:** Ortak · **Risk:** HAZ-009 · **Doğrulama:** T
 
 #### SWREQ-CLI-AUTH-005: Bekleme ekranı
-- **İfade:** Sistem, oturum kapalıyken (çıkış, zaman aşımı, 401) hasta kimliği içermeyen bir bekleme ekranı göstermeli; ekranda saat, yaklaşan tedavi ve ilaç hareketi sayıları, kabin doluluk ve bağlantı durumu ile ortam koşulları yer almalı; ekrana dokunmak giriş dialogunu açmalıdır.
+- **İfade:** Sistem, oturum kapalıyken (çıkış, zaman aşımı, 401) ve uygulama ilk açıldığında hasta kimliği içermeyen bir bekleme ekranı göstermeli; ekranda saat, yaklaşan tedavi ve ilaç hareketi sayıları ile ortam koşulları yer almalı; ekrana dokunmak giriş dialogunu açmalıdır.
 - **Varyant:** Ortak · **Risk:** HAZ-009 · **Doğrulama:** W, I
 
 #### SWREQ-CLI-AUTH-010: Şifre değiştirme
@@ -119,7 +119,7 @@ Parmak izi okuyucu (SecuGen/BioMini DLL, SOUP), yönetici kartı okuyucu (klavye
 | `param.auth.managerCardPassword` | Kartla girişte şifre |
 
 ## 11. Tasarım notları (Claude Design)
-- Giriş ekranında üç yol aynı anda görünür; parmak izi paneli durum metinleriyle (yerleştirin / kaldırın / doğrulanıyor / bekleme) altta.
+- Giriş dialogunda üç yol aynı anda görünür; parmak izi paneli durum metinleriyle (yerleştirin / kaldırın / doğrulanıyor / bekleme) altta.
 - Zaman aşımı uyarısı ekranı kapatmayan bir bant; oturum kapanınca bekleme ekranı (Claude Design `Main` — gündüz).
 - Parmak izi tanıtma 3 adımlı sihirbaz; KVKK metni okunabilir uzunlukta, onay kutusu + devam.
 

@@ -4,24 +4,16 @@ sealed class AuthState {
   const AuthState();
 }
 
-/// Kullanıcı giriş yapmamış veya oturum düşmüş.
+/// Kullanıcı giriş yapmamış veya oturum düşmüş (çıkış, zaman aşımı, 401).
+/// Router bu durumda — uygulamanın ilk açılışı dahil — bekleme ekranını
+/// (ScreenSaverScreen) gösterir; ekrana dokunmak giriş dialogunu açar.
 final class AuthLoggedOut extends AuthState {
-  /// `true` ise router LoginScreen yerine bekleme ekranını (ScreenSaverScreen)
-  /// gösterir; ekrana dokunmak giriş dialogunu açar. Manuel çıkış, inactivity
-  /// timeout ve 401 (`onUnauthorized`) sonrası `true`. Uygulama ilk
-  /// açıldığında `false` (giriş ekranı).
-  const AuthLoggedOut({this.showScreenSaver = false});
-
-  final bool showScreenSaver;
+  const AuthLoggedOut();
 }
 
-/// Giriş işlemi devam ediyor.
+/// Giriş işlemi devam ediyor (bekleme ekranı + giriş dialogu korunur).
 final class AuthLoading extends AuthState {
-  /// Giriş bekleme ekranındaki dialogdan yapılıyorsa `true` — router bu
-  /// sürede bekleme ekranını korur.
-  const AuthLoading({this.showScreenSaver = false});
-
-  final bool showScreenSaver;
+  const AuthLoading();
 }
 
 /// Giriş başarılı, oturum aktif.
@@ -31,10 +23,9 @@ final class AuthLoggedIn extends AuthState {
   final AppUser user;
 }
 
-/// Login endpoint hatası — ekranda mesaj gösterilir.
+/// Login endpoint hatası — giriş dialogunda mesaj gösterilir.
 final class AuthError extends AuthState {
-  const AuthError({required this.message, this.showScreenSaver = false});
+  const AuthError({required this.message});
 
   final String message;
-  final bool showScreenSaver;
 }

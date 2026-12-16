@@ -29,14 +29,10 @@ class AppRouter extends ConsumerWidget {
       (AuthLoggedIn(), AsyncError()) => const SetupWizardScreen(),
       (AuthLoggedIn(), _) => const Scaffold(body: Center(child: MedLoadingIndicator())),
 
-      // [SWREQ-CLI-AUTH-005] Çıkış / timeout / 401 sonrası bekleme ekranı;
-      // oradan yapılan giriş denemesi (yükleniyor/hata) boyunca korunur.
-      (AuthLoggedOut(showScreenSaver: true), _) ||
-      (AuthLoading(showScreenSaver: true), _) ||
-      (AuthError(showScreenSaver: true), _) => const ScreenSaverScreen(),
-
-      // Diğer her durum → login
-      _ => const LoginScreen(),
+      // [SWREQ-CLI-AUTH-005] Oturum yok (ilk açılış, çıkış, zaman aşımı, 401)
+      // ve giriş denemesi (yükleniyor/hata) boyunca bekleme ekranı; giriş
+      // dialogu onun üstünde açılır.
+      _ => const ScreenSaverScreen(),
     };
   }
 }

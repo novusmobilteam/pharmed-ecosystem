@@ -58,15 +58,6 @@ class AuthNotifier extends Notifier<AuthState> {
     _ => null,
   };
 
-  /// Mevcut state bekleme ekranı bağlamında mı — login denemesi ve
-  /// hatası boyunca bu bilgi korunur.
-  bool get _isLockedContext => switch (state) {
-    AuthLoggedOut(:final showScreenSaver) => showScreenSaver,
-    AuthLoading(:final showScreenSaver) => showScreenSaver,
-    AuthError(:final showScreenSaver) => showScreenSaver,
-    _ => false,
-  };
-
   @override
   AuthState build() {
     // Dispose sırasında başka bir provider'a yazılmaz.
@@ -76,8 +67,7 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> login({required String email, required String password, required ValueChanged<String> onError}) async {
-    final locked = _isLockedContext;
-    state = AuthLoading(showScreenSaver: locked);
+    state = const AuthLoading();
 
     final macAddress = await DeviceInfo.getMacAddress();
     final debugStationId = kDebugMode ? await ref.read(appSettingsCacheProvider).getCurrentStationId() : null;
@@ -95,15 +85,14 @@ class AuthNotifier extends Notifier<AuthState> {
       error: (failure) {
         // #450 — ServiceException'da sunucunun/repo'nun mesajı, diğerlerinde tipe özgü metin.
         final msg = failure is ServiceException ? failure.message : failure.userMessage;
-        state = AuthError(message: msg, showScreenSaver: locked);
+        state = AuthError(message: msg);
         onError(msg);
       },
     );
   }
 
   Future<void> loginWithBadge({required String cardData, required ValueChanged<String> onError}) async {
-    final locked = _isLockedContext;
-    state = AuthLoading(showScreenSaver: locked);
+    state = const AuthLoading();
     final macAddress = await DeviceInfo.getMacAddress();
 
     final result = await _loginWithBadge.call(cardData: cardData, macAddress: macAddress);
@@ -117,7 +106,7 @@ class AuthNotifier extends Notifier<AuthState> {
       error: (failure) {
         // #450 — ServiceException'da sunucunun/repo'nun mesajı, diğerlerinde tipe özgü metin.
         final msg = failure is ServiceException ? failure.message : failure.userMessage;
-        state = AuthError(message: msg, showScreenSaver: locked);
+        state = AuthError(message: msg);
         onError(msg);
       },
     );
@@ -131,8 +120,7 @@ class AuthNotifier extends Notifier<AuthState> {
     required ValueChanged<String> onError,
   }) async {
     if (state is AuthLoggedIn || state is AuthLoading) return false;
-    final locked = _isLockedContext;
-    state = AuthLoading(showScreenSaver: locked);
+    state = const AuthLoading();
 
     final macAddress = await DeviceInfo.getMacAddress();
     final debugStationId = kDebugMode ? await ref.read(appSettingsCacheProvider).getCurrentStationId() : null;
@@ -155,7 +143,7 @@ class AuthNotifier extends Notifier<AuthState> {
       },
       error: (failure) {
         final msg = failure is ServiceException ? failure.message : failure.userMessage;
-        state = AuthError(message: msg, showScreenSaver: locked);
+        state = AuthError(message: msg);
         onError(msg);
         return false;
       },
@@ -170,7 +158,7 @@ class AuthNotifier extends Notifier<AuthState> {
     await _cache.clear();
     _activeServiceNotifier.reset();
     _endLogSession('logout');
-    state = AuthLoggedOut(showScreenSaver: true);
+    state = const AuthLoggedOut();
   }
 
   void _endLogSession(String reason) {
@@ -188,7 +176,7 @@ class AuthNotifier extends Notifier<AuthState> {
     // ve servis seçimi yeniden doğrulanmalı.
     _activeServiceNotifier.reset();
     _endLogSession('unauthorized');
-    state = const AuthLoggedOut(showScreenSaver: true);
+    state = const AuthLoggedOut();
   }
 
   /// UI'da herhangi bir etkileşim. State'e hiç dokunulmaz — sadece timer
