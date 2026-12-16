@@ -89,7 +89,7 @@ class _ScreenSaverScreenState extends ConsumerState<ScreenSaverScreen> {
                               const SizedBox(height: 16),
                               Expanded(child: _ActivityCard(movements: dashboard.drugActivities)),
                               const SizedBox(height: 16),
-                              const Expanded(child: _EnvironmentCard()),
+                              const Expanded(child: EnvironmentConditionsCard()),
                             ],
                           ),
                         ),
