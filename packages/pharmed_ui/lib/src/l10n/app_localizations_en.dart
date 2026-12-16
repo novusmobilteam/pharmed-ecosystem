@@ -8584,6 +8584,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myPatients_myPatientsPanelTitle => 'My Patients';
 
   @override
+  String get myPatients_servicePanelTitle => 'Service patients';
+
+  @override
+  String get myPatients_servicePanelSubtitle => 'Inpatients of the active service · on mobile, patients assigned to the cabinet';
+
+  @override
+  String get myPatients_myPanelSubtitle => 'The “My patients” filter on the intake screen uses this list';
+
+  @override
+  String get myPatients_inList => 'In list';
+
+  @override
+  String get myPatients_addAction => 'Add';
+
+  @override
+  String get myPatients_removeAction => 'Remove';
+
+  @override
   String get myPatients_emptyTitle => 'You don\'t have any assigned patients yet.';
 
   @override

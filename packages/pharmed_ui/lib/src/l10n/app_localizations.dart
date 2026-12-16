@@ -15789,6 +15789,42 @@ abstract class AppLocalizations {
   /// **'My Patients'**
   String get myPatients_myPatientsPanelTitle;
 
+  /// My patients: left panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Service patients'**
+  String get myPatients_servicePanelTitle;
+
+  /// My patients: left panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Inpatients of the active service · on mobile, patients assigned to the cabinet'**
+  String get myPatients_servicePanelSubtitle;
+
+  /// My patients: right panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The “My patients” filter on the intake screen uses this list'**
+  String get myPatients_myPanelSubtitle;
+
+  /// My patients: badge on a service patient already in the user's list
+  ///
+  /// In en, this message translates to:
+  /// **'In list'**
+  String get myPatients_inList;
+
+  /// My patients: add row action
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get myPatients_addAction;
+
+  /// My patients: remove row action
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get myPatients_removeAction;
+
   /// No description provided for @myPatients_emptyTitle.
   ///
   /// In en, this message translates to:
