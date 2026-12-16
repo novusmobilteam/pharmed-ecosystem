@@ -3560,6 +3560,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get patient_fieldProtocolNo => 'N° de protocole';
 
   @override
+  String patientCard_room(String room) {
+    return 'Chambre $room';
+  }
+
+  @override
+  String patientCard_bed(String bed) {
+    return 'Lit $bed';
+  }
+
+  @override
   String get activeIngredient_dialogSelectTitle => 'Sélectionner un principe actif';
 
   @override

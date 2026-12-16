@@ -6771,6 +6771,18 @@ abstract class AppLocalizations {
   /// **'Protocol No.'**
   String get patient_fieldProtocolNo;
 
+  /// Patient row: room
+  ///
+  /// In en, this message translates to:
+  /// **'Room {room}'**
+  String patientCard_room(String room);
+
+  /// Patient row: bed
+  ///
+  /// In en, this message translates to:
+  /// **'Bed {bed}'**
+  String patientCard_bed(String bed);
+
   /// No description provided for @activeIngredient_dialogSelectTitle.
   ///
   /// In en, this message translates to:
