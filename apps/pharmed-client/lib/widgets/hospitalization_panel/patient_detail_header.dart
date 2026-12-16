@@ -9,9 +9,16 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 class PatientDetailHeader extends StatelessWidget {
-  const PatientDetailHeader({super.key, required this.hospitalization});
+  const PatientDetailHeader({
+    super.key,
+    required this.hospitalization,
+    this.margin = const EdgeInsets.fromLTRB(22, 20, 22, 6),
+  });
 
   final Hospitalization? hospitalization;
+
+  /// Kartın panel kenarlarına uzaklığı; panel kendi iç boşluğunu veriyorsa zero.
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
@@ -33,22 +40,28 @@ class PatientDetailHeader extends StatelessWidget {
       if (h?.doctor?.name != null) h!.doctor!.fullName,
     ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
 
+    // C07: açık gri yüzeyli, yuvarlak köşeli hasta kartı.
     return Container(
-      padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: MedColors.border2))),
+      margin: margin,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: MedColors.surface2,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: MedColors.border2),
+      ),
       child: Row(
         spacing: 14,
         children: [
           Container(
-            width: 52,
-            height: 52,
+            width: 48,
+            height: 48,
             alignment: Alignment.center,
             decoration: const BoxDecoration(color: MedColors.blueLight, shape: BoxShape.circle),
             child: Text(
               initials,
               style: const TextStyle(
                 fontFamily: MedFonts.title,
-                fontSize: 18,
+                fontSize: 17,
                 fontWeight: FontWeight.w600,
                 color: MedColors.blueText,
               ),
@@ -65,7 +78,7 @@ class PatientDetailHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: MedFonts.title,
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: FontWeight.w600,
                     color: MedColors.text,
                   ),

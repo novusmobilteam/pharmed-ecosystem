@@ -15981,6 +15981,24 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get rxReview_statusOverdue;
 
+  /// Prescription review: pending item whose time has not come yet
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get rxReview_statusPlanned;
+
+  /// Prescription review: custom date range button
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates'**
+  String get rxReview_customRange;
+
+  /// Prescription review: item count in day group header
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drugs'**
+  String rxReview_dayCount(String count);
+
   /// Rx review: filter empty title
   ///
   /// In en, this message translates to:

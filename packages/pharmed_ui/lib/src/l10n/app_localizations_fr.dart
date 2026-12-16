@@ -8723,6 +8723,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rxReview_statusOverdue => 'En retard';
 
   @override
+  String get rxReview_statusPlanned => 'Planifié';
+
+  @override
+  String get rxReview_customRange => 'Choisir les dates';
+
+  @override
+  String rxReview_dayCount(String count) {
+    return '$count médicaments';
+  }
+
+  @override
   String get rxReview_filterEmptyTitle => 'Aucun élément ne correspond à ce filtre';
 
   @override

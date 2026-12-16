@@ -8629,6 +8629,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rxReview_statusOverdue => 'Gecikmiş';
 
   @override
+  String get rxReview_statusPlanned => 'Planlandı';
+
+  @override
+  String get rxReview_customRange => 'Tarih seç';
+
+  @override
+  String rxReview_dayCount(String count) {
+    return '$count ilaç';
+  }
+
+  @override
   String get rxReview_filterEmptyTitle => 'Bu filtreye uyan kalem yok';
 
   @override

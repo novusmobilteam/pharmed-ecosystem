@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -40,23 +40,27 @@ class HospitalizationPanelState extends ConsumerState<HospitalizationPanel> {
   Widget build(BuildContext context) {
     final notifier = ref.watch(hospitalizationNotifierProvider);
 
-    // C07: başlık + sayı, arama, Tümü / Hastalarım segmenti, hasta satırları.
+    // C07: başlık + sayı ve "Hastalarım" anahtarı, arama, hasta satırları.
     return Container(
       decoration: BoxDecoration(
         color: MedColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 12),
             child: Row(
+              spacing: 10,
               children: [
-                Expanded(
+                Flexible(
                   child: Text(
                     context.l10n.myPatients_activeHospitalizationsPanelTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: MedFonts.title,
                       fontSize: 19,
@@ -73,29 +77,31 @@ class HospitalizationPanelState extends ConsumerState<HospitalizationPanel> {
                     style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text2),
                   ),
                 ),
+                const Spacer(),
+                if (widget.showTypeSelector) ...[
+                  Switch(
+                    value: notifier.selectedIndex == 1,
+                    onChanged: (mine) {
+                      notifier.selectType(HospitalizationType.values.elementAt(mine ? 1 : 0));
+                      widget.onTypeChanged?.call();
+                    },
+                  ),
+                  Text(
+                    context.l10n.patientPicker_myPatientsToggleLabel,
+                    style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text),
+                  ),
+                ],
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 22),
             child: CabinOperationSearchField(
               onChanged: notifier.onSearchChanged,
               hintText: context.l10n.patientPicker_searchHint,
             ),
           ),
-          if (widget.showTypeSelector)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-              child: MedSegmentedButton(
-                selectedIndex: notifier.selectedIndex,
-                onChanged: (index) {
-                  notifier.selectType(HospitalizationType.values.elementAt(index));
-                  widget.onTypeChanged?.call();
-                },
-                labels: [context.l10n.enumCore_patientFilterAll, context.l10n.patientPicker_myPatientsToggleLabel],
-              ),
-            ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           if (notifier.isLoading(notifier.fetchHospitalizationsOp))
             Expanded(child: Center(child: MedLoadingIndicator()))
           else
@@ -103,7 +109,7 @@ class HospitalizationPanelState extends ConsumerState<HospitalizationPanel> {
               child: notifier.filteredHospitalizations.isEmpty
                   ? const EmptyStateWidget(variant: EmptyStateVariant.noResults)
                   : Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                      padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
                       child: ListView.separated(
                         itemCount: notifier.filteredHospitalizations.length,
                         separatorBuilder: (_, _) => const SizedBox(height: MedSpacing.sm),

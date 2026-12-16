@@ -8685,6 +8685,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rxReview_statusOverdue => 'Overdue';
 
   @override
+  String get rxReview_statusPlanned => 'Planned';
+
+  @override
+  String get rxReview_customRange => 'Pick dates';
+
+  @override
+  String rxReview_dayCount(String count) {
+    return '$count drugs';
+  }
+
+  @override
   String get rxReview_filterEmptyTitle => 'No items match this filter';
 
   @override
