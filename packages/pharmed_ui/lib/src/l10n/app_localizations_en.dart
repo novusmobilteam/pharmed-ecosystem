@@ -85,6 +85,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_appBarTitle => 'MEDICINE CABINET MANAGEMENT';
 
   @override
+  String get screenSaver_tagline => 'Smart medication management system';
+
+  @override
+  String get screenSaver_systemsNormal => 'All systems normal';
+
+  @override
+  String get screenSaver_systemsAttention => 'Attention needed';
+
+  @override
+  String get screenSaver_networkOnline => 'Network connected';
+
+  @override
+  String get screenSaver_networkOffline => 'Server unreachable';
+
+  @override
+  String get screenSaver_networkUnknown => 'Waiting for connection';
+
+  @override
+  String get screenSaver_upcomingTitle => 'Upcoming treatments';
+
+  @override
+  String get screenSaver_patientsUnit => 'patients';
+
+  @override
+  String screenSaver_itemsSuffix(String count) {
+    return '· $count items';
+  }
+
+  @override
+  String get screenSaver_upcomingEmpty => 'No upcoming treatments';
+
+  @override
+  String get screenSaver_upcomingEmptyHint => 'There are no scheduled treatments.';
+
+  @override
+  String get screenSaver_next => 'NEXT';
+
+  @override
+  String get screenSaver_delayed => 'DELAYED';
+
+  @override
+  String get screenSaver_activityTitle => 'Medication activity';
+
+  @override
+  String get screenSaver_activityEmpty => 'No records yet';
+
+  @override
+  String get screenSaver_activityEmptyHint => 'There are no medication movements to show.';
+
+  @override
+  String screenSaver_activityCount(String count) {
+    return '$count movements';
+  }
+
+  @override
+  String screenSaver_activityLast(String time) {
+    return 'Last movement $time';
+  }
+
+  @override
+  String get screenSaver_cabinTitle => 'Cabinet status';
+
+  @override
+  String get screenSaver_envTitle => 'Environment';
+
+  @override
+  String get screenSaver_envAllInRange => 'All within range';
+
+  @override
+  String get screenSaver_envOutOfRange => 'Value out of range';
+
+  @override
+  String get screenSaver_noData => 'No data';
+
+  @override
+  String screenSaver_range(String range) {
+    return 'Range $range';
+  }
+
+  @override
+  String screenSaver_batteryCharge(String percent) {
+    return 'Charge $percent%';
+  }
+
+  @override
+  String get screenSaver_tapToStart => 'Touch the screen to start';
+
+  @override
   String get dashboard_logoutTooltip => 'Log Out';
 
   @override

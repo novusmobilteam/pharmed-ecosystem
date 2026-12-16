@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 import '../../features/auth/auth.dart';
-import '../../features/dashboard/dashboard.dart';
+import '../../features/screen_saver/screen_saver.dart';
 import '../../features/service_selection/notifier/active_service_gate.dart';
 import '../setup/app_setup_notifier.dart';
 import '../../features/setup_wizard/view/setup_wizard_screen.dart';
@@ -29,14 +29,10 @@ class AppRouter extends ConsumerWidget {
       (AuthLoggedIn(), AsyncError()) => const SetupWizardScreen(),
       (AuthLoggedIn(), _) => const Scaffold(body: Center(child: MedLoadingIndicator())),
 
-      // Kilitli bağlam — timeout/401 sonrası ve oradan yapılan giriş denemesi
-      // (yükleniyor/hata) boyunca dashboard korunur.
-      (AuthLoggedOut(showLockedDashboard: true), _) ||
-      (AuthLoading(showLockedDashboard: true), _) ||
-      (AuthError(showLockedDashboard: true), _) => const DashboardScreen(),
-
-      // Diğer her durum → login
-      _ => const LoginScreen(),
+      // [SWREQ-CLI-AUTH-005] Oturum yok (ilk açılış, çıkış, zaman aşımı, 401)
+      // ve giriş denemesi (yükleniyor/hata) boyunca bekleme ekranı; giriş
+      // dialogu onun üstünde açılır.
+      _ => const ScreenSaverScreen(),
     };
   }
 }

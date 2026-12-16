@@ -85,6 +85,94 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_appBarTitle => 'GESTION DES ARMOIRES À MÉDICAMENTS';
 
   @override
+  String get screenSaver_tagline => 'Système intelligent de gestion des médicaments';
+
+  @override
+  String get screenSaver_systemsNormal => 'Tous les systèmes sont normaux';
+
+  @override
+  String get screenSaver_systemsAttention => 'Attention requise';
+
+  @override
+  String get screenSaver_networkOnline => 'Réseau connecté';
+
+  @override
+  String get screenSaver_networkOffline => 'Serveur injoignable';
+
+  @override
+  String get screenSaver_networkUnknown => 'En attente de connexion';
+
+  @override
+  String get screenSaver_upcomingTitle => 'Traitements à venir';
+
+  @override
+  String get screenSaver_patientsUnit => 'patients';
+
+  @override
+  String screenSaver_itemsSuffix(String count) {
+    return '· $count éléments';
+  }
+
+  @override
+  String get screenSaver_upcomingEmpty => 'Aucun traitement à venir';
+
+  @override
+  String get screenSaver_upcomingEmptyHint => 'Aucun traitement planifié.';
+
+  @override
+  String get screenSaver_next => 'SUIVANT';
+
+  @override
+  String get screenSaver_delayed => 'EN RETARD';
+
+  @override
+  String get screenSaver_activityTitle => 'Activité des médicaments';
+
+  @override
+  String get screenSaver_activityEmpty => 'Aucun enregistrement';
+
+  @override
+  String get screenSaver_activityEmptyHint => 'Aucun mouvement de médicament à afficher.';
+
+  @override
+  String screenSaver_activityCount(String count) {
+    return '$count mouvements';
+  }
+
+  @override
+  String screenSaver_activityLast(String time) {
+    return 'Dernier mouvement $time';
+  }
+
+  @override
+  String get screenSaver_cabinTitle => 'État de l\'armoire';
+
+  @override
+  String get screenSaver_envTitle => 'Conditions ambiantes';
+
+  @override
+  String get screenSaver_envAllInRange => 'Tout dans la plage';
+
+  @override
+  String get screenSaver_envOutOfRange => 'Valeur hors plage';
+
+  @override
+  String get screenSaver_noData => 'Aucune donnée';
+
+  @override
+  String screenSaver_range(String range) {
+    return 'Plage $range';
+  }
+
+  @override
+  String screenSaver_batteryCharge(String percent) {
+    return 'Charge $percent %';
+  }
+
+  @override
+  String get screenSaver_tapToStart => 'Touchez l\'écran pour commencer';
+
+  @override
   String get dashboard_logoutTooltip => 'Se déconnecter';
 
   @override

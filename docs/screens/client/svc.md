@@ -40,7 +40,7 @@ Yok.
 ## 7. Hata ve kenar durumları
 | Durum | Davranış |
 |---|---|
-| Kilitli dashboard'dan farklı kullanıcı girdi | Yetki kontrolü yeni kullanıcı için baştan yapılır |
+| Bekleme ekranından farklı kullanıcı girdi | Yetki kontrolü yeni kullanıcı için baştan yapılır |
 | 404 (cihaz kayıtlı değil) | Kurulum geçersiz kabul edilir (#297) |
 
 ## 8. Gereksinimler

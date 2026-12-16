@@ -600,7 +600,7 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
     notifyListeners();
   }
 
-  /// Kullanıcı değiştiğinde (kilitli dashboard'dan farklı biriyle giriş)
+  /// Kullanıcı değiştiğinde (bekleme ekranından farklı biriyle giriş)
   /// menü yetkilerini yeniden çeker — menüler userId'ye göre filtreleniyor.
   Future<void> reloadMenus() => _fetchMenus();
 }

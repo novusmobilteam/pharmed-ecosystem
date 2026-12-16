@@ -4,24 +4,16 @@ sealed class AuthState {
   const AuthState();
 }
 
-/// Kullanıcı giriş yapmamış veya oturum düşmüş.
+/// Kullanıcı giriş yapmamış veya oturum düşmüş (çıkış, zaman aşımı, 401).
+/// Router bu durumda — uygulamanın ilk açılışı dahil — bekleme ekranını
+/// (ScreenSaverScreen) gösterir; ekrana dokunmak giriş dialogunu açar.
 final class AuthLoggedOut extends AuthState {
-  /// `true` ise router LoginScreen yerine DashboardScreen (read-only) gösterir
-  /// ve appbar'da "Giriş Yap" butonu çıkar. Inactivity timeout veya 401
-  /// (`onUnauthorized`) sonrası logout'larda `true`. Kullanıcı manuel olarak
-  /// çıkış yaptığında veya uygulama ilk açıldığında `false`.
-  const AuthLoggedOut({this.showLockedDashboard = false});
-
-  final bool showLockedDashboard;
+  const AuthLoggedOut();
 }
 
-/// Giriş işlemi devam ediyor.
+/// Giriş işlemi devam ediyor (bekleme ekranı + giriş dialogu korunur).
 final class AuthLoading extends AuthState {
-  /// Giriş kilitli dashboard'daki modal'dan yapılıyorsa `true` — router
-  /// bu sürede dashboard'u korur.
-  const AuthLoading({this.showLockedDashboard = false});
-
-  final bool showLockedDashboard;
+  const AuthLoading();
 }
 
 /// Giriş başarılı, oturum aktif.
@@ -31,10 +23,9 @@ final class AuthLoggedIn extends AuthState {
   final AppUser user;
 }
 
-/// Login endpoint hatası — ekranda mesaj gösterilir.
+/// Login endpoint hatası — giriş dialogunda mesaj gösterilir.
 final class AuthError extends AuthState {
-  const AuthError({required this.message, this.showLockedDashboard = false});
+  const AuthError({required this.message});
 
   final String message;
-  final bool showLockedDashboard;
 }

@@ -243,6 +243,162 @@ abstract class AppLocalizations {
   /// **'MEDICINE CABINET MANAGEMENT'**
   String get dashboard_appBarTitle;
 
+  /// Screen saver: product tagline under the logo
+  ///
+  /// In en, this message translates to:
+  /// **'Smart medication management system'**
+  String get screenSaver_tagline;
+
+  /// Screen saver: overall status pill (ok)
+  ///
+  /// In en, this message translates to:
+  /// **'All systems normal'**
+  String get screenSaver_systemsNormal;
+
+  /// Screen saver: overall status pill (warning)
+  ///
+  /// In en, this message translates to:
+  /// **'Attention needed'**
+  String get screenSaver_systemsAttention;
+
+  /// Screen saver: server reachable
+  ///
+  /// In en, this message translates to:
+  /// **'Network connected'**
+  String get screenSaver_networkOnline;
+
+  /// Screen saver: server unreachable
+  ///
+  /// In en, this message translates to:
+  /// **'Server unreachable'**
+  String get screenSaver_networkOffline;
+
+  /// Screen saver: server state unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for connection'**
+  String get screenSaver_networkUnknown;
+
+  /// Screen saver card title
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming treatments'**
+  String get screenSaver_upcomingTitle;
+
+  /// Screen saver: unit after patient count
+  ///
+  /// In en, this message translates to:
+  /// **'patients'**
+  String get screenSaver_patientsUnit;
+
+  /// Screen saver: treatment item count
+  ///
+  /// In en, this message translates to:
+  /// **'· {count} items'**
+  String screenSaver_itemsSuffix(String count);
+
+  /// Screen saver: upcoming treatments empty
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming treatments'**
+  String get screenSaver_upcomingEmpty;
+
+  /// Screen saver: upcoming treatments empty hint
+  ///
+  /// In en, this message translates to:
+  /// **'There are no scheduled treatments.'**
+  String get screenSaver_upcomingEmptyHint;
+
+  /// Screen saver: next treatment label
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get screenSaver_next;
+
+  /// Screen saver: delayed treatment label
+  ///
+  /// In en, this message translates to:
+  /// **'DELAYED'**
+  String get screenSaver_delayed;
+
+  /// Screen saver card title
+  ///
+  /// In en, this message translates to:
+  /// **'Medication activity'**
+  String get screenSaver_activityTitle;
+
+  /// Screen saver: activity empty
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet'**
+  String get screenSaver_activityEmpty;
+
+  /// Screen saver: activity empty hint
+  ///
+  /// In en, this message translates to:
+  /// **'There are no medication movements to show.'**
+  String get screenSaver_activityEmptyHint;
+
+  /// Screen saver: movement count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} movements'**
+  String screenSaver_activityCount(String count);
+
+  /// Screen saver: last movement time
+  ///
+  /// In en, this message translates to:
+  /// **'Last movement {time}'**
+  String screenSaver_activityLast(String time);
+
+  /// Screen saver card title
+  ///
+  /// In en, this message translates to:
+  /// **'Cabinet status'**
+  String get screenSaver_cabinTitle;
+
+  /// Screen saver card title
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get screenSaver_envTitle;
+
+  /// Screen saver: all sensor values in range
+  ///
+  /// In en, this message translates to:
+  /// **'All within range'**
+  String get screenSaver_envAllInRange;
+
+  /// Screen saver: a sensor value out of range
+  ///
+  /// In en, this message translates to:
+  /// **'Value out of range'**
+  String get screenSaver_envOutOfRange;
+
+  /// Screen saver: no data
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get screenSaver_noData;
+
+  /// Screen saver: sensor range caption
+  ///
+  /// In en, this message translates to:
+  /// **'Range {range}'**
+  String screenSaver_range(String range);
+
+  /// Screen saver: battery charge caption
+  ///
+  /// In en, this message translates to:
+  /// **'Charge {percent}%'**
+  String screenSaver_batteryCharge(String percent);
+
+  /// Screen saver: call to action
+  ///
+  /// In en, this message translates to:
+  /// **'Touch the screen to start'**
+  String get screenSaver_tapToStart;
+
   /// No description provided for @dashboard_logoutTooltip.
   ///
   /// In en, this message translates to:
