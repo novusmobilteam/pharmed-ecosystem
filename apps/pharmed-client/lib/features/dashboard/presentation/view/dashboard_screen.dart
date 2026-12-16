@@ -26,14 +26,12 @@ import '../../../census/census.dart';
 import '../../../destruction/view/destruction_view.dart';
 import '../../../drug_activity/drug_activity.dart';
 import '../../../expiring_items/view/expiring_items_screen.dart';
-import '../../../fingerprint_login/fingerprint_login.dart';
 import '../../../intake/intake.dart';
 import '../../../inventory/view/inventory_screen.dart';
 import '../../../prescription/view/prescription_screen.dart';
 import '../../../redirected_orders/view/redirected_orders_screen.dart';
 import '../../../refill_list/view/refill_list_view.dart';
 import '../../../service_selection/service_selection.dart';
-import '../../../settings/notifier/settings_notifier.dart';
 import '../../../settings/view/settings_view.dart';
 import '../../../unload_drawer/view/unload_drawer_screen.dart';
 import '../../../urgent_patient/urgent_patient.dart';
@@ -60,8 +58,6 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  bool _isLoginModalOpen = false; // aynı anda birden fazla modal açılmasın
-
   @override
   void initState() {
     super.initState();
@@ -89,7 +85,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       final dashboard = ref.read(dashboardNotifierProvider.notifier);
 
       // Oturum kapandı (manuel, timeout, 401) — açık ekran ve içindeki
-      // hasta verisi kilitli dashboard'da kalmasın. Sistem kaynaklı zorunlu
+      // hasta verisi sonraki girişte açık kalmasın. Sistem kaynaklı zorunlu
       // geçiş olduğu için navigasyon kilidi bypass edilir (force).
       if (previousUserId != null && nextUserId == null) {
         dashboard.navigateTo('dashboard', force: true);
@@ -138,7 +134,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         },
         child: GestureDetector(
           // Çıkış yapılmışken boş alana dokunmak giriş formunu açar.
-          onTap: isLoggedIn ? null : () => _showLoginModal(context, ref),
+          onTap: isLoggedIn ? null : () => showLoginDialog(context),
           child: Stack(
             children: [
               Column(
@@ -174,7 +170,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         notifier.navigateTo('dashboard');
                         notifier.refresh(forceRefresh: false);
                       }),
-                      onLoginTap: () => _showLoginModal(context, ref),
+                      onLoginTap: () => showLoginDialog(context),
                       onLockedTap: () => _showNavigationLockedWarning(context),
                       onLogoutTap: () => guarded(authNotif.logout),
                       onSettingsTap: () => guarded(() => _showSettingsPopup(context)),
@@ -214,46 +210,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           duration: const Duration(seconds: 3),
         ),
       );
-  }
-
-  void _showLoginModal(BuildContext context, WidgetRef ref) {
-    if (_isLoginModalOpen) return; // ardışık hızlı dokunuşlarda çift dialog açılmasın
-    _isLoginModalOpen = true;
-
-    showDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      builder: (ctx) => Consumer(
-        builder: (ctx, ref, _) {
-          final isLoading = ref.watch(authNotifierProvider) is AuthLoading;
-          return LoginModal(
-            isLoading: isLoading,
-            onLogin: (username, password, onError) async {
-              await ref
-                  .read(authNotifierProvider.notifier)
-                  .login(email: username, password: password, onError: onError);
-              if (ref.read(authNotifierProvider) is AuthLoggedIn && ctx.mounted) {
-                Navigator.of(ctx).pop();
-              }
-            },
-            onLoginWithBadge: (cardData, onError) async {
-              await ref.read(authNotifierProvider.notifier).loginWithBadge(cardData: cardData, onError: onError);
-              if (ref.read(authNotifierProvider) is AuthLoggedIn && ctx.mounted) {
-                Navigator.of(ctx).pop();
-              }
-            },
-            currentLanguage: ref.watch(settingsNotifierProvider.select((s) => s.language)),
-            onLanguageChanged: (lang) => ref.read(settingsNotifierProvider.notifier).setLanguage(lang),
-            // [SWREQ-FP-103]
-            footer: FingerprintLoginPanel(
-              onLoggedIn: () {
-                if (ctx.mounted) Navigator.of(ctx).pop();
-              },
-            ),
-          );
-        },
-      ),
-    ).whenComplete(() => _isLoginModalOpen = false);
   }
 
   void _showSettingsPopup(BuildContext context) => SettingsView.show(context);

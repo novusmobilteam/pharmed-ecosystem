@@ -84,6 +84,94 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dashboard_appBarTitle => 'İLAÇ KABİN YÖNETİMİ';
 
   @override
+  String get screenSaver_tagline => 'Akıllı ilaç yönetim sistemi';
+
+  @override
+  String get screenSaver_systemsNormal => 'Tüm sistemler normal';
+
+  @override
+  String get screenSaver_systemsAttention => 'Dikkat gerektiren durum var';
+
+  @override
+  String get screenSaver_networkOnline => 'Ağ bağlı';
+
+  @override
+  String get screenSaver_networkOffline => 'Sunucuya ulaşılamıyor';
+
+  @override
+  String get screenSaver_networkUnknown => 'Bağlantı bekleniyor';
+
+  @override
+  String get screenSaver_upcomingTitle => 'Yaklaşan tedaviler';
+
+  @override
+  String get screenSaver_patientsUnit => 'hasta';
+
+  @override
+  String screenSaver_itemsSuffix(String count) {
+    return '· $count kalem';
+  }
+
+  @override
+  String get screenSaver_upcomingEmpty => 'Yaklaşan tedavi yok';
+
+  @override
+  String get screenSaver_upcomingEmptyHint => 'Planlanmış tedavi bulunmuyor.';
+
+  @override
+  String get screenSaver_next => 'SIRADAKİ';
+
+  @override
+  String get screenSaver_delayed => 'GECİKEN';
+
+  @override
+  String get screenSaver_activityTitle => 'İlaç aktiviteleri';
+
+  @override
+  String get screenSaver_activityEmpty => 'Henüz kayıt yok';
+
+  @override
+  String get screenSaver_activityEmptyHint => 'Görüntülenecek ilaç hareketi bulunmuyor.';
+
+  @override
+  String screenSaver_activityCount(String count) {
+    return '$count hareket';
+  }
+
+  @override
+  String screenSaver_activityLast(String time) {
+    return 'Son hareket $time';
+  }
+
+  @override
+  String get screenSaver_cabinTitle => 'Kabin durumu';
+
+  @override
+  String get screenSaver_envTitle => 'Ortam koşulları';
+
+  @override
+  String get screenSaver_envAllInRange => 'Tümü aralıkta';
+
+  @override
+  String get screenSaver_envOutOfRange => 'Aralık dışı değer var';
+
+  @override
+  String get screenSaver_noData => 'Veri yok';
+
+  @override
+  String screenSaver_range(String range) {
+    return 'Aralık $range';
+  }
+
+  @override
+  String screenSaver_batteryCharge(String percent) {
+    return 'Şarj %$percent';
+  }
+
+  @override
+  String get screenSaver_tapToStart => 'Başlamak için ekrana dokunun';
+
+  @override
   String get dashboard_logoutTooltip => 'Çıkış Yap';
 
   @override
