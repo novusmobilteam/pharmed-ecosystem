@@ -1,3 +1,4 @@
+import 'package:pharmed_client/widgets/hospitalization_panel/patient_detail_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_client/widgets/empty_widgets/empty_selection_view.dart';
@@ -81,13 +82,14 @@ class _RightPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = notifier.selectedHospitalization != null
-        ? notifier.selectedHospitalization?.patient?.fullName ?? '-'
-        : 'Hasta Seçilmedi';
-
     return Container(
       alignment: Alignment.center,
-      decoration: MedDecoration.panelDecoration,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+      ),
       child: Builder(
         builder: (context) {
           if (notifier.isLoading(notifier.fetchOp)) return Center(child: MedLoadingIndicator());
@@ -113,11 +115,7 @@ class _RightPanel extends StatelessWidget {
             spacing: 4.0,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: MedSpacing.insetXl,
-                child: Text(title, style: MedTextStyles.titleSm()),
-              ),
-              Divider(height: 0),
+              PatientDetailHeader(hospitalization: notifier.selectedHospitalization),
 
               Expanded(
                 child: Padding(

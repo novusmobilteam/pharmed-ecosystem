@@ -4101,6 +4101,10 @@
   "@patient_fieldProtocolNo": {
     "description": "Text field label for the patient's protocol number"
   },
+  "patientCard_room": "Oda {room}",
+  "@patientCard_room": {"description": "Patient row: room", "placeholders": {"room": {"type": "String"}}},
+  "patientCard_bed": "Yatak {bed}",
+  "@patientCard_bed": {"description": "Patient row: bed", "placeholders": {"bed": {"type": "String"}}},
   "activeIngredient_dialogSelectTitle": "Etken Madde Seç",
   "@activeIngredient_dialogSelectTitle": {
     "description": "Dialog title when the active ingredient dialog is opened in selection mode"
