@@ -9108,6 +9108,108 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String witnessDialog_message(String medicine) {
+    return '$medicine için ikinci bir kullanıcının onayı gerekli. Şahit, işlemi yapan kişiden farklı olmalıdır.';
+  }
+
+  @override
+  String get witnessDialog_messageGeneric => 'Bu işlem için ikinci bir kullanıcının onayı gerekli. Şahit, işlemi yapan kişiden farklı olmalıdır.';
+
+  @override
+  String get witnessDialog_sessionHint => 'Girilen şahit bu oturumda şahit gerektiren diğer kalemlere de otomatik atanır.';
+
+  @override
+  String get witnessDialog_confirmWitness => 'Şahidi onayla';
+
+  @override
+  String get intakeOverdue_title => 'Zamanı geçmiş ilaç alımı';
+
+  @override
+  String get intakeOverdue_message => 'Her ilaç için gerekçe seçin ya da tek ortak gerekçe kullanın.';
+
+  @override
+  String get intakeOverdue_sameToggle => 'Tüm ilaçlar için tek gerekçe';
+
+  @override
+  String intakeOverdue_allMedicines(String count) {
+    return 'Tüm ilaçlar ($count)';
+  }
+
+  @override
+  String get intakeOverdue_newReason => '+ Yeni gerekçe';
+
+  @override
+  String get intakeOverdue_pickReason => 'Gerekçe seçin';
+
+  @override
+  String get intakeOverdue_continue => 'Devam et';
+
+  @override
+  String get drawerDetail_frontSide => 'ÖN · KULLANICI TARAFI';
+
+  @override
+  String get drawerDetail_open => 'AÇIK';
+
+  @override
+  String get drawerDetail_serumEyebrow => 'SERUM KABİNİ';
+
+  @override
+  String drawerDetail_shelf(String no) {
+    return 'Raf $no';
+  }
+
+  @override
+  String get drawerDetail_lockedShelf => 'Kilitli raf';
+
+  @override
+  String get drawerDetail_openShelf => 'Açık Raf';
+
+  @override
+  String get drawerDetail_takeGive => 'Al-Ver';
+
+  @override
+  String drawerDetail_trayLabel(String no) {
+    return 'A-$no';
+  }
+
+  @override
+  String get drawerDetail_legendOpenLid => 'Açık kapak';
+
+  @override
+  String get drawerDetail_legendDone => 'Tamamlandı';
+
+  @override
+  String get drawerDetail_legendQueued => 'Sırada';
+
+  @override
+  String get drawerDetail_kubikInfo => 'Kapaklar sırayla açılır. Hiç giriş yapılmayan göz kaydedilmeden geçilir.';
+
+  @override
+  String get drawerDetail_serumInfo => 'Aynı anda tek avadanlık açılır. Avadanlığı yerine itince sıradakine geçilir.';
+
+  @override
+  String drawerDetail_unitCode(String no) {
+    return 'G$no';
+  }
+
+  @override
+  String drawerDetail_drawerCode(String no) {
+    return 'Ç$no';
+  }
+
+  @override
+  String get cabinExecution_drawerTargets => 'BU ÇEKMECEDEKİ HEDEFLER';
+
+  @override
+  String get cabinExecution_targetProcessing => 'İşleniyor';
+
+  @override
+  String get cabinExecution_targetDone => 'Tamamlandı';
+
+  @override
+  String get cabinExecution_targetQueued => 'Sırada';
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override

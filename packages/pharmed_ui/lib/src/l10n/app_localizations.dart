@@ -16821,6 +16821,186 @@ abstract class AppLocalizations {
   /// **'Drawer {no} · {cells} cells'**
   String mobileFault_drawerTitle(String no, String cells);
 
+  /// Witness dialog message with medicine name
+  ///
+  /// In en, this message translates to:
+  /// **'{medicine} needs a second user's approval. The witness must be someone other than the operator.'**
+  String witnessDialog_message(String medicine);
+
+  /// Witness dialog message without medicine
+  ///
+  /// In en, this message translates to:
+  /// **'This operation needs a second user's approval. The witness must be someone other than the operator.'**
+  String get witnessDialog_messageGeneric;
+
+  /// Witness dialog footer hint
+  ///
+  /// In en, this message translates to:
+  /// **'The witness is also assigned to other items that need a witness in this session.'**
+  String get witnessDialog_sessionHint;
+
+  /// Witness dialog primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm witness'**
+  String get witnessDialog_confirmWitness;
+
+  /// Overdue intake dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue medicine intake'**
+  String get intakeOverdue_title;
+
+  /// Overdue intake dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a reason for each medicine or use one shared reason.'**
+  String get intakeOverdue_message;
+
+  /// Overdue intake dialog toggle
+  ///
+  /// In en, this message translates to:
+  /// **'One reason for all medicines'**
+  String get intakeOverdue_sameToggle;
+
+  /// Overdue intake shared card title
+  ///
+  /// In en, this message translates to:
+  /// **'All medicines ({count})'**
+  String intakeOverdue_allMedicines(String count);
+
+  /// Overdue intake chip to write a custom reason
+  ///
+  /// In en, this message translates to:
+  /// **'+ New reason'**
+  String get intakeOverdue_newReason;
+
+  /// Overdue intake missing reason note
+  ///
+  /// In en, this message translates to:
+  /// **'Select a reason'**
+  String get intakeOverdue_pickReason;
+
+  /// Overdue intake confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get intakeOverdue_continue;
+
+  /// Unit dose drawer detail bottom caption (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'FRONT · USER SIDE'**
+  String get drawerDetail_frontSide;
+
+  /// Unit dose drawer detail open-depth bracket (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'OPEN'**
+  String get drawerDetail_open;
+
+  /// Serum drawer detail eyebrow (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'SERUM CABINET'**
+  String get drawerDetail_serumEyebrow;
+
+  /// Serum shelf label
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf {no}'**
+  String drawerDetail_shelf(String no);
+
+  /// Serum shelf tag
+  ///
+  /// In en, this message translates to:
+  /// **'Locked shelf'**
+  String get drawerDetail_lockedShelf;
+
+  /// Serum open shelf label
+  ///
+  /// In en, this message translates to:
+  /// **'Open shelf'**
+  String get drawerDetail_openShelf;
+
+  /// Serum shelf take/give tag
+  ///
+  /// In en, this message translates to:
+  /// **'Take-Give'**
+  String get drawerDetail_takeGive;
+
+  /// Serum tray short label
+  ///
+  /// In en, this message translates to:
+  /// **'T-{no}'**
+  String drawerDetail_trayLabel(String no);
+
+  /// Kubik legend: open lid
+  ///
+  /// In en, this message translates to:
+  /// **'Open lid'**
+  String get drawerDetail_legendOpenLid;
+
+  /// Drawer detail legend: done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get drawerDetail_legendDone;
+
+  /// Drawer detail legend: queued
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get drawerDetail_legendQueued;
+
+  /// Kubik drawer detail info note
+  ///
+  /// In en, this message translates to:
+  /// **'Lids open one by one. A cell with no entry is skipped without saving.'**
+  String get drawerDetail_kubikInfo;
+
+  /// Serum drawer detail info note
+  ///
+  /// In en, this message translates to:
+  /// **'One tray opens at a time. Push the tray back to move to the next.'**
+  String get drawerDetail_serumInfo;
+
+  /// Unit dose compartment short code
+  ///
+  /// In en, this message translates to:
+  /// **'C{no}'**
+  String drawerDetail_unitCode(String no);
+
+  /// Drawer short code
+  ///
+  /// In en, this message translates to:
+  /// **'D{no}'**
+  String drawerDetail_drawerCode(String no);
+
+  /// Execution drawer detail: targets list eyebrow (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'TARGETS IN THIS DRAWER'**
+  String get cabinExecution_drawerTargets;
+
+  /// Execution target status: current
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get cabinExecution_targetProcessing;
+
+  /// Execution target status: done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get cabinExecution_targetDone;
+
+  /// Execution target status: queued
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get cabinExecution_targetQueued;
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:

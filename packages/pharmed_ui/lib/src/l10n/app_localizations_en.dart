@@ -9164,6 +9164,108 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String witnessDialog_message(String medicine) {
+    return '$medicine needs a second user\'s approval. The witness must be someone other than the operator.';
+  }
+
+  @override
+  String get witnessDialog_messageGeneric => 'This operation needs a second user\'s approval. The witness must be someone other than the operator.';
+
+  @override
+  String get witnessDialog_sessionHint => 'The witness is also assigned to other items that need a witness in this session.';
+
+  @override
+  String get witnessDialog_confirmWitness => 'Confirm witness';
+
+  @override
+  String get intakeOverdue_title => 'Overdue medicine intake';
+
+  @override
+  String get intakeOverdue_message => 'Pick a reason for each medicine or use one shared reason.';
+
+  @override
+  String get intakeOverdue_sameToggle => 'One reason for all medicines';
+
+  @override
+  String intakeOverdue_allMedicines(String count) {
+    return 'All medicines ($count)';
+  }
+
+  @override
+  String get intakeOverdue_newReason => '+ New reason';
+
+  @override
+  String get intakeOverdue_pickReason => 'Select a reason';
+
+  @override
+  String get intakeOverdue_continue => 'Continue';
+
+  @override
+  String get drawerDetail_frontSide => 'FRONT · USER SIDE';
+
+  @override
+  String get drawerDetail_open => 'OPEN';
+
+  @override
+  String get drawerDetail_serumEyebrow => 'SERUM CABINET';
+
+  @override
+  String drawerDetail_shelf(String no) {
+    return 'Shelf $no';
+  }
+
+  @override
+  String get drawerDetail_lockedShelf => 'Locked shelf';
+
+  @override
+  String get drawerDetail_openShelf => 'Open shelf';
+
+  @override
+  String get drawerDetail_takeGive => 'Take-Give';
+
+  @override
+  String drawerDetail_trayLabel(String no) {
+    return 'T-$no';
+  }
+
+  @override
+  String get drawerDetail_legendOpenLid => 'Open lid';
+
+  @override
+  String get drawerDetail_legendDone => 'Done';
+
+  @override
+  String get drawerDetail_legendQueued => 'Queued';
+
+  @override
+  String get drawerDetail_kubikInfo => 'Lids open one by one. A cell with no entry is skipped without saving.';
+
+  @override
+  String get drawerDetail_serumInfo => 'One tray opens at a time. Push the tray back to move to the next.';
+
+  @override
+  String drawerDetail_unitCode(String no) {
+    return 'C$no';
+  }
+
+  @override
+  String drawerDetail_drawerCode(String no) {
+    return 'D$no';
+  }
+
+  @override
+  String get cabinExecution_drawerTargets => 'TARGETS IN THIS DRAWER';
+
+  @override
+  String get cabinExecution_targetProcessing => 'In progress';
+
+  @override
+  String get cabinExecution_targetDone => 'Done';
+
+  @override
+  String get cabinExecution_targetQueued => 'Queued';
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override
