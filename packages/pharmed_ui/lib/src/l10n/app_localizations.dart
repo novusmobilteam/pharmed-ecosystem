@@ -19581,6 +19581,132 @@ abstract class AppLocalizations {
   /// **'Cabinets'**
   String get cabinSelection_stripTitle;
 
+  /// Cabin selection left panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Cabinet area'**
+  String get cabinSelection_areaTitle;
+
+  /// Cabin filter: all cabinets
+  ///
+  /// In en, this message translates to:
+  /// **'All cabinets'**
+  String get cabinSelection_allCabins;
+
+  /// Cabin card subtitle: drawer count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drawers'**
+  String cabinSelection_drawerCount(String count);
+
+  /// Cabin interior layout heading
+  ///
+  /// In en, this message translates to:
+  /// **'{cabin} · layout'**
+  String cabinSelection_interiorTitle(String cabin);
+
+  /// Cabin interior layout heading without cabin name
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get cabinSelection_interiorTitleNoCabin;
+
+  /// Cabin interior hint
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to select · tap a drawer title for all'**
+  String get cabinSelection_interiorHint;
+
+  /// Cabin interior hint in whole-drawer mode
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a drawer to select'**
+  String get cabinSelection_interiorHintDrawer;
+
+  /// Cabin layout legend
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get cabinSelection_legendAssigned;
+
+  /// Cabin layout legend
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get cabinSelection_legendSelected;
+
+  /// Cabin layout legend
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get cabinSelection_legendEmpty;
+
+  /// Cabin layout legend
+  ///
+  /// In en, this message translates to:
+  /// **'Faulty'**
+  String get cabinSelection_legendFaulty;
+
+  /// Selection summary: item count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String cabinSelection_summaryItems(String count);
+
+  /// Selection summary: drawer count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drawers'**
+  String cabinSelection_summaryDrawers(String count);
+
+  /// Selection summary: cabinet count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cabinets'**
+  String cabinSelection_summaryCabins(String count);
+
+  /// Clear selection button
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get cabinSelection_clearSelection;
+
+  /// Cabin assignment table footer
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String cabinAssignmentList_footer(String count);
+
+  /// Cabin assignment table header: min / critical / max
+  ///
+  /// In en, this message translates to:
+  /// **'Min/Crit/Max'**
+  String get cabinAssignmentList_limitsColumn;
+
+  /// Cabin assignment table header: stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get cabinAssignmentList_levelColumn;
+
+  /// Stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get cabinAssignmentList_levelCritical;
+
+  /// Stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get cabinAssignmentList_levelLow;
+
+  /// Stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get cabinAssignmentList_levelNormal;
+
   /// No description provided for @cabinSelection_stripHint.
   ///
   /// In en, this message translates to:

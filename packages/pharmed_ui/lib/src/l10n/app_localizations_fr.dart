@@ -10767,6 +10767,81 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinSelection_stripTitle => 'Cabines';
 
   @override
+  String get cabinSelection_areaTitle => 'Zone des armoires';
+
+  @override
+  String get cabinSelection_allCabins => 'Toutes les armoires';
+
+  @override
+  String cabinSelection_drawerCount(String count) {
+    return '$count tiroirs';
+  }
+
+  @override
+  String cabinSelection_interiorTitle(String cabin) {
+    return '$cabin · disposition';
+  }
+
+  @override
+  String get cabinSelection_interiorTitleNoCabin => 'Disposition';
+
+  @override
+  String get cabinSelection_interiorHint => 'Touchez une case pour sélectionner · le titre du tiroir pour tout';
+
+  @override
+  String get cabinSelection_interiorHintDrawer => 'Touchez un tiroir pour sélectionner';
+
+  @override
+  String get cabinSelection_legendAssigned => 'Affecté';
+
+  @override
+  String get cabinSelection_legendSelected => 'Sélectionné';
+
+  @override
+  String get cabinSelection_legendEmpty => 'Non affecté';
+
+  @override
+  String get cabinSelection_legendFaulty => 'En panne';
+
+  @override
+  String cabinSelection_summaryItems(String count) {
+    return '$count lignes';
+  }
+
+  @override
+  String cabinSelection_summaryDrawers(String count) {
+    return '$count tiroirs';
+  }
+
+  @override
+  String cabinSelection_summaryCabins(String count) {
+    return '$count armoires';
+  }
+
+  @override
+  String get cabinSelection_clearSelection => 'Effacer la sélection';
+
+  @override
+  String cabinAssignmentList_footer(String count) {
+    return '$count lignes';
+  }
+
+  @override
+  String get cabinAssignmentList_limitsColumn => 'Min/Crit/Max';
+
+  @override
+  String get cabinAssignmentList_levelColumn => 'Niveau';
+
+  @override
+  String get cabinAssignmentList_levelCritical => 'Critique';
+
+  @override
+  String get cabinAssignmentList_levelLow => 'Bas';
+
+  @override
+  String get cabinAssignmentList_levelNormal => 'Normal';
+
+  @override
   String get cabinSelection_stripHint => 'Touchez une cabine pour voir son agencement';
 
   @override

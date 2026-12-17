@@ -22,9 +22,15 @@ class MasterRefillSelectionView extends ConsumerWidget {
     final scope = selection.scope;
     final visible = selection.visibleAssignments;
 
+    final selected = selection.selectedAssignments;
+    final drawerCount = selected.map((a) => a.drawerUnit?.drawerSlot?.id ?? a.drawerUnit?.drawerSlotId).toSet().length;
+    final cabinCount = selected.map(scope.cabinIdOf).whereType<int>().toSet().length;
+
     return CabinOperationSelectionLayout(
       isLoading: selection.isLoadingAssignments,
+      menu: menu,
       left: StationCabinSelectionPanel(
+        subtitleOf: (cabin) => context.l10n.cabinSelection_drawerCount('${scope.groupsOf(cabin.id).length}'),
         cabins: scope.cabins,
         viewedCabinId: scope.viewedCabinId,
         selectedCountByCabin: selection.selectedCountByCabin,
@@ -55,14 +61,17 @@ class MasterRefillSelectionView extends ConsumerWidget {
         ),
       ),
       right: CabinSelectionContentShell(
-        menu: menu,
-        extra: Padding(
-          padding: const EdgeInsets.only(bottom: 12.0),
-          child: StationCabinFilterBar(
-            cabins: scope.cabins,
-            selectedCabinId: scope.cabinFilter,
-            onChanged: selection.setCabinFilter,
-          ),
+        // Sekmeler içerikleri kadar geniş (M01): sınırsız genişlik için Row.
+        extra: Row(
+          children: [
+            StationCabinFilterBar(
+              cabins: scope.cabins,
+              selectedCabinId: scope.cabinFilter,
+              onChanged: selection.setCabinFilter,
+              totalCount: selection.assignments.length,
+              countByCabin: scope.countByCabin(selection.assignments),
+            ),
+          ],
         ),
         searchQuery: selection.search,
         onSearchQueryChanged: selection.onSearchChanged,
@@ -83,18 +92,47 @@ class MasterRefillSelectionView extends ConsumerWidget {
                 groups: scope.allGroups,
                 showMiad: true,
               ),
-        footer: selection.canStart
-            ? MedButton(
-                label: context.l10n.refill_action_startAuto,
-                suffixIcon: Icon(PhosphorIcons.arrowRight()),
-                size: MedButtonSize.lg,
-                variant: MedButtonVariant.primary,
-                onPressed: () => selection.startRefill(
-                  onQueueReady: (jobs, skipped) {
-                    ref.read(masterRefillExecutionNotifierProvider).start(jobs);
-                  },
-                  onFailed: (failure) => MessageUtils.showErrorSnackbar(context, failure.message(context)),
+        footerLeading: selected.isEmpty
+            ? null
+            : Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: context.l10n.cabinSelection_summaryItems('${selected.length}'),
+                      style: const TextStyle(fontWeight: FontWeight.w600, color: MedColors.text),
+                    ),
+                    TextSpan(
+                      text: ' · ${context.l10n.cabinSelection_summaryDrawers('$drawerCount')}'
+                          ' · ${context.l10n.cabinSelection_summaryCabins('$cabinCount')}',
+                    ),
+                  ],
                 ),
+                style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text2),
+              ),
+        footer: selection.canStart
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 12,
+                children: [
+                  MedButton(
+                    label: context.l10n.cabinSelection_clearSelection,
+                    variant: MedButtonVariant.secondary,
+                    size: MedButtonSize.lg,
+                    onPressed: selection.clearSelection,
+                  ),
+                  MedButton(
+                    label: context.l10n.refill_action_start,
+                    prefixIcon: Icon(PhosphorIcons.downloadSimple()),
+                    size: MedButtonSize.lg,
+                    variant: MedButtonVariant.primary,
+                    onPressed: () => selection.startRefill(
+                      onQueueReady: (jobs, skipped) {
+                        ref.read(masterRefillExecutionNotifierProvider).start(jobs);
+                      },
+                      onFailed: (failure) => MessageUtils.showErrorSnackbar(context, failure.message(context)),
+                    ),
+                  ),
+                ],
               )
             : null,
       ),

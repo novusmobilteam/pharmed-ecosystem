@@ -10714,6 +10714,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinSelection_stripTitle => 'Cabinets';
 
   @override
+  String get cabinSelection_areaTitle => 'Cabinet area';
+
+  @override
+  String get cabinSelection_allCabins => 'All cabinets';
+
+  @override
+  String cabinSelection_drawerCount(String count) {
+    return '$count drawers';
+  }
+
+  @override
+  String cabinSelection_interiorTitle(String cabin) {
+    return '$cabin · layout';
+  }
+
+  @override
+  String get cabinSelection_interiorTitleNoCabin => 'Layout';
+
+  @override
+  String get cabinSelection_interiorHint => 'Tap a cell to select · tap a drawer title for all';
+
+  @override
+  String get cabinSelection_interiorHintDrawer => 'Tap a drawer to select';
+
+  @override
+  String get cabinSelection_legendAssigned => 'Assigned';
+
+  @override
+  String get cabinSelection_legendSelected => 'Selected';
+
+  @override
+  String get cabinSelection_legendEmpty => 'Unassigned';
+
+  @override
+  String get cabinSelection_legendFaulty => 'Faulty';
+
+  @override
+  String cabinSelection_summaryItems(String count) {
+    return '$count items';
+  }
+
+  @override
+  String cabinSelection_summaryDrawers(String count) {
+    return '$count drawers';
+  }
+
+  @override
+  String cabinSelection_summaryCabins(String count) {
+    return '$count cabinets';
+  }
+
+  @override
+  String get cabinSelection_clearSelection => 'Clear selection';
+
+  @override
+  String cabinAssignmentList_footer(String count) {
+    return '$count items';
+  }
+
+  @override
+  String get cabinAssignmentList_limitsColumn => 'Min/Crit/Max';
+
+  @override
+  String get cabinAssignmentList_levelColumn => 'Level';
+
+  @override
+  String get cabinAssignmentList_levelCritical => 'Critical';
+
+  @override
+  String get cabinAssignmentList_levelLow => 'Low';
+
+  @override
+  String get cabinAssignmentList_levelNormal => 'Normal';
+
+  @override
   String get cabinSelection_stripHint => 'Tap a cabinet to see its layout';
 
   @override
