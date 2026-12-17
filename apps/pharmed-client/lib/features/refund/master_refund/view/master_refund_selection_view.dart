@@ -21,11 +21,12 @@ class MasterRefundSelectionView extends StatelessWidget {
         ScreenTitle(menu: stationContext.menu),
         Expanded(
           child: Row(
-            spacing: MedSpacing.lg,
+            spacing: 20,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(flex: 2, child: _RefundPatientPanel(notifier: notifier)),
+              Expanded(flex: 4, child: _RefundPatientPanel(notifier: notifier)),
               Expanded(
-                flex: 7,
+                flex: 11,
                 child: _RefundRightPanel(notifier: notifier, onStartRefund: onStartRefund),
               ),
             ],
@@ -66,40 +67,84 @@ class _RefundRightPanel extends StatelessWidget {
   final MasterRefundSelectionNotifier notifier;
   final VoidCallback onStartRefund;
 
+  // M12: tek beyaz panel — hasta kartı, "İade edilebilir kalemler" başlığı,
+  // kalem kartları, altta "n kalem · çekmece açılacak" + İadeyi Başlat.
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final hosp = notifier.selectedHospitalization;
+    final count = notifier.selectedItems.length;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (hosp != null) HospitalizationInfoCard(key: ValueKey(hosp.id), hospitalization: hosp),
-
-        Expanded(
-          child: Container(
-            padding: MedSpacing.insetLg,
-            decoration: MedDecoration.panelDecoration,
-            child: _RefundablesContent(notifier: notifier),
-          ),
-        ),
-
-        // Footer yalnızca seçim varken görünür; başlatma sürerken de görünür
-        // kalır (buton loading gösterir), alımdaki gibi kaybolmaz.
-        if (notifier.hasSelection) ...[
-          const SizedBox(height: MedSpacing.sm),
-          Container(
-            padding: MedSpacing.insetLg,
-            alignment: Alignment.centerRight,
-            decoration: MedDecoration.panelDecoration,
-            child: MedButton(
-              label: notifier.isStartingRefund ? context.l10n.refund_action_start : context.l10n.refund_action_start,
-              suffixIcon: Icon(PhosphorIcons.arrowRight()),
-              isLoading: notifier.isStartingRefund,
-              onPressed: notifier.canStart ? onStartRefund : null,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (hosp != null) ...[
+            PatientDetailHeader(key: ValueKey(hosp.id), hospitalization: hosp, margin: EdgeInsets.zero),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  l10n.refund_listTitle,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                Text(
+                  l10n.refund_listHint,
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+                ),
+              ],
             ),
-          ),
+            const SizedBox(height: 10),
+          ],
+          Expanded(child: _RefundablesContent(notifier: notifier)),
+          if (hosp != null) ...[
+            const SizedBox(height: 16),
+            const Divider(height: 1, thickness: 1, color: MedColors.border2),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: count == 0
+                      ? const SizedBox.shrink()
+                      : Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: l10n.cabinSelection_summaryItems('$count'),
+                                style: const TextStyle(fontWeight: FontWeight.w600, color: MedColors.text),
+                              ),
+                              TextSpan(text: ' · ${l10n.refund_footerDrawerHint}'),
+                            ],
+                          ),
+                          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text2),
+                        ),
+                ),
+                MedButton(
+                  label: l10n.refund_action_start,
+                  prefixIcon: Icon(PhosphorIcons.downloadSimple()),
+                  size: MedButtonSize.lg,
+                  isLoading: notifier.isStartingRefund,
+                  onPressed: notifier.canStart ? onStartRefund : null,
+                ),
+              ],
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -152,7 +197,7 @@ class _RefundablesContent extends StatelessWidget {
 
     return ListView.separated(
       itemCount: notifier.refundables.length,
-      separatorBuilder: (_, _) => Divider(height: 1, color: MedColors.border),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (_, index) {
         final item = notifier.refundables[index];
         return RefundableItemCard(key: ValueKey(item.id), notifier: notifier, item: item);
