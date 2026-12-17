@@ -1108,6 +1108,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intake_action_start => 'Start intake';
 
   @override
+  String get intake_tab_free => 'Free drug';
+
+  @override
+  String get intake_label_selectedSuffix => 'selected';
+
+  @override
+  String get intake_hint_redirected => 'Redirected';
+
+  @override
+  String get intake_action_enterWitness => 'Add witness';
+
+  @override
+  String intake_label_dailyMax(String value) {
+    return 'Daily max $value';
+  }
+
+  @override
   String get intake_action_drawerOpen => 'Take medications';
 
   @override

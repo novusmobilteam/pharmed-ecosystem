@@ -1103,6 +1103,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_action_start => 'Alıma başla';
 
   @override
+  String get intake_tab_free => 'Serbest İlaç';
+
+  @override
+  String get intake_label_selectedSuffix => 'seçildi';
+
+  @override
+  String get intake_hint_redirected => 'Yönlendirildi';
+
+  @override
+  String get intake_action_enterWitness => 'Şahit gir';
+
+  @override
+  String intake_label_dailyMax(String value) {
+    return 'Günlük maks. $value';
+  }
+
+  @override
   String get intake_action_drawerOpen => 'İlaçları alın';
 
   @override

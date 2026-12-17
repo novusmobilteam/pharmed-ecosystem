@@ -9,6 +9,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../../widgets/cabin_operation_execution/cabin_operation_execution.dart';
 import '../../../../widgets/empty_widgets/no_data_view.dart';
 import '../../../../core/hardware/printer/printer.dart';
+import '../../../../widgets/hospitalization_panel/patient_detail_header.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../dashboard/dashboard.dart';
 import '../notifier/master_intake_execution_notifier.dart';

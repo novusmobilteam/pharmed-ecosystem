@@ -1238,6 +1238,16 @@
   "@intake_action_start": {
     "description": "Action bar button label to start the intake (open drawer)"
   },
+  "intake_tab_free": "Serbest İlaç",
+  "@intake_tab_free": {"description": "Intake tab: free drug"},
+  "intake_label_selectedSuffix": "seçildi",
+  "@intake_label_selectedSuffix": {"description": "Intake footer: suffix after '{n} kalem'"},
+  "intake_hint_redirected": "Yönlendirildi",
+  "@intake_hint_redirected": {"description": "Intake item status: redirected to another station"},
+  "intake_action_enterWitness": "Şahit gir",
+  "@intake_action_enterWitness": {"description": "Intake item: enter witness button"},
+  "intake_label_dailyMax": "Günlük maks. {value}",
+  "@intake_label_dailyMax": {"description": "Orderless intake item: daily maximum", "placeholders": {"value": {"type": "String"}}},
   "intake_action_drawerOpen": "İlaçları alın",
   "@intake_action_drawerOpen": {
     "description": "Disabled action bar label shown while the drawer is open during intake"

@@ -58,7 +58,12 @@ class _PatientSelectionViewState extends ConsumerState<PatientSelectionView> {
     final notifier = ref.read(patientSelection2NotifierProvider.notifier);
 
     return Container(
-      decoration: MedDecoration.panelDecoration,
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
+      ),
       child: Builder(
         builder: (BuildContext context) {
           if (notifier.urgentPatient != null) {
@@ -131,56 +136,63 @@ class _HospitalizationListView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // M10: başlık, kapsam sekmeleri, arama, filtre çipleri.
         Padding(
-          padding: MedSpacing.insetLg,
-          child: Text(context.l10n.myPatients_activeHospitalizationsPanelTitle, style: MedTextStyles.titleSm()),
-        ),
-        Container(
-          padding: MedSpacing.insetMd,
-          color: MedColors.border2,
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
             children: [
+              Text(
+                context.l10n.myPatients_activeHospitalizationsPanelTitle,
+                style: const TextStyle(
+                  fontFamily: MedFonts.sans,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: MedColors.text,
+                ),
+              ),
+              Row(
+                children: [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: DsSegment(
+                        selectedIndex: notifier.selectedIndex,
+                        onChanged: (index) => notifier.selectType(HospitalizationType.values.elementAt(index)),
+                        labels: [
+                          context.l10n.enumCore_patientFilterAll,
+                          context.l10n.patientPicker_myPatientsToggleLabel,
+                          context.l10n.patientPicker_otherServiceToggleLabel,
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               CabinOperationSearchField(
-                onChanged: (query) {
-                  notifier.onSearchChanged(query);
-                },
+                onChanged: notifier.onSearchChanged,
                 hintText: context.l10n.patientPicker_searchHint,
               ),
-              SizedBox(height: MedSpacing.sm),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final type in PatientFilterType.values)
+                    DsFilterChip(
+                      label: type.label,
+                      selected: notifier.patientFilterType == type,
+                      onTap: () {
+                        notifier.selectFilterType(type);
+                        onFilterTypeChanged?.call(type);
+                      },
+                    ),
+                ],
+              ),
             ],
           ),
         ),
-
-        SizedBox(height: MedSpacing.sm),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: MedSpacing.insetLg.left),
-          child: MedSegmentedButton(
-            selectedIndex: notifier.selectedIndex,
-            onChanged: (index) {
-              notifier.selectType(HospitalizationType.values.elementAt(index));
-              //widget.onTypeChanged?.call();
-            },
-            labels: [
-              context.l10n.enumCore_patientFilterAll,
-              context.l10n.patientPicker_myPatientsToggleLabel,
-              context.l10n.patientPicker_otherServiceToggleLabel,
-            ],
-          ),
-        ),
-        SizedBox(height: MedSpacing.sm),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: MedSpacing.insetLg.left),
-          child: MedDropdownInputField(
-            options: PatientFilterType.values,
-            initialValue: notifier.patientFilterType,
-            onChanged: (type) {
-              if (type == null) return;
-              notifier.selectFilterType(type);
-              onFilterTypeChanged?.call(type);
-            },
-            labelBuilder: (type) => type?.label,
-          ),
-        ),
+        const SizedBox(height: 12),
         if (notifier.isFetching)
           Expanded(child: Center(child: MedLoadingIndicator()))
         else
@@ -188,7 +200,7 @@ class _HospitalizationListView extends StatelessWidget {
             child: notifier.filteredHospitalizations.isEmpty
                 ? const EmptyStateWidget(variant: EmptyStateVariant.noResults)
                 : Padding(
-                    padding: MedSpacing.insetLg,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: ListView.separated(
                       itemCount: notifier.filteredHospitalizations.length,
                       separatorBuilder: (_, _) => const SizedBox(height: MedSpacing.sm),
@@ -247,9 +259,9 @@ class _HospitalizationListView extends StatelessWidget {
           ),
 
         Padding(
-          padding: MedSpacing.insetLg,
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
           child: Row(
-            spacing: 6.0,
+            spacing: 8.0,
             children: [
               Expanded(
                 flex: 2,

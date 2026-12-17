@@ -1117,6 +1117,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_action_start => 'Démarrer la prise';
 
   @override
+  String get intake_tab_free => 'Médicament libre';
+
+  @override
+  String get intake_label_selectedSuffix => 'sélectionnées';
+
+  @override
+  String get intake_hint_redirected => 'Redirigé';
+
+  @override
+  String get intake_action_enterWitness => 'Ajouter un témoin';
+
+  @override
+  String intake_label_dailyMax(String value) {
+    return 'Max. quotidien $value';
+  }
+
+  @override
   String get intake_action_drawerOpen => 'Prendre les médicaments';
 
   @override
