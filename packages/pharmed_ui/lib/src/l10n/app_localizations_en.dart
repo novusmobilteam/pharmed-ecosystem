@@ -9126,6 +9126,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mobileOp_stepSave => 'Save';
 
   @override
+  String get operationBanner_blocking => 'Blocking';
+
+  @override
+  String get operationBanner_nonBlocking => 'Non-blocking';
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override

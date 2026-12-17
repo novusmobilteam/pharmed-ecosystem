@@ -9164,6 +9164,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mobileOp_stepSave => 'Enregistrement';
 
   @override
+  String get operationBanner_blocking => 'Bloquant';
+
+  @override
+  String get operationBanner_nonBlocking => 'Non bloquant';
+
+  @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
 
   @override

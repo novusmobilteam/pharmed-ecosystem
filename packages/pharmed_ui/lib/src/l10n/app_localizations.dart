@@ -16749,6 +16749,18 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get mobileOp_stepSave;
 
+  /// Anomaly band tag: blocks completion
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking'**
+  String get operationBanner_blocking;
+
+  /// Anomaly band tag: does not block completion
+  ///
+  /// In en, this message translates to:
+  /// **'Non-blocking'**
+  String get operationBanner_nonBlocking;
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:

@@ -9070,6 +9070,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mobileOp_stepSave => 'Kayıt';
 
   @override
+  String get operationBanner_blocking => 'Engeller';
+
+  @override
+  String get operationBanner_nonBlocking => 'Engellemez';
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override
