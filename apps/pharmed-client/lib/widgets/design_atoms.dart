@@ -123,10 +123,10 @@ class DsFilterChip extends StatelessWidget {
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
+        // alignment verilmez: Container genişliği doldurmasın, çip içeriği kadar olsun.
         child: Container(
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 6,

@@ -109,7 +109,7 @@ class IntakeOrderedItemCard extends StatelessWidget {
       subtitle: subtitle,
       trailing: showStepper
           ? SizedBox(
-              width: 150,
+              width: 160,
               child: MedDoseStepper(
                 type: DoseStepperType.compact,
                 value: item.dosePiece ?? 0,
@@ -119,7 +119,7 @@ class IntakeOrderedItemCard extends StatelessWidget {
                 // Ölçü birimli ilaçta adım 1 ölçü birimidir: "2 × 100 ml".
                 unit: item.medicine?.hasPrescriptionMeasure ?? false
                     ? '× ${(item.medicine as Drug).doseMeasureUnit!.formatFractional} ${(item.medicine as Drug).unitMeasure?.name ?? ''}'
-                    : l10n.common_defaultUnitFallback,
+                    : '',
               ),
             )
           : null,

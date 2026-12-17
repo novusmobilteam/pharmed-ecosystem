@@ -178,7 +178,13 @@ class _HospitalizationListView extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final type in PatientFilterType.values)
+                  // Alımda iade/fire filtreleri anlamsız — yalnızca order zamanı filtreleri (M10).
+                  for (final type in const [
+                    PatientFilterType.all,
+                    PatientFilterType.ordersDue,
+                    PatientFilterType.upcoming,
+                    PatientFilterType.overdue,
+                  ])
                     DsFilterChip(
                       label: type.label,
                       selected: notifier.patientFilterType == type,

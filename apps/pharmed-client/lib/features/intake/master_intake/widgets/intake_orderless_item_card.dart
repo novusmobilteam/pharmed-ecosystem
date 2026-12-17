@@ -72,7 +72,7 @@ class IntakeOrderlessItemCard extends StatelessWidget {
       status: status,
       trailing: canInteract
           ? SizedBox(
-              width: 150,
+              width: 160,
               child: MedDoseStepper(
                 type: DoseStepperType.compact,
                 value: item.dosePiece ?? 0,
