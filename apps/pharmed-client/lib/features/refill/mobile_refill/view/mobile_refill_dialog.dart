@@ -66,6 +66,7 @@ class MobileRefillDialog extends ConsumerWidget {
 
     final errorMessage = state is MobileRefillError ? state.message : null;
     return CabinOperationDialog(
+      subtitle: [ready.patient.fullName, ready.bed?.name].whereType<String>().join(' · '),
       type: CabinInventoryType.refill,
       statusInput: OperationStatusInput(
         phase: _refillPhase(state),

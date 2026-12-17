@@ -9152,6 +9152,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mobileCabin_selectHint => 'Sélectionnez des médicaments pour commencer';
 
   @override
+  String get mobileOp_stepPreScan => 'Pré-scan';
+
+  @override
+  String get mobileOp_stepDrawerOpen => 'Tiroir ouvert';
+
+  @override
+  String get mobileOp_stepCloseScan => 'Scan de fermeture';
+
+  @override
+  String get mobileOp_stepSave => 'Enregistrement';
+
+  @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
 
   @override

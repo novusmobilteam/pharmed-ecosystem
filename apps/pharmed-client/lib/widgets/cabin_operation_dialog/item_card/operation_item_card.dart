@@ -34,22 +34,26 @@ class OperationItemCard extends StatelessWidget {
   final Widget? footer;
   final bool showEpc;
 
+  // B03: sıkı satır kart — ad, altında saat · barkod; sağda durum.
   @override
   Widget build(BuildContext context) {
+    final subtitle = [
+      if (item.time != null) item.time!.shortRelativeLabelOf(context),
+      if (item.medicine?.barcode case final barcode? when barcode.isNotEmpty) barcode,
+    ].join(' · ');
     return Container(
-      padding: MedSpacing.insetXl,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: MedRadius.mdAll,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: border, width: 1),
-        boxShadow: MedShadows.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            crossAxisAlignment: leading != null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (leading != null) ...[leading!, const SizedBox(width: MedSpacing.md)],
               Expanded(
@@ -59,16 +63,17 @@ class OperationItemCard extends StatelessWidget {
                   children: [
                     Text(
                       item.medicine?.name ?? '-',
-                      style: MedTextStyles.bodyMd(color: textColor, weight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 2),
-                    if (item.time != null)
-                      Text(
-                        item.time!.shortRelativeLabelOf(context),
-                        style: MedTextStyles.bodyMd(color: textColor, weight: FontWeight.bold),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
                       ),
-                    const SizedBox(height: 2),
-                    Text(item.medicine?.barcode ?? '', style: MedTextStyles.monoXs(color: mutedColor)),
+                    ),
+                    if (subtitle.isNotEmpty)
+                      Text(subtitle, style: TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: mutedColor)),
                   ],
                 ),
               ),
@@ -76,24 +81,18 @@ class OperationItemCard extends StatelessWidget {
             ],
           ),
           if (showEpc && item.rfidTag != null) ...[
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.only(top: 8),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: border, width: 0.5)),
-              ),
-              child: Row(
-                children: [
-                  Icon(PhosphorIcons.tag(), size: 13, color: mutedColor),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(formatEpc(item.rfidTag!), style: MedTextStyles.monoXs(color: mutedColor)),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Icon(PhosphorIcons.tag(), size: 12, color: mutedColor),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(formatEpc(item.rfidTag!), style: MedTextStyles.monoXs(color: mutedColor)),
+                ),
+              ],
             ),
           ],
-          if (footer != null) ...[const SizedBox(height: 10), footer!],
+          if (footer != null) ...[const SizedBox(height: 8), footer!],
         ],
       ),
     );
@@ -129,7 +128,7 @@ class ItemCardColors {
   /// MedSemanticColors.neutral surface3/text3 verdiği için bunu elle
   /// tutuyoruz (item kartının nötr hali farklı: bg=sayfa, text=koyu).
   static ItemCardColors neutral = ItemCardColors(
-    bg: MedColors.bg,
+    bg: MedColors.surface,
     border: MedColors.border,
     text: MedColors.text,
     muted: MedColors.text3,

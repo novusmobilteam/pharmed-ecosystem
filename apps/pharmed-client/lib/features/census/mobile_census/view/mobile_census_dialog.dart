@@ -37,6 +37,7 @@ class MobileCensusDialog extends ConsumerWidget {
     final errorMessage = state is MobileCensusError ? (state).message : null;
 
     return CabinOperationDialog(
+      subtitle: [ready.patient.fullName, ready.bed?.name].whereType<String>().join(' · '),
       type: CabinInventoryType.census,
       statusInput: OperationStatusInput(
         phase: _censusPhase(state),

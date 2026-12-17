@@ -47,6 +47,7 @@ class MobileIntakeDialog extends ConsumerWidget {
     final errorMessage = state is MobileIntakeError ? state.message : null;
 
     return CabinOperationDialog(
+      subtitle: [ready.patient.fullName, ready.bed?.name].whereType<String>().join(' · '),
       type: CabinInventoryType.intake,
       statusInput: OperationStatusInput(
         phase: _intakePhase(state),

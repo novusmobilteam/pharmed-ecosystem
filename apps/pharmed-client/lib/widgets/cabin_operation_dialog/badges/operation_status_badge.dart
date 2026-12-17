@@ -38,11 +38,12 @@ class OperationStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (label, icon, bg, fg) = _resolve(context, input);
+    final (label, icon, bg, fg) = resolve(context, input);
     return MedChip(label: label, icon: icon, background: bg, foreground: fg, showBorder: false, mono: false);
   }
 
-  (String, IconData, Color, Color) _resolve(BuildContext context, OperationStatusInput i) {
+  /// Etiket, ikon, zemin ve ön plan rengi — dialog'un durum bloğu da kullanır.
+  static (String, IconData, Color, Color) resolve(BuildContext context, OperationStatusInput i) {
     final stage = i.drawerStage;
     final l10n = context.l10n;
 
@@ -151,4 +152,40 @@ class OperationStatusBadge extends StatelessWidget {
       MedColors.green,
     );
   }
+}
+
+
+/// Durum bloğunun türü (Claude Design B03/M08): bekleme mavi + dönen
+/// gösterge, eylem amber, hata kırmızı, başarı yeşil.
+enum OperationStatusKind { waiting, action, success, error }
+
+extension OperationStatusInputX on OperationStatusInput {
+  OperationStatusKind get kind {
+    final stage = drawerStage;
+    return switch (phase) {
+      OperationPhase.fatal || OperationPhase.error => OperationStatusKind.error,
+      OperationPhase.saving || OperationPhase.verifying => OperationStatusKind.waiting,
+      OperationPhase.rollback => stage is MobileDrawerOpening ? OperationStatusKind.waiting : OperationStatusKind.action,
+      OperationPhase.normal => switch (stage) {
+        MobileDrawerOpening() => OperationStatusKind.waiting,
+        MobileDrawerClosed() => canComplete ? OperationStatusKind.success : OperationStatusKind.action,
+        _ when !baselineCompleted => OperationStatusKind.waiting,
+        _ => OperationStatusKind.action,
+      },
+    };
+  }
+
+  /// Adım çubuğundaki etkin adım (0: ön tarama, 1: çekmece açık,
+  /// 2: kapanış taraması, 3: kayıt).
+  int get step {
+    final stage = drawerStage;
+    if (phase == OperationPhase.saving) return 3;
+    if (phase == OperationPhase.verifying) return 2;
+    if (stage is MobileDrawerOpening) return 0;
+    if (stage is MobileDrawerOpened) return baselineCompleted ? 1 : 0;
+    if (stage is MobileDrawerClosed) return phase == OperationPhase.normal && canComplete ? 3 : 2;
+    return 0;
+  }
+
+  bool get stepFailed => phase == OperationPhase.error || phase == OperationPhase.fatal;
 }
