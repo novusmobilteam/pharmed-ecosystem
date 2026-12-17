@@ -24,8 +24,10 @@ class MasterCensusSelectionView extends ConsumerWidget {
 
     return CabinOperationSelectionLayout(
       isLoading: selection.isLoadingAssignments,
+      menu: menu,
       flex: 3,
       left: StationCabinSelectionPanel(
+        subtitleOf: (cabin) => context.l10n.cabinSelection_drawerCount('${scope.groupsOf(cabin.id).length}'),
         cabins: scope.cabins,
         viewedCabinId: scope.viewedCabinId,
         selectedCountByCabin: selection.selectedCountByCabin,
@@ -57,34 +59,29 @@ class MasterCensusSelectionView extends ConsumerWidget {
         ),
       ),
       right: CabinSelectionContentShell(
-        menu: menu,
-        extra: Padding(
-          padding: const EdgeInsets.only(bottom: 12.0),
-          child: Row(
+        extra: Row(
             spacing: 12.0,
             children: [
-              Expanded(
-                child: MedSegmentedButton(
+              MedSegmentedButton(
                   labels: [
                     context.l10n.census_mode_byMedicine,
                     context.l10n.census_mode_byDrawer,
                     context.l10n.census_mode_allCabin,
                   ],
                   selectedIndex: CensusMode.values.indexOf(selection.censusMode),
-                  onChanged: (index) => selection.setCensusMode(CensusMode.values[index]),
+                onChanged: (index) => selection.setCensusMode(CensusMode.values[index]),
+              ),
+              Flexible(
+                child: StationCabinFilterBar(
+                  cabins: scope.cabins,
+                  selectedCabinId: scope.cabinFilter,
+                  onChanged: selection.setCabinFilter,
+                  totalCount: selection.assignments.length,
+                  countByCabin: scope.countByCabin(selection.assignments),
                 ),
               ),
-              if (scope.cabins.length > 1)
-                Expanded(
-                  child: StationCabinFilterBar(
-                    cabins: scope.cabins,
-                    selectedCabinId: scope.cabinFilter,
-                    onChanged: selection.setCabinFilter,
-                  ),
-                ),
             ],
           ),
-        ),
         onSearchQueryChanged: selection.onSearchChanged,
         searchQuery: selection.search,
         searchHint: context.l10n.intake_hint_searchMedicine,
@@ -103,20 +100,21 @@ class MasterCensusSelectionView extends ConsumerWidget {
                 cabinLabelOf: scope.cabins.length > 1 ? scope.cabinNameOf : null,
                 groups: scope.allGroups,
               ),
-        footer: selection.canStart
-            ? MedButton(
-                label: context.l10n.census_action_start,
-                suffixIcon: Icon(PhosphorIcons.arrowRight()),
-                size: MedButtonSize.md,
-                variant: MedButtonVariant.primary,
-                onPressed: () => selection.startCensus(
+        footerLeading: CabinSelectionSummary(selected: selection.selectedAssignments, cabinIdOf: scope.cabinIdOf),
+        footer: CabinSelectionActions(
+          startLabel: context.l10n.census_action_start,
+          startIcon: PhosphorIcons.listChecks(),
+          startVariant: MedButtonVariant.primary,
+          onClear: selection.selectedAssignments.isEmpty ? null : selection.clearSelection,
+          onStart: selection.canStart
+              ? () => selection.startCensus(
                   onQueueReady: (jobs, skipped) {
                     ref.read(masterCensusExecutionNotifierProvider).start(jobs);
                   },
                   onFailed: (failure) => MessageUtils.showErrorSnackbar(context, failure.message(context)),
-                ),
-              )
-            : null,
+                )
+              : null,
+        ),
       ),
     );
   }

@@ -132,6 +132,12 @@ class MasterDestructionSelectionNotifier extends ChangeNotifier with ApiRequestM
     notifyListeners();
   }
 
+  /// Tüm seçimi kaldırır ("Seçimi temizle").
+  void clearSelection() {
+    _selection.clear();
+    notifyListeners();
+  }
+
   void toggleDrawer(DrawerGroup group) {
     final selectable = AssignmentSelection.inGroup(group, _assignments).where(canSelect);
     if (_selection.toggleAll(selectable)) notifyListeners();

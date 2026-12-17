@@ -62,7 +62,12 @@ class CabinAssignmentListView extends StatefulWidget {
     this.cabinLabelOf,
     this.showMiad = false,
     this.groups = const [],
+    this.blockedReasonOf,
   });
+
+  /// Satır seçilemiyorsa nedeni (ör. "Yetki yok") — Seviye sütununda kırmızı
+  /// rozet olarak gösterilir. Seçim kuralı çağıranın toggle'ındadır.
+  final String? Function(MedicineAssignment assignment)? blockedReasonOf;
 
   /// Kabin yerleşimi — serum atamasının raf/avadanlık/göz konumu buradan
   /// çözülür (#309). Boşsa atamanın kendi kaydına düşülür.
@@ -242,12 +247,12 @@ class _CabinAssignmentListViewState extends State<CabinAssignmentListView> {
         title: l10n.cabinAssignmentList_levelColumn,
         width: 130,
         sortable: true,
-        cellBuilder: (_, a) => switch (assignmentStockLevel(a)) {
-          MedCellStockLevel.critical => MedTableCell.badge(l10n.cabinAssignmentList_levelCritical, tone: MedTone.error),
-          MedCellStockLevel.low => MedTableCell.badge(l10n.cabinAssignmentList_levelLow, tone: MedTone.warning),
-          MedCellStockLevel.ok => MedTableCell.badge(l10n.cabinAssignmentList_levelNormal, tone: MedTone.success),
+        cellBuilder: (_, a) => switch (widget.blockedReasonOf?.call(a)) {
+          final reason? => MedTableCell.badge(reason, tone: MedTone.error),
+          _ => _levelBadge(context, a),
         },
       ),
+
       if (widget.showMiad)
         MedColumn(
           id: 'miad',
@@ -295,6 +300,15 @@ class _CabinAssignmentListViewState extends State<CabinAssignmentListView> {
           },
         ),
     ];
+  }
+
+  Widget _levelBadge(BuildContext context, MedicineAssignment a) {
+    final l10n = context.l10n;
+    return switch (assignmentStockLevel(a)) {
+      MedCellStockLevel.critical => MedTableCell.badge(l10n.cabinAssignmentList_levelCritical, tone: MedTone.error),
+      MedCellStockLevel.low => MedTableCell.badge(l10n.cabinAssignmentList_levelLow, tone: MedTone.warning),
+      MedCellStockLevel.ok => MedTableCell.badge(l10n.cabinAssignmentList_levelNormal, tone: MedTone.success),
+    };
   }
 
   static String _num(num v) => v % 1 == 0 ? v.toInt().toString() : v.toStringAsFixed(1);
