@@ -9,7 +9,6 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'cabin_operation_execution.dart';
 
@@ -79,71 +78,131 @@ class CabinUnitDoseEntryTable extends StatelessWidget {
   bool get _hasSecondary => onSecondaryChanged != null;
   bool get _hasMiadColumn => miadMode == CabinEntryMiadMode.perCell;
 
+  // M04: "Gözler" başlığı, çerçeveli tablo (GÖZ · SAYIM · DOLUM · SKT),
+  // SKT eksik satır kırmızı zeminli, altta doğrulama bandı.
   @override
   Widget build(BuildContext context) {
     final picker = datePicker ?? _defaultDatePicker;
     final sharedMiad = target.singleMiad;
+    final sharedHasError =
+        miadMode == CabinEntryMiadMode.shared &&
+        ((target.miadRequired && sharedMiad == null) || sharedMiad.isExpiredMiad);
+
+    bool rowHasError(int stepIndex) {
+      if (miadMode != CabinEntryMiadMode.perCell) return false;
+      final miad = target.steps[stepIndex].miadDate;
+      return (target.miadRequiredAt(stepIndex) && miad == null) || miad.isExpiredMiad;
+    }
+
+    final errorRows = [
+      for (var i = 0; i < target.steps.length; i++)
+        if (rowHasError(i)) i,
+    ];
+    final l10n = context.l10n;
+    final String? errorTitle = errorRows.isNotEmpty
+        ? l10n.cabinExecution_expiryMissingTitle(errorRows.map((i) => l10n.cabinExecution_depthLabel('${i + 1}')).join(', '))
+        : sharedHasError
+        ? l10n.cabinExecution_expiryMissingTitle(l10n.cabinExecution_sharedExpiryLabel)
+        : null;
 
     return IgnorePointer(
       ignoring: !enabled,
       child: Opacity(
         opacity: enabled ? 1.0 : 0.55,
         child: Column(
-          spacing: 8.0,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (miadMode == CabinEntryMiadMode.shared)
-              _SharedMiadBar(
-                miad: sharedMiad,
-                hasError: (target.miadRequired && sharedMiad == null) || sharedMiad.isExpiredMiad,
-                picker: picker,
-                onChanged: onSharedMiadChanged!,
-              ),
-            _Header(countLabel: countLabel, secondaryLabel: secondaryLabel, showMiad: _hasMiadColumn),
-            Expanded(
-              child: ListView.separated(
-                itemCount: target.steps.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 6),
-                itemBuilder: (context, index) {
-                  final stepIndex = target.steps.length - 1 - index;
-                  final step = target.steps[stepIndex];
-                  final miad = step.miadDate;
-
-                  // Göz bazlı SKT zorunluluğu: miktar girilmiş ya da (dolumda) sayımı/SKT'si
-                  // düzeltilmiş ve gözde stok kalacak — kural target'ta.
-                  final miadHasError =
-                      miadMode == CabinEntryMiadMode.perCell &&
-                      ((target.miadRequiredAt(stepIndex) && miad == null) || miad.isExpiredMiad);
-
-                  return _Row(
-                    key: ValueKey('cell-$stepIndex'),
-                    stepIndex: stepIndex,
-                    medicine: target.assignment.medicine,
-                    hasError: miadHasError,
-                    count: _hasCount
-                        ? _QuantityStepper(
-                            value: step.countQuantity ?? 0,
-                            onChanged: (v) => onCountChanged!(stepIndex, v),
-                          )
-                        : null,
-                    secondary: _hasSecondary
-                        ? _QuantityStepper(
-                            value: step.secondaryQuantity ?? 0,
-                            emphasized: true,
-                            onChanged: (v) => onSecondaryChanged!(stepIndex, v),
-                          )
-                        : null,
-                    miad: _hasMiadColumn
-                        ? _MiadCell(
-                            date: miad,
-                            hasError: miadHasError,
-                            picker: picker,
-                            onChanged: (d) => onCellMiadChanged!(stepIndex, d),
-                          )
-                        : null,
-                  );
-                },
+            Text(
+              l10n.cabinExecution_cellsTitle,
+              style: const TextStyle(
+                fontFamily: MedFonts.sans,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: MedColors.text,
               ),
             ),
+            if (miadMode == CabinEntryMiadMode.shared) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: _SharedMiadBar(
+                  miad: sharedMiad,
+                  hasError: sharedHasError,
+                  picker: picker,
+                  onChanged: onSharedMiadChanged!,
+                ),
+              ),
+            ],
+            const SizedBox(height: 14),
+            Expanded(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                decoration: BoxDecoration(
+                  color: MedColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: MedColors.border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Header(countLabel: countLabel, secondaryLabel: secondaryLabel, showMiad: _hasMiadColumn),
+                    Flexible(
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: target.steps.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1, thickness: 1, color: MedColors.border2),
+                        itemBuilder: (context, index) {
+                          final stepIndex = target.steps.length - 1 - index;
+                          final step = target.steps[stepIndex];
+                          final miad = step.miadDate;
+                          final miadHasError = rowHasError(stepIndex);
+
+                          return _Row(
+                            key: ValueKey('cell-$stepIndex'),
+                            stepIndex: stepIndex,
+                            recorded: step.recordedQuantity,
+                            hasError: miadHasError,
+                            count: _hasCount
+                                ? CabinQuantityStepper(
+                                    value: step.countQuantity ?? 0,
+                                    // İkincil miktar yoksa (sayım) asıl giriş sayımdır.
+                                    emphasized: !_hasSecondary,
+                                    onChanged: (v) => onCountChanged!(stepIndex, v),
+                                  )
+                                : null,
+                            secondary: _hasSecondary
+                                ? CabinQuantityStepper(
+                                    value: step.secondaryQuantity ?? 0,
+                                    emphasized: true,
+                                    onChanged: (v) => onSecondaryChanged!(stepIndex, v),
+                                  )
+                                : null,
+                            miad: _hasMiadColumn
+                                ? CabinMiadField(
+                                    date: miad,
+                                    hasError: miadHasError,
+                                    onTap: () async {
+                                      final picked = await picker(context, miad);
+                                      if (picked != null) onCellMiadChanged!(stepIndex, picked);
+                                    },
+                                  )
+                                : null,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ),
+            ),
+            if (errorTitle != null) ...[
+              const SizedBox(height: 12),
+              CabinEntryErrorBanner(title: errorTitle, message: l10n.cabinExecution_expiryMissingMessage),
+            ],
           ],
         ),
       ),
@@ -160,10 +219,10 @@ class CabinUnitDoseEntryTable extends StatelessWidget {
 }
 
 abstract final class _Cols {
-  static const double cell = 48;
-  static const double stepper = 3 * _StepButton.size + 8;
-  static const double miad = 150;
-  static const double gap = 12;
+  static const double label = 140;
+  static const double stepper = 3 * CabinQuantityStepper.compactButtonSize + 12;
+  static const double miad = 180;
+  static const double gap = 16;
 }
 
 class _Header extends StatelessWidget {
@@ -175,33 +234,20 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = MedTextStyles.bodySm(color: MedColors.text3, weight: FontWeight.w600);
-    Widget label(String text, {Color? color, TextAlign align = TextAlign.center}) => Text(
-      text.toUpperCase(),
-      textAlign: align,
-      style: color != null ? base.copyWith(color: color) : base,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+    const style = TextStyle(fontFamily: MedFonts.mono, fontSize: 12, letterSpacing: 1.2, color: MedColors.text2);
+    // Türkçe büyük harf için toUpperCase yerine sabit metin (GÖZ/SKT) arb'dan.
+    return Container(
+      color: MedColors.surface2,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         spacing: _Cols.gap,
         children: [
-          SizedBox(width: _Cols.cell, child: label(context.l10n.inconsistency_compartmentLabel)),
-          //Expanded(child: label(context.l10n.cabinAssignmentList_medicineColumn, align: TextAlign.start)),
-          Row(
-            spacing: _Cols.gap,
-            children: [
-              if (countLabel case final text?) SizedBox(width: _Cols.stepper, child: label(text)),
-              if (secondaryLabel case final text?)
-                SizedBox(
-                  width: _Cols.stepper,
-                  child: label(text, color: MedColors.blue),
-                ),
-              if (showMiad) SizedBox(width: _Cols.miad, child: label(context.l10n.refill_label_expiryDate)),
-            ],
-          ),
+          SizedBox(width: _Cols.label, child: Text(context.l10n.cabinExecution_cellHeader, style: style)),
+          if (countLabel case final text?)
+            SizedBox(width: _Cols.stepper, child: Text(text.toUpperCase(), style: style)),
+          if (secondaryLabel case final text?)
+            SizedBox(width: _Cols.stepper, child: Text(text.toUpperCase(), style: style)),
+          if (showMiad) SizedBox(width: _Cols.miad, child: Text(context.l10n.cabinExecution_expiryHeader, style: style)),
         ],
       ),
     );
@@ -212,7 +258,7 @@ class _Row extends StatelessWidget {
   const _Row({
     super.key,
     required this.stepIndex,
-    required this.medicine,
+    required this.recorded,
     required this.hasError,
     this.count,
     this.secondary,
@@ -220,7 +266,7 @@ class _Row extends StatelessWidget {
   });
 
   final int stepIndex;
-  final Medicine? medicine;
+  final double recorded;
   final bool hasError;
   final Widget? count;
   final Widget? secondary;
@@ -228,147 +274,38 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //final unit = medicine?.fillingUnitLocalized(context);
-
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: MedColors.surface2,
-        borderRadius: MedRadius.mdAll,
-        border: Border.all(color: hasError ? MedColors.red : MedColors.border),
-      ),
+      color: hasError ? MedColors.redLight : MedColors.surface,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         spacing: _Cols.gap,
         children: [
           SizedBox(
-            width: _Cols.cell,
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: MedColors.surface3, borderRadius: MedRadius.smAll),
-              child: Text(
-                (stepIndex + 1).toString().padLeft(2, '0'),
-                style: MedTextStyles.monoMd(color: MedColors.text2),
-              ),
+            width: _Cols.label,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  context.l10n.cabinExecution_depthLabel('${stepIndex + 1}'),
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                Text(
+                  context.l10n.cabinExecution_recordedLabel(formatEntryQuantity(recorded)),
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+                ),
+              ],
             ),
           ),
-          // Expanded(
-          //   child: Text.rich(
-          //     TextSpan(
-          //       children: [
-          //         TextSpan(text: medicine?.name ?? '-', style: MedTextStyles.titleSm()),
-          //         if (unit != null)
-          //           TextSpan(
-          //             text: '  $unit',
-          //             style: MedTextStyles.bodySm(color: MedColors.text3),
-          //           ),
-          //       ],
-          //     ),
-          //     maxLines: 1,
-          //     overflow: TextOverflow.ellipsis,
-          //   ),
-          // ),
-          Row(
-            spacing: _Cols.gap,
-            children: [
-              if (count != null) SizedBox(width: _Cols.stepper, child: count),
-              if (secondary != null) SizedBox(width: _Cols.stepper, child: secondary),
-              if (miad != null) SizedBox(width: _Cols.miad, child: miad),
-            ],
-          ),
+          if (count != null) SizedBox(width: _Cols.stepper, child: count),
+          if (secondary != null) SizedBox(width: _Cols.stepper, child: secondary),
+          if (miad != null) SizedBox(width: _Cols.miad, child: miad),
         ],
-      ),
-    );
-  }
-}
-
-/// − değer + — dokunmatik hedef 44px, 1'er artar, 0'ın altına inmez.
-class _QuantityStepper extends StatelessWidget {
-  const _QuantityStepper({required this.value, required this.onChanged, this.emphasized = false});
-
-  final double value;
-  final ValueChanged<double> onChanged;
-  final bool emphasized;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = value == value.roundToDouble() ? value.toInt().toString() : value.toString();
-    final style = emphasized
-        ? MedTextStyles.titleMd(color: MedColors.blue).copyWith(fontWeight: FontWeight.w700)
-        : MedTextStyles.titleMd(color: MedColors.text2);
-
-    return Row(
-      children: [
-        _StepButton(
-          icon: Icons.remove,
-          onTap: value > 0 ? () => onChanged((value - 1).clamp(0, double.infinity).toDouble()) : null,
-        ),
-        Expanded(
-          child: Text(text, textAlign: TextAlign.center, style: style),
-        ),
-        _StepButton(icon: Icons.add, onTap: () => onChanged(value + 1)),
-      ],
-    );
-  }
-}
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, this.onTap});
-
-  static const double size = 44;
-
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: MedColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: MedRadius.smAll,
-        side: const BorderSide(color: MedColors.border),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: MedRadius.smAll,
-        child: SizedBox.square(
-          dimension: size,
-          child: Icon(icon, size: 18, color: onTap != null ? MedColors.text2 : MedColors.text3.withValues(alpha: 0.4)),
-        ),
-      ),
-    );
-  }
-}
-
-class _MiadCell extends StatelessWidget {
-  const _MiadCell({required this.date, required this.hasError, required this.picker, required this.onChanged});
-
-  final DateTime? date;
-  final bool hasError;
-  final CabinDatePicker picker;
-  final ValueChanged<DateTime?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: MedRadius.smAll,
-      onTap: () async {
-        final picked = await picker(context, date);
-        if (picked != null) onChanged(picked);
-      },
-      child: Container(
-        height: _StepButton.size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: MedColors.surface,
-          borderRadius: MedRadius.smAll,
-          border: Border.all(color: hasError ? MedColors.red : MedColors.border),
-        ),
-        child: Text(
-          date?.formattedDate ?? context.l10n.refill_label_expiryDate,
-          style: MedTextStyles.bodyMd(color: date != null ? MedColors.text : MedColors.text3),
-        ),
       ),
     );
   }
@@ -384,23 +321,26 @@ class _SharedMiadBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: hasError ? MedColors.redLight : MedColors.blueLight,
-        borderRadius: MedRadius.mdAll,
-      ),
-      child: Row(
-        spacing: _Cols.gap,
-        children: [
-          Icon(PhosphorIcons.calendar(), size: 18, color: hasError ? MedColors.red : MedColors.blue),
-          Expanded(child: Text(context.l10n.refill_label_expiryDate, style: MedTextStyles.titleSm())),
-          SizedBox(
-            width: _Cols.miad,
-            child: _MiadCell(date: miad, hasError: hasError, picker: picker, onChanged: onChanged),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        Text(
+          context.l10n.cabinExecution_sharedExpiryLabel,
+          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 15, color: MedColors.text2),
+        ),
+        SizedBox(
+          width: _Cols.miad,
+          child: CabinMiadField(
+            date: miad,
+            hasError: hasError,
+            onTap: () async {
+              final picked = await picker(context, miad);
+              if (picked != null) onChanged(picked);
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

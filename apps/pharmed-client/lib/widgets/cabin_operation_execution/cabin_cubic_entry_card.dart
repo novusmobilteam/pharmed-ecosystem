@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+import '../design_atoms.dart';
 import 'cabin_operation_execution.dart';
 
 class CabinCubicEntryCard extends StatelessWidget {
@@ -33,6 +34,7 @@ class CabinCubicEntryCard extends StatelessWidget {
     this.datePicker,
     this.badgeText,
     this.positionText,
+    this.upcoming = const [],
   }) : assert((countLabel == null) == (onCountChanged == null), 'countLabel ve onCountChanged birlikte verilmeli'),
        assert(
          (secondaryLabel == null) == (onSecondaryChanged == null),
@@ -74,10 +76,41 @@ class CabinCubicEntryCard extends StatelessWidget {
   final String? badgeText;
   final String? positionText;
 
+  /// Sıradaki kapaklar: (göz etiketi, ilaç adı) — M05 "SIRADAKİ KAPAKLAR".
+  final List<(String label, String name)> upcoming;
+
+  // M05: mavi çerçeveli göz kartı (büyük göz rozeti + "GÖZ n / m" +
+  // kayıttaki miktar), altında sayım/ikincil stepper, SKT ve fark rozeti;
+  // kartın altında sıradaki kapaklar.
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final count = target.cubicCount;
     final secondary = target.cubicSecondary;
+    final miad = target.cubicMiad;
+    final miadMissing = miadRequired && miad == null;
+    final miadHasError = miadMissing || miad.isExpiredMiad;
+    final picker = datePicker ?? defaultCabinDatePicker;
+    final counted = target.countedCubicStock;
+    final diff = countLabel != null && counted != null ? counted - target.currentQuantity : null;
+
+    Widget labelled(String label, Widget child, {Color? color}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: MedFonts.sans,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: color ?? MedColors.text2,
+          ),
+        ),
+        child,
+      ],
+    );
 
     return IgnorePointer(
       ignoring: !enabled,
@@ -85,42 +118,165 @@ class CabinCubicEntryCard extends StatelessWidget {
         opacity: enabled ? 1.0 : 0.55,
         child: SingleChildScrollView(
           child: Column(
-            spacing: 16.0,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _CellStrip(
-                badge: badgeText ?? context.l10n.cabinEntryCard_cellBadge(cellLabel),
-                position: badgeText != null ? positionText : context.l10n.cabinEntryCard_cellPosition(cellNumber, cellCount),
-              ),
-              IntrinsicHeight(
-                child: Row(
-                  spacing: 12.0,
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: MedColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: MedColors.blue, width: 1.5),
+                ),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 20,
                   children: [
-                    if (countLabel case final label?)
-                      Expanded(
-                        child: _QuantityBox(label: label, value: count?.toDouble() ?? 0, onChanged: onCountChanged!),
-                      ),
-                    if (secondaryLabel case final label?)
-                      Expanded(
-                        child: _QuantityBox(
-                          label: label,
-                          labelColor: MedColors.blue,
-                          value: secondary,
-                          emphasized: true,
-                          onChanged: onSecondaryChanged!,
+                    Row(
+                      spacing: 16,
+                      children: [
+                        Container(
+                          constraints: const BoxConstraints(minWidth: 84, minHeight: 84),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: MedColors.blue, borderRadius: BorderRadius.circular(12)),
+                          child: Text(
+                            badgeText ?? cellLabel,
+                            style: TextStyle(
+                              fontFamily: MedFonts.title,
+                              fontSize: badgeText != null ? 18 : 32,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 6,
+                            children: [
+                              Text(
+                                badgeText != null
+                                    ? (positionText ?? '')
+                                    : l10n.cabinExecution_cellOfTotal('$cellNumber', '$cellCount'),
+                                style: const TextStyle(
+                                  fontFamily: MedFonts.mono,
+                                  fontSize: 14,
+                                  letterSpacing: 1,
+                                  color: MedColors.text2,
+                                ),
+                              ),
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(text: '${l10n.cabinExecution_recordedQuantity} '),
+                                    TextSpan(
+                                      text: formatEntryQuantity(target.currentQuantity),
+                                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                                    ),
+                                  ],
+                                ),
+                                style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Wrap(
+                      spacing: 20,
+                      runSpacing: 16,
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      children: [
+                        if (countLabel case final label?)
+                          SizedBox(
+                            width: 260,
+                            child: labelled(
+                              label,
+                              CabinQuantityStepper(
+                                value: count ?? 0,
+                                emphasized: secondaryLabel == null,
+                                onChanged: onCountChanged!,
+                                large: true,
+                              ),
+                            ),
+                          ),
+                        if (secondaryLabel case final label?)
+                          SizedBox(
+                            width: 260,
+                            child: labelled(
+                              label,
+                              CabinQuantityStepper(
+                                value: secondary,
+                                emphasized: true,
+                                onChanged: onSecondaryChanged!,
+                                large: true,
+                              ),
+                              color: MedColors.blue,
+                            ),
+                          ),
+                        if (showMiad)
+                          SizedBox(
+                            width: 260,
+                            child: labelled(
+                              miadRequired ? l10n.cabinExecution_expiryRequiredLabel : l10n.cabinExecution_expiryLabel,
+                              CabinMiadField(
+                                date: miad,
+                                hasError: miadHasError,
+                                height: CabinQuantityStepper.largeButtonSize + 10,
+                                onTap: () async {
+                                  final picked = await picker(context, miad);
+                                  if (picked != null) onMiadChanged(picked);
+                                },
+                              ),
+                              color: miadHasError ? MedColors.red : null,
+                            ),
+                          ),
+                        if (diff != null && diff != 0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: DsStatusPill.tone(
+                              label: l10n.cabinExecution_difference(diff > 0 ? '+${formatEntryQuantity(diff)}' : '−${formatEntryQuantity(-diff)}'),
+                              tone: MedTone.warning,
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (miadMissing)
+                      Text(l10n.cabinEntryCard_miadRequired, style: MedTextStyles.bodySm(color: MedColors.red)),
+                  ],
+                ),
+              ),
+              if (upcoming.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                Text(
+                  l10n.cabinExecution_upcomingLids,
+                  style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 12, letterSpacing: 1.5, color: MedColors.text2),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final (label, name) in upcoming)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                        decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(8)),
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '$label  ',
+                                style: const TextStyle(fontFamily: MedFonts.mono, color: MedColors.text),
+                              ),
+                              TextSpan(text: name),
+                            ],
+                          ),
+                          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text2),
                         ),
                       ),
                   ],
                 ),
-              ),
-              if (showMiad)
-                _MiadSection(
-                  miad: target.cubicMiad,
-                  required: miadRequired,
-                  picker: datePicker ?? defaultCabinDatePicker,
-                  onChanged: onMiadChanged,
-                ),
+              ],
             ],
           ),
         ),
@@ -135,129 +291,4 @@ String cubicCellLabel(int unitIndex, {int columns = 4}) {
   final row = unitIndex ~/ columns;
   final col = unitIndex % columns + 1;
   return '${String.fromCharCode(65 + row)}$col';
-}
-
-/// Hangi gözde işlem yapıldığı — ilaç adı başlıkta olduğu için yalnızca göz.
-class _CellStrip extends StatelessWidget {
-  const _CellStrip({required this.badge, this.position});
-
-  final String badge;
-  final String? position;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: 12.0,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(color: MedColors.blue, borderRadius: MedRadius.smAll),
-          child: Text(
-            badge,
-            style: MedTextStyles.monoMd(color: Colors.white).copyWith(fontWeight: FontWeight.w700),
-          ),
-        ),
-        if (position case final text?)
-          Text(text, style: MedTextStyles.bodySm(color: MedColors.text3, weight: FontWeight.w600)),
-      ],
-    );
-  }
-}
-
-class _QuantityBox extends StatelessWidget {
-  const _QuantityBox({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    this.labelColor,
-    this.emphasized = false,
-  });
-
-  final String label;
-  final Color? labelColor;
-  final double value;
-  final ValueChanged<double> onChanged;
-  final bool emphasized;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: MedSpacing.insetLg,
-      decoration: BoxDecoration(
-        color: MedColors.surface2,
-        borderRadius: MedRadius.mdAll,
-        border: Border.all(color: MedColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
-        children: [
-          Text(
-            label.toUpperCase(),
-            style: MedTextStyles.bodySm(color: labelColor ?? MedColors.text2, weight: FontWeight.w600),
-          ),
-          CabinQuantityStepper(value: value, onChanged: onChanged, emphasized: emphasized, large: true),
-        ],
-      ),
-    );
-  }
-}
-
-class _MiadSection extends StatelessWidget {
-  const _MiadSection({required this.miad, required this.required, required this.picker, required this.onChanged});
-
-  final DateTime? miad;
-  final bool required;
-  final CabinDatePicker picker;
-  final ValueChanged<DateTime?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final current = miad;
-    final isMissing = required && current == null;
-    final hasError = isMissing || current.isExpiredMiad;
-
-    return Container(
-      padding: MedSpacing.insetLg,
-      decoration: BoxDecoration(
-        color: MedColors.surface2,
-        borderRadius: MedRadius.mdAll,
-        border: Border.all(color: hasError ? MedColors.red : MedColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
-        children: [
-          Text(
-            context.l10n.cabinEntryCard_miadTitle.toUpperCase(),
-            style: MedTextStyles.bodySm(color: MedColors.text2, weight: FontWeight.w600),
-          ),
-          Material(
-            color: MedColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: MedRadius.smAll,
-              side: BorderSide(color: hasError ? MedColors.red : MedColors.border),
-            ),
-            child: InkWell(
-              borderRadius: MedRadius.smAll,
-              onTap: () async {
-                final picked = await picker(context, current);
-                if (picked != null) onChanged(picked);
-              },
-              child: Container(
-                height: CabinQuantityStepper.largeButtonSize,
-                alignment: Alignment.center,
-                child: Text(
-                  current?.formattedDate ?? context.l10n.cabinEntryTable_miadPlaceholder,
-                  style: MedTextStyles.monoMd(color: current != null ? MedColors.text : MedColors.text3),
-                ),
-              ),
-            ),
-          ),
-          if (isMissing)
-            Text(context.l10n.cabinEntryCard_miadRequired, style: MedTextStyles.bodySm(color: MedColors.red)),
-        ],
-      ),
-    );
-  }
 }

@@ -19,6 +19,8 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../core/hardware/hardware.dart';
 import '../../core/router/navigation_lock_notifier.dart';
 import '../../features/dashboard/dashboard.dart';
+import '../cabin_shell_widgets/selection/cabin_assignment_list_view.dart';
+import '../cabin_shell_widgets/selection/station_cabin_selection_panel.dart';
 import 'cabin_operation_execution.dart';
 
 class CabinOperationExecutionView extends ConsumerStatefulWidget {
@@ -138,42 +140,77 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
     final locationItems = controller.toLocationItems(allGroups);
     final activeItem = locationItems.firstWhereOrNull((i) => i.cabinDrawerId == job.cabinDrawerId);
 
-    return Row(
-      spacing: 12.0,
+    final drawerCode = _drawerCode(drawerGroup);
+
+    // Claude Design M04/M05: başlık + üç kart — Konum (kabinler + kuyruk
+    // yerleşimi) · Çekmece detayı · işlem paneli.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Column(
-            spacing: 24.0,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              StationCabinsOverview(cabins: stationContext.cabins, activeCabinId: job.cabinId),
-              Expanded(
-                child: CabinLayoutOverviewPanel(cabin: activeCabin, items: locationItems),
-              ),
-            ],
-          ),
+        MedPageHeader(
+          title: stationContext.menu.name ?? '',
+          subtitle: context.l10n.cabinExecution_subtitleOpen(activeCabin.name ?? '—', drawerCode),
         ),
+        const SizedBox(height: 20),
         Expanded(
-          flex: 2,
           child: Row(
-            spacing: 12.0,
+            spacing: 20.0,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (activeItem != null)
-                Expanded(
+              Expanded(
+                flex: 4,
+                child: _ExecCard(
+                  title: context.l10n.cabinExecution_locationTitle,
+                  subtitle: context.l10n.cabinExecution_locationSubtitle,
                   child: Column(
-                    spacing: 24.0,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (job.isKubik || job.isReturnDrawer || job.isSerumTrayJob) SizedBox(height: 220),
-                      Expanded(flex: 3, child: DrawerLayoutOverviewPanel(item: activeItem)),
+                      StationCabinStrip(
+                        cabins: stationContext.cabins,
+                        viewedCabinId: job.cabinId,
+                        onCabinTap: (_) {},
+                        subtitleOf: (cabin) => cabin.id == job.cabinId
+                            ? context.l10n.cabinExecution_cabinActive
+                            : context.l10n.cabinExecution_cabinWaiting,
+                      ),
+                      const SizedBox(height: 12),
+                      const Divider(height: 1, thickness: 1, color: MedColors.border2),
+                      const SizedBox(height: 12),
+                      const _QueueLegend(),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: CabinLayoutOverviewPanel(cabin: activeCabin, items: locationItems, embedded: true),
+                      ),
                     ],
                   ),
                 ),
-              Expanded(child: _buildPanel(context, job, target, drawerGroup)),
+              ),
+              if (activeItem != null)
+                Expanded(
+                  flex: 5,
+                  child: _ExecCard(
+                    title: context.l10n.cabinExecution_drawerDetailTitle,
+                    subtitle: [activeCabin.name, drawerCode, drawerGroup?.drawerType?.name]
+                        .whereType<String>()
+                        .where((s) => s.isNotEmpty)
+                        .join(' · '),
+                    child: DrawerLayoutOverviewPanel(item: activeItem, embedded: true),
+                  ),
+                ),
+              Expanded(flex: 9, child: _buildPanel(context, job, target, drawerGroup)),
             ],
           ),
         ),
       ],
     );
+  }
+
+  /// "Ç2" — iç yerleşimle aynı çekmece kodu.
+  String _drawerCode(DrawerGroup? group) {
+    if (group == null) return 'Ç?';
+    final slot = group.slot;
+    final no = group.isKubik ? (slot.address ?? slot.orderNumber) : (slot.orderNumber ?? slot.address);
+    return 'Ç${no ?? '?'}';
   }
 
   Widget _buildPanel(
@@ -198,6 +235,7 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
 
     return CabinExecutionPanel(
       header: CabinExecutionHeader(
+        code: compactAssignmentLocation(context, drawerGroup == null ? const [] : [drawerGroup], target.assignment),
         medicine: target.assignment.medicine,
         values: widget.headerValues?.call(context, target) ?? const [],
         trailing: widget.headerTrailing?.call(context, target),
@@ -213,18 +251,6 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (takeGiveExpected != null) ...[
-              CabinTakeGiveVerificationBar(
-                expected: takeGiveExpected,
-                reading: controller.takeGiveReading,
-                isTrayPulled: controller.isTakeGiveTrayPulled,
-                retryEntered: controller.takeGiveRetryEntered,
-                onContinueWithoutEntry: controller.canContinueWithoutTakeGive
-                    ? controller.continueWithoutTakeGive
-                    : null,
-              ),
-              const SizedBox(height: 12),
-            ],
             Expanded(
               child: CabinOperationEntryBody(
                 job: job,
@@ -235,6 +261,18 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
                 isPerCellMiadEnabled: controller.isPerCellMiadEnabled,
               ),
             ),
+            if (takeGiveExpected != null) ...[
+              const SizedBox(height: 12),
+              CabinTakeGiveVerificationBar(
+                expected: takeGiveExpected,
+                reading: controller.takeGiveReading,
+                isTrayPulled: controller.isTakeGiveTrayPulled,
+                retryEntered: controller.takeGiveRetryEntered,
+                onContinueWithoutEntry: controller.canContinueWithoutTakeGive
+                    ? controller.continueWithoutTakeGive
+                    : null,
+              ),
+            ],
           ],
         ),
       ),
@@ -271,6 +309,83 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
       iconData: PhosphorIcons.warning(),
       color: MedColors.amberText,
       onConfirm: controller.confirmCurrent,
+    );
+  }
+}
+
+/// Yürütme ekranı kartı: başlık + alt satır + içerik (M04).
+class _ExecCard extends StatelessWidget {
+  const _ExecCard({required this.title, required this.subtitle, required this.child});
+
+  final String title;
+  final String subtitle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: MedColors.text,
+            ),
+          ),
+          if (subtitle.isNotEmpty)
+            Text(subtitle, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3)),
+          const SizedBox(height: 14),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kuyruk yerleşimi lejantı: Aktif · Tamamlandı · Başarısız · Bekliyor · Kuyrukta değil.
+class _QueueLegend extends StatelessWidget {
+  const _QueueLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Widget item(Color border, Color bg, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Container(
+          width: 16,
+          height: 12,
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(color: border, width: 1.5),
+          ),
+        ),
+        Text(label, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text2)),
+      ],
+    );
+    return Wrap(
+      spacing: 14,
+      runSpacing: 6,
+      children: [
+        item(MedColors.blue, MedColors.blueLight, l10n.cabinExecution_legendActive),
+        item(MedColors.green, MedColors.greenLight, l10n.cabinExecution_legendCompleted),
+        item(MedColors.red, MedColors.redLight, l10n.cabinExecution_legendFailed),
+        item(MedColors.border, MedColors.surface, l10n.cabinExecution_legendPending),
+        item(MedColors.border2, MedColors.surface2, l10n.cabinExecution_legendNotInQueue),
+      ],
     );
   }
 }

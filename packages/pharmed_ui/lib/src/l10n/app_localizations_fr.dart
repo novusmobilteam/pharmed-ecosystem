@@ -8957,6 +8957,105 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinExecution_errorTitle => 'Enregistrement impossible';
 
   @override
+  String cabinExecution_subtitleOpen(String cabin, String drawer) {
+    return '$cabin · $drawer ouvert';
+  }
+
+  @override
+  String get cabinExecution_locationTitle => 'Emplacement';
+
+  @override
+  String get cabinExecution_locationSubtitle => 'Tiroirs en file';
+
+  @override
+  String get cabinExecution_cabinActive => 'Actif';
+
+  @override
+  String get cabinExecution_cabinWaiting => 'En attente';
+
+  @override
+  String get cabinExecution_drawerDetailTitle => 'Détail du tiroir';
+
+  @override
+  String get cabinExecution_legendActive => 'Actif';
+
+  @override
+  String get cabinExecution_legendCompleted => 'Terminé';
+
+  @override
+  String get cabinExecution_legendFailed => 'Échoué';
+
+  @override
+  String get cabinExecution_legendPending => 'En attente';
+
+  @override
+  String get cabinExecution_legendNotInQueue => 'Hors file';
+
+  @override
+  String get cabinExecution_unitLabel => 'Unité';
+
+  @override
+  String cabinExecution_depthLabel(String no) {
+    return 'Profondeur $no';
+  }
+
+  @override
+  String cabinExecution_recordedLabel(String qty) {
+    return 'enregistré $qty';
+  }
+
+  @override
+  String get cabinExecution_cellsTitle => 'Cases';
+
+  @override
+  String get cabinExecution_cellHeader => 'CASE';
+
+  @override
+  String get cabinExecution_expiryHeader => 'PÉREMPTION';
+
+  @override
+  String get cabinExecution_selectExpiry => 'Choisir la péremption';
+
+  @override
+  String get cabinExecution_sharedExpiryLabel => 'Une péremption pour toutes les cases';
+
+  @override
+  String cabinExecution_expiryMissingTitle(String cells) {
+    return 'Péremption requise pour $cells';
+  }
+
+  @override
+  String get cabinExecution_expiryMissingMessage => 'Terminer reste désactivé tant qu\'une case saisie n\'a pas de péremption. Les dates passées ne sont pas acceptées.';
+
+  @override
+  String cabinExecution_cellOfTotal(String current, String total) {
+    return 'CASE $current / $total';
+  }
+
+  @override
+  String get cabinExecution_expiryLabel => 'Péremption';
+
+  @override
+  String get cabinExecution_expiryRequiredLabel => 'Péremption · obligatoire';
+
+  @override
+  String cabinExecution_difference(String value) {
+    return 'Écart $value';
+  }
+
+  @override
+  String get cabinExecution_upcomingLids => 'COUVERCLES SUIVANTS';
+
+  @override
+  String get cabinExecution_stageWaiting => 'ATTENTE';
+
+  @override
+  String get cabinExecution_stageAction => 'ACTION';
+
+  @override
+  String get cabinExecution_stageError => 'ERREUR';
+
+  @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
 
   @override

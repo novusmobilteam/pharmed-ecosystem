@@ -8919,6 +8919,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinExecution_errorTitle => 'Could not save';
 
   @override
+  String cabinExecution_subtitleOpen(String cabin, String drawer) {
+    return '$cabin · $drawer open';
+  }
+
+  @override
+  String get cabinExecution_locationTitle => 'Location';
+
+  @override
+  String get cabinExecution_locationSubtitle => 'Drawers in queue';
+
+  @override
+  String get cabinExecution_cabinActive => 'Active';
+
+  @override
+  String get cabinExecution_cabinWaiting => 'Queued';
+
+  @override
+  String get cabinExecution_drawerDetailTitle => 'Drawer detail';
+
+  @override
+  String get cabinExecution_legendActive => 'Active';
+
+  @override
+  String get cabinExecution_legendCompleted => 'Completed';
+
+  @override
+  String get cabinExecution_legendFailed => 'Failed';
+
+  @override
+  String get cabinExecution_legendPending => 'Pending';
+
+  @override
+  String get cabinExecution_legendNotInQueue => 'Not in queue';
+
+  @override
+  String get cabinExecution_unitLabel => 'Unit';
+
+  @override
+  String cabinExecution_depthLabel(String no) {
+    return 'Depth $no';
+  }
+
+  @override
+  String cabinExecution_recordedLabel(String qty) {
+    return 'recorded $qty';
+  }
+
+  @override
+  String get cabinExecution_cellsTitle => 'Cells';
+
+  @override
+  String get cabinExecution_cellHeader => 'CELL';
+
+  @override
+  String get cabinExecution_expiryHeader => 'EXPIRY';
+
+  @override
+  String get cabinExecution_selectExpiry => 'Select expiry';
+
+  @override
+  String get cabinExecution_sharedExpiryLabel => 'One expiry for all cells';
+
+  @override
+  String cabinExecution_expiryMissingTitle(String cells) {
+    return 'Expiry required for $cells';
+  }
+
+  @override
+  String get cabinExecution_expiryMissingMessage => 'Complete stays disabled until every cell with a quantity has an expiry. Past dates are not accepted.';
+
+  @override
+  String cabinExecution_cellOfTotal(String current, String total) {
+    return 'CELL $current / $total';
+  }
+
+  @override
+  String get cabinExecution_expiryLabel => 'Expiry';
+
+  @override
+  String get cabinExecution_expiryRequiredLabel => 'Expiry · required';
+
+  @override
+  String cabinExecution_difference(String value) {
+    return 'Difference $value';
+  }
+
+  @override
+  String get cabinExecution_upcomingLids => 'UPCOMING LIDS';
+
+  @override
+  String get cabinExecution_stageWaiting => 'WAITING';
+
+  @override
+  String get cabinExecution_stageAction => 'ACTION';
+
+  @override
+  String get cabinExecution_stageError => 'ERROR';
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override

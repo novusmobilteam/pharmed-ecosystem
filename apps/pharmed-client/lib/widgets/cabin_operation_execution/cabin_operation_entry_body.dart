@@ -53,6 +53,15 @@ class CabinOperationEntryBody extends StatelessWidget {
       final units = drawerGroup?.units ?? const [];
       final visualUnits = kubikUnitsInVisualOrder(units);
       final unitIndex = visualUnits.indexWhere((u) => u.id == target.assignment.drawerUnit?.id);
+      String labelOf(CabinOperationTarget t) {
+        final i = visualUnits.indexWhere((u) => u.id == t.assignment.drawerUnit?.id);
+        return i >= 0 ? cubicCellLabel(i) : '-';
+      }
+
+      final current = job.targets.indexWhere((t) => t.assignment.id == target.assignment.id);
+      final upcoming = serum != null || current < 0
+          ? const <(String, String)>[]
+          : [for (final t in job.targets.skip(current + 1)) (labelOf(t), t.assignment.medicine?.name ?? '')];
       return CabinCubicEntryCard(
         target: target,
         cellLabel: unitIndex >= 0 ? cubicCellLabel(unitIndex) : '-',
@@ -68,6 +77,7 @@ class CabinOperationEntryBody extends StatelessWidget {
         miadRequired: target.miadRequired,
         badgeText: serum?.badge,
         positionText: serum?.position,
+        upcoming: upcoming,
       );
     }
 
