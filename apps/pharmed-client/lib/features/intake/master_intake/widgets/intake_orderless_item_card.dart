@@ -5,7 +5,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../notifier/master_intake_selection_notifier.dart';
 import '../view/master_intake_view.dart';
-import '../../../../widgets/operation_item_card.dart';
+import '../../../../widgets/patient_operation_item_card.dart';
 
 class IntakeOrderlessItemCard extends StatelessWidget {
   const IntakeOrderlessItemCard({super.key, required this.notifier, required this.item});
@@ -63,7 +63,7 @@ class IntakeOrderlessItemCard extends StatelessWidget {
           )
         : null;
 
-    return OperationItemCard(
+    return PatientOperationItemCard(
       title: item.medicine?.name ?? '',
       isSelected: isSelected,
       isEnabled: canInteract,

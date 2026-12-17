@@ -52,7 +52,7 @@ class RefundableItemCard extends StatelessWidget {
 
     // M12: donanımlı → seçilebilir kart; donanımsız → miktar + "İade Et";
     // iade edilemez → soluk kart, gri bilgi şeridi.
-    return OperationItemCard(
+    return PatientOperationItemCard(
       title: item.medicineName,
       isSelected: isSelected,
       isEnabled: isRefundable && !isLocked,

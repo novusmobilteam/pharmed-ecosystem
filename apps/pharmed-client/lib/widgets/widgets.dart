@@ -4,7 +4,7 @@ export 'cabin_patient_picker_list.dart';
 export 'rx_carousel.dart';
 export 'rx_day_table.dart';
 export 'design_atoms.dart';
-export 'operation_item_card.dart';
+export 'patient_operation_item_card.dart';
 export 'rx_drug_panel.dart';
 export 'rx_group_card.dart';
 export 'rx_item_card.dart';

@@ -7,7 +7,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../notifier/master_intake_selection_notifier.dart';
 import '../view/master_intake_view.dart';
-import '../../../../widgets/operation_item_card.dart';
+import '../../../../widgets/patient_operation_item_card.dart';
 
 class IntakeOrderedItemCard extends StatelessWidget {
   const IntakeOrderedItemCard({super.key, required this.notifier, required this.item});
@@ -96,7 +96,7 @@ class IntakeOrderedItemCard extends StatelessWidget {
 
     final showStepper = !item.isRedirected && !overdueLocked && !(hasNoStock && !item.isEquivalentIntake);
 
-    return OperationItemCard(
+    return PatientOperationItemCard(
       title: item.medicine?.name ?? '',
       isSelected: isSelected,
       isEnabled: canInteract,

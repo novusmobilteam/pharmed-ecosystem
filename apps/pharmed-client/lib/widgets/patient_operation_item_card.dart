@@ -9,8 +9,8 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
-class OperationItemCard extends StatelessWidget {
-  const OperationItemCard({
+class PatientOperationItemCard extends StatelessWidget {
+  const PatientOperationItemCard({
     super.key,
     required this.title,
     required this.isSelected,
