@@ -57,7 +57,7 @@ class MobileIntakePanel extends StatelessWidget {
 
   Widget _buildReady(BuildContext context, MobileIntakeNotifier notifier, MobileIntakeReady ready) {
     return Column(
-      spacing: 8.0,
+      spacing: 12.0,
       children: [
         CabinActivePatientCard(
           patient: ready.patient,
@@ -65,18 +65,12 @@ class MobileIntakePanel extends StatelessWidget {
           room: ready.room,
           onChange: _isProcessActive ? null : onChangePatient,
         ),
-        MedFilterChipGroup<PrescriptionMovementType?>(
-          options: [null, ...PrescriptionMovementType.intakeableTypes],
-          selected: ready.statusFilter,
-          onChanged: notifier.onStatusFilterChanged,
-          labelBuilder: (type) => type?.label(context) ?? context.l10n.filter_all,
-          bgColor: ready.statusFilter?.backgroundColor,
-        ),
-        MedFilterChipGroup<DateRangePreset>(
-          options: DateRangePreset.values,
-          selected: ready.datePreset,
-          labelBuilder: (p) => p.label(context.l10n),
-          onChanged: notifier.onDatePresetChanged,
+        MobileRxFilterBar(
+          datePreset: ready.datePreset,
+          onDatePresetChanged: notifier.onDatePresetChanged,
+          statusOptions: [null, ...PrescriptionMovementType.intakeableTypes],
+          statusFilter: ready.statusFilter,
+          onStatusFilterChanged: notifier.onStatusFilterChanged,
         ),
         Expanded(
           child: _PrescriptionList(
@@ -184,13 +178,13 @@ class _IntakeActionBar extends StatelessWidget {
         (drawerStage is MobileDrawerOpened && !baselineCompleted);
 
     if (isBusy) {
-      return SizedBox(
-        width: context.width,
-        child: MedButton(
+      return MobileOperationFooter(
+        button: MedButton(
+          prefixIcon: Icon(Icons.play_arrow_rounded),
           label: context.l10n.intake_action_start,
           onPressed: null,
           isLoading: true,
-          size: MedButtonSize.sm,
+          size: MedButtonSize.lg,
         ),
       );
     }
@@ -198,12 +192,12 @@ class _IntakeActionBar extends StatelessWidget {
     // Ready + çekmece aktif değil (Idle/Failed/Closed sonrası reset) → başlat.
     final drawerInactive = drawerStage is MobileDrawerIdle || drawerStage is MobileDrawerFailed;
     if (state is MobileIntakeReady && drawerInactive) {
-      return SizedBox(
-        width: context.width,
-        child: MedButton(
+      return MobileOperationFooter(
+        button: MedButton(
+          prefixIcon: Icon(Icons.play_arrow_rounded),
           label: context.l10n.intake_action_start,
           onPressed: hasSelection ? onStart : null,
-          size: MedButtonSize.sm,
+          size: MedButtonSize.lg,
         ),
       );
     }

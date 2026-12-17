@@ -35,7 +35,7 @@ class FaultView extends StatelessWidget {
         stationContext != null
             ? MasterFaultView(stationContext: stationContext!, menu: cabinRouteContext?.menu)
             : const SizedBox.shrink(),
-      CabinType.mobile => MobileFaultView(data: cabinData),
+      CabinType.mobile => MobileOperationPage(menu: cabinRouteContext?.menu, child: MobileFaultView(data: cabinData)),
       _ => const Center(child: MedLoadingIndicator()),
     };
   }
