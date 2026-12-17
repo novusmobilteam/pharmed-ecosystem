@@ -131,15 +131,26 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
     // Kullanıcı bu açılışta tuşlarla bir değer girdi ama beklenenden farklı.
     final isWrong = reading != null && reading.hasChanged && !isMatched;
 
-    final (Color accent, Color background, IconData icon) = _held
-        ? (MedColors.red, MedColors.redLight, PhosphorIcons.arrowCounterClockwise(PhosphorIconsStyle.bold))
-        : isMatched
-        ? (MedColors.green, MedColors.greenLight, PhosphorIcons.checkCircle(PhosphorIconsStyle.fill))
-        : isWrong
-        ? (MedColors.red, MedColors.redLight, PhosphorIcons.xCircle(PhosphorIconsStyle.fill))
-        : (MedColors.amber, MedColors.amberLight, PhosphorIcons.warning());
-
     final retryEntered = widget.retryEntered;
+    final heldZero = _held && retryEntered == 0;
+
+    // M09 renkleri: talimat/okuma mavi · eşleşti yeşil · yanlış ve yanlışla
+    // itildi kırmızı · eski değer, dikkat ve 0 ile itildi amber.
+    final (Color accent, Color background, IconData icon) = heldZero
+        ? (MedColors.amberText, MedColors.amberLight, PhosphorIcons.info())
+        : _held
+        ? (MedColors.red, MedColors.redLight, PhosphorIcons.arrowsClockwise())
+        : _attention
+        ? (MedColors.amberText, MedColors.amberLight, PhosphorIcons.warning())
+        : isMatched
+        ? (MedColors.green, MedColors.greenLight, PhosphorIcons.checkCircle())
+        : isWrong
+        ? (MedColors.red, MedColors.redLight, PhosphorIcons.xCircle())
+        : isStale
+        ? (MedColors.amberText, MedColors.amberLight, PhosphorIcons.arrowsClockwise())
+        : (MedColors.blue, MedColors.blueLight, PhosphorIcons.handPointing());
+    final int? shownValue = _held ? retryEntered : (isMatched || isWrong || isStale ? reading?.value : null);
+
     final String status = _held && retryEntered != null
         ? (retryEntered == 0
               ? l10n.cabinExecution_takeGive_retryZero(expected)
@@ -160,12 +171,13 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
       animation: _pulse,
       builder: (context, child) {
         final t = _attention ? _pulse.value : 0.0;
+        // M06: açık zeminli bant, solda durum ikonu + metin, sağda AL-VER kutusu.
         return Container(
-          padding: MedSpacing.insetLg,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           decoration: BoxDecoration(
             color: Color.lerp(background, MedColors.amberLight, t),
-            border: Border.all(color: accent, width: 1.5 + 1.5 * t),
-            borderRadius: MedRadius.mdAll,
+            border: Border.all(color: accent.withValues(alpha: 0.3 + 0.7 * t), width: 1 + 2 * t),
+            borderRadius: BorderRadius.circular(12),
             boxShadow: _attention
                 ? [BoxShadow(color: accent.withValues(alpha: 0.35 * t), blurRadius: 14 * t, spreadRadius: 2 * t)]
                 : null,
@@ -175,36 +187,57 @@ class _CabinTakeGiveVerificationBarState extends State<CabinTakeGiveVerification
       },
       child: Row(
         children: [
-          Icon(icon, size: _attention ? 28 : 22, color: accent),
-          const SizedBox(width: 10),
+          if (reading == null && !_held)
+            SizedBox.square(
+              dimension: 22,
+              child: CircularProgressIndicator(strokeWidth: 2.5, color: accent),
+            )
+          else
+            Icon(icon, size: _attention ? 30 : 24, color: accent),
+          const SizedBox(width: 14),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.cabinExecution_takeGive_title, style: MedTextStyles.titleSm(color: MedColors.text)),
-                const SizedBox(height: 2),
-                Text(
-                  status,
-                  style: _attention
-                      ? MedTextStyles.titleSm(color: MedColors.text)
-                      : MedTextStyles.bodySm(color: MedColors.text2),
-                ),
-              ],
+            child: Text(
+              status,
+              style: TextStyle(
+                fontFamily: MedFonts.sans,
+                fontSize: _attention ? 17 : 15,
+                fontWeight: _attention ? FontWeight.w600 : FontWeight.w400,
+                color: MedColors.text,
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            '${_held ? widget.retryEntered : (reading?.value ?? '—')} / $expected',
-            style: MedTextStyles.titleMd(color: accent).copyWith(fontFamily: MedFonts.mono),
           ),
           if (_held && widget.onContinueWithoutEntry != null) ...[
             const SizedBox(width: 12),
             MedButton(
               label: l10n.cabinExecution_takeGive_continueButton,
               variant: MedButtonVariant.secondary,
-              size: MedButtonSize.sm,
+              prefixIcon: Icon(PhosphorIcons.caretRight()),
               onPressed: widget.onContinueWithoutEntry,
+            ),
+          ],
+          if (shownValue != null) ...[
+            const SizedBox(width: 14),
+            Container(
+              constraints: const BoxConstraints(minWidth: 72),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: MedColors.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: accent),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'AL-VER',
+                    style: TextStyle(fontFamily: MedFonts.mono, fontSize: 10, letterSpacing: 1, color: MedColors.text2),
+                  ),
+                  Text(
+                    '$shownValue',
+                    style: TextStyle(fontFamily: MedFonts.title, fontSize: 22, fontWeight: FontWeight.w600, color: accent),
+                  ),
+                ],
+              ),
             ),
           ],
         ],

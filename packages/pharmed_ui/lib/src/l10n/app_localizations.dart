@@ -16395,6 +16395,180 @@ abstract class AppLocalizations {
   /// **'Could not save'**
   String get cabinExecution_errorTitle;
 
+  /// Execution screen subtitle: active cabin and open drawer
+  ///
+  /// In en, this message translates to:
+  /// **'{cabin} · {drawer} open'**
+  String cabinExecution_subtitleOpen(String cabin, String drawer);
+
+  /// Execution screen location card title
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get cabinExecution_locationTitle;
+
+  /// Execution screen location card subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Drawers in queue'**
+  String get cabinExecution_locationSubtitle;
+
+  /// Cabin strip subtitle for the cabin being processed
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get cabinExecution_cabinActive;
+
+  /// Cabin strip subtitle for other cabins
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get cabinExecution_cabinWaiting;
+
+  /// Execution screen drawer detail card title
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer detail'**
+  String get cabinExecution_drawerDetailTitle;
+
+  /// Queue legend: active drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get cabinExecution_legendActive;
+
+  /// Queue legend: completed drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get cabinExecution_legendCompleted;
+
+  /// Queue legend: failed drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get cabinExecution_legendFailed;
+
+  /// Queue legend: pending drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get cabinExecution_legendPending;
+
+  /// Queue legend: drawer not in queue
+  ///
+  /// In en, this message translates to:
+  /// **'Not in queue'**
+  String get cabinExecution_legendNotInQueue;
+
+  /// Execution header chip label for medicine unit
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get cabinExecution_unitLabel;
+
+  /// Unit-dose entry row label for a depth step
+  ///
+  /// In en, this message translates to:
+  /// **'Depth {no}'**
+  String cabinExecution_depthLabel(String no);
+
+  /// Unit-dose entry row: quantity on record
+  ///
+  /// In en, this message translates to:
+  /// **'recorded {qty}'**
+  String cabinExecution_recordedLabel(String qty);
+
+  /// Unit-dose entry table title
+  ///
+  /// In en, this message translates to:
+  /// **'Cells'**
+  String get cabinExecution_cellsTitle;
+
+  /// Unit-dose entry table column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'CELL'**
+  String get cabinExecution_cellHeader;
+
+  /// Unit-dose entry table expiry column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRY'**
+  String get cabinExecution_expiryHeader;
+
+  /// Expiry picker placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Select expiry'**
+  String get cabinExecution_selectExpiry;
+
+  /// Shared expiry bar label
+  ///
+  /// In en, this message translates to:
+  /// **'One expiry for all cells'**
+  String get cabinExecution_sharedExpiryLabel;
+
+  /// Validation banner title listing cells without expiry
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry required for {cells}'**
+  String cabinExecution_expiryMissingTitle(String cells);
+
+  /// Validation banner message for missing expiry
+  ///
+  /// In en, this message translates to:
+  /// **'Complete stays disabled until every cell with a quantity has an expiry. Past dates are not accepted.'**
+  String get cabinExecution_expiryMissingMessage;
+
+  /// Cubic entry card: cell position (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'CELL {current} / {total}'**
+  String cabinExecution_cellOfTotal(String current, String total);
+
+  /// Cubic entry card expiry field label
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get cabinExecution_expiryLabel;
+
+  /// Cubic entry card expiry field label when required
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry · required'**
+  String get cabinExecution_expiryRequiredLabel;
+
+  /// Count difference pill
+  ///
+  /// In en, this message translates to:
+  /// **'Difference {value}'**
+  String cabinExecution_difference(String value);
+
+  /// Cubic entry: upcoming lids section eyebrow (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'UPCOMING LIDS'**
+  String get cabinExecution_upcomingLids;
+
+  /// Hardware state layer eyebrow: system working (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'WAITING'**
+  String get cabinExecution_stageWaiting;
+
+  /// Hardware state layer eyebrow: user action needed (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'ACTION'**
+  String get cabinExecution_stageAction;
+
+  /// Hardware state layer eyebrow: hardware error (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'ERROR'**
+  String get cabinExecution_stageError;
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:

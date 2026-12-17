@@ -5,7 +5,11 @@ part of 'overview_panel.dart';
 // konumunu taşır. Altta, o an işlem gören çekmecenin/gözün konum
 // breadcrumb'ı gösterilir.
 class CabinLayoutOverviewPanel extends StatelessWidget {
-  const CabinLayoutOverviewPanel({super.key, required this.cabin, required this.items});
+  const CabinLayoutOverviewPanel({super.key, required this.cabin, required this.items, this.embedded = false});
+
+  /// true → dış çerçeve, başlık ve alttaki konum rehberi çizilmez; çağıran
+  /// kendi kartının içine yerleştirir (Claude Design M04 "Konum" kartı).
+  final bool embedded;
 
   final Cabin cabin;
   final List<DrawerQueueItem> items;
@@ -13,6 +17,19 @@ class CabinLayoutOverviewPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeItem = items.firstWhereOrNull((i) => i.status == DrawerQueueStatus.active);
+
+    if (embedded) {
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              _DrawerRow(item: items[i]),
+              if (i < items.length - 1) const SizedBox(height: 6),
+            ],
+          ],
+        ),
+      );
+    }
 
     return Container(
       padding: MedSpacing.insetXl,

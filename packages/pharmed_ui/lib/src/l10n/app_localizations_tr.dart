@@ -8863,6 +8863,105 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinExecution_errorTitle => 'İşlem kaydedilemedi';
 
   @override
+  String cabinExecution_subtitleOpen(String cabin, String drawer) {
+    return '$cabin · $drawer açık';
+  }
+
+  @override
+  String get cabinExecution_locationTitle => 'Konum';
+
+  @override
+  String get cabinExecution_locationSubtitle => 'Kuyruktaki çekmeceler';
+
+  @override
+  String get cabinExecution_cabinActive => 'Aktif';
+
+  @override
+  String get cabinExecution_cabinWaiting => 'Sırada';
+
+  @override
+  String get cabinExecution_drawerDetailTitle => 'Çekmece detayı';
+
+  @override
+  String get cabinExecution_legendActive => 'Aktif';
+
+  @override
+  String get cabinExecution_legendCompleted => 'Tamamlandı';
+
+  @override
+  String get cabinExecution_legendFailed => 'Başarısız';
+
+  @override
+  String get cabinExecution_legendPending => 'Bekliyor';
+
+  @override
+  String get cabinExecution_legendNotInQueue => 'Kuyrukta değil';
+
+  @override
+  String get cabinExecution_unitLabel => 'Birim';
+
+  @override
+  String cabinExecution_depthLabel(String no) {
+    return 'Derinlik $no';
+  }
+
+  @override
+  String cabinExecution_recordedLabel(String qty) {
+    return 'kayıtta $qty';
+  }
+
+  @override
+  String get cabinExecution_cellsTitle => 'Gözler';
+
+  @override
+  String get cabinExecution_cellHeader => 'GÖZ';
+
+  @override
+  String get cabinExecution_expiryHeader => 'SKT';
+
+  @override
+  String get cabinExecution_selectExpiry => 'SKT seçin';
+
+  @override
+  String get cabinExecution_sharedExpiryLabel => 'Tüm gözlere tek SKT';
+
+  @override
+  String cabinExecution_expiryMissingTitle(String cells) {
+    return '$cells için SKT zorunlu';
+  }
+
+  @override
+  String get cabinExecution_expiryMissingMessage => 'Miktar girilen gözde SKT seçilmeden Tamamla açılmaz. Geçmiş SKT kabul edilmez.';
+
+  @override
+  String cabinExecution_cellOfTotal(String current, String total) {
+    return 'GÖZ $current / $total';
+  }
+
+  @override
+  String get cabinExecution_expiryLabel => 'SKT';
+
+  @override
+  String get cabinExecution_expiryRequiredLabel => 'SKT · zorunlu';
+
+  @override
+  String cabinExecution_difference(String value) {
+    return 'Fark $value';
+  }
+
+  @override
+  String get cabinExecution_upcomingLids => 'SIRADAKİ KAPAKLAR';
+
+  @override
+  String get cabinExecution_stageWaiting => 'BEKLEME';
+
+  @override
+  String get cabinExecution_stageAction => 'EYLEM';
+
+  @override
+  String get cabinExecution_stageError => 'HATA';
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override

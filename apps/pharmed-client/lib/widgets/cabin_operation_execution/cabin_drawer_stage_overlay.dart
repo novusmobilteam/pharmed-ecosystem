@@ -91,7 +91,8 @@ class CabinDrawerStageOverlay extends StatelessWidget {
             child: AnimatedOpacity(
               opacity: _isVisible ? 1 : 0,
               duration: _fade,
-              child: const ModalBarrier(dismissible: false, color: Colors.transparent),
+              // M08: katman gövdeyi kaplar; başlık görünür kalır.
+              child: ModalBarrier(dismissible: false, color: MedColors.surface.withValues(alpha: 0.96)),
             ),
           ),
         ),
@@ -328,6 +329,8 @@ class _StageInfo {
   }
 }
 
+/// M08 durum katmanı içeriği: üst satır (BEKLEME/EYLEM/HATA), daire
+/// içinde gösterge/ikon, başlık, açıklama ve varsa eylem butonları.
 class _StageCard extends StatelessWidget {
   const _StageCard({super.key, required this.info});
 
@@ -335,64 +338,166 @@ class _StageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color accent, Color tint) = switch (info.kind) {
-      _StageKind.working => (MedColors.blue, MedColors.blueLight),
-      _StageKind.action => (MedColors.amber, MedColors.amberLight),
-      _StageKind.error => (MedColors.red, MedColors.redLight),
+    final l10n = context.l10n;
+    final (Color accent, Color tint, Color text, String eyebrow) = switch (info.kind) {
+      _StageKind.working => (MedColors.blue, MedColors.blueLight, MedColors.blue, l10n.cabinExecution_stageWaiting),
+      _StageKind.action => (MedColors.amber, MedColors.amberLight, MedColors.amberText, l10n.cabinExecution_stageAction),
+      _StageKind.error => (MedColors.red, MedColors.redLight, MedColors.red, l10n.cabinExecution_stageError),
     };
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 520),
-      child: Container(
-        margin: MedSpacing.insetXl,
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-        decoration: BoxDecoration(
-          color: MedColors.surface,
-          borderRadius: MedRadius.lgAll,
-          border: Border.all(color: accent.withValues(alpha: 0.4)),
-          boxShadow: MedShadows.md,
-        ),
+      child: Padding(
+        padding: MedSpacing.insetXl,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 12,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-              child: Icon(info.icon, size: 30, color: accent),
-            ),
-            Text(info.title, textAlign: TextAlign.center, style: MedTextStyles.titleMd()),
             Text(
-              info.subtitle,
-              textAlign: TextAlign.center,
-              style: MedTextStyles.bodyMd(color: MedColors.text3),
+              eyebrow,
+              style: TextStyle(fontFamily: MedFonts.mono, fontSize: 12, letterSpacing: 1.5, color: text),
             ),
-            if (info.hint case final hint?)
-              Text(
-                hint,
-                textAlign: TextAlign.center,
-                style: MedTextStyles.bodySm(color: MedColors.blue),
-              ),
-            // Sadece sistem çalışırken — kullanıcı eylemi beklenen adımlarda
-            // dönen gösterge "bekle" mesajı verip yanıltırdı.
-            if (info.kind == _StageKind.working)
-              const Padding(padding: EdgeInsets.only(top: 4), child: MedLoadingIndicator()),
-            if (info.actions.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  spacing: MedSpacing.lg,
-                  children: [
-                    for (final action in info.actions)
-                      Expanded(
-                        child: MedButton(label: action.label, onPressed: action.onPressed),
+            const SizedBox(height: 14),
+            _StageBadge(
+              accent: accent,
+              tint: tint,
+              pulse: info.kind == _StageKind.action,
+              // Sadece sistem çalışırken dönen gösterge — eylem beklenen
+              // adımlarda "bekle" mesajı verip yanıltırdı.
+              child: info.kind == _StageKind.working
+                  ? SizedBox.square(
+                      dimension: 46,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 5,
+                        color: accent,
+                        backgroundColor: accent.withValues(alpha: 0.18),
                       ),
-                  ],
-                ),
+                    )
+                  : Icon(info.icon, size: 40, color: text),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              info.title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: MedFonts.title,
+                fontSize: 24,
+                fontWeight: FontWeight.w600,
+                color: MedColors.text,
               ),
+            ),
+            if (info.subtitle.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                info.subtitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text2),
+              ),
+            ],
+            if (info.hint case final hint?) ...[
+              const SizedBox(height: 8),
+              Text(hint, textAlign: TextAlign.center, style: MedTextStyles.bodySm(color: MedColors.blue)),
+            ],
+            if (info.actions.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: MedSpacing.lg,
+                children: [
+                  for (final (i, action) in info.actions.indexed)
+                    MedButton(
+                      label: action.label,
+                      size: MedButtonSize.lg,
+                      // Son eylem birincil (yeniden dene), öncekiler ikincil.
+                      variant: i == info.actions.length - 1 ? MedButtonVariant.primary : MedButtonVariant.secondary,
+                      onPressed: action.onPressed,
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Açık zeminli daire; eylem durumunda nabız halkası atar.
+class _StageBadge extends StatefulWidget {
+  const _StageBadge({required this.accent, required this.tint, required this.pulse, required this.child});
+
+  final Color accent;
+  final Color tint;
+  final bool pulse;
+  final Widget child;
+
+  @override
+  State<_StageBadge> createState() => _StageBadgeState();
+}
+
+class _StageBadgeState extends State<_StageBadge> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  static const double _size = 96;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.pulse) _controller.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant _StageBadge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.pulse && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (!widget.pulse && _controller.isAnimating) {
+      _controller.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: _size + 32,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (widget.pulse)
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                final t = _controller.value;
+                return Container(
+                  width: _size + 32 * t,
+                  height: _size + 32 * t,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: widget.accent.withValues(alpha: 0.5 * (1 - t)), width: 2),
+                  ),
+                );
+              },
+            ),
+          Container(
+            width: _size,
+            height: _size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: widget.tint,
+              shape: BoxShape.circle,
+              border: Border.all(color: widget.accent.withValues(alpha: 0.25)),
+            ),
+            child: widget.child,
+          ),
+        ],
       ),
     );
   }

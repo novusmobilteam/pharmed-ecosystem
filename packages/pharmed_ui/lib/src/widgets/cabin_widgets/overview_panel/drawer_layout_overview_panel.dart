@@ -21,7 +21,11 @@ part of 'overview_panel.dart';
 // daha kompakt: küçük hücreler, legend yok (renk anlamı diğer panellerle
 // zaten tutarlı: mavi=aktif, yeşil=tamam, gri=boş).
 class DrawerLayoutOverviewPanel extends StatelessWidget {
-  const DrawerLayoutOverviewPanel({super.key, required this.item});
+  const DrawerLayoutOverviewPanel({super.key, required this.item, this.embedded = false});
+
+  /// true → dış çerçeve çizilmez; çağıran kendi kartına yerleştirir (M04
+  /// "Çekmece detayı" kartı).
+  final bool embedded;
 
   final DrawerQueueItem item;
 
@@ -30,8 +34,14 @@ class DrawerLayoutOverviewPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: MedSpacing.insetXl,
-      decoration: MedDecoration.panelDecoration.copyWith(border: Border.all(color: MedColors.border)),
+      padding: embedded ? const EdgeInsets.all(12) : MedSpacing.insetXl,
+      decoration: embedded
+          ? BoxDecoration(
+              color: MedColors.surface2,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: MedColors.border2),
+            )
+          : MedDecoration.panelDecoration.copyWith(border: Border.all(color: MedColors.border)),
       // Expanded/SizedBox olmadan Container kendi içeriğine göre büzülür —
       // grid'in mevcut alanı DOLDURMASI için sınırlı bir yükseklik/genişlik
       // vermemiz gerekiyor. Bu widget'ı çağıran taraf zaten Expanded içine

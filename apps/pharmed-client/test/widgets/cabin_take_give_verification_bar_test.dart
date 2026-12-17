@@ -71,7 +71,8 @@ void main() {
       await tester.pump();
       final l10n = AppLocalizationsTr();
       expect(find.text(l10n.cabinExecution_takeGive_retryWrong(1, 3)), findsOneWidget);
-      expect(find.text('1 / 3'), findsOneWidget);
+      // M09: AL-VER kutusunda yalnızca itildiğindeki değer.
+      expect(find.text('1'), findsOneWidget);
       expect(find.text(l10n.cabinExecution_takeGive_continueButton), findsNothing);
     });
 
