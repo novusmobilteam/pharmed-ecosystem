@@ -16569,6 +16569,48 @@ abstract class AppLocalizations {
   /// **'ERROR'**
   String get cabinExecution_stageError;
 
+  /// Open bottle confirmation dialog primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and save'**
+  String get cabinExecution_confirmAndSave;
+
+  /// Intake check dialog title when some items failed
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item(s) failed the check'**
+  String intakeCheck_failedTitle(String count);
+
+  /// Intake check dialog message when some items failed
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue the intake only with the successful items.'**
+  String get intakeCheck_failedMessage;
+
+  /// Intake check dialog message while checking
+  ///
+  /// In en, this message translates to:
+  /// **'The selected items are being checked, please wait.'**
+  String get intakeCheck_checkingMessage;
+
+  /// Intake check row subtitle for a passed item
+  ///
+  /// In en, this message translates to:
+  /// **'Check passed'**
+  String get intakeCheck_itemSuccess;
+
+  /// Intake check row subtitle while checking
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get intakeCheck_itemWaiting;
+
+  /// Intake check dialog primary action with successful item count
+  ///
+  /// In en, this message translates to:
+  /// **'Continue intake ({count})'**
+  String intakeCheck_continueCount(String count);
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:

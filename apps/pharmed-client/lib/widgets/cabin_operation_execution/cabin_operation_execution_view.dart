@@ -108,7 +108,8 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
         customTitle: context.l10n.cabinExecution_errorTitle,
         customMessage: message.isNotEmpty ? message : context.l10n.cabinExecution_errorTitle,
         iconData: PhosphorIcons.warning(),
-        color: MedColors.red,
+        tone: MedTone.error,
+        confirmIcon: PhosphorIcons.caretRight(),
         confirmButtonText: context.l10n.cabinExecution_errorSkipButton,
         cancelButtonText: context.l10n.cabinExecution_errorAbortButton,
         onConfirm: controller.continueAfterError,
@@ -306,8 +307,9 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
         openAmount.formatFractional,
         medicine.doseUnit?.name ?? 'ml',
       ),
-      iconData: PhosphorIcons.warning(),
-      color: MedColors.amberText,
+      iconData: PhosphorIcons.drop(),
+      tone: MedTone.warning,
+      confirmButtonText: context.l10n.cabinExecution_confirmAndSave,
       onConfirm: controller.confirmCurrent,
     );
   }

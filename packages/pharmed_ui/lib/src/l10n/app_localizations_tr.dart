@@ -8962,6 +8962,31 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinExecution_stageError => 'HATA';
 
   @override
+  String get cabinExecution_confirmAndSave => 'Onayla ve kaydet';
+
+  @override
+  String intakeCheck_failedTitle(String count) {
+    return '$count kalem kontrolden geçmedi';
+  }
+
+  @override
+  String get intakeCheck_failedMessage => 'Alıma yalnızca başarılı kalemlerle devam edebilirsiniz.';
+
+  @override
+  String get intakeCheck_checkingMessage => 'Seçilen kalemler sunucuda kontrol ediliyor, lütfen bekleyin.';
+
+  @override
+  String get intakeCheck_itemSuccess => 'Kontrol başarılı';
+
+  @override
+  String get intakeCheck_itemWaiting => 'Kontrol ediliyor…';
+
+  @override
+  String intakeCheck_continueCount(String count) {
+    return 'Alıma devam et ($count)';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override
