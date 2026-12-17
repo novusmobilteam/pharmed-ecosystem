@@ -29,6 +29,10 @@ class MessageUtils {
     Color? color,
     IconData? iconData,
     bool barrierDismissible = false,
+    MedTone? tone,
+    MedButtonVariant? confirmVariant,
+    IconData? confirmIcon,
+    Widget? content,
   }) {
     final dialogContent = _getConfirmDialogContent(action, context);
     final resolvedConfirmButtonText = confirmButtonText ?? context.l10n.common_confirmButton;
@@ -42,16 +46,19 @@ class MessageUtils {
         title: customTitle ?? dialogContent.title,
         message: customMessage ?? dialogContent.message,
         icon: iconData ?? dialogContent.icon,
-        tone: dialogContent.tone,
-        iconColor: color,
-        iconBackground: color?.withValues(alpha: 0.1),
+        tone: tone ?? dialogContent.tone,
+        // Ton verildiyse renkler tondan gelir; eski `color` yalnızca tonsuz çağrılarda.
+        iconColor: tone == null ? color : null,
+        iconBackground: tone == null ? color?.withValues(alpha: 0.1) : null,
+        content: content,
+        confirmIcon: confirmIcon == null ? null : Icon(confirmIcon),
         cancelLabel: resolvedCancelButtonText,
         onCancel: () {
           Navigator.of(dialogContext).pop();
           onCancel?.call();
         },
         confirmLabel: resolvedConfirmButtonText,
-        confirmVariant: dialogContent.buttonVariant,
+        confirmVariant: confirmVariant ?? dialogContent.buttonVariant,
         onConfirm: () {
           Navigator.of(dialogContext).pop();
           onConfirm();

@@ -9018,6 +9018,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinExecution_stageError => 'ERROR';
 
   @override
+  String get cabinExecution_confirmAndSave => 'Confirm and save';
+
+  @override
+  String intakeCheck_failedTitle(String count) {
+    return '$count item(s) failed the check';
+  }
+
+  @override
+  String get intakeCheck_failedMessage => 'You can continue the intake only with the successful items.';
+
+  @override
+  String get intakeCheck_checkingMessage => 'The selected items are being checked, please wait.';
+
+  @override
+  String get intakeCheck_itemSuccess => 'Check passed';
+
+  @override
+  String get intakeCheck_itemWaiting => 'Checking…';
+
+  @override
+  String intakeCheck_continueCount(String count) {
+    return 'Continue intake ($count)';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override

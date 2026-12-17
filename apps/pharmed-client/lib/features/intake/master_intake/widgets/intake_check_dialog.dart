@@ -34,99 +34,74 @@ class _IntakeCheckDialogState extends ConsumerState<IntakeCheckDialog> {
     );
   }
 
+  // M09 CheckResultDialog: MedAlertDialog + kalem satırları. Kontrol
+  // sürerken ilerleme, hata olursa "n kalem kontrolden geçmedi".
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final notifier = ref.watch(masterIntakeSelectionNotifierProvider);
     final items = notifier.selectedItems;
     final hasError = notifier.isFailed(notifier.startIntakeOp);
-    final completed = items
-        .where(
-          (it) =>
-              notifier.isSuccess(notifier.checkItemOpFor(it.id)) || notifier.isFailed(notifier.checkItemOpFor(it.id)),
-        )
-        .length;
+    final failedCount = items.where((it) => notifier.isFailed(notifier.checkItemOpFor(it.id))).length;
+    final successCount = items.where((it) => notifier.isSuccess(notifier.checkItemOpFor(it.id))).length;
+    final completed = failedCount + successCount;
+    final canContinue = hasError && notifier.hasSuccessfulItemsToStart;
 
     return PopScope(
       canPop: hasError,
-      child: Dialog(
-        child: Container(
-          width: 620,
-          padding: MedSpacing.insetXl * 2,
-          decoration: MedDecoration.panelDecoration,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(context.l10n.intake_status_checking, style: MedTextStyles.titleSm()),
-                  Text('$completed / ${items.length}', style: MedTextStyles.bodySm(color: MedColors.text3)),
-                ],
-              ),
-              const SizedBox(height: 8),
+      child: MedAlertDialog(
+        tone: hasError ? MedTone.warning : MedTone.info,
+        icon: hasError ? PhosphorIcons.warning() : PhosphorIcons.listChecks(),
+        title: hasError && failedCount > 0 ? l10n.intakeCheck_failedTitle('$failedCount') : l10n.intake_status_checking,
+        message: hasError ? l10n.intakeCheck_failedMessage : l10n.intakeCheck_checkingMessage,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10,
+          children: [
+            if (!hasError)
               ClipRRect(
-                borderRadius: MedRadius.smAll,
+                borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   value: items.isEmpty ? 0 : completed / items.length,
-                  minHeight: 4,
-                  backgroundColor: MedColors.surface2,
-                  color: hasError ? MedColors.red : MedColors.blue,
+                  minHeight: 6,
+                  backgroundColor: MedColors.surface3,
+                  color: MedColors.blue,
                 ),
               ),
-              const SizedBox(height: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 320),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 4),
-                  itemBuilder: (context, i) {
-                    final item = items[i];
-                    final op = notifier.checkItemOpFor(item.id);
-                    return _CheckRow(
-                      label: item.medicine?.name ?? '',
-                      isLoading: notifier.isLoading(op),
-                      isSuccess: notifier.isSuccess(op),
-                      isFailed: notifier.isFailed(op),
-                      errorMessage: notifier.message(op),
-                    );
-                  },
-                ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 340),
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: items.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, i) {
+                  final item = items[i];
+                  final op = notifier.checkItemOpFor(item.id);
+                  return _CheckRow(
+                    label: item.medicine?.name ?? '',
+                    isLoading: notifier.isLoading(op),
+                    isSuccess: notifier.isSuccess(op),
+                    isFailed: notifier.isFailed(op),
+                    errorMessage: notifier.message(op),
+                  );
+                },
               ),
-              const SizedBox(height: 16),
-              Divider(),
-              Row(
-                spacing: 12.0,
-                mainAxisAlignment: MainAxisAlignment.end,
-
-                children: [
-                  MedButton(
-                    label: context.l10n.common_cancelButton,
-                    variant: MedButtonVariant.error,
-
-                    size: MedButtonSize.sm,
-                    onPressed: hasError ? () => Navigator.of(context).pop() : null,
-                  ),
-                  MedButton(
-                    label: context.l10n.intake_action_continue,
-                    variant: MedButtonVariant.primary,
-                    size: MedButtonSize.sm,
-                    suffixIcon: Icon(PhosphorIcons.arrowRight()),
-                    onPressed: (hasError && notifier.hasSuccessfulItemsToStart)
-                        ? () {
-                            final jobs = notifier.pendingJobs;
-                            final plans = notifier.pendingPlans;
-                            Navigator.of(context).pop();
-                            widget.onQueueReady(jobs, plans);
-                          }
-                        : null,
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
+        cancelLabel: l10n.common_cancelButton,
+        cancelEnabled: hasError,
+        onCancel: () => Navigator.of(context).pop(),
+        confirmLabel: canContinue ? l10n.intakeCheck_continueCount('$successCount') : l10n.intake_action_continue,
+        onConfirm: canContinue
+            ? () {
+                final jobs = notifier.pendingJobs;
+                final plans = notifier.pendingPlans;
+                Navigator.of(context).pop();
+                widget.onQueueReady(jobs, plans);
+              }
+            : null,
       ),
     );
   }
@@ -149,34 +124,59 @@ class _CheckRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final (Color bg, Color fg) = isFailed
+        ? (MedColors.redLight, MedColors.red)
+        : isSuccess
+        ? (MedColors.greenLight, MedColors.green)
+        : (MedColors.surface2, MedColors.text3);
+    final subtitle = isFailed
+        ? errorMessage
+        : isSuccess
+        ? l10n.intakeCheck_itemSuccess
+        : isLoading
+        ? l10n.intakeCheck_itemWaiting
+        : null;
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-      decoration: BoxDecoration(color: isFailed ? MedColors.redLight : null, borderRadius: MedRadius.mdAll),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+      child: Row(
+        spacing: 12,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (isLoading)
-                const SizedBox(width: 18, height: 18, child: MedLoadingIndicator())
-              else if (isSuccess)
-                Icon(PhosphorIconsBold.check, size: 18, color: MedColors.green)
-              else if (isFailed)
-                Icon(PhosphorIconsBold.x, size: 18, color: MedColors.red)
-              else
-                Icon(PhosphorIconsBold.minus, size: 18, color: MedColors.text3),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(label, style: MedTextStyles.titleSm(color: isFailed ? MedColors.red : null)),
-              ),
-            ],
+          SizedBox.square(
+            dimension: 22,
+            child: isLoading
+                ? const Padding(padding: EdgeInsets.all(2), child: CircularProgressIndicator(strokeWidth: 2.5))
+                : Icon(
+                    isSuccess
+                        ? PhosphorIcons.checkCircle()
+                        : isFailed
+                        ? PhosphorIcons.xCircle()
+                        : PhosphorIcons.minusCircle(),
+                    size: 22,
+                    color: fg,
+                  ),
           ),
-          if (isFailed && errorMessage != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 28, top: 2),
-              child: Text(errorMessage!, style: MedTextStyles.bodyMd(color: MedColors.red)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                if (subtitle != null && subtitle.isNotEmpty)
+                  Text(subtitle, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text2)),
+              ],
             ),
+          ),
         ],
       ),
     );

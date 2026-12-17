@@ -25,6 +25,9 @@ class MedAlertDialog extends StatelessWidget {
     this.cancelLabel,
     this.onCancel,
     this.content,
+    this.confirmIcon,
+    this.cancelEnabled = true,
+    this.isConfirmLoading = false,
   });
 
   final String title;
@@ -37,7 +40,16 @@ class MedAlertDialog extends StatelessWidget {
   final Color? iconBackground;
   final String confirmLabel;
   final MedButtonVariant confirmVariant;
-  final VoidCallback onConfirm;
+  /// null → ana eylem pasif (örn. kontrol sürerken).
+  final VoidCallback? onConfirm;
+
+  /// Ana eylem butonunun solundaki ikon (M09: "Durdur", "Sonraki Çekmeceye Geç").
+  final Widget? confirmIcon;
+
+  /// false → iptal butonu pasif (örn. dialog kapatılamaz durumdayken).
+  final bool cancelEnabled;
+
+  final bool isConfirmLoading;
 
   /// null → tek eylemli dialog.
   final String? cancelLabel;
@@ -126,10 +138,17 @@ class MedAlertDialog extends StatelessWidget {
                 if (cancelLabel != null)
                   MedButton(
                     label: cancelLabel!,
-                    variant: MedButtonVariant.ghost,
-                    onPressed: onCancel ?? () => Navigator.of(context).pop(),
+                    // M09: ikincil eylem gri, kenarlıklı.
+                    variant: MedButtonVariant.secondary,
+                    onPressed: !cancelEnabled ? null : (onCancel ?? () => Navigator.of(context).pop()),
                   ),
-                MedButton(label: confirmLabel, variant: confirmVariant, onPressed: onConfirm),
+                MedButton(
+                  label: confirmLabel,
+                  variant: confirmVariant,
+                  prefixIcon: confirmIcon,
+                  isLoading: isConfirmLoading,
+                  onPressed: onConfirm,
+                ),
               ],
             ),
           ],

@@ -9056,6 +9056,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinExecution_stageError => 'ERREUR';
 
   @override
+  String get cabinExecution_confirmAndSave => 'Confirmer et enregistrer';
+
+  @override
+  String intakeCheck_failedTitle(String count) {
+    return '$count article(s) n\'ont pas passé le contrôle';
+  }
+
+  @override
+  String get intakeCheck_failedMessage => 'Vous pouvez poursuivre uniquement avec les articles validés.';
+
+  @override
+  String get intakeCheck_checkingMessage => 'Les articles sélectionnés sont en cours de contrôle, veuillez patienter.';
+
+  @override
+  String get intakeCheck_itemSuccess => 'Contrôle réussi';
+
+  @override
+  String get intakeCheck_itemWaiting => 'Contrôle en cours…';
+
+  @override
+  String intakeCheck_continueCount(String count) {
+    return 'Continuer ($count)';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
 
   @override

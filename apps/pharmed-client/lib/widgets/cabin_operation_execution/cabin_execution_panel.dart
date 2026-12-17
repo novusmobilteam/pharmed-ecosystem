@@ -259,7 +259,10 @@ class CabinExecutionFooter extends StatelessWidget {
       action: ConfirmAction.delete,
       customTitle: context.l10n.cabinExecution_stopConfirmTitle,
       customMessage: context.l10n.cabinExecution_stopConfirmMessage,
-      color: MedColors.red,
+      iconData: PhosphorIcons.stopCircle(),
+      tone: MedTone.error,
+      confirmIcon: PhosphorIcons.stopCircle(),
+      confirmButtonText: context.l10n.cabinExecution_stopButton,
     );
   }
 }
