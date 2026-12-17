@@ -63,6 +63,11 @@ class _AssignmentEditPanel extends StatelessWidget {
               ),
             ],
           ),
+          // Atanmış gözde mevcut ilaç göz önünde (M15'teki atanmış ilaç kartı gibi).
+          if (state.isAssigned && state.assignment.medicine != null) ...[
+            const SizedBox(height: 14),
+            _CurrentAssignmentCard(assignment: state.assignment),
+          ],
           const SizedBox(height: 16),
           Expanded(child: _MedicineSelectionPanel(state: state, notifier: notifier)),
           const SizedBox(height: 16),
@@ -124,6 +129,89 @@ class _AssignmentEditPanel extends StatelessWidget {
   }
 }
 
+class _CurrentAssignmentCard extends StatelessWidget {
+  const _CurrentAssignmentCard({required this.assignment});
+
+  final MedicineAssignment assignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final a = assignment;
+    final medicine = a.medicine!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: MedColors.surface2,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: MedColors.border2),
+      ),
+      child: Row(
+        spacing: 14,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: BorderRadius.circular(10)),
+            child: Icon(PhosphorIcons.pill(), size: 22, color: MedColors.blue),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  l10n.fault_assignedMedicineLabel,
+                  style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 11, letterSpacing: 1, color: MedColors.text3),
+                ),
+                Text(
+                  medicine.name ?? '—',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                if (medicine.barcode != null)
+                  Text(
+                    medicine.barcode!,
+                    style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text3),
+                  ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(8)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                Text(
+                  l10n.cabinAssignmentList_limitsColumn,
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text2),
+                ),
+                Text(
+                  '${a.minQuantity.formatFractional} / ${a.criticalQuantity.formatFractional} / ${a.maxQuantity.formatFractional}',
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: MedColors.text,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 extension on _AssignmentEditPanel {
   /// Serum hedefinin yeri: "Raf N · A-n" ya da gözlere bölünmüş avadanlıkta
   /// "Raf N · A-n · Göz k" (#309). Serum dışı hedefte null.
@@ -158,9 +246,10 @@ class _MedicineSelectionPanel extends StatelessWidget {
                 selectedIndex: state.listMode.index,
                 onChanged: notifier.onListModeChanged,
                 labels: [l10n.assignment_edit_equivalentMedicinesSegment, l10n.assignment_edit_allMedicinesSegment],
+                // Sayı yalnızca açık sekmede ve servis bildiriyorsa (muadilde -1 gelebilir).
                 counts: [
-                  state.listMode == MedicineListMode.equivalent ? page.totalCount : null,
-                  state.listMode == MedicineListMode.equivalent ? null : page.totalCount,
+                  state.listMode == MedicineListMode.equivalent && page.totalCount >= 0 ? page.totalCount : null,
+                  state.listMode == MedicineListMode.all && page.totalCount >= 0 ? page.totalCount : null,
                 ],
               ),
             Expanded(
@@ -204,7 +293,7 @@ class _MedicineSelectionPanel extends StatelessWidget {
                           },
                         ),
                 ),
-                if (page.totalCount > 0)
+                if (page.totalCount > 0 && page.totalPages > 0)
                   _PaginationBar(page: page, onPrevious: notifier.onPreviousPage, onNext: notifier.onNextPage),
               ],
             ),

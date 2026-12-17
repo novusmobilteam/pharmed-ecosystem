@@ -64,7 +64,12 @@ class CabinAssignmentListView extends StatefulWidget {
     this.groups = const [],
     this.blockedReasonOf,
     this.onRowTap,
+    this.showStock = true,
   });
+
+  /// false → Stok ve Seviye sütunları gizlenir (stok taşımayan atama
+  /// servisleriyle beslenen ekranlar, ör. ilaç atama).
+  final bool showStock;
 
   /// Seçim yokken satıra dokunma (ör. ilaç atamada düzenlemeyi açar).
   final ValueChanged<MedicineAssignment>? onRowTap;
@@ -230,6 +235,7 @@ class _CabinAssignmentListViewState extends State<CabinAssignmentListView> {
           );
         },
       ),
+      if (widget.showStock)
       MedColumn(
         id: 'stock',
         title: l10n.cabinAssignmentList_stockColumn,
@@ -246,6 +252,7 @@ class _CabinAssignmentListViewState extends State<CabinAssignmentListView> {
           '${_num(a.minQuantity)} / ${_num(a.criticalQuantity)} / ${_num(a.maxQuantity)}',
         ),
       ),
+      if (widget.showStock)
       MedColumn(
         id: 'level',
         title: l10n.cabinAssignmentList_levelColumn,

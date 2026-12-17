@@ -55,6 +55,8 @@ class _AssignmentIdlePanel extends StatelessWidget {
         cabinLabelOf: cabinLabelOf,
         groups: groups,
         onRowTap: onEdit,
+        // Atama servisi stok döndürmüyor — stok/seviye gösterilmez.
+        showStock: false,
       ),
     );
   }
