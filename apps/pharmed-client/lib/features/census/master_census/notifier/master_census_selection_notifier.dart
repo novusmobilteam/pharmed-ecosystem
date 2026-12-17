@@ -161,6 +161,12 @@ class MasterCensusSelectionNotifier extends ChangeNotifier with ApiRequestMixin 
     notifyListeners();
   }
 
+  /// Tüm seçimi kaldırır ("Seçimi temizle").
+  void clearSelection() {
+    _selection.clear();
+    notifyListeners();
+  }
+
   void toggleDrawer(DrawerGroup group) {
     if (_censusMode == CensusMode.allCabin) return;
     if (_selection.toggleAll(AssignmentSelection.inGroup(group, _assignments))) notifyListeners();
