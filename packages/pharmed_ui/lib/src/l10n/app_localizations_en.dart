@@ -8992,6 +8992,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refillList_panelTitle => 'Refill Lists';
 
   @override
+  String get refillList_panelSubtitle => 'Lists prepared by the pharmacy';
+
+  @override
+  String get refillList_assignedToLabel => 'Filled by';
+
+  @override
+  String get refillList_dateLabel => 'Date';
+
+  @override
+  String get refillList_targetInfoHint => 'Target quantity is for information only';
+
+  @override
   String get refillList_tab_waiting => 'Pending';
 
   @override

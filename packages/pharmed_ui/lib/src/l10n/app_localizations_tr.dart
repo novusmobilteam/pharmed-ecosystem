@@ -8935,6 +8935,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refillList_panelTitle => 'Dolum Listeleri';
 
   @override
+  String get refillList_panelSubtitle => 'Eczaneden hazırlanan listeler';
+
+  @override
+  String get refillList_assignedToLabel => 'Dolum yapacak';
+
+  @override
+  String get refillList_dateLabel => 'Tarih';
+
+  @override
+  String get refillList_targetInfoHint => 'Hedef miktar yalnızca bilgi amaçlı';
+
+  @override
   String get refillList_tab_waiting => 'Bekleyen';
 
   @override

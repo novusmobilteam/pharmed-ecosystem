@@ -9030,6 +9030,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get refillList_panelTitle => 'Listes de remplissage';
 
   @override
+  String get refillList_panelSubtitle => 'Listes préparées par la pharmacie';
+
+  @override
+  String get refillList_assignedToLabel => 'Rempli par';
+
+  @override
+  String get refillList_dateLabel => 'Date';
+
+  @override
+  String get refillList_targetInfoHint => 'La quantité cible est indicative';
+
+  @override
   String get refillList_tab_waiting => 'En attente';
 
   @override

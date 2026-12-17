@@ -16509,6 +16509,30 @@ abstract class AppLocalizations {
   /// **'Refill Lists'**
   String get refillList_panelTitle;
 
+  /// Refill list left panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Lists prepared by the pharmacy'**
+  String get refillList_panelSubtitle;
+
+  /// Refill list card: assigned user label
+  ///
+  /// In en, this message translates to:
+  /// **'Filled by'**
+  String get refillList_assignedToLabel;
+
+  /// Refill list card: date label
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get refillList_dateLabel;
+
+  /// Refill list footer hint
+  ///
+  /// In en, this message translates to:
+  /// **'Target quantity is for information only'**
+  String get refillList_targetInfoHint;
+
   /// No description provided for @refillList_tab_waiting.
   ///
   /// In en, this message translates to:

@@ -11164,6 +11164,14 @@
 "@refillList_panelTitle": {
   "description": "Title of the left panel listing refill lists on the refill list screen"
 },
+  "refillList_panelSubtitle": "Eczaneden hazırlanan listeler",
+  "@refillList_panelSubtitle": {"description": "Refill list left panel subtitle"},
+  "refillList_assignedToLabel": "Dolum yapacak",
+  "@refillList_assignedToLabel": {"description": "Refill list card: assigned user label"},
+  "refillList_dateLabel": "Tarih",
+  "@refillList_dateLabel": {"description": "Refill list card: date label"},
+  "refillList_targetInfoHint": "Hedef miktar yalnızca bilgi amaçlı",
+  "@refillList_targetInfoHint": {"description": "Refill list footer hint"},
 "refillList_tab_waiting": "Bekleyen",
 "@refillList_tab_waiting": {
   "description": "Segment label for refill lists waiting to be filled (sent or partially completed)"
