@@ -72,7 +72,21 @@ class MasterDestructionSelectionView extends ConsumerWidget {
         searchQuery: selection.search,
         isEmpty: visible.isEmpty,
         emptyMessage: context.l10n.census_hint_noMedicines,
-        content: visible.isEmpty ? null : _AssignmentGrid(items: visible, selection: selection),
+        content: visible.isEmpty
+            ? null
+            : CabinAssignmentListView(
+                items: visible,
+                selectedItemIds: selection.selectedUnitIds,
+                onToggle: selection.toggleUnit,
+                selectedCellIds: selection.selectedSerumCellIds,
+                onToggleCell: selection.toggleSerumTray,
+                isAssignmentSelected: selection.isSelected,
+                onToggleAssignment: selection.toggleAssignment,
+                cabinLabelOf: scope.cabins.length > 1 ? scope.cabinNameOf : null,
+                groups: scope.allGroups,
+                showMiad: true,
+                blockedReasonOf: (a) => selection.isAuthorized(a) ? null : context.l10n.waste_hint_notAuthorized,
+              ),
         footerLeading: CabinSelectionSummary(selected: selection.selectedAssignments, cabinIdOf: scope.cabinIdOf),
         footer: CabinSelectionActions(
           startLabel: context.l10n.waste_action_destruction,
@@ -89,55 +103,6 @@ class MasterDestructionSelectionView extends ConsumerWidget {
               : null,
         ),
       ),
-    );
-  }
-}
-
-/// İlaçlara göre gruplanmış göz kartları — yetki ve stok kuralı notifier'dan.
-class _AssignmentGrid extends StatelessWidget {
-  const _AssignmentGrid({required this.items, required this.selection});
-
-  final List<MedicineAssignment> items;
-  final MasterDestructionSelectionNotifier selection;
-
-  @override
-  Widget build(BuildContext context) {
-    // Aynı ilacın gözleri yan yana gelsin — ilk görülme sırasıyla.
-    final ordered = <MedicineAssignment>[];
-    final seen = <int>{};
-    for (final a in items) {
-      final medicineId = a.medicine?.id;
-      if (medicineId == null || !seen.add(medicineId)) continue;
-      ordered.addAll(items.where((x) => x.medicine?.id == medicineId));
-    }
-
-    return CabinOperationGrid(
-      maxColumns: 3,
-      itemCount: ordered.length,
-      itemBuilder: (context, i) {
-        final a = ordered[i];
-        final isAuthorized = selection.isAuthorized(a);
-
-        final cabinName = selection.scope.cabins.length > 1 ? selection.scope.cabinNameOf(a) : null;
-
-        return MedicineAssignmentCard(
-          assignment: a,
-          groups: selection.scope.allGroups,
-          selected: selection.isSelected(a),
-          onTap: selection.canSelect(a) ? () => selection.toggleAssignment(a) : null,
-          isActive: isAuthorized,
-          extra: [
-            if (cabinName != null) MedChip(label: cabinName),
-            if (!isAuthorized)
-              MedChip(
-                label: context.l10n.waste_hint_notAuthorized,
-                background: MedColors.red,
-                foreground: MedColors.redLight,
-                showBorder: false,
-              ),
-          ],
-        );
-      },
     );
   }
 }
