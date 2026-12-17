@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:pharmed_utils/pharmed_utils.dart';
+import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../notifier/master_intake_selection_notifier.dart';
 import '../view/master_intake_view.dart';
+import 'intake_item_shell.dart';
 
 class IntakeOrderedItemCard extends StatelessWidget {
   const IntakeOrderedItemCard({super.key, required this.notifier, required this.item});
@@ -15,6 +17,7 @@ class IntakeOrderedItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isSelected = notifier.isSelected(item.id);
     // Kendi stoğu yok YA DA gözün kalan stoğu orderı tam karşılamıyor
     // (aynı gözden alınan diğer order'larla birlikte) — ikisinde de muadil akışı.
@@ -25,212 +28,109 @@ class IntakeOrderedItemCard extends StatelessWidget {
     final needsWitness = notifier.needsWitness(item);
     final missingWitness = needsWitness && witnessContext.witness == null;
     final canInteract = !hasNoStock && !overdueLocked;
-    final foreground = isSelected ? Colors.white : MedColors.text;
     // Muadil sorgusu başlatıldıysa (idle değilse) alt bölüm açılır.
     final equivalentCheckStarted = hasNoStock && notifier.equivalentOptionsFor(item.id) != null;
 
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Opacity(
-                opacity: (hasNoStock || overdueLocked) ? 0.6 : 1.0,
-                child: Row(
-                  spacing: 12.0,
-                  children: [
-                    /// MARK: Checkbox
-                    MedCheckbox(
-                      value: isSelected,
-                      onChanged: (_) {
-                        if (canInteract) notifier.selectItem(item.id);
-                      },
-                      size: MedCheckboxSize.md,
-                    ),
+    // Alt satır (M10): doz · doktor · saat.
+    final dose =
+        item.medicine?.prescriptionBreakdownText(item.prescriptionDose) ??
+        item.medicine?.prescriptionDoseText(context, item.prescriptionDose);
+    // Yönlendirilmiş order'da son hareket yok — reçetenin doktoruna düşülür.
+    final doctor = _personName(item.lastMovement?.performedBy) ?? _personName(item.prescriptionItem?.doctor);
+    final subtitle = [
+      dose,
+      doctor,
+      item.time == null ? null : DateFormat('dd.MM · HH:mm').format(item.time!),
+    ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
 
-                    /// MARK: Doz bilgisi
-                    Container(
-                      height: 45,
-                      width: 45,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: isSelected ? MedColors.blue : MedColors.surface2,
-                        borderRadius: MedRadius.lgAll,
-                      ),
-                      // Ölçü birimli ilaçta "2 Adet × 100 ml" bu kutuya sığmaz:
-                      // kutuda toplam miktar (200 ml), kırılım metadata satırında.
-                      child: Builder(
-                        builder: (context) {
-                          final total = item.medicine?.prescriptionTotal(item.prescriptionDose);
-                          return FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  total?.value ?? item.prescriptionDose.formatFractional.toString(),
-                                  style: MedTextStyles.titleMd(color: foreground),
-                                ),
-                                Text(
-                                  total?.unit ?? context.l10n.common_defaultUnitFallback,
-                                  style: MedTextStyles.bodySm(color: foreground),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-
-                    /// MARK: Metadata
-                    Column(
-                      spacing: 4.0,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.medicine?.name ?? '', style: MedTextStyles.titleSm()),
-                        Row(
-                          spacing: 6.0,
-                          children: [
-                            Text(item.medicine?.barcode ?? '', style: MedTextStyles.monoSm()),
-                            Text('-', style: MedTextStyles.monoSm()),
-                            if (item.medicine?.prescriptionBreakdownText(item.prescriptionDose) case final breakdown?) ...[
-                              Text(breakdown, style: MedTextStyles.monoSm().copyWith(fontWeight: FontWeight.w600)),
-                              Text('-', style: MedTextStyles.monoSm()),
-                            ],
-                            Text('Reçete Tarihi: ${item.time.formattedDateTime}', style: MedTextStyles.monoSm()),
-                            Text('-', style: MedTextStyles.monoSm()),
-                            Text(
-                              // Yönlendirilmiş order'da son hareket yok — reçetenin
-                              // doktoruna düşülür; o da yoksa "-". Yalnız id'si gelen
-                              // kullanıcıda fullName "null null" olur, ad boş sayılır.
-                              'Reçete Eden: ${_personName(item.lastMovement?.performedBy) ?? _personName(item.prescriptionItem?.doctor) ?? '-'}',
-                              style: MedTextStyles.monoSm(),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 4.0),
-
-                        /// MARK: Chips
-                        Row(
-                          spacing: 6.0,
-                          children: [
-                            if (item.firstDoseEmergency)
-                              MedInfoChip(
-                                info: context.l10n.common_flagFirstDoseEmergency,
-                                backgroundColor: MedColors.red,
-                                foregroundColor: MedColors.redLight,
-                              ),
-                            if (item.askDoctor)
-                              MedInfoChip(
-                                info: context.l10n.common_flagAskDoctor,
-                                backgroundColor: MedColors.purple,
-                                foregroundColor: MedColors.blueLight,
-                              ),
-                            if (item.inCaseOfNecessity)
-                              MedInfoChip(
-                                info: context.l10n.common_flagInCaseOfNecessity,
-                                backgroundColor: MedColors.amber,
-                                foregroundColor: MedColors.amberLight,
-                              ),
-                            if (witnessContext.witness != null)
-                              MedChip(
-                                icon: PhosphorIcons.user(),
-                                label: context.l10n.intake_label_witnessName(witnessContext.witness!.fullName),
-                                shape: MedChipShape.pill,
-                                background: MedColors.greenLight,
-                                foreground: MedColors.green,
-                                showBorder: false,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+    final Widget? status = switch (true) {
+      _ when item.isRedirected => IntakeStatusStrip(
+        icon: PhosphorIcons.lockSimple(),
+        text: item.lastMovement?.type.label(context) ?? l10n.intake_hint_redirected,
+        tone: MedTone.neutral,
+      ),
+      // Bu istasyona başka istasyondan yönlendirilmiş order (#307).
+      _ when item.redirectedOrder?.sendStationName != null => IntakeStatusStrip(
+        icon: PhosphorIcons.arrowBendDownRight(),
+        text: l10n.intake_hint_redirectedFrom(item.redirectedOrder!.sendStationName!),
+        tone: MedTone.info,
+      ),
+      _ when overdueLocked => IntakeStatusStrip(
+        icon: PhosphorIcons.lockSimple(),
+        text: l10n.intake_hint_overdueNotPermitted,
+        tone: MedTone.warning,
+      ),
+      _ when hasNoStock && !item.isEquivalentIntake => IntakeStatusStrip(
+        icon: PhosphorIcons.xCircle(),
+        text: item.hasNoStock ? l10n.intake_hint_noStock : l10n.intake_hint_insufficientStock,
+        tone: MedTone.error,
+        action: equivalentCheckStarted
+            ? null
+            : MedButton(
+                label: l10n.intake_action_checkEquivalent,
+                prefixIcon: Icon(PhosphorIcons.arrowsLeftRight(), size: 16),
+                variant: MedButtonVariant.secondary,
+                size: MedButtonSize.sm,
+                onPressed: () => notifier.checkEquivalent(item.id),
               ),
+      ),
+      _ when missingWitness => IntakeStatusStrip(
+        icon: PhosphorIcons.warning(),
+        text: l10n.intake_hint_witnessRequired,
+        tone: MedTone.warning,
+        action: MedButton(
+          label: l10n.intake_action_enterWitness,
+          prefixIcon: Icon(PhosphorIcons.user(), size: 16),
+          variant: MedButtonVariant.secondary,
+          size: MedButtonSize.sm,
+          onPressed: () => openIntakeWitnessDialog(context, notifier, item),
+        ),
+      ),
+      _ when witnessContext.witness != null => IntakeStatusStrip(
+        icon: PhosphorIcons.checkCircle(),
+        text: l10n.intake_label_witnessName(witnessContext.witness!.fullName),
+        tone: MedTone.success,
+      ),
+      _ => null,
+    };
 
-              /// MARK: Stok bilgileri
-              Spacer(),
-              if (item.isRedirected)
-                MedChip(
-                  icon: PhosphorIcons.arrowBendUpRight(),
-                  label: item.lastMovement?.type.label(context) ?? '',
-                  shape: MedChipShape.pill,
-                  background: MedColors.purple,
-                  foreground: Colors.white,
-                  showBorder: false,
-                )
-              // Bu istasyona başka istasyondan yönlendirilmiş order (#307).
-              else if (item.redirectedOrder?.sendStationName case final fromStation?)
-                MedChip(
-                  icon: PhosphorIcons.arrowBendDownRight(),
-                  label: context.l10n.intake_hint_redirectedFrom(fromStation),
-                  shape: MedChipShape.pill,
-                  background: MedColors.blueLight,
-                  foreground: MedColors.blue,
-                  showBorder: false,
-                )
-              else if (overdueLocked)
-                MedChip(
-                  icon: PhosphorIcons.lockSimple(),
-                  label: context.l10n.intake_hint_overdueNotPermitted,
-                  shape: MedChipShape.pill,
-                  background: MedColors.amberLight,
-                  foreground: MedColors.amber,
-                  showBorder: false,
-                )
-              else if (hasNoStock && !item.isEquivalentIntake && !equivalentCheckStarted)
-                MedChip(
-                  label:
-                      '${item.hasNoStock ? context.l10n.intake_hint_noStock : context.l10n.intake_hint_insufficientStock} (${context.l10n.intake_action_checkEquivalent})',
-                  background: MedColors.red,
-                  foreground: MedColors.redLight,
-                  showBorder: false,
-                  size: MedChipSize.lg,
-                  onTap: () => notifier.checkEquivalent(item.id),
-                )
-              else if (hasNoStock && !item.isEquivalentIntake)
-                const SizedBox.shrink()
-              else if (missingWitness)
-                MedChip(
-                  icon: PhosphorIcons.userPlus(),
-                  label: context.l10n.intake_hint_witnessRequired,
-                  shape: MedChipShape.pill,
-                  background: MedColors.amberLight,
-                  foreground: MedColors.amber,
-                  showBorder: false,
-                  onTap: () => openIntakeWitnessDialog(context, notifier, item),
-                )
-              else
-                SizedBox(
-                  width: 130,
-                  child: MedDoseStepper(
-                    type: DoseStepperType.compact,
-                    value: item.dosePiece ?? 0,
-                    min: notifier.doseBoundsFor(item.id).min,
-                    max: notifier.doseBoundsFor(item.id).max,
-                    onChanged: (v) => notifier.updateDose(item.id, v),
-                    // Ölçü birimli ilaçta adım 1 ölçü birimidir: "2 × 100 ml".
-                    unit: item.medicine?.hasPrescriptionMeasure ?? false
-                        ? '× ${(item.medicine as Drug).doseMeasureUnit!.formatFractional} ${(item.medicine as Drug).unitMeasure?.name ?? ''}'
-                        : context.l10n.common_defaultUnitFallback,
-                  ),
-                ),
-            ],
-          ),
+    final showStepper = !item.isRedirected && !overdueLocked && !(hasNoStock && !item.isEquivalentIntake);
 
-          /// MARK: Muadil / diğer istasyon çözümü — genişleyerek açılır.
-          AnimatedSize(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: equivalentCheckStarted
-                ? _StockResolutionSection(notifier: notifier, item: item)
-                : const SizedBox.shrink(),
-          ),
-        ],
+    return IntakeItemShell(
+      title: item.medicine?.name ?? '',
+      isSelected: isSelected,
+      isEnabled: canInteract,
+      onToggle: () => notifier.selectItem(item.id),
+      flags: [
+        if (item.firstDoseEmergency) IntakeFlag(label: l10n.common_flagFirstDoseEmergency, tone: MedTone.error),
+        if (item.inCaseOfNecessity) IntakeFlag(label: l10n.common_flagInCaseOfNecessity, tone: MedTone.info),
+        if (item.askDoctor) IntakeFlag(label: l10n.common_flagAskDoctor, tone: MedTone.warning),
+      ],
+      subtitle: subtitle,
+      trailing: showStepper
+          ? SizedBox(
+              width: 160,
+              child: MedDoseStepper(
+                type: DoseStepperType.compact,
+                value: item.dosePiece ?? 0,
+                min: notifier.doseBoundsFor(item.id).min,
+                max: notifier.doseBoundsFor(item.id).max,
+                onChanged: (v) => notifier.updateDose(item.id, v),
+                // Ölçü birimli ilaçta adım 1 ölçü birimidir: "2 × 100 ml".
+                unit: item.medicine?.hasPrescriptionMeasure ?? false
+                    ? '× ${(item.medicine as Drug).doseMeasureUnit!.formatFractional} ${(item.medicine as Drug).unitMeasure?.name ?? ''}'
+                    : '',
+              ),
+            )
+          : null,
+      status: status,
+      below: AnimatedSize(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: equivalentCheckStarted
+            ? _StockResolutionSection(notifier: notifier, item: item)
+            : const SizedBox(width: double.infinity),
       ),
     );
   }

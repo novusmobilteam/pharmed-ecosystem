@@ -2169,6 +2169,36 @@ abstract class AppLocalizations {
   /// **'Start intake'**
   String get intake_action_start;
 
+  /// Intake tab: free drug
+  ///
+  /// In en, this message translates to:
+  /// **'Free drug'**
+  String get intake_tab_free;
+
+  /// Intake footer: suffix after '{n} kalem'
+  ///
+  /// In en, this message translates to:
+  /// **'selected'**
+  String get intake_label_selectedSuffix;
+
+  /// Intake item status: redirected to another station
+  ///
+  /// In en, this message translates to:
+  /// **'Redirected'**
+  String get intake_hint_redirected;
+
+  /// Intake item: enter witness button
+  ///
+  /// In en, this message translates to:
+  /// **'Add witness'**
+  String get intake_action_enterWitness;
+
+  /// Orderless intake item: daily maximum
+  ///
+  /// In en, this message translates to:
+  /// **'Daily max {value}'**
+  String intake_label_dailyMax(String value);
+
   /// No description provided for @intake_action_drawerOpen.
   ///
   /// In en, this message translates to:
@@ -7700,6 +7730,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search patient'**
   String get patientPicker_searchHint;
+
+  /// Patient picker filter chip: no order-time filter
+  ///
+  /// In en, this message translates to:
+  /// **'All prescriptions'**
+  String get patientPicker_filterAllPrescriptions;
 
   /// No description provided for @patientPicker_orderlessToggleLabel.
   ///

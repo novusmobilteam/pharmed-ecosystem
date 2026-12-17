@@ -24,10 +24,11 @@ class MasterIntakeSelectionView extends StatelessWidget {
         ScreenTitle(menu: menu),
         Expanded(
           child: Row(
-            spacing: 12.0,
+            spacing: 20.0,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                flex: 2,
+                flex: 4,
                 child: PatientSelectionView(
                   onPatientSelected: (hosp) => intakeSelectionNotifier.onPatientSelected(hosp),
                   onUrgentPatientCreated: (hosp, type) => intakeSelectionNotifier.onUrgentPatientCreated(hosp, type),
@@ -36,7 +37,7 @@ class MasterIntakeSelectionView extends StatelessWidget {
                 ),
               ),
               Expanded(
-                flex: 7,
+                flex: 11,
                 child: RightPanel(
                   notifier: notifier,
                   intakeSelectionNotifier: intakeSelectionNotifier,
@@ -72,117 +73,98 @@ class RightPanel extends StatelessWidget {
         intakeSelectionNotifier.hasMissingWitness &&
         !intakeSelectionNotifier.isOverdueSelectionLocked;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Hasta Bilgisi
-        if (hosp != null)
-          _StandartHospitalizationInfo(key: Key(hosp.toString()), notifier: intakeSelectionNotifier, hosp: hosp),
-        if (urgent != null) _UrgentHospitalizationInfo(key: Key(urgent.toString()), urgent: urgent),
+    final l10n = context.l10n;
+    final selectedCount = intakeSelectionNotifier.selectedItems.length;
+    final tabIndex = intakeSelectionNotifier.freeDrugStatus ? 2 : intakeSelectionNotifier.orderStatusIndex;
 
-        // Order Status
-        // Yönlendirilmiş order'ı olan hastada da normal order'lar listelenir (#307).
-        if (hosp != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
-            child: Opacity(
-              opacity: intakeSelectionNotifier.freeDrugStatus ? 0.4 : 1,
-              child: IgnorePointer(
-                ignoring: intakeSelectionNotifier.freeDrugStatus,
-                child: SizedBox(
-                  width: 250,
-                  child: MedSegmentedButton(
-                    selectedIndex: intakeSelectionNotifier.orderStatusIndex,
-                    onChanged: (_) {
-                      intakeSelectionNotifier.toggleOrderlessStatus();
-                    },
-                    labels: [
-                      context.l10n.patientPicker_orderedToggleLabel,
-                      context.l10n.patientPicker_orderlessToggleLabel,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+    void onTab(int i) {
+      final n = intakeSelectionNotifier;
+      if (i == 2) {
+        if (!n.freeDrugStatus) n.toggleFreeDrugStatus();
+        return;
+      }
+      if (n.freeDrugStatus) n.toggleFreeDrugStatus();
+      if (n.orderStatusIndex != i) n.toggleOrderlessStatus();
+    }
 
-        Expanded(
-          child: Container(
-            padding: MedSpacing.insetLg,
-            decoration: MedDecoration.panelDecoration,
-            child: IntakeItemsListView(notifier: intakeSelectionNotifier),
-          ),
-        ),
-
-        // Şahit bekleyen seçimde buton gizlenmez: "Şahit girişi gerekli" yazar ve
-        // şahit girişi yapılana kadar pasif kalır.
-        if (intakeSelectionNotifier.canStart || awaitingWitness) ...[
-          SizedBox(height: 6.0),
-          Container(
-            padding: MedSpacing.insetLg,
-            alignment: Alignment.centerRight,
-            decoration: MedDecoration.panelDecoration,
-            child: MedButton(
-              label: awaitingWitness ? context.l10n.intake_hint_witnessRequired : context.l10n.intake_action_start,
-              suffixIcon: awaitingWitness ? null : Icon(PhosphorIcons.arrowRight()),
-              onPressed: intakeSelectionNotifier.canStart
-                  ? () => _onStartIntakePressed(context, intakeSelectionNotifier, executionNotifier)
-                  : null,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _StandartHospitalizationInfo extends StatelessWidget {
-  const _StandartHospitalizationInfo({super.key, required this.notifier, required this.hosp});
-
-  final Hospitalization hosp;
-  final MasterIntakeSelectionNotifier notifier;
-
-  @override
-  Widget build(BuildContext context) {
-    final desc = '${hosp.inpatientService?.name} - ${hosp.bed?.room?.name} - ${hosp.bed?.name}';
-
+    // M10: tek beyaz panel — hasta kartı, Order'lı / Order'sız / Serbest İlaç
+    // sekmeleri, kalem kartları, altta "n kalem seçildi" + başlat.
     return Container(
-      margin: EdgeInsets.only(bottom: 12.0),
-      padding: MedSpacing.insetLg,
-      decoration: MedDecoration.panelDecoration,
-      child: Row(
-        spacing: 12.0,
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MedAvatar(
-            initials: hosp.patient?.initials ?? '',
-            palette: AvatarPalette.blue,
-            size: 48,
-            shape: BoxShape.rectangle,
-          ),
-          Column(
-            spacing: 4.0,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(hosp.patient?.fullName ?? '', style: MedTextStyles.titleLg()),
-              Text(desc, style: MedTextStyles.monoMd()),
-            ],
-          ),
-          Spacer(),
-          Container(
-              padding: MedSpacing.insetLg,
-              decoration: BoxDecoration(
-                color: MedColors.surface2,
-                borderRadius: MedRadius.mdAll,
-                border: Border.all(color: MedColors.border),
-              ),
-              child: MedToggleField(
-                value: notifier.freeDrugStatus,
-                onChanged: (_) {
-                  notifier.toggleFreeDrugStatus();
-                },
-                label: 'Serbest İlaç',
-              ),
+          if (hosp != null) ...[
+            PatientDetailHeader(hospitalization: hosp, margin: EdgeInsets.zero),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                DsSegment(
+                  labels: [
+                    l10n.patientPicker_orderedToggleLabel,
+                    l10n.patientPicker_orderlessToggleLabel,
+                    l10n.intake_tab_free,
+                  ],
+                  // Sayı yalnızca açık sekmede bilinir (kalemler sekme değişince çekilir).
+                  counts: [
+                    for (var i = 0; i < 3; i++)
+                      i == tabIndex && !intakeSelectionNotifier.isLoading(intakeSelectionNotifier.fetchIntakeItemsOp)
+                          ? intakeSelectionNotifier.intakeItems.length
+                          : null,
+                  ],
+                  selectedIndex: tabIndex,
+                  onChanged: onTab,
+                ),
+              ],
             ),
+            const SizedBox(height: 14),
+          ],
+          if (urgent != null) ...[
+            _UrgentHospitalizationInfo(key: Key(urgent.toString()), urgent: urgent),
+            const SizedBox(height: 14),
+          ],
+          Expanded(child: IntakeItemsListView(notifier: intakeSelectionNotifier)),
+          if (hosp != null || urgent != null) ...[
+            const SizedBox(height: 16),
+            const Divider(height: 1, thickness: 1, color: MedColors.border2),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: selectedCount == 0
+                      ? const SizedBox.shrink()
+                      : Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: l10n.cabinSelection_summaryItems('$selectedCount'),
+                                style: const TextStyle(fontWeight: FontWeight.w600, color: MedColors.text),
+                              ),
+                              TextSpan(text: ' ${l10n.intake_label_selectedSuffix}'),
+                            ],
+                          ),
+                          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text2),
+                        ),
+                ),
+                // Şahit bekleyen seçimde buton gizlenmez: "Şahit girişi gerekli"
+                // yazar ve şahit girişi yapılana kadar pasif kalır.
+                MedButton(
+                  label: awaitingWitness ? l10n.intake_hint_witnessRequired : l10n.intake_action_start,
+                  prefixIcon: Icon(awaitingWitness ? PhosphorIcons.user() : PhosphorIcons.uploadSimple()),
+                  size: MedButtonSize.lg,
+                  onPressed: intakeSelectionNotifier.canStart
+                      ? () => _onStartIntakePressed(context, intakeSelectionNotifier, executionNotifier)
+                      : null,
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -197,22 +179,31 @@ class _UrgentHospitalizationInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 12.0),
-      padding: MedSpacing.insetLg,
-      decoration: MedDecoration.panelDecoration.copyWith(color: MedColors.redLight),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: MedColors.redLight,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: MedColors.red.withValues(alpha: 0.3)),
+      ),
       child: Row(
-        spacing: 12.0,
+        spacing: 14,
         children: [
-          MedAvatar(
-            initials: urgent.patient?.initials ?? '',
-            palette: AvatarPalette.red,
-            size: 48,
-            shape: BoxShape.rectangle,
+          Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(color: MedColors.surface, shape: BoxShape.circle),
+            child: Icon(PhosphorIcons.siren(), size: 24, color: MedColors.red),
           ),
-          Column(
-            spacing: 4.0,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Text(urgent.patient?.fullName ?? '', style: MedTextStyles.titleLg(color: MedColors.red))],
+          Expanded(
+            child: Text(
+              urgent.patient?.fullName ?? '',
+              style: const TextStyle(
+                fontFamily: MedFonts.title,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: MedColors.redText,
+              ),
+            ),
           ),
         ],
       ),
@@ -264,9 +255,7 @@ class IntakeItemsListView extends StatelessWidget {
 
     return ListView.separated(
       itemCount: notifier.intakeItems.length,
-      separatorBuilder: (BuildContext context, int index) {
-        return Divider(height: 1, color: MedColors.border);
-      },
+      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 10),
       itemBuilder: (BuildContext context, int index) {
         final item = notifier.intakeItems.elementAt(index);
 
