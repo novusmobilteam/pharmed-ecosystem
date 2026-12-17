@@ -11180,6 +11180,14 @@
   "@mobileCabin_selectedSummary": {"description": "Mobile operation footer: selected item count", "placeholders": {"count": {"type": "String"}}},
   "mobileCabin_selectHint": "Başlamak için ilaç seçin",
   "@mobileCabin_selectHint": {"description": "Mobile operation footer hint when nothing selected"},
+  "mobileOp_stepPreScan": "Ön tarama",
+  "@mobileOp_stepPreScan": {"description": "Mobile operation dialog step 1"},
+  "mobileOp_stepDrawerOpen": "Çekmece açık",
+  "@mobileOp_stepDrawerOpen": {"description": "Mobile operation dialog step 2"},
+  "mobileOp_stepCloseScan": "Kapanış taraması",
+  "@mobileOp_stepCloseScan": {"description": "Mobile operation dialog step 3"},
+  "mobileOp_stepSave": "Kayıt",
+  "@mobileOp_stepSave": {"description": "Mobile operation dialog step 4"},
 "cabinExecution_takeGive_title": "Al-Ver Doğrulaması",
 "@cabinExecution_takeGive_title": {
   "description": "Title of the bar shown during serum intake/refund when the quantity must be confirmed with the take-give buttons"

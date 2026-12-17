@@ -9114,6 +9114,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mobileCabin_selectHint => 'Select medicines to start';
 
   @override
+  String get mobileOp_stepPreScan => 'Pre-scan';
+
+  @override
+  String get mobileOp_stepDrawerOpen => 'Drawer open';
+
+  @override
+  String get mobileOp_stepCloseScan => 'Closing scan';
+
+  @override
+  String get mobileOp_stepSave => 'Save';
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override

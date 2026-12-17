@@ -9058,6 +9058,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mobileCabin_selectHint => 'Başlamak için ilaç seçin';
 
   @override
+  String get mobileOp_stepPreScan => 'Ön tarama';
+
+  @override
+  String get mobileOp_stepDrawerOpen => 'Çekmece açık';
+
+  @override
+  String get mobileOp_stepCloseScan => 'Kapanış taraması';
+
+  @override
+  String get mobileOp_stepSave => 'Kayıt';
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override

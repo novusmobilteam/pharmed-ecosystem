@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+/// Sayaç rozetleri (B03: "Yerleştirilen 5/5", "Fazla etiket 0").
 class OperationStatsRow extends StatelessWidget {
   const OperationStatsRow({super.key, required this.cells});
 
@@ -8,12 +9,10 @@ class OperationStatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      color: MedColors.bg,
-      child: Row(
-        children: [for (final c in cells) Expanded(child: _StatCell(data: c))],
-      ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [for (final c in cells) _StatCell(data: c)],
     );
   }
 }
@@ -32,14 +31,35 @@ class _StatCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(data.label, style: MedTextStyles.bodyMd(color: MedColors.text3)),
-        const SizedBox(height: 4),
-        Text(data.value, style: MedTextStyles.titleSm(color: data.valueColor ?? MedColors.text)),
-      ],
+    final color = data.valueColor;
+    final bg = color == null
+        ? MedColors.surface3
+        : color == MedColors.green
+        ? MedColors.greenLight
+        : color == MedColors.red
+        ? MedColors.redLight
+        : color == MedColors.amber
+        ? MedColors.amberLight
+        : MedColors.blueLight;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Text(data.label, style: TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: color ?? MedColors.text2)),
+          Text(
+            data.value,
+            style: TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: color == MedColors.amber ? MedColors.amberText : (color ?? MedColors.text),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

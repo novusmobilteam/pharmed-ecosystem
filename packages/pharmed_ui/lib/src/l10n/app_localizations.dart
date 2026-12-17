@@ -16725,6 +16725,30 @@ abstract class AppLocalizations {
   /// **'Select medicines to start'**
   String get mobileCabin_selectHint;
 
+  /// Mobile operation dialog step 1
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-scan'**
+  String get mobileOp_stepPreScan;
+
+  /// Mobile operation dialog step 2
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer open'**
+  String get mobileOp_stepDrawerOpen;
+
+  /// Mobile operation dialog step 3
+  ///
+  /// In en, this message translates to:
+  /// **'Closing scan'**
+  String get mobileOp_stepCloseScan;
+
+  /// Mobile operation dialog step 4
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get mobileOp_stepSave;
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:

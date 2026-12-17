@@ -36,6 +36,7 @@ class MobileUnloadDialog extends ConsumerWidget {
     final errorMessage = state is MobileUnloadError ? (state).message : null;
 
     return CabinOperationDialog(
+      subtitle: [ready.patient.fullName, ready.bed?.name].whereType<String>().join(' · '),
       type: CabinInventoryType.unload,
       statusInput: OperationStatusInput(
         phase: _unloadPhase(state),
