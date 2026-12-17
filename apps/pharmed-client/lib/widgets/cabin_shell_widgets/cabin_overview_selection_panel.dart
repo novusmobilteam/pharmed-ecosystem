@@ -181,7 +181,7 @@ class _Cell extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: MedFonts.mono,
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: state == _CellState.selected ? FontWeight.w600 : FontWeight.w400,
                         color: fg,
                       ),
@@ -294,8 +294,8 @@ class _DrawerView extends StatelessWidget {
   final void Function(DrawerUnit shelf, SerumTray tray)? onSerumTrayTap;
   final void Function(DrawerGroup)? onDrawerTap;
 
-  static const double _unitCellHeight = 34;
-  static const double _kubikCellHeight = 24;
+  static const double _unitCellHeight = 60;
+  static const double _kubikCellHeight = 48;
   static const double _spacing = 6;
   static const int _crossAxisCount = 4;
 
@@ -590,7 +590,7 @@ class _SerumShelvesView extends StatelessWidget {
   final Set<int> selectedCellIds;
   final void Function(DrawerUnit shelf, SerumTray tray)? onTrayTap;
 
-  static const double _shelfHeight = 34;
+  static const double _shelfHeight = 52;
   static const double _spacing = 4;
 
   /// Avadanlık (DrawerCell) id → atamalar. Normal avadanlıkta tek atama,

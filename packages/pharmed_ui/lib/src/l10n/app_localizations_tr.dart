@@ -10644,6 +10644,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinSelection_areaTitle => 'Kabin alanı';
 
   @override
+  String get cabinSelection_allCabins => 'Tüm kabinler';
+
+  @override
   String cabinSelection_drawerCount(String count) {
     return '$count çekmece';
   }

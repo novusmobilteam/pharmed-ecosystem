@@ -10770,6 +10770,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinSelection_areaTitle => 'Zone des armoires';
 
   @override
+  String get cabinSelection_allCabins => 'Toutes les armoires';
+
+  @override
   String cabinSelection_drawerCount(String count) {
     return '$count tiroirs';
   }

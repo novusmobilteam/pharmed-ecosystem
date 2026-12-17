@@ -8028,6 +8028,8 @@
   "@cabinSelection_stripTitle": {},
   "cabinSelection_areaTitle": "Cabinet area",
   "@cabinSelection_areaTitle": {},
+  "cabinSelection_allCabins": "All cabinets",
+  "@cabinSelection_allCabins": {},
   "cabinSelection_drawerCount": "{count} drawers",
   "@cabinSelection_drawerCount": {"placeholders": {"count": {"type": "String"}}},
   "cabinSelection_interiorTitle": "{cabin} · layout",

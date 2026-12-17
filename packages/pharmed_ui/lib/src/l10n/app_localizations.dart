@@ -19587,6 +19587,12 @@ abstract class AppLocalizations {
   /// **'Cabinet area'**
   String get cabinSelection_areaTitle;
 
+  /// Cabin filter: all cabinets
+  ///
+  /// In en, this message translates to:
+  /// **'All cabinets'**
+  String get cabinSelection_allCabins;
+
   /// Cabin card subtitle: drawer count
   ///
   /// In en, this message translates to:

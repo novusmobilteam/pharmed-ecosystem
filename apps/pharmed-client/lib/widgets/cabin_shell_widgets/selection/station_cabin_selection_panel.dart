@@ -8,9 +8,11 @@
 //
 // Sınıf: Class B
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class StationCabinSelectionPanel extends StatelessWidget {
   const StationCabinSelectionPanel({
@@ -277,15 +279,95 @@ class StationCabinFilterBar extends StatelessWidget {
   final int? totalCount;
   final Map<int, int>? countByCabin;
 
+  // Kabin adları uzun olabildiği için sekme yerine açılır seçici: tek hap
+  // (seçili kabin + sayı), menüde her kabin kendi sayısıyla.
   @override
   Widget build(BuildContext context) {
     if (cabins.length < 2) return const SizedBox.shrink();
-    final index = selectedCabinId == null ? 0 : cabins.indexWhere((c) => c.id == selectedCabinId) + 1;
-    return MedSegmentedButton(
-      counts: countByCabin == null ? null : [totalCount, for (final c in cabins) countByCabin![c.id] ?? 0],
-      labels: [context.l10n.filter_all, for (final c in cabins) c.name ?? '—'],
-      selectedIndex: index < 0 ? 0 : index,
-      onChanged: (i) => onChanged(i == 0 ? null : cabins[i - 1].id),
+    final l10n = context.l10n;
+    final selected = cabins.firstWhereOrNull((c) => c.id == selectedCabinId);
+    final label = selected?.name ?? l10n.cabinSelection_allCabins;
+    final count = selected == null ? totalCount : countByCabin?[selected.id];
+
+    Widget row(String name, int? n, bool active) => Row(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 16,
+              fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+              color: active ? MedColors.blueText : MedColors.text,
+            ),
+          ),
+        ),
+        if (n != null) Text('$n', style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text3)),
+      ],
+    );
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 380),
+      child: PopupMenuButton<int>(
+        tooltip: '',
+        position: PopupMenuPosition.under,
+        color: MedColors.surface,
+        constraints: const BoxConstraints(minWidth: 300, maxWidth: 420),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: MedColors.border),
+        ),
+        onSelected: (v) => onChanged(v < 0 ? null : v),
+        itemBuilder: (context) => [
+          PopupMenuItem<int>(
+            value: -1,
+            height: 52,
+            child: row(l10n.cabinSelection_allCabins, totalCount, selected == null),
+          ),
+          for (final c in cabins)
+            if (c.id != null)
+              PopupMenuItem<int>(
+                value: c.id!,
+                height: 52,
+                child: row(c.name ?? '—', countByCabin?[c.id], c.id == selectedCabinId),
+              ),
+        ],
+        child: Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: selected == null ? MedColors.surface : MedColors.blueLight,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: selected == null ? MedColors.border : MedColors.blueText, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              Icon(PhosphorIcons.funnel(), size: 18, color: selected == null ? MedColors.text3 : MedColors.blueText),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: selected == null ? MedColors.text : MedColors.blueText,
+                  ),
+                ),
+              ),
+              if (count != null)
+                Text('$count', style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text3)),
+              Icon(PhosphorIcons.caretDown(), size: 16, color: MedColors.text3),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

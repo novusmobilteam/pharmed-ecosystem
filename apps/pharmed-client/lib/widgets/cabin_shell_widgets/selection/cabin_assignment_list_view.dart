@@ -144,17 +144,15 @@ class _CabinAssignmentListViewState extends State<CabinAssignmentListView> {
     }
   }
 
-  String _location(MedicineAssignment a) {
-    final loc = compactAssignmentLocation(context, widget.groups, a);
-    final cabin = widget.cabinLabelOf?.call(a);
-    return cabin == null || cabin.isEmpty ? loc : '$cabin · $loc';
-  }
+  String _location(MedicineAssignment a) => compactAssignmentLocation(context, widget.groups, a);
 
   List<MedicineAssignment> _sorted() {
     final sort = _sort;
     if (sort == null) return widget.items;
     int cmp(MedicineAssignment a, MedicineAssignment b) => switch (sort.columnId) {
-      'location' => _location(a).compareTo(_location(b)),
+      'location' => '${widget.cabinLabelOf?.call(a) ?? ''}${_location(a)}'.compareTo(
+        '${widget.cabinLabelOf?.call(b) ?? ''}${_location(b)}',
+      ),
       'stock' => a.totalQuantity.compareTo(b.totalQuantity),
       'level' => assignmentStockLevel(b).index.compareTo(assignmentStockLevel(a).index),
       'miad' => (_earliestMiad(a) ?? DateTime(2100)).compareTo(_earliestMiad(b) ?? DateTime(2100)),
@@ -203,7 +201,25 @@ class _CabinAssignmentListViewState extends State<CabinAssignmentListView> {
         title: l10n.cabinAssignmentList_locationColumn,
         flex: 1.6,
         sortable: true,
-        cellBuilder: (_, a) => MedTableCell.mono(_location(a)),
+        // Konum kodu üstte (iç yerleşimle aynı); kabin adı altta, sığmazsa kısalır.
+        cellBuilder: (_, a) {
+          final cabin = widget.cabinLabelOf?.call(a);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(_location(a), style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 15, color: MedColors.text)),
+              if (cabin != null && cabin.isNotEmpty)
+                Text(
+                  cabin,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+                ),
+            ],
+          );
+        },
       ),
       MedColumn(
         id: 'stock',

@@ -10717,6 +10717,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinSelection_areaTitle => 'Cabinet area';
 
   @override
+  String get cabinSelection_allCabins => 'All cabinets';
+
+  @override
   String cabinSelection_drawerCount(String count) {
     return '$count drawers';
   }

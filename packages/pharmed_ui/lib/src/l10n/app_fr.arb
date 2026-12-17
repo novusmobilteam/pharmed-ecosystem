@@ -6835,6 +6835,8 @@
   "@cabinSelection_stripTitle": {},
   "cabinSelection_areaTitle": "Zone des armoires",
   "@cabinSelection_areaTitle": {},
+  "cabinSelection_allCabins": "Toutes les armoires",
+  "@cabinSelection_allCabins": {},
   "cabinSelection_drawerCount": "{count} tiroirs",
   "@cabinSelection_drawerCount": {"placeholders": {"count": {"type": "String"}}},
   "cabinSelection_interiorTitle": "{cabin} · disposition",

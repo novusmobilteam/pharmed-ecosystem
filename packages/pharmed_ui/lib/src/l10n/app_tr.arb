@@ -12992,6 +12992,8 @@
   },
   "cabinSelection_areaTitle": "Kabin alanı",
   "@cabinSelection_areaTitle": {"description": "Cabin selection left panel title"},
+  "cabinSelection_allCabins": "Tüm kabinler",
+  "@cabinSelection_allCabins": {"description": "Cabin filter: all cabinets"},
   "cabinSelection_drawerCount": "{count} çekmece",
   "@cabinSelection_drawerCount": {"description": "Cabin card subtitle: drawer count", "placeholders": {"count": {"type": "String"}}},
   "cabinSelection_interiorTitle": "{cabin} · iç yerleşim",
