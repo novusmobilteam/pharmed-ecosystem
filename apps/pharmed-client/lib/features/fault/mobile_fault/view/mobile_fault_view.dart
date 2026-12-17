@@ -84,7 +84,8 @@ class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
         selectedSlotId: state.selectedSlotId,
         onSlotTap: notifier.onSlotTap,
       ),
-      centerPanel: MobileCabinDrawerPanel(mode: CabinOperationMode.fault, slot: state.selectedSlot),
+      centerPanel: MobileCabinDrawerPanel(
+        drawerNo: mobileDrawerNo(state.slots, state.selectedSlotId),mode: CabinOperationMode.fault, slot: state.selectedSlot),
       rightPanel: OperationPanelBase(
         mode: CabinOperationMode.fault,
         child: FaultPanel(

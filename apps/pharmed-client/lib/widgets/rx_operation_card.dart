@@ -129,84 +129,176 @@ class RxOperationCard extends StatelessWidget {
       item.medicine?.prescriptionDoseText(context, item.dosePiece) ??
       '${item.dosePiece?.formatFractional ?? '-'} ${context.l10n.common_defaultUnitFallback}';
 
+  // Claude Design B02: tek satır kart — onay kutusu, ad + doz/doktor,
+  // sağda saat ve RFID rozeti. Seçili kart mavi zeminli.
   @override
   Widget build(BuildContext context) {
+    final doctor = item.doctor?.fullName.trim();
+    final subtitle = [_doseText(context), if (doctor != null && doctor.isNotEmpty) doctor].join(' · ');
+    final time = item.time;
+    final hh = time == null ? null : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: InkWell(
-        onTap: isEligible ? onTap : null,
-        borderRadius: MedRadius.mdAll,
-        child: AnimatedContainer(
-          padding: MedSpacing.insetLg,
-          duration: const Duration(milliseconds: 150),
-          decoration: BoxDecoration(
-            color: MedColors.surface,
-            borderRadius: MedRadius.lgAll,
-            border: Border.all(color: _borderColor, width: isSelected ? 1.5 : 1),
-            boxShadow: MedShadows.md,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// İlaç ismi ve Doz
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: Opacity(
+        opacity: isEligible ? 1 : 0.6,
+        child: Material(
+          color: isSelected ? MedColors.blueLight : MedColors.surface,
+          borderRadius: BorderRadius.circular(10),
+          child: InkWell(
+            onTap: isEligible ? onTap : null,
+            borderRadius: BorderRadius.circular(10),
+            child: AnimatedContainer(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              duration: const Duration(milliseconds: 150),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: _borderColor, width: isSelected ? 1.5 : 1),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text(
-                      item.medicine?.name ?? context.l10n.common_unknownName,
-                      style: MedTextStyles.titleSm(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      if (isEligible) ...[
+                        _CheckBox(checked: isSelected),
+                        const SizedBox(width: 14),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.medicine?.name ?? context.l10n.common_unknownName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: MedFonts.sans,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: MedColors.text,
+                              ),
+                            ),
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text2),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      if (!isEligible && item.status != null) ...[
+                        MedRxMovementChip(status: item.status!),
+                        const SizedBox(width: 8),
+                      ],
+                      if (hh != null) ...[
+                        _Pill(
+                          text: hh,
+                          mono: true,
+                          color: isSelected ? MedColors.blue : MedColors.text2,
+                          background: isSelected ? Colors.transparent : MedColors.surface3,
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      if (_needsRfid && _hasRfidTag)
+                        _Pill(
+                          icon: PhosphorIcons.wifiHigh(),
+                          text: item.rfidTag!,
+                          mono: true,
+                          color: MedColors.text2,
+                          background: MedColors.surface3,
+                        )
+                      else if (!_needsRfid)
+                        _Pill(
+                          icon: PhosphorIcons.warning(),
+                          text: context.l10n.rxCard_noRfid,
+                          color: MedColors.amberText,
+                          background: MedColors.amberLight,
+                        ),
+                    ],
+                  ),
+                  if (_needsRfid && _hasRfidTag && _showRfidLiveStatus) ...[
+                    const SizedBox(height: 10),
+                    _RfidRow(
+                      rfidStatus: rfidStatus,
+                      showLiveStatus: _showRfidLiveStatus,
+                      tag: item.rfidTag!,
+                      mode: mode,
+                      isActive: _isActive,
                     ),
-                  ),
-                  Text(
-                    _doseText(context),
-                    style: MedTextStyles.monoSm(color: MedColors.text2, weight: FontWeight.w600),
-                  ),
+                  ],
+                  if (_showReportMissing) ...[
+                    const SizedBox(height: 10),
+                    MedButton(
+                      label: context.l10n.intake_action_reportMissingStock,
+                      size: MedButtonSize.sm,
+                      variant: MedButtonVariant.danger,
+                      fullWidth: true,
+                      isLoading: isReportingMissing,
+                      onPressed: isReportingMissing ? null : onReportMissing,
+                    ),
+                  ],
                 ],
               ),
-
-              /// Barkod
-              if (item.medicine?.barcode != null) ...[
-                Text(item.medicine!.barcode!, style: MedTextStyles.bodySm(color: MedColors.text4)),
-              ],
-
-              SizedBox(height: 16.0),
-
-              if (_needsRfid && _hasRfidTag)
-                _RfidRow(
-                  rfidStatus: rfidStatus,
-                  showLiveStatus: _showRfidLiveStatus,
-                  tag: item.rfidTag!,
-                  mode: mode,
-                  isActive: _isActive,
-                ),
-
-              SizedBox(height: 12.0),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (item.status != null) MedRxMovementChip(status: item.status!),
-                  if (item.time != null) TimeChip(time: item.time!),
-                ],
-              ),
-
-              if (_showReportMissing) ...[
-                const SizedBox(height: 12.0),
-                MedButton(
-                  label: context.l10n.intake_action_reportMissingStock,
-                  size: MedButtonSize.sm,
-                  variant: MedButtonVariant.danger,
-                  fullWidth: true,
-                  isLoading: isReportingMissing,
-                  onPressed: isReportingMissing ? null : onReportMissing,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CheckBox extends StatelessWidget {
+  const _CheckBox({required this.checked});
+
+  final bool checked;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: checked ? MedColors.blue : MedColors.surface,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: checked ? MedColors.blue : MedColors.text4, width: 1.5),
+      ),
+      child: checked ? const Icon(Icons.check_rounded, size: 16, color: Colors.white) : null,
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.text, required this.color, required this.background, this.icon, this.mono = false});
+
+  final String text;
+  final Color color;
+  final Color background;
+  final IconData? icon;
+  final bool mono;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(6)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          if (icon != null) Icon(icon, size: 13, color: color),
+          Text(
+            text,
+            style: TextStyle(
+              fontFamily: mono ? MedFonts.mono : MedFonts.sans,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

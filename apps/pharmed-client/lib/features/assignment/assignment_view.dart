@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pharmed_client/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_client/features/dashboard/dashboard.dart';
 import 'package:pharmed_core/pharmed_core.dart';
@@ -20,7 +21,7 @@ class AssignmentView extends ConsumerWidget {
 
     return switch (deviceMode) {
       CabinType.master => DrugAssignmentView(stationContext: stationContext),
-      CabinType.mobile => BedAssignmentView(data: cabinData),
+      CabinType.mobile => MobileOperationPage(menu: cabinRouteContext.menu, child: BedAssignmentView(data: cabinData)),
       _ => const Center(child: MedLoadingIndicator()),
     };
   }

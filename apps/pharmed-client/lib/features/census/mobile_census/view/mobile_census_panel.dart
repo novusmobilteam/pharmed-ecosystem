@@ -60,7 +60,7 @@ class MobileCensusPanel extends StatelessWidget {
 
   Widget _buildReady(BuildContext context, MobileCensusNotifier notifier, MobileCensusReady ready) {
     return Column(
-      spacing: 8.0,
+      spacing: 12.0,
       children: [
         CabinActivePatientCard(
           patient: ready.patient,
@@ -68,18 +68,12 @@ class MobileCensusPanel extends StatelessWidget {
           room: ready.room,
           onChange: _isProcessActive ? null : onChangePatient,
         ),
-        MedFilterChipGroup<PrescriptionMovementType?>(
-          options: [null, ...PrescriptionMovementType.intakeableTypes],
-          selected: ready.statusFilter,
-          onChanged: notifier.onStatusFilterChanged,
-          labelBuilder: (type) => type?.label(context) ?? context.l10n.filter_all,
-          bgColor: ready.statusFilter?.backgroundColor,
-        ),
-        MedFilterChipGroup<DateRangePreset>(
-          options: DateRangePreset.values,
-          selected: ready.datePreset,
-          labelBuilder: (p) => p.label(context.l10n),
-          onChanged: notifier.onDatePresetChanged,
+        MobileRxFilterBar(
+          datePreset: ready.datePreset,
+          onDatePresetChanged: notifier.onDatePresetChanged,
+          statusOptions: [null, ...PrescriptionMovementType.intakeableTypes],
+          statusFilter: ready.statusFilter,
+          onStatusFilterChanged: notifier.onStatusFilterChanged,
         ),
         Expanded(
           child: _CensusPrescriptionList(items: ready.prescriptionItems, drawerStage: drawerStage),
@@ -148,15 +142,15 @@ class _CensusActionBar extends StatelessWidget {
 
     return switch (drawerStage) {
       // Idle + sayılacak item var → başlat butonu
-      MobileDrawerIdle() when hasCountableItems => SizedBox(
-        width: context.width,
-        child: MedButton(label: context.l10n.census_action_start, onPressed: onStart, isLoading: false),
+      MobileDrawerIdle() when hasCountableItems => MobileOperationFooter(
+        button: MedButton(
+          prefixIcon: Icon(Icons.play_arrow_rounded), size: MedButtonSize.lg, label: context.l10n.census_action_start, onPressed: onStart, isLoading: false),
       ),
 
       // Açılıyor / taranıyor → aynı buton ama loading, basılamaz
-      MobileDrawerOpening() || MobileDrawerOpened() when isOpening => SizedBox(
-        width: context.width,
-        child: MedButton(label: context.l10n.census_action_start, onPressed: null, isLoading: true),
+      MobileDrawerOpening() || MobileDrawerOpened() when isOpening => MobileOperationFooter(
+        button: MedButton(
+          prefixIcon: Icon(Icons.play_arrow_rounded), size: MedButtonSize.lg, label: context.l10n.census_action_start, onPressed: null, isLoading: true),
       ),
 
       _ => const SizedBox.shrink(),

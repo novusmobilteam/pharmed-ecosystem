@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pharmed_client/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -19,7 +20,7 @@ class CensusView extends ConsumerWidget {
 
     return switch (deviceMode) {
       CabinType.master => MasterCensusView(stationContext: stationContext),
-      CabinType.mobile => MobileCensusView(data: cabinData),
+      CabinType.mobile => MobileOperationPage(menu: cabinRouteContext.menu, child: MobileCensusView(data: cabinData)),
       _ => const Center(child: MedLoadingIndicator()),
     };
   }

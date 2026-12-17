@@ -3,8 +3,10 @@
 // Seçili MobileSlotVisual'ın rowColumns grid'ini gösterir.
 //
 // Her hücre tıklanabilir — tıklamada (slotId, rowIndex, colIndex) üretilir.
-// Atama modunda hücre rengi assignmentByCoord listesinden gelir.
+// Göz içeriği assignmentByCoord listesinden gelir (yatak + hasta).
 // Arıza modunda slot.workingStatus'e göre tüm gözler renklendirilir.
+//
+// Görsel kaynak: Claude Design B01 ("Ç2 · gözler" kartı).
 //
 // Sınıf: Class B
 
@@ -21,6 +23,9 @@ class MobileCabinDrawerPanel extends StatelessWidget {
     this.assignmentByCoord = const {},
     this.selectedCell,
     this.onCellTap,
+    this.drawerNo,
+    this.subtitle,
+    this.cellBadgeOf,
   });
 
   final CabinOperationMode mode;
@@ -29,71 +34,66 @@ class MobileCabinDrawerPanel extends StatelessWidget {
   final MobileCellCoord? selectedCell;
   final void Function(MobileCellCoord coord)? onCellTap;
 
+  /// Çekmecenin sırası (1'den başlar) — başlıkta "Ç2 · gözler".
+  final int? drawerNo;
+
+  /// Başlık altı açıklama — verilmezse "Gözlere dokunun veya sağdan hasta seçin".
+  final String? subtitle;
+
+  /// Gözün sağ üstündeki küçük rozet (örn. "3 ilaç").
+  final String? Function(MobileCellCoord coord)? cellBadgeOf;
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final s = slot;
-    if (s == null) {
-      return CabinDrawerEmptyState(subtitle: context.l10n.cabin_mobileGridPlaceholder);
-    }
+    final drawerCode = drawerNo == null ? null : l10n.mobileCabin_drawerCode('$drawerNo');
 
     return Container(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
       decoration: BoxDecoration(
         color: MedColors.surface,
-        border: Border.all(color: MedColors.border, width: 2),
-        borderRadius: MedRadius.lgAll,
-        boxShadow: const [
-          BoxShadow(color: Color(0x1A1E3264), blurRadius: 16, offset: Offset(0, 4)),
-          BoxShadow(color: Color(0x0A1E3264), blurRadius: 4, offset: Offset(0, 2)),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _MobileDrawerHeader(slot: s, mode: mode),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: _MobileDrawerBody(
-                slot: s,
-                mode: mode,
-                assignmentByCoord: assignmentByCoord,
-                selectedCell: selectedCell,
-                onCellTap: onCellTap,
-              ),
+          Text(
+            drawerCode == null ? l10n.mobileCabin_cellsTitlePlain : l10n.mobileCabin_cellsTitle(drawerCode),
+            style: const TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: MedColors.text,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MobileDrawerHeader extends StatelessWidget {
-  const _MobileDrawerHeader({required this.slot, required this.mode});
-
-  final MobileSlotVisual slot;
-  final CabinOperationMode mode;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
-      decoration: BoxDecoration(
-        color: MedColors.surface2,
-        border: Border(bottom: BorderSide(color: MedColors.border2)),
-        borderRadius: const BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.l10n.cabin_mobileDrawerTitle, style: MedTextStyles.titleMd()),
-          const SizedBox(height: 3),
           Text(
-            context.l10n.cabin_drawerStats(slot.rowCount, slot.totalCells, slot.rowColumns.join(', ')),
-            style: MedTextStyles.monoMd(color: MedColors.text3),
+            subtitle ?? l10n.mobileCabin_cellsSubtitle,
+            style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
           ),
-          const SizedBox(height: 8),
-          CabinModeBanner(mode: mode, isPatientAssignment: true),
+          const SizedBox(height: 14),
+          Expanded(
+            child: s == null
+                ? CabinDrawerEmptyState(subtitle: l10n.cabin_mobileGridPlaceholder)
+                : _MobileDrawerBody(
+                    slot: s,
+                    mode: mode,
+                    assignmentByCoord: assignmentByCoord,
+                    selectedCell: selectedCell,
+                    onCellTap: onCellTap,
+                    cellBadgeOf: cellBadgeOf,
+                  ),
+          ),
+          if (s != null && drawerCode != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              l10n.mobileCabin_drawerFooter(drawerCode),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 11, letterSpacing: 1.2, color: MedColors.text3),
+            ),
+          ],
         ],
       ),
     );
@@ -107,6 +107,7 @@ class _MobileDrawerBody extends StatelessWidget {
     required this.assignmentByCoord,
     this.selectedCell,
     this.onCellTap,
+    this.cellBadgeOf,
   });
 
   final MobileSlotVisual slot;
@@ -114,6 +115,7 @@ class _MobileDrawerBody extends StatelessWidget {
   final Map<MobileCellCoord, BedAssignment> assignmentByCoord;
   final MobileCellCoord? selectedCell;
   final void Function(MobileCellCoord coord)? onCellTap;
+  final String? Function(MobileCellCoord coord)? cellBadgeOf;
 
   // slot.workingStatus'ten fault durumu türet
   CabinCellStatus? get _faultStatus => switch (slot.workingStatus) {
@@ -125,312 +127,242 @@ class _MobileDrawerBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final faultStatus = _faultStatus;
+    // Gözler satır satır G1..Gn numaralanır.
+    int cellNoOf(int row, int col) => slot.rowColumns.take(row).fold(0, (a, b) => a + b) + col + 1;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: const Color(0xFFDCE8F5),
-            border: Border.all(color: const Color(0xFFA8BEDB), width: 2),
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: const [BoxShadow(color: Color(0x1F1E3C64), blurRadius: 8, offset: Offset(0, 2))],
-          ),
-          child: Column(
-            children: [
-              for (int rowIdx = 0; rowIdx < slot.rowColumns.length; rowIdx++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 5),
-                  child: _MobileDrawerRow(
-                    slotId: slot.slotId,
-                    rowIndex: rowIdx,
-                    colCount: slot.rowColumns[rowIdx],
-                    mode: mode,
-                    assignmentByCoord: assignmentByCoord,
-                    faultStatus: faultStatus,
-                    selectedCell: selectedCell,
-                    onCellTap: faultStatus != null ? null : onCellTap,
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: MedColors.surface2,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: MedColors.border),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const gap = 8.0;
+          final rows = slot.rowColumns.length;
+          // Satırlar alanı doldurur; çok satırda en az 110 px, kaydırılır.
+          final fit = rows == 0 ? 0.0 : (constraints.maxHeight - gap * (rows - 1)) / rows;
+          final rowHeight = fit < 110 ? 110.0 : fit;
+          return SingleChildScrollView(
+            physics: fit < 110 ? null : const NeverScrollableScrollPhysics(),
+            child: Column(
+              children: [
+                for (int rowIdx = 0; rowIdx < rows; rowIdx++) ...[
+                  if (rowIdx > 0) const SizedBox(height: gap),
+                  SizedBox(
+                    height: rowHeight,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (int colIdx = 0; colIdx < slot.rowColumns[rowIdx]; colIdx++) ...[
+                          if (colIdx > 0) const SizedBox(width: gap),
+                          Expanded(
+                            child: Builder(
+                              builder: (context) {
+                                final coord = (slot.slotId, rowIdx, colIdx);
+                                return _MobileCabinCell(
+                                  cellNo: cellNoOf(rowIdx, colIdx),
+                                  isSelected: selectedCell == coord,
+                                  assignment: assignmentByCoord[coord],
+                                  faultStatus: faultStatus,
+                                  badge: cellBadgeOf?.call(coord),
+                                  onTap: faultStatus != null || onCellTap == null ? null : () => onCellTap!(coord),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _MobileCellLegend(mode: mode, faultStatus: faultStatus),
-      ],
-    );
-  }
-}
-
-class _MobileDrawerRow extends StatelessWidget {
-  const _MobileDrawerRow({
-    required this.slotId,
-    required this.rowIndex,
-    required this.colCount,
-    required this.mode,
-    required this.assignmentByCoord,
-    this.faultStatus,
-    this.selectedCell,
-    this.onCellTap,
-  });
-
-  final int slotId;
-  final int rowIndex;
-  final int colCount;
-  final CabinOperationMode mode;
-  final Map<MobileCellCoord, BedAssignment> assignmentByCoord;
-  final CabinCellStatus? faultStatus;
-  final MobileCellCoord? selectedCell;
-  final void Function(MobileCellCoord coord)? onCellTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 20,
-          child: Text(
-            '${rowIndex + 1}',
-            style: TextStyle(fontFamily: MedFonts.mono, fontSize: 9, color: MedColors.text3),
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Row(
-            spacing: 4,
-            children: List.generate(colCount, (colIdx) {
-              final coord = (slotId, rowIndex, colIdx);
-              final isSelected = selectedCell == coord;
-              final assignment = assignmentByCoord[coord];
-
-              return Expanded(
-                child: _MobileCabinCell(
-                  coord: coord,
-                  isSelected: isSelected,
-                  assignment: assignment,
-                  faultStatus: faultStatus,
-                  mode: mode,
-                  onTap: onCellTap != null ? () => onCellTap!.call(coord) : null,
-                ),
-              );
-            }),
-          ),
-        ),
-      ],
+                ],
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
 
 class _MobileCabinCell extends StatelessWidget {
   const _MobileCabinCell({
-    required this.coord,
+    required this.cellNo,
     required this.isSelected,
-    required this.mode,
     this.assignment,
     this.faultStatus,
+    this.badge,
     this.onTap,
   });
 
-  final MobileCellCoord coord;
+  final int cellNo;
   final bool isSelected;
   final BedAssignment? assignment;
   final CabinCellStatus? faultStatus;
-  final CabinOperationMode mode;
+  final String? badge;
   final VoidCallback? onTap;
-
-  bool get _isAssigned => assignment != null;
-
-  CabinCellStatus get _status {
-    if (faultStatus != null) return faultStatus!;
-    if (_isAssigned) return CabinCellStatus.assigned;
-    return CabinCellStatus.empty;
-  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = CabinCellColors.of(_status);
+    final l10n = context.l10n;
+    final code = l10n.mobileCabin_cellCode('$cellNo');
+    final fault = faultStatus;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        height: 92,
+    if (fault != null) {
+      final isMaintenance = fault == CabinCellStatus.maintenance;
+      final color = isMaintenance ? MedColors.amberText : MedColors.red;
+      return Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [colors.bgLight, colors.bgDark],
-          ),
-          border: Border.all(color: isSelected ? MedColors.blue : colors.border, width: isSelected ? 2 : 1.5),
-          borderRadius: BorderRadius.circular(6),
-          boxShadow: isSelected
-              ? [const BoxShadow(color: Color(0x4D1A6FD8), blurRadius: 8, offset: Offset(0, 2))]
-              : null,
+          color: isMaintenance ? MedColors.amberLight : MedColors.redLight,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: color.withValues(alpha: 0.4)),
         ),
-        child: Center(child: _cellContent()),
-      ),
-    );
-  }
-
-  Widget _cellContent() {
-    if (faultStatus != null) {
-      return Icon(
-        faultStatus == CabinCellStatus.maintenance ? PhosphorIcons.warningCircle() : PhosphorIcons.wrench(),
-        size: 16,
-        color: faultStatus == CabinCellStatus.maintenance ? MedColors.amber : MedColors.red,
-      );
-    }
-
-    if (_isAssigned) {
-      final bed = assignment!.bed;
-      final room = bed?.room;
-      final patientName = assignment!.hospitalization?.patient?.fullName;
-
-      return Padding(
-        padding: const EdgeInsets.all(6),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
+          spacing: 6,
           children: [
-            // Oda / Yatak
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    bed?.name ?? '—',
-                    style: const TextStyle(
-                      fontFamily: MedFonts.mono,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xCC1256AA),
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ],
+            Icon(isMaintenance ? PhosphorIcons.warningCircle() : PhosphorIcons.wrench(), size: 22, color: color),
+            Text(
+              '$code · ${isMaintenance ? l10n.cabin_legendAssignMaintenance : l10n.cabin_legendAssignFault}',
+              style: TextStyle(fontFamily: MedFonts.sans, fontSize: 13, fontWeight: FontWeight.w600, color: color),
             ),
-            if (room != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                room.name ?? '—',
-                style: const TextStyle(
-                  fontFamily: MedFonts.mono,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0x991256AA),
-                ),
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-            ],
-            // Hasta adı — varsa
-            if (patientName != null) ...[
-              const SizedBox(height: 4),
-              const Divider(height: 1, color: Color(0x221256AA)),
-              const SizedBox(height: 4),
-              Text(
-                patientName,
-                style: const TextStyle(
-                  fontFamily: MedFonts.sans,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xBB1256AA),
-                ),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-              ),
-            ],
           ],
         ),
       );
     }
 
-    return Text(
-      '${coord.$2 + 1}·${coord.$3 + 1}',
-      style: TextStyle(fontFamily: MedFonts.mono, fontSize: 10, fontWeight: FontWeight.w500, color: MedColors.text4),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────
-// _MobileCellLegend
-// ─────────────────────────────────────────────────────────────────
-
-class _MobileCellLegend extends StatelessWidget {
-  const _MobileCellLegend({required this.mode, this.faultStatus});
-
-  final CabinOperationMode mode;
-  final CabinCellStatus? faultStatus;
-
-  @override
-  Widget build(BuildContext context) {
-    if (faultStatus != null) {
-      return Wrap(
-        spacing: 10,
-        runSpacing: 4,
-        children: [
-          _MobileLegendItem(
-            color: CabinCellColors.of(faultStatus!),
-            label: faultStatus == CabinCellStatus.maintenance
-                ? context.l10n.cabin_legendAssignMaintenance
-                : context.l10n.cabin_legendAssignFault,
+    final a = assignment;
+    if (a == null) {
+      return GestureDetector(
+        onTap: onTap,
+        child: CustomPaint(
+          painter: _DashedBorderPainter(color: isSelected ? MedColors.blue : MedColors.text4),
+          child: Container(
+            decoration: BoxDecoration(
+              color: isSelected ? MedColors.blueLight : MedColors.surface2,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            padding: const EdgeInsets.all(8),
+            alignment: Alignment.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Text(code, style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text3)),
+                Text(
+                  l10n.mobileCabin_cellUnassigned,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text2,
+                  ),
+                ),
+                Text(
+                  l10n.mobileCabin_cellUnassignedHint,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text3),
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       );
     }
 
-    return Wrap(
-      spacing: 10,
-      runSpacing: 4,
-      children: [
-        _MobileLegendItem(color: CabinCellColors.of(CabinCellStatus.empty), label: context.l10n.cabin_legendFaultEmpty),
-        _MobileLegendItem(
-          color: CabinCellColors.of(CabinCellStatus.assigned),
-          label: mode == CabinOperationMode.assign
-              ? context.l10n.cabin_legendPatientAssigned
-              : context.l10n.cabin_legendFilled,
+    final patient = a.hospitalization?.patient;
+    return Material(
+      color: isSelected ? MedColors.blueLight : MedColors.surface,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                spacing: 6,
+                children: [
+                  Text(code, style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.blue)),
+                  Icon(PhosphorIcons.bed(), size: 14, color: MedColors.text3),
+                  Expanded(
+                    child: Text(
+                      a.bed?.name ?? '—',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 12, color: MedColors.text2),
+                    ),
+                  ),
+                  if (badge case final text?)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(6)),
+                      child: Text(
+                        text,
+                        style: const TextStyle(
+                          fontFamily: MedFonts.sans,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: MedColors.text2,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                patient?.fullName ?? a.bed?.room?.name ?? '—',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: MedFonts.sans,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: MedColors.text,
+                ),
+              ),
+              if (patient?.protocolNo case final protocol?)
+                Text(protocol, style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 12, color: MedColors.text3)),
+            ],
+          ),
         ),
-        _MobileLegendItem(
-          color: CabinCellColors.of(CabinCellStatus.fault),
-          label: context.l10n.cabin_legendAssignFault,
-        ),
-        _MobileLegendItem(
-          color: CabinCellColors.of(CabinCellStatus.maintenance),
-          label: context.l10n.cabin_legendAssignMaintenance,
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _MobileLegendItem extends StatelessWidget {
-  const _MobileLegendItem({required this.color, required this.label});
+/// Boş göz için kesikli çerçeve.
+class _DashedBorderPainter extends CustomPainter {
+  const _DashedBorderPainter({required this.color});
 
-  final CabinCellColors color;
-  final String label;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: color.bgLight,
-            border: Border.all(color: color.border, width: 1.5),
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-        const SizedBox(width: 5),
-        Text(label, style: MedTextStyles.bodySm(color: MedColors.text2)),
-      ],
-    );
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10)).deflate(0.75));
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        canvas.drawPath(metric.extractPath(distance, distance + 6), paint);
+        distance += 11;
+      }
+    }
   }
+
+  @override
+  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) => oldDelegate.color != color;
 }

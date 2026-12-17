@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pharmed_client/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -20,7 +21,7 @@ class IntakeView extends ConsumerWidget {
 
     return switch (deviceMode) {
       CabinType.master => MasterIntakeView(stationContext: stationContext!),
-      CabinType.mobile => MobileIntakeView(data: stationContext!.dataFor(stationContext!.cabins.firstOrNull?.id)),
+      CabinType.mobile => MobileOperationPage(menu: stationContext?.menu, child: MobileIntakeView(data: stationContext!.dataFor(stationContext!.cabins.firstOrNull?.id))),
       _ => const Center(child: MedLoadingIndicator()),
     };
   }

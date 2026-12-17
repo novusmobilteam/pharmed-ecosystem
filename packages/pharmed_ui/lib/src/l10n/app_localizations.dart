@@ -16611,6 +16611,120 @@ abstract class AppLocalizations {
   /// **'Continue intake ({count})'**
   String intakeCheck_continueCount(String count);
 
+  /// Mobile cabin overview card title
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile cabin'**
+  String get mobileCabin_title;
+
+  /// Mobile cabin overview subtitle: drawer count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drawers'**
+  String mobileCabin_drawerCount(String count);
+
+  /// Short drawer code
+  ///
+  /// In en, this message translates to:
+  /// **'D{no}'**
+  String mobileCabin_drawerCode(String no);
+
+  /// Drawer card: cell count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cells'**
+  String mobileCabin_cellCount(String count);
+
+  /// Drawer card: faulty
+  ///
+  /// In en, this message translates to:
+  /// **'Faulty'**
+  String get mobileCabin_drawerFaulty;
+
+  /// Drawer card: under maintenance
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get mobileCabin_drawerMaintenance;
+
+  /// Mobile drawer panel title
+  ///
+  /// In en, this message translates to:
+  /// **'{drawer} · cells'**
+  String mobileCabin_cellsTitle(String drawer);
+
+  /// Mobile drawer panel title without drawer number
+  ///
+  /// In en, this message translates to:
+  /// **'Cells'**
+  String get mobileCabin_cellsTitlePlain;
+
+  /// Mobile drawer panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell or pick a patient on the right'**
+  String get mobileCabin_cellsSubtitle;
+
+  /// Short cell code
+  ///
+  /// In en, this message translates to:
+  /// **'C{no}'**
+  String mobileCabin_cellCode(String no);
+
+  /// Empty mobile cell title
+  ///
+  /// In en, this message translates to:
+  /// **'No patient assigned'**
+  String get mobileCabin_cellUnassigned;
+
+  /// Empty mobile cell hint
+  ///
+  /// In en, this message translates to:
+  /// **'Assign from the Bed Assignment screen'**
+  String get mobileCabin_cellUnassignedHint;
+
+  /// Mobile drawer panel footer caption (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'DRAWER {drawer} · TOP VIEW · FRONT AT BOTTOM'**
+  String mobileCabin_drawerFooter(String drawer);
+
+  /// Mobile cabin patient picker title
+  ///
+  /// In en, this message translates to:
+  /// **'Select a patient'**
+  String get mobileCabin_pickPatientTitle;
+
+  /// Mobile cabin patient picker subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The patient's cell is selected automatically'**
+  String get mobileCabin_pickPatientSubtitle;
+
+  /// Active patient card: change patient button
+  ///
+  /// In en, this message translates to:
+  /// **'Change patient'**
+  String get mobileCabin_changePatient;
+
+  /// Prescription card pill: medicine without RFID
+  ///
+  /// In en, this message translates to:
+  /// **'No RFID'**
+  String get rxCard_noRfid;
+
+  /// Mobile operation footer: selected item count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item(s) selected'**
+  String mobileCabin_selectedSummary(String count);
+
+  /// Mobile operation footer hint when nothing selected
+  ///
+  /// In en, this message translates to:
+  /// **'Select medicines to start'**
+  String get mobileCabin_selectHint;
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:

@@ -8987,6 +8987,77 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get mobileCabin_title => 'Mobil kabin';
+
+  @override
+  String mobileCabin_drawerCount(String count) {
+    return '$count çekmece';
+  }
+
+  @override
+  String mobileCabin_drawerCode(String no) {
+    return 'Ç$no';
+  }
+
+  @override
+  String mobileCabin_cellCount(String count) {
+    return '$count göz';
+  }
+
+  @override
+  String get mobileCabin_drawerFaulty => 'Arızalı';
+
+  @override
+  String get mobileCabin_drawerMaintenance => 'Bakımda';
+
+  @override
+  String mobileCabin_cellsTitle(String drawer) {
+    return '$drawer · gözler';
+  }
+
+  @override
+  String get mobileCabin_cellsTitlePlain => 'Gözler';
+
+  @override
+  String get mobileCabin_cellsSubtitle => 'Gözlere dokunun veya sağdan hasta seçin';
+
+  @override
+  String mobileCabin_cellCode(String no) {
+    return 'G$no';
+  }
+
+  @override
+  String get mobileCabin_cellUnassigned => 'Hasta atanmamış';
+
+  @override
+  String get mobileCabin_cellUnassignedHint => 'Yatak Atama ekranından atayın';
+
+  @override
+  String mobileCabin_drawerFooter(String drawer) {
+    return 'ÇEKMECE $drawer · ÜSTTEN GÖRÜNÜM · ÖN ALTTA';
+  }
+
+  @override
+  String get mobileCabin_pickPatientTitle => 'Hasta seçin';
+
+  @override
+  String get mobileCabin_pickPatientSubtitle => 'Hasta seçilince gözü otomatik seçilir';
+
+  @override
+  String get mobileCabin_changePatient => 'Hastayı değiştir';
+
+  @override
+  String get rxCard_noRfid => 'RFID yok';
+
+  @override
+  String mobileCabin_selectedSummary(String count) {
+    return '$count kalem seçildi';
+  }
+
+  @override
+  String get mobileCabin_selectHint => 'Başlamak için ilaç seçin';
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pharmed_client/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -91,6 +92,7 @@ class _MobileUnloadViewState extends ConsumerState<MobileUnloadView> {
         onSlotTap: notifier.onSlotTap,
       ),
       centerPanel: MobileCabinDrawerPanel(
+        drawerNo: mobileDrawerNo(state.slots, state.selectedSlotId),
         mode: CabinOperationMode.unload,
         slot: state.selectedSlot,
         selectedCell: state.selectedCell,

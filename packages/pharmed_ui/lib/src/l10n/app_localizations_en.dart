@@ -9043,6 +9043,77 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mobileCabin_title => 'Mobile cabin';
+
+  @override
+  String mobileCabin_drawerCount(String count) {
+    return '$count drawers';
+  }
+
+  @override
+  String mobileCabin_drawerCode(String no) {
+    return 'D$no';
+  }
+
+  @override
+  String mobileCabin_cellCount(String count) {
+    return '$count cells';
+  }
+
+  @override
+  String get mobileCabin_drawerFaulty => 'Faulty';
+
+  @override
+  String get mobileCabin_drawerMaintenance => 'Maintenance';
+
+  @override
+  String mobileCabin_cellsTitle(String drawer) {
+    return '$drawer · cells';
+  }
+
+  @override
+  String get mobileCabin_cellsTitlePlain => 'Cells';
+
+  @override
+  String get mobileCabin_cellsSubtitle => 'Tap a cell or pick a patient on the right';
+
+  @override
+  String mobileCabin_cellCode(String no) {
+    return 'C$no';
+  }
+
+  @override
+  String get mobileCabin_cellUnassigned => 'No patient assigned';
+
+  @override
+  String get mobileCabin_cellUnassignedHint => 'Assign from the Bed Assignment screen';
+
+  @override
+  String mobileCabin_drawerFooter(String drawer) {
+    return 'DRAWER $drawer · TOP VIEW · FRONT AT BOTTOM';
+  }
+
+  @override
+  String get mobileCabin_pickPatientTitle => 'Select a patient';
+
+  @override
+  String get mobileCabin_pickPatientSubtitle => 'The patient\'s cell is selected automatically';
+
+  @override
+  String get mobileCabin_changePatient => 'Change patient';
+
+  @override
+  String get rxCard_noRfid => 'No RFID';
+
+  @override
+  String mobileCabin_selectedSummary(String count) {
+    return '$count item(s) selected';
+  }
+
+  @override
+  String get mobileCabin_selectHint => 'Select medicines to start';
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override

@@ -52,7 +52,7 @@ class MobileUnloadPanel extends StatelessWidget {
     );
 
     return Column(
-      spacing: 8.0,
+      spacing: 12.0,
       children: [
         CabinActivePatientCard(
           patient: ready.patient,
@@ -61,19 +61,13 @@ class MobileUnloadPanel extends StatelessWidget {
           onChange: _isProcessActive ? null : onChangePatient,
         ),
         if (!_isProcessActive) ...[
-          MedFilterChipGroup<PrescriptionMovementType?>(
-            options: [null, ...PrescriptionMovementType.intakeableTypes],
-            selected: ready.statusFilter,
-            onChanged: notifier.onStatusFilterChanged,
-            labelBuilder: (type) => type?.label(context) ?? context.l10n.filter_all,
-            bgColor: ready.statusFilter?.backgroundColor,
-          ),
-          MedFilterChipGroup<DateRangePreset>(
-            options: DateRangePreset.values,
-            selected: ready.datePreset,
-            labelBuilder: (p) => p.label(context.l10n),
-            onChanged: notifier.onDatePresetChanged,
-          ),
+          MobileRxFilterBar(
+          datePreset: ready.datePreset,
+          onDatePresetChanged: notifier.onDatePresetChanged,
+          statusOptions: [null, ...PrescriptionMovementType.intakeableTypes],
+          statusFilter: ready.statusFilter,
+          onStatusFilterChanged: notifier.onStatusFilterChanged,
+        ),
         ],
         Expanded(child: _UnloadPrescriptionList(items: ready.prescriptionItems)),
         _UnloadActionBar(
@@ -134,24 +128,24 @@ class _UnloadActionBar extends StatelessWidget {
 
     return switch (drawerStage) {
       // Idle + sayılacak item var → başlat butonu
-      MobileDrawerIdle() when hasUnloadableItems => SizedBox(
-        width: context.width,
-        child: MedButton(
+      MobileDrawerIdle() when hasUnloadableItems => MobileOperationFooter(
+        button: MedButton(
+          prefixIcon: Icon(Icons.play_arrow_rounded),
           label: context.l10n.unload_action_start,
           onPressed: onStart,
           isLoading: false,
-          size: MedButtonSize.sm,
+          size: MedButtonSize.lg,
         ),
       ),
 
       // Açılıyor / taranıyor → aynı buton ama loading, basılamaz
-      MobileDrawerOpening() || MobileDrawerOpened() when isOpening => SizedBox(
-        width: context.width,
-        child: MedButton(
+      MobileDrawerOpening() || MobileDrawerOpened() when isOpening => MobileOperationFooter(
+        button: MedButton(
+          prefixIcon: Icon(Icons.play_arrow_rounded),
           label: context.l10n.unload_action_start,
           onPressed: null,
           isLoading: true,
-          size: MedButtonSize.sm,
+          size: MedButtonSize.lg,
         ),
       ),
 
