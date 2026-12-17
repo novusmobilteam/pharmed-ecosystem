@@ -10,12 +10,12 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+
+import '../../../../widgets/widgets.dart';
 
 import '../notifier/bed_assignment_state.dart';
 
-part '../widgets/bed_card.dart';
-part '../widgets/action_buttons.dart';
-part '../widgets/bed_selector.dart';
 
 class BedAssignmentPanel extends StatelessWidget {
   const BedAssignmentPanel({
@@ -121,26 +121,251 @@ class _CellSelectedContent extends StatelessWidget {
   final VoidCallback onSave;
   final VoidCallback onDelete;
 
+  // Claude Design B09: göz kodu + başlık + durum; Servis → Oda → Yatak
+  // sütunları; seçim özeti; bilgi bandı; altta "Atamayı kaldır" / "Kaydet".
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final s = state;
+    final coord = s.selectedCell;
+    final drawerNo = mobileDrawerNo(s.slots, s.selectedSlot.slotId);
+    final cellNo = s.selectedSlot.rowColumns.take(coord.$2).fold<int>(0, (a, b) => a + b) + coord.$3 + 1;
+    final code = [
+      if (drawerNo != null) l10n.mobileCabin_drawerCode('$drawerNo'),
+      l10n.mobileCabin_cellCode('$cellNo'),
+    ].join(' · ');
+    final existing = s.existingAssignment;
+    final isAssigned = existing != null;
+    final summaryBed = s.selectedBed ?? existing?.bed;
+    final patientName = existing?.hospitalization?.patient?.fullName;
+    final summary = [
+      s.selectedService?.name ?? existing?.hospitalization?.physicalService?.name,
+      summaryBed?.room?.name ?? s.selectedRoom?.name,
+      summaryBed?.name,
+    ].whereType<String>().join(' · ');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          spacing: 12,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(color: MedColors.blue, borderRadius: BorderRadius.circular(8)),
+              child: Text(code, style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 15, color: Colors.white)),
+            ),
+            Text(
+              l10n.bedAssign_title,
+              style: const TextStyle(
+                fontFamily: MedFonts.title,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: MedColors.text,
+              ),
+            ),
+            DsStatusPill.tone(
+              label: isAssigned ? l10n.bedAssign_assigned : l10n.bedAssign_unassigned,
+              tone: isAssigned ? MedTone.success : MedTone.neutral,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (!isAssigned)
+          SizedBox(
+              height: 260,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: _PickColumn<HospitalService>(
+                      header: l10n.bedAssign_stepService,
+                      items: s.services,
+                      selected: s.selectedService,
+                      labelOf: (e) => e.name ?? '—',
+                      onTap: onServiceSelected,
+                    ),
+                  ),
+                  Expanded(
+                    child: _PickColumn<Room>(
+                      header: l10n.bedAssign_stepRoom,
+                      items: s.selectedService == null ? const [] : s.rooms,
+                      selected: s.selectedRoom,
+                      labelOf: (e) => e.name ?? '—',
+                      onTap: onRoomSelected,
+                    ),
+                  ),
+                  Expanded(
+                    child: _PickColumn<Bed>(
+                      header: l10n.bedAssign_stepBed,
+                      items: s.selectedRoom == null ? const [] : s.beds,
+                      selected: s.selectedBed,
+                      labelOf: (e) => e.name ?? '—',
+                      onTap: onBedSelected,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        if (summary.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: BorderRadius.circular(10)),
+            child: Row(
+              children: [
+                Icon(PhosphorIcons.bed(), size: 20, color: MedColors.blue),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: code, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        TextSpan(text: '  →  $summary'),
+                        if (patientName != null) TextSpan(text: ' ($patientName)'),
+                      ],
+                    ),
+                    style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: BorderRadius.circular(10)),
+          child: Row(
+            children: [
+              Icon(PhosphorIcons.info(), size: 22, color: MedColors.blue),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.bedAssign_infoTitle,
+                      style: const TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: MedColors.text,
+                      ),
+                    ),
+                    Text(
+                      l10n.bedAssign_infoMessage,
+                      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text2),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Spacer(),
+        const Divider(height: 1, thickness: 1, color: MedColors.border2),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            MedButton(
+              label: l10n.assignment_removeAssignmentButton,
+              variant: MedButtonVariant.secondary,
+              size: MedButtonSize.lg,
+              prefixIcon: Icon(PhosphorIcons.linkBreak()),
+              onPressed: isAssigned ? onDelete : null,
+            ),
+            const Spacer(),
+            MedButton(
+              label: l10n.common_saveButton,
+              size: MedButtonSize.lg,
+              prefixIcon: Icon(PhosphorIcons.check()),
+              onPressed: !isAssigned && s.selectedBed != null ? onSave : null,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _PickColumn<T> extends StatelessWidget {
+  const _PickColumn({
+    required this.header,
+    required this.items,
+    required this.selected,
+    required this.labelOf,
+    required this.onTap,
+  });
+
+  final String header;
+  final List<T> items;
+  final T? selected;
+  final String Function(T item) labelOf;
+  final ValueChanged<T?> onTap;
+
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (state.existingAssignment == null)
-          _BedSelector(
-            state: state,
-            onServiceSelected: onServiceSelected,
-            onRoomSelected: onRoomSelected,
-            onBedSelected: onBedSelected,
-          ),
-        if (state.selectedBed != null) _BedCard(state: state),
-        const SizedBox(height: 20),
-        _ActionButtons(
-          existingAssignment: state.existingAssignment,
-          selectedBed: state.selectedBed,
-          onSave: onSave,
-          onDelete: onDelete,
+        Text(
+          header,
+          style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 11, letterSpacing: 1.2, color: MedColors.text2),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: items.isEmpty
+              ? Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: MedColors.surface2, borderRadius: BorderRadius.circular(10)),
+                  child: Text(context.l10n.bedAssign_empty, style: MedTextStyles.bodySm(color: MedColors.text3)),
+                )
+              : ListView.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 6),
+                  itemBuilder: (context, i) {
+                    final item = items[i];
+                    final isSelected = item == selected;
+                    return Material(
+                      color: isSelected ? MedColors.blueLight : MedColors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => onTap(item),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isSelected ? MedColors.blue : MedColors.border,
+                              width: isSelected ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  labelOf(item),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontFamily: MedFonts.sans,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: MedColors.text,
+                                  ),
+                                ),
+                              ),
+                              if (isSelected) Icon(PhosphorIcons.caretRight(), size: 16, color: MedColors.blue),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
         ),
       ],
     );

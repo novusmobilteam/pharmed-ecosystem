@@ -28,7 +28,11 @@ class FaultPanel extends StatelessWidget {
     required this.onStatusChanged,
     required this.onSubmit,
     this.panelState,
+    this.header,
   });
+
+  /// Seçili çekmeceyi gösteren başlık (B10: "Ç4  Çekmece 4 · 2 göz").
+  final Widget? header;
 
   final bool isSaving;
   final FaultPanelState? panelState;
@@ -42,6 +46,7 @@ class FaultPanel extends StatelessWidget {
     final s = panelState;
     if (s == null) return const _PlaceholderContent();
     return _CellSelectedContent(
+      header: header,
       state: s,
       descriptionController: descriptionController,
       onStatusChanged: onStatusChanged,
@@ -99,370 +104,106 @@ class _SavingContent extends StatelessWidget {
   }
 }
 
+// Claude Design B10 / M15: aktif kayıt bandı ya da yeni kayıt türü,
+// açıklama, geçmiş; yeni kayıtta altta "Kayıt Oluştur". Bant, tür seçici ve
+// geçmiş master arıza ekranıyla ortak (aynı library'nin parçaları).
 class _CellSelectedContent extends StatelessWidget {
   const _CellSelectedContent({
     required this.state,
     required this.descriptionController,
     required this.onStatusChanged,
     required this.onSubmit,
+    this.header,
   });
 
   final FaultPanelState state;
   final TextEditingController descriptionController;
   final ValueChanged<int> onStatusChanged;
   final VoidCallback onSubmit;
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Aktif arıza varsa → amber banner
-          if (!state.isNewRecord) ...[_ActiveFaultBanner(fault: state.activeFault!), const SizedBox(height: 14)],
-
-          // Yeni kayıt modunda → segmented button
-          if (state.isNewRecord) ...[
-            _StatusSegmentedButton(selectedStatus: state.selectedStatus, onChanged: onStatusChanged),
-            const SizedBox(height: 14),
-          ],
-
-          // Açıklama
-          _DescriptionField(controller: descriptionController),
-          const SizedBox(height: 14),
-
-          // Geçmiş
-          if (state.faultHistory.isNotEmpty) ...[
-            _FaultHistory(history: state.faultHistory),
-            const SizedBox(height: 14),
-          ],
-
-          // Submit butonu
-          _SubmitButton(isNewRecord: state.isNewRecord, canSubmit: state.canSubmit, onTap: onSubmit),
-        ],
-      ),
-    );
-  }
-}
-
-class _ActiveFaultBanner extends StatelessWidget {
-  const _ActiveFaultBanner({required this.fault});
-
-  final IFaultRecord fault;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = fault.workingStatus == CabinWorkingStatus.maintenance
-        ? context.l10n.fault_historyStatusMaintenance
-        : context.l10n.fault_historyStatusFault;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: MedColors.amberLight,
-        border: Border.all(color: MedColors.amber, width: 1.5),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: MedColors.amberText),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              context.l10n.fault_activeFaultBanner(label),
-              style: TextStyle(
-                fontFamily: MedFonts.sans,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF92520A),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusSegmentedButton extends StatelessWidget {
-  const _StatusSegmentedButton({required this.selectedStatus, required this.onChanged});
-
-  final CabinWorkingStatus selectedStatus;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final isFaulty = selectedStatus == CabinWorkingStatus.faulty;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: MedColors.surface2,
-        border: Border.all(color: MedColors.border, width: 1.5),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _SegmentButton(
-              label: context.l10n.fault_faultSegmentLabel,
-              isSelected: isFaulty,
-              selectedColor: MedColors.red,
-              selectedBg: MedColors.redLight,
-              isLeft: true,
-              onTap: () => onChanged(0),
-            ),
-          ),
-          Container(width: 1.5, height: 36, color: MedColors.border),
-          Expanded(
-            child: _SegmentButton(
-              label: context.l10n.fault_maintenanceSegmentLabel,
-              isSelected: !isFaulty,
-              selectedColor: MedColors.amber,
-              selectedBg: MedColors.amberLight,
-              isLeft: false,
-              onTap: () => onChanged(1),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SegmentButton extends StatelessWidget {
-  const _SegmentButton({
-    required this.label,
-    required this.isSelected,
-    required this.selectedColor,
-    required this.selectedBg,
-    required this.isLeft,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final Color selectedColor;
-  final Color selectedBg;
-  final bool isLeft;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        height: 40,
-        decoration: BoxDecoration(
-          color: isSelected ? selectedBg : Colors.transparent,
-          borderRadius: BorderRadius.only(
-            topLeft: isLeft ? const Radius.circular(6) : Radius.zero,
-            bottomLeft: isLeft ? const Radius.circular(6) : Radius.zero,
-            topRight: !isLeft ? const Radius.circular(6) : Radius.zero,
-            bottomRight: !isLeft ? const Radius.circular(6) : Radius.zero,
-          ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: MedFonts.mono,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
-            color: isSelected ? selectedColor : MedColors.text3,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DescriptionField extends StatelessWidget {
-  const _DescriptionField({required this.controller});
-
-  final TextEditingController controller;
-
-  @override
-  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final s = state;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MedLabel(text: context.l10n.fault_descriptionSectionLabel, variant: MedLabelVariant.monoDetail),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          maxLines: 3,
-          style: TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text),
-          decoration: InputDecoration(
-            hintText: context.l10n.fault_descriptionHint,
-            hintStyle: TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text4),
-            filled: true,
-            fillColor: MedColors.surface2,
-            contentPadding: const EdgeInsets.all(12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: MedColors.border, width: 1.5),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: MedColors.border, width: 1.5),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: MedColors.red, width: 1.5),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FaultHistory extends StatelessWidget {
-  const _FaultHistory({required this.history});
-
-  final List<IFaultRecord> history;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MedLabel(text: context.l10n.fault_historySectionLabel, variant: MedLabelVariant.monoDetail),
-        const SizedBox(height: 6),
-        Container(
-          constraints: const BoxConstraints(maxHeight: 160),
-          decoration: BoxDecoration(
-            border: Border.all(color: MedColors.border, width: 1.5),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(7),
-            child: ListView.separated(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              itemCount: history.length,
-              separatorBuilder: (_, _) => Divider(height: 1, color: MedColors.border2),
-              itemBuilder: (context, i) => _FaultHistoryItem(fault: history[i]),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FaultHistoryItem extends StatelessWidget {
-  const _FaultHistoryItem({required this.fault});
-
-  final IFaultRecord fault;
-
-  @override
-  Widget build(BuildContext context) {
-    final isResolved = fault.endDate != null;
-    final isActive = !isResolved;
-    final isMaintenance = fault.workingStatus == CabinWorkingStatus.maintenance;
-
-    final Color accentColor;
-    final String statusLabel;
-
-    if (isResolved) {
-      accentColor = MedColors.green;
-      statusLabel = context.l10n.fault_historyStatusCompleted;
-    } else if (isMaintenance) {
-      accentColor = MedColors.amber;
-      statusLabel = context.l10n.fault_historyStatusMaintenance;
-    } else {
-      accentColor = MedColors.red;
-      statusLabel = context.l10n.fault_historyStatusFault;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      color: isActive ? accentColor.withAlpha(10) : Colors.transparent,
-      child: Row(
-        children: [
-          MedStatusBar(color: accentColor, height: 36, width: 3),
-          const SizedBox(width: 10),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      statusLabel,
-                      style: TextStyle(
-                        fontFamily: MedFonts.sans,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: accentColor,
-                      ),
-                    ),
-                    const Spacer(),
-                    if (isActive)
-                      MedChip(
-                        label: context.l10n.fault_historyActiveBadge,
-                        style: isMaintenance ? MedChipStyle.warning : MedChipStyle.danger,
-                        size: MedChipSize.sm,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(_formatDate(fault.startDate), style: MedTextStyles.monoXs(color: MedColors.text3)),
-                if (fault.description != null && fault.description!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    fault.description!,
-                    style: MedTextStyles.bodySm(color: MedColors.text3),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+        Expanded(
+          child: ListView(
+            children: [
+              if (header != null) ...[header!, const SizedBox(height: 16)],
+              if (!s.isNewRecord) ...[
+                _ActiveRecordBanner(fault: s.activeFault!, onClose: s.canSubmit ? onSubmit : null),
+                const SizedBox(height: 16),
+              ] else ...[
+                _eyebrow(l10n.fault_newRecordEyebrow),
+                const SizedBox(height: 8),
+                _RecordTypeSelector(selectedStatus: s.selectedStatus, onChanged: onStatusChanged),
+                const SizedBox(height: 16),
               ],
+              Text(
+                l10n.fault_descriptionSectionLabel,
+                style: const TextStyle(
+                  fontFamily: MedFonts.sans,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: MedColors.text,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: descriptionController,
+                minLines: 3,
+                maxLines: 4,
+                style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text),
+                decoration: InputDecoration(
+                  hintText: l10n.fault_descriptionHint,
+                  hintStyle: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text4),
+                  filled: true,
+                  fillColor: MedColors.surface2,
+                  contentPadding: const EdgeInsets.all(16),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: MedColors.border, width: 1.5),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: MedColors.border, width: 1.5),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: MedColors.blue, width: 1.5),
+                  ),
+                ),
+              ),
+              if (s.faultHistory.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _eyebrow(l10n.fault_historyEyebrow),
+                const SizedBox(height: 8),
+                _History(history: s.faultHistory),
+              ],
+            ],
+          ),
+        ),
+        if (s.isNewRecord) ...[
+          const SizedBox(height: 16),
+          const Divider(height: 1, thickness: 1, color: MedColors.border2),
+          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerRight,
+            child: MedButton(
+              label: l10n.fault_createRecordButton,
+              size: MedButtonSize.lg,
+              variant: s.selectedStatus == CabinWorkingStatus.maintenance
+                  ? MedButtonVariant.primary
+                  : MedButtonVariant.danger,
+              onPressed: s.canSubmit ? onSubmit : null,
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  String _formatDate(DateTime? date) {
-    if (date == null) return '—';
-    return '${date.day.toString().padLeft(2, '0')}.'
-        '${date.month.toString().padLeft(2, '0')}.'
-        '${date.year} '
-        '${date.hour.toString().padLeft(2, '0')}:'
-        '${date.minute.toString().padLeft(2, '0')}';
-  }
-}
-
-class _SubmitButton extends StatelessWidget {
-  const _SubmitButton({required this.isNewRecord, required this.canSubmit, required this.onTap});
-
-  final bool isNewRecord;
-  final bool canSubmit;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = isNewRecord ? context.l10n.fault_reportFaultButton : context.l10n.fault_closeFaultButton;
-    final icon = isNewRecord ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded;
-    final variant = isNewRecord ? MedButtonVariant.danger : MedButtonVariant.success;
-
-    return MedButton(
-      label: label,
-      variant: variant,
-      size: MedButtonSize.md,
-      fullWidth: true,
-      isActive: canSubmit,
-      prefixIcon: Icon(icon, size: 16),
-      onPressed: canSubmit ? onTap : null,
+      ],
     );
   }
 }
+

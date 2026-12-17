@@ -9170,6 +9170,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String get operationBanner_nonBlocking => 'Non bloquant';
 
   @override
+  String get bedAssign_title => 'Attribuer un lit à la case';
+
+  @override
+  String get bedAssign_assigned => 'Attribué';
+
+  @override
+  String get bedAssign_unassigned => 'Non attribué';
+
+  @override
+  String get bedAssign_stepService => '1 · SERVICE';
+
+  @override
+  String get bedAssign_stepRoom => '2 · CHAMBRE';
+
+  @override
+  String get bedAssign_stepBed => '3 · LIT';
+
+  @override
+  String get bedAssign_infoTitle => 'Le patient du lit est lié à la case';
+
+  @override
+  String get bedAssign_infoMessage => 'À la sortie du patient la case se libère ; un nouveau patient dans le même lit la reprend.';
+
+  @override
+  String get bedAssign_empty => 'Liste vide';
+
+  @override
+  String mobileFault_drawerTitle(String no, String cells) {
+    return 'Tiroir $no · $cells cases';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
 
   @override

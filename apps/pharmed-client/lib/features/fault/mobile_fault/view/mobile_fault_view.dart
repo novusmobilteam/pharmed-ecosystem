@@ -89,6 +89,7 @@ class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
       rightPanel: OperationPanelBase(
         mode: CabinOperationMode.fault,
         child: FaultPanel(
+          header: _MobileFaultHeader(state: state),
           descriptionController: _descriptionController,
           isSaving: state is MobileFaultSaving,
           panelState: state is MobileFaultSlotSelected ? state : null,
@@ -100,6 +101,45 @@ class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
           },
         ),
       ),
+    );
+  }
+}
+
+/// B10: "Ç4  Çekmece 4 · 2 göz".
+class _MobileFaultHeader extends StatelessWidget {
+  const _MobileFaultHeader({required this.state});
+
+  final MobileFaultState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    if (s is! MobileFaultSlotSelected) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final no = mobileDrawerNo(s.slots, s.selectedSlot.slotId) ?? 0;
+    return Row(
+      spacing: 12,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(color: MedColors.blue, borderRadius: BorderRadius.circular(8)),
+          child: Text(
+            l10n.mobileCabin_drawerCode('$no'),
+            style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 15, color: Colors.white),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            l10n.mobileFault_drawerTitle('$no', '${s.selectedSlot.totalCells}'),
+            style: const TextStyle(
+              fontFamily: MedFonts.title,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: MedColors.text,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
