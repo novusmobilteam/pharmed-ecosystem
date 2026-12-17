@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
-/// Seçim ekranının sol panelinde tek bir dolum listesini temsil eden kart.
-/// Salt görüntüleme — tıklanınca notifier.selectList çağrılır, kartın
-/// kendisi hiçbir state taşımaz.
+import '../../../widgets/design_atoms.dart';
+
+/// Seçim ekranının sol panelinde tek bir dolum listesi (M03): "Dolum Listesi
+/// #12" + durum rozeti, Oluşturan / Tarih / Dolum yapacak bilgileri.
 class RefillListCard extends StatelessWidget {
   const RefillListCard({super.key, required this.refillList, required this.onTap, this.isSelected = false});
 
@@ -14,43 +15,69 @@ class RefillListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final status = refillList.status;
+    final tone = switch (status) {
+      RefillListStatus.completed => MedTone.success,
+      RefillListStatus.partiallyCompleted => MedTone.warning,
+      RefillListStatus.send => MedTone.info,
+      _ => MedTone.neutral,
+    };
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: MedRadius.mdAll,
-      child: Container(
-        padding: MedSpacing.insetXl,
-        decoration: BoxDecoration(
-          color: isSelected ? MedColors.blueLight : MedColors.surface,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 1.5 : 1),
-          borderRadius: MedRadius.mdAll,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('#${refillList.id.toString()}', style: MedTextStyles.titleSm()),
-                if (status != null)
-                  MedChip(
-                    label: status.label,
-                    background: MedColors.blue,
-                    foreground: MedColors.blueLight,
-                    showBorder: false,
+    Widget field(String label, String value) => Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '$label '),
+          TextSpan(
+            text: value,
+            style: const TextStyle(fontWeight: FontWeight.w600, color: MedColors.text),
+          ),
+        ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text2),
+    );
+
+    return Material(
+      color: isSelected ? MedColors.blueLight : MedColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.refillList_listTitle(refillList.id ?? 0),
+                      style: const TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: MedColors.text,
+                      ),
+                    ),
                   ),
-              ],
-            ),
-            SizedBox(height: 6.0),
-            Text(context.l10n.enumCore_prescriptionMovementPendingApprovalActorLabel, style: MedTextStyles.bodySm()),
-            Text(refillList.user?.fullName ?? '—', style: MedTextStyles.titleMd(color: MedColors.text)),
-            SizedBox(height: 8.0),
-            Text(
-              context.l10n.refillList_createdDateLabel(refillList.date!.formattedDate.toString()),
-              style: MedTextStyles.monoSm(),
-            ),
-          ],
+                  if (status != null) DsStatusPill.tone(label: status.label, tone: tone),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(child: field(l10n.refillList_assignedToLabel, refillList.user?.fullName ?? '—')),
+                  Expanded(child: field(l10n.refillList_dateLabel, refillList.date?.formattedDate ?? '—')),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

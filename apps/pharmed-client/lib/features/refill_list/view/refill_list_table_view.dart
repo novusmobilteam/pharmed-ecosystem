@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
+import '../../../widgets/design_atoms.dart';
+import '../../../widgets/cabin_shell_widgets/selection/cabin_assignment_list_view.dart';
+
+/// Dolum listesi kalemleri (M03): dokunmatik tablo — İlaç (+ kabin), Konum,
+/// Hedef, Doldurulan, Durum. Tamamlanmış ya da çekmece bilgisi olmayan satır
+/// seçilemez.
 class RefillListTableView extends StatelessWidget {
   const RefillListTableView({
     super.key,
@@ -19,194 +25,81 @@ class RefillListTableView extends StatelessWidget {
   /// Tamamlanmış satırlar bu callback'ten bağımsız olarak HİÇ seçilemez.
   final bool Function(RefillListDetail)? isSelectable;
 
-  static const double _checkboxWidth = 60;
-  static const double _quantityWidth = 140;
-  static const double _statusWidth = 130;
+  bool _canToggle(RefillListDetail item) =>
+      onToggle != null &&
+      item.fillStatus != RefillListItemFillStatus.completed &&
+      item.cabinAssignment?.cabinDrawerId != null &&
+      (isSelectable?.call(item) ?? true);
 
   @override
   Widget build(BuildContext context) {
-    final selectedIds = {for (final s in selectedItems) s.id};
+    final l10n = context.l10n;
+    final byKey = {for (final i in items) (i.id ?? identityHashCode(i)): i};
+    final selectedKeys = {for (final s in selectedItems) s.id ?? identityHashCode(s)};
 
-    return Container(
-      decoration: MedDecoration.panelDecoration,
-      child: Column(
-        children: [
-          _HeaderView(
-            checkboxWidth: _checkboxWidth,
-            quantityWidth: _quantityWidth,
-            statusWidth: _statusWidth,
-            showCheckboxColumn: onToggle != null,
-          ),
-          const SizedBox(height: 12.0),
-          Expanded(
-            child: ListView.separated(
-              itemCount: items.length,
-              padding: EdgeInsets.symmetric(horizontal: MedSpacing.insetXl.left),
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                final isCompleted = item.fillStatus == RefillListItemFillStatus.completed;
-                final canToggle =
-                    onToggle != null &&
-                    !isCompleted &&
-                    item.cabinAssignment?.cabinDrawerId != null &&
-                    (isSelectable?.call(item) ?? true);
-
-                return _TableItemView(
-                  key: ValueKey(item.id),
-                  checkboxWidth: _checkboxWidth,
-                  quantityWidth: _quantityWidth,
-                  statusWidth: _statusWidth,
-                  showCheckboxColumn: onToggle != null,
-                  showCheckbox: !isCompleted,
-                  isSelected: selectedIds.contains(item.id),
-                  item: item,
-                  onToggle: canToggle ? () => onToggle!(item) : null,
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeaderView extends StatelessWidget {
-  const _HeaderView({
-    required this.checkboxWidth,
-    required this.quantityWidth,
-    required this.statusWidth,
-    required this.showCheckboxColumn,
-  });
-
-  final double checkboxWidth;
-  final double quantityWidth;
-  final double statusWidth;
-  final bool showCheckboxColumn;
-
-  @override
-  Widget build(BuildContext context) {
-    final textStyle = MedTextStyles.titleSm(color: Colors.white);
-
-    return Container(
-      padding: MedSpacing.insetXl,
-      decoration: BoxDecoration(
-        color: MedColors.blue,
-        borderRadius: BorderRadius.only(topLeft: MedRadius.md, topRight: MedRadius.md),
-      ),
-      child: Row(
-        children: [
-          if (showCheckboxColumn) SizedBox(width: checkboxWidth),
-          Expanded(child: Text(context.l10n.cabinAssignmentList_medicineColumn, style: textStyle)),
-          Expanded(child: Text(context.l10n.cabinAssignmentList_locationColumn, style: textStyle)),
-          SizedBox(
-            width: quantityWidth,
-            child: Text(context.l10n.refillList_column_targetQuantity, style: textStyle, textAlign: TextAlign.end),
-          ),
-          SizedBox(
-            width: quantityWidth,
-            child: Text(context.l10n.refillList_column_filledQuantity, style: textStyle, textAlign: TextAlign.end),
-          ),
-          SizedBox(
-            width: statusWidth,
-            child: Text(context.l10n.refillList_column_status, style: textStyle, textAlign: TextAlign.center),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TableItemView extends StatelessWidget {
-  const _TableItemView({
-    super.key,
-    required this.checkboxWidth,
-    required this.quantityWidth,
-    required this.statusWidth,
-    required this.showCheckboxColumn,
-    required this.showCheckbox,
-    required this.isSelected,
-    required this.item,
-    this.onToggle,
-  });
-
-  final double checkboxWidth;
-  final double quantityWidth;
-  final double statusWidth;
-
-  /// Sütun alanı — başlıkla hizalı kalmak için her satırda korunur.
-  final bool showCheckboxColumn;
-
-  /// Tamamlanan satırda alan boş kalır, checkbox çizilmez.
-  final bool showCheckbox;
-
-  final bool isSelected;
-  final RefillListDetail item;
-
-  /// null → satır seçilemez (tıklama ve checkbox pasif).
-  final VoidCallback? onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final status = item.fillStatus;
-    final filledLabel = item.filledQuantityLabel;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onToggle,
-      child: SizedBox(
-        height: 45,
-        child: Row(
-          children: [
-            if (showCheckboxColumn)
-              SizedBox(
-                width: checkboxWidth,
-                child: showCheckbox
-                    ? MedCheckbox(
-                        value: isSelected,
-                        onChanged: onToggle != null ? (_) => onToggle!() : null,
-                        size: MedCheckboxSize.lg,
-                      )
-                    : null,
-              ),
-            Expanded(
-              child: Text(
-                item.medicine?.name ?? '-',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: MedTextStyles.titleSm(),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                item.cabinDrawer?.drawerSlot?.cabin?.name ?? '-',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: MedTextStyles.bodyMd(),
-              ),
-            ),
-            SizedBox(
-              width: quantityWidth,
-              child: Text(item.plannedQuantityLabel, textAlign: TextAlign.end, style: MedTextStyles.bodyMd()),
-            ),
-            SizedBox(
-              width: quantityWidth,
-              child: Text(
-                filledLabel ?? '-',
-                textAlign: TextAlign.end,
-                style: filledLabel != null
-                    ? MedTextStyles.bodyLg(color: status.color, weight: FontWeight.w700)
-                    : MedTextStyles.bodyMd(color: MedColors.text3),
-              ),
-            ),
-            SizedBox(
-              width: statusWidth,
-              child: Center(child: RefillListFillStatusBadge(status: status)),
-            ),
-          ],
+    return MedTouchTable<RefillListDetail>(
+      rows: items,
+      rowKey: (item) => item.id ?? identityHashCode(item),
+      selectable: onToggle != null,
+      selectedKeys: selectedKeys.cast<Object>().toSet(),
+      onSelectionChanged: (next) {
+        for (final k in {...next.difference(selectedKeys), ...selectedKeys.difference(next)}) {
+          final item = byKey[k];
+          if (item != null && _canToggle(item)) onToggle!(item);
+        }
+      },
+      onRowTap: onToggle == null
+          ? null
+          : (item) {
+              if (_canToggle(item)) onToggle!(item);
+            },
+      footerLabel: l10n.cabinAssignmentList_footer('${items.length}'),
+      columns: [
+        MedColumn(
+          id: 'medicine',
+          title: l10n.cabinAssignmentList_medicineColumn,
+          flex: 3,
+          cellBuilder: (_, item) =>
+              MedTableCell.twoLine(item.medicine?.name ?? '—', item.cabinDrawer?.drawerSlot?.cabin?.name),
         ),
-      ),
+        MedColumn(
+          id: 'location',
+          title: l10n.cabinAssignmentList_locationColumn,
+          flex: 1.4,
+          cellBuilder: (_, item) => MedTableCell.mono(
+            item.cabinAssignment == null
+                ? item.position
+                : compactAssignmentLocation(context, const [], item.cabinAssignment!),
+          ),
+        ),
+        MedColumn(
+          id: 'target',
+          title: l10n.refillList_column_targetQuantity,
+          width: 130,
+          align: MedColumnAlign.end,
+          cellBuilder: (_, item) => MedTableCell.number(item.plannedQuantityLabel),
+        ),
+        MedColumn(
+          id: 'filled',
+          title: l10n.refillList_column_filledQuantity,
+          width: 140,
+          align: MedColumnAlign.end,
+          cellBuilder: (_, item) => MedTableCell.number(
+            item.filledQuantityLabel ?? '0',
+            tone: switch (item.fillStatus) {
+              RefillListItemFillStatus.completed => MedTone.success,
+              RefillListItemFillStatus.partial => MedTone.warning,
+              RefillListItemFillStatus.notStarted => null,
+            },
+          ),
+        ),
+        MedColumn(
+          id: 'status',
+          title: l10n.unload_column_status,
+          width: 150,
+          cellBuilder: (_, item) => RefillListFillStatusBadge(status: item.fillStatus),
+        ),
+      ],
     );
   }
 }
@@ -218,12 +111,13 @@ class RefillListFillStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MedChip(
+    return DsStatusPill.tone(
       label: status.label,
-      style: status.chipStyle,
-      shape: MedChipShape.pill,
-      size: MedChipSize.md,
-      showBorder: false,
+      tone: switch (status) {
+        RefillListItemFillStatus.completed => MedTone.success,
+        RefillListItemFillStatus.partial => MedTone.warning,
+        RefillListItemFillStatus.notStarted => MedTone.neutral,
+      },
     );
   }
 }
