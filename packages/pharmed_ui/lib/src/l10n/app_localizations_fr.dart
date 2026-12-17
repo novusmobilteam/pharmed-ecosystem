@@ -9202,6 +9202,108 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String witnessDialog_message(String medicine) {
+    return '$medicine nécessite l\'approbation d\'un second utilisateur. Le témoin doit être différent de l\'opérateur.';
+  }
+
+  @override
+  String get witnessDialog_messageGeneric => 'Cette opération nécessite l\'approbation d\'un second utilisateur. Le témoin doit être différent de l\'opérateur.';
+
+  @override
+  String get witnessDialog_sessionHint => 'Le témoin est aussi attribué aux autres articles qui en nécessitent un dans cette session.';
+
+  @override
+  String get witnessDialog_confirmWitness => 'Confirmer le témoin';
+
+  @override
+  String get intakeOverdue_title => 'Prise de médicament en retard';
+
+  @override
+  String get intakeOverdue_message => 'Choisissez un motif pour chaque médicament ou un motif commun.';
+
+  @override
+  String get intakeOverdue_sameToggle => 'Un motif pour tous les médicaments';
+
+  @override
+  String intakeOverdue_allMedicines(String count) {
+    return 'Tous les médicaments ($count)';
+  }
+
+  @override
+  String get intakeOverdue_newReason => '+ Nouveau motif';
+
+  @override
+  String get intakeOverdue_pickReason => 'Choisissez un motif';
+
+  @override
+  String get intakeOverdue_continue => 'Continuer';
+
+  @override
+  String get drawerDetail_frontSide => 'AVANT · CÔTÉ UTILISATEUR';
+
+  @override
+  String get drawerDetail_open => 'OUVERT';
+
+  @override
+  String get drawerDetail_serumEyebrow => 'ARMOIRE À SÉRUM';
+
+  @override
+  String drawerDetail_shelf(String no) {
+    return 'Étagère $no';
+  }
+
+  @override
+  String get drawerDetail_lockedShelf => 'Étagère verrouillée';
+
+  @override
+  String get drawerDetail_openShelf => 'Étagère ouverte';
+
+  @override
+  String get drawerDetail_takeGive => 'Prendre-Donner';
+
+  @override
+  String drawerDetail_trayLabel(String no) {
+    return 'P-$no';
+  }
+
+  @override
+  String get drawerDetail_legendOpenLid => 'Couvercle ouvert';
+
+  @override
+  String get drawerDetail_legendDone => 'Terminé';
+
+  @override
+  String get drawerDetail_legendQueued => 'En attente';
+
+  @override
+  String get drawerDetail_kubikInfo => 'Les couvercles s\'ouvrent un par un. Une case sans saisie est passée sans enregistrement.';
+
+  @override
+  String get drawerDetail_serumInfo => 'Un seul plateau s\'ouvre à la fois. Repoussez-le pour passer au suivant.';
+
+  @override
+  String drawerDetail_unitCode(String no) {
+    return 'C$no';
+  }
+
+  @override
+  String drawerDetail_drawerCode(String no) {
+    return 'T$no';
+  }
+
+  @override
+  String get cabinExecution_drawerTargets => 'CIBLES DE CE TIROIR';
+
+  @override
+  String get cabinExecution_targetProcessing => 'En cours';
+
+  @override
+  String get cabinExecution_targetDone => 'Terminé';
+
+  @override
+  String get cabinExecution_targetQueued => 'En attente';
+
+  @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
 
   @override

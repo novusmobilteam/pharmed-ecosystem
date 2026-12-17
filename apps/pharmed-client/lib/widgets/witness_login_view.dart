@@ -96,72 +96,57 @@ class _WitnessLoginViewState extends ConsumerState<WitnessLoginView> {
     );
   }
 
+  // Claude Design M20 "Şahit girişi": MedAlertDialog — ikon, başlık, açıklama,
+  // yetkili şahitler, kullanıcı adı / şifre, oturum notu; Vazgeç + Şahidi onayla.
   @override
   Widget build(BuildContext context) {
-    return MedDialog(
-      title: context.l10n.witnessDialog_title,
-      subtitle: widget.subtitle,
-      icon: PhosphorIcons.shieldCheck(),
-      width: 520,
-      child: Form(
+    final l10n = context.l10n;
+    final medicine = widget.subtitle;
+    return MedAlertDialog(
+      tone: MedTone.info,
+      icon: PhosphorIcons.user(),
+      title: l10n.witnessDialog_title,
+      message: medicine == null || medicine.isEmpty
+          ? l10n.witnessDialog_messageGeneric
+          : l10n.witnessDialog_message(medicine),
+      content: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 16,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
           children: [
-            if (widget.witnesses.isEmpty)
-              const _AnyoneCanWitnessInfo()
-            else
+            if (widget.witnesses.isNotEmpty)
               _WitnessChips(witnesses: widget.witnesses, selected: widget.selectedWitness),
             MedTextInputField(
               controller: _usernameController,
-              label: context.l10n.witnessDialog_usernameLabel,
-              prefixIcon: Icon(PhosphorIcons.user(), color: MedColors.text3),
-              validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.witnessDialog_usernameRequired : null,
+              label: l10n.witnessDialog_usernameLabel,
+              validator: (v) => (v == null || v.trim().isEmpty) ? l10n.witnessDialog_usernameRequired : null,
               onChanged: (_) {},
             ),
             MedTextInputField(
               controller: _passwordController,
-              label: context.l10n.witnessDialog_passwordLabel,
+              label: l10n.witnessDialog_passwordLabel,
               obscureText: true,
-              prefixIcon: Icon(PhosphorIcons.lock(), color: MedColors.text3),
-              validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.witnessDialog_passwordRequired : null,
+              validator: (v) => (v == null || v.trim().isEmpty) ? l10n.witnessDialog_passwordRequired : null,
               onChanged: (_) {},
             ),
-            SizedBox(
-              width: double.infinity,
-              child: MedButton(
-                label: context.l10n.witnessDialog_confirmButton,
-                isLoading: _isLoading,
-                onPressed: _handleLogin,
-              ),
+            Text(
+              widget.witnesses.isEmpty
+                  ? '${l10n.witnessDialog_anyoneInfo} ${l10n.witnessDialog_sessionHint}'
+                  : l10n.witnessDialog_sessionHint,
+              style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _AnyoneCanWitnessInfo extends StatelessWidget {
-  const _AnyoneCanWitnessInfo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: MedSpacing.insetMd,
-      decoration: BoxDecoration(color: MedColors.surface2, borderRadius: MedRadius.mdAll),
-      child: Row(
-        spacing: 10,
-        children: [
-          Icon(PhosphorIcons.users(), size: 16, color: MedColors.blue),
-          Expanded(
-            child: Text(context.l10n.witnessDialog_anyoneInfo, style: MedTextStyles.bodySm(color: MedColors.text3)),
-          ),
-        ],
-      ),
+      cancelLabel: l10n.common_dismissButton,
+      cancelEnabled: !_isLoading,
+      onCancel: () => Navigator.of(context).pop(false),
+      confirmLabel: l10n.witnessDialog_confirmWitness,
+      confirmIcon: Icon(PhosphorIcons.check()),
+      isConfirmLoading: _isLoading,
+      onConfirm: _isLoading ? null : _handleLogin,
     );
   }
 }

@@ -11,6 +11,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 import '../../core/mixins/mixins.dart';
+import '../cabin_shell_widgets/selection/cabin_assignment_list_view.dart';
 import '../cabin_shell_widgets/selection/serum_location_label.dart';
 import 'cabin_operation_execution.dart';
 
@@ -46,10 +47,6 @@ class CabinIntakeEntryList extends StatelessWidget {
   }
 
   _IntakeCell _kubikCell() {
-    final units = drawerGroup?.units ?? const <DrawerUnit>[];
-    final visualUnits = kubikUnitsInVisualOrder(units);
-    final unitIndex = visualUnits.indexWhere((u) => u.id == target.assignment.drawerUnit?.id);
-
     // [#309] Serum avadanlığında rozet raf/avadanlık/göz başlığıdır.
     final cellId = target.assignment.cabinDrawerDetailId;
     final serum = drawerGroup != null && drawerGroup!.isSerum && cellId != null
@@ -57,7 +54,7 @@ class CabinIntakeEntryList extends StatelessWidget {
         : null;
 
     return _IntakeCell(
-      label: unitIndex >= 0 ? cubicCellLabel(unitIndex) : '-',
+      label: compactUnitLabel(target.assignment.drawerUnit, kubik: true),
       serumLocation: serum,
       take: target.cubicSecondary,
       count: target.cubicCount,

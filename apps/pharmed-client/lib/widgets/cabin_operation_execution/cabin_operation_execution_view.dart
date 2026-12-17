@@ -21,6 +21,7 @@ import '../../core/router/navigation_lock_notifier.dart';
 import '../../features/dashboard/dashboard.dart';
 import '../cabin_shell_widgets/selection/cabin_assignment_list_view.dart';
 import '../cabin_shell_widgets/selection/station_cabin_selection_panel.dart';
+import '../design_atoms.dart';
 import 'cabin_operation_execution.dart';
 
 class CabinOperationExecutionView extends ConsumerStatefulWidget {
@@ -170,6 +171,7 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
                         cabins: stationContext.cabins,
                         viewedCabinId: job.cabinId,
                         onCabinTap: (_) {},
+                        fitWidth: true,
                         subtitleOf: (cabin) => cabin.id == job.cabinId
                             ? context.l10n.cabinExecution_cabinActive
                             : context.l10n.cabinExecution_cabinWaiting,
@@ -195,7 +197,16 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
                         .whereType<String>()
                         .where((s) => s.isNotEmpty)
                         .join(' · '),
-                    child: DrawerLayoutOverviewPanel(item: activeItem, embedded: true),
+                    child: job.isKubik || job.isSerumTrayJob || job.targets.length < 2
+                        ? DrawerLayoutOverviewPanel(item: activeItem, embedded: true)
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: DrawerLayoutOverviewPanel(item: activeItem, embedded: true)),
+                              const SizedBox(height: 16),
+                              _DrawerTargets(job: job, current: target),
+                            ],
+                          ),
                   ),
                 ),
               Expanded(flex: 9, child: _buildPanel(context, job, target, drawerGroup)),
@@ -206,13 +217,8 @@ class _CabinOperationExecutionViewState extends ConsumerState<CabinOperationExec
     );
   }
 
-  /// "Ç2" — iç yerleşimle aynı çekmece kodu.
-  String _drawerCode(DrawerGroup? group) {
-    if (group == null) return 'Ç?';
-    final slot = group.slot;
-    final no = group.isKubik ? (slot.address ?? slot.orderNumber) : (slot.orderNumber ?? slot.address);
-    return 'Ç${no ?? '?'}';
-  }
+  /// "Ç2" — Konum ve Çekmece detayı kartlarıyla aynı kod.
+  String _drawerCode(DrawerGroup? group) => group == null ? 'Ç?' : drawerGroupCode(context, group);
 
   Widget _buildPanel(
     BuildContext context,
@@ -387,6 +393,79 @@ class _QueueLegend extends StatelessWidget {
         item(MedColors.red, MedColors.redLight, l10n.cabinExecution_legendFailed),
         item(MedColors.border, MedColors.surface, l10n.cabinExecution_legendPending),
         item(MedColors.border2, MedColors.surface2, l10n.cabinExecution_legendNotInQueue),
+      ],
+    );
+  }
+}
+
+/// M04 "BU ÇEKMECEDEKİ HEDEFLER": aynı çekmecedeki hedefler ve durumları.
+class _DrawerTargets extends StatelessWidget {
+  const _DrawerTargets({required this.job, required this.current});
+
+  final CabinOperationDrawerJob job;
+  final CabinOperationTarget current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final targets = job.targets;
+    final currentIndex = targets.indexWhere((t) => t.assignment.id == current.assignment.id);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.cabinExecution_drawerTargets,
+          style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 12, letterSpacing: 1.5, color: MedColors.text2),
+        ),
+        const SizedBox(height: 8),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 190),
+          child: ListView.separated(
+            shrinkWrap: true,
+            itemCount: targets.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 6),
+            itemBuilder: (context, i) {
+              final t = targets[i];
+              final active = i == currentIndex;
+              final done = currentIndex >= 0 && i < currentIndex;
+              final (String label, MedTone tone) = active
+                  ? (l10n.cabinExecution_targetProcessing, MedTone.info)
+                  : done
+                  ? (l10n.cabinExecution_targetDone, MedTone.success)
+                  : (l10n.cabinExecution_targetQueued, MedTone.neutral);
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: active ? MedColors.blueLight : MedColors.surface2,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      '${i + 1}/${targets.length}',
+                      style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text2),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        t.assignment.medicine?.name ?? '—',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: MedFonts.sans,
+                          fontSize: 15,
+                          fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                          color: MedColors.text,
+                        ),
+                      ),
+                    ),
+                    DsStatusPill.tone(label: label, tone: tone),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
       ],
     );
   }

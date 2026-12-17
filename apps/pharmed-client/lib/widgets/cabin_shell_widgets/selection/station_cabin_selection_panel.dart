@@ -86,6 +86,7 @@ class StationCabinStrip extends StatelessWidget {
     required this.onCabinTap,
     this.selectedCountByCabin = const {},
     this.subtitleOf,
+    this.fitWidth = false,
   });
 
   final List<Cabin> cabins;
@@ -94,29 +95,44 @@ class StationCabinStrip extends StatelessWidget {
   final Map<int, int> selectedCountByCabin;
   final String? Function(Cabin cabin)? subtitleOf;
 
+  /// true → kartlar alana bölünür (yürütme "Konum" kartı); sığmazsa en az
+  /// [_minCardWidth] genişlikte kaydırılır.
+  final bool fitWidth;
+
   static const double _cardWidth = 212;
+  static const double _minCardWidth = 132;
   static const double _cardHeight = 76;
 
   @override
   Widget build(BuildContext context) {
+    Widget card(Cabin cabin, double width) {
+      final id = cabin.id;
+      return _StripCard(
+        cabin: cabin,
+        width: width,
+        subtitle: subtitleOf?.call(cabin) ?? cabin.type?.label,
+        isViewed: id != null && id == viewedCabinId,
+        selectedCount: id == null ? 0 : (selectedCountByCabin[id] ?? 0),
+        onTap: id == null ? null : () => onCabinTap(id),
+      );
+    }
+
     return SizedBox(
       // Rozet kartın üst kenarından taşar.
       height: _cardHeight + 10,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(top: 10, right: 10),
-        clipBehavior: Clip.none,
-        itemCount: cabins.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final cabin = cabins[index];
-          final id = cabin.id;
-          return _StripCard(
-            cabin: cabin,
-            subtitle: subtitleOf?.call(cabin) ?? cabin.type?.label,
-            isViewed: id != null && id == viewedCabinId,
-            selectedCount: id == null ? 0 : (selectedCountByCabin[id] ?? 0),
-            onTap: id == null ? null : () => onCabinTap(id),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const gap = 10.0;
+          final available = constraints.maxWidth - 10;
+          final fitted = cabins.isEmpty ? _cardWidth : (available - gap * (cabins.length - 1)) / cabins.length;
+          final width = fitWidth ? fitted.clamp(_minCardWidth, _cardWidth) : _cardWidth;
+          return ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(top: 10, right: 10),
+            clipBehavior: Clip.none,
+            itemCount: cabins.length,
+            separatorBuilder: (_, _) => const SizedBox(width: gap),
+            itemBuilder: (context, index) => card(cabins[index], width),
           );
         },
       ),
@@ -127,6 +143,7 @@ class StationCabinStrip extends StatelessWidget {
 class _StripCard extends StatelessWidget {
   const _StripCard({
     required this.cabin,
+    required this.width,
     required this.subtitle,
     required this.isViewed,
     required this.selectedCount,
@@ -134,6 +151,7 @@ class _StripCard extends StatelessWidget {
   });
 
   final Cabin cabin;
+  final double width;
   final String? subtitle;
   final bool isViewed;
   final int selectedCount;
@@ -158,14 +176,15 @@ class _StripCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               onTap: onTap,
               child: SizedBox(
-                width: StationCabinStrip._cardWidth,
+                width: width,
                 height: StationCabinStrip._cardHeight,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Row(
                     spacing: 12,
                     children: [
-                      const _CabinGlyph(),
+                      // Dar kartta simge yerine ad sığsın.
+                      if (width >= 170) const _CabinGlyph(),
                       Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
