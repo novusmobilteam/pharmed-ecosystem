@@ -142,11 +142,6 @@ class RfidAnomalyBanners extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (autoCompleteAt case final at?)
-          Padding(
-            padding: const EdgeInsets.only(bottom: MedSpacing.sm),
-            child: RfidAutoCompleteCountdownBanner(autoCompleteAt: at),
-          ),
         for (final a in anomalies)
           Padding(
             padding: const EdgeInsets.only(bottom: MedSpacing.sm),
@@ -157,6 +152,7 @@ class RfidAnomalyBanners extends StatelessWidget {
                 title: l10n.operationBanner_notPlacedTitle,
                 message: l10n.operationBanner_notPlacedMessage(a.epcs.length),
                 epcs: a.epcs,
+                blocking: false,
               ),
               RfidAnomalyKind.notRemoved => OperationBanner(
                 tone: BannerTone.warning,
@@ -164,6 +160,7 @@ class RfidAnomalyBanners extends StatelessWidget {
                 title: l10n.operationBanner_notRemovedTitle,
                 message: l10n.operationBanner_notRemovedMessage(a.epcs.length),
                 epcs: a.epcs,
+                blocking: false,
               ),
               RfidAnomalyKind.unplannedRemoval => OperationBanner(
                 tone: BannerTone.error,
@@ -171,6 +168,7 @@ class RfidAnomalyBanners extends StatelessWidget {
                 title: l10n.operationBanner_unplannedRemovalTitle,
                 message: l10n.operationBanner_unplannedRemovalMessage(a.epcs.length),
                 epcs: a.epcs,
+                blocking: true,
               ),
               RfidAnomalyKind.foreignTag => OperationBanner(
                 tone: BannerTone.error,
@@ -181,8 +179,15 @@ class RfidAnomalyBanners extends StatelessWidget {
                   if (foreign.unresolved.isNotEmpty) l10n.operationBanner_foreignTagUnresolved(foreign.unresolved.length),
                 ].join(' '),
                 child: _ForeignTagList(epcs: a.epcs, foreign: foreign),
+                blocking: true,
               ),
             },
+          ),
+        // B04: geri sayım bantların altında.
+        if (autoCompleteAt case final at?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: MedSpacing.sm),
+            child: RfidAutoCompleteCountdownBanner(autoCompleteAt: at),
           ),
       ],
     );
@@ -200,32 +205,53 @@ class _ForeignTagList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // B04: beyaz satırlar — solda ilaç (ya da "atanmamış etiket"), sağda hasta / EPC.
     return Column(
       children: [
         for (final epc in epcs)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: MedChip(
-              label: switch (foreign.resolved[epc]) {
-                final item? => _itemLabel(l10n, item, epc),
-                null when foreign.unregistered.contains(epc) => l10n.operationBanner_foreignTagUnregistered(formatEpc(epc)),
-                null => formatEpc(epc),
-              },
-              icon: foreign.resolved.containsKey(epc) ? PhosphorIcons.pill() : PhosphorIcons.tag(),
-              background: MedColors.surface,
-              foreground: MedColors.text3,
-              showBorder: false,
-              fullWidth: true,
+          Container(
+            margin: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(color: MedColors.surface, borderRadius: BorderRadius.circular(6)),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    switch (foreign.resolved[epc]) {
+                      final item? => item.medicine?.name ?? formatEpc(epc),
+                      null when foreign.unregistered.contains(epc) => l10n.operationBanner_foreignTagUnregistered('').replaceFirst(RegExp(r'\s*·\s*$'), ''),
+                      null => formatEpc(epc),
+                    },
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: MedFonts.sans,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: MedColors.text,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  switch (foreign.resolved[epc]) {
+                    final item? =>
+                      item.prescription?.hospitalization?.patient?.fullName ??
+                          item.hospitalization?.patient?.fullName ??
+                          '',
+                    _ => 'EPC ${formatEpc(epc)}',
+                  },
+                  style: TextStyle(
+                    fontFamily: foreign.resolved.containsKey(epc) ? MedFonts.sans : MedFonts.mono,
+                    fontSize: 12,
+                    color: MedColors.text2,
+                  ),
+                ),
+              ],
             ),
           ),
       ],
     );
-  }
-
-  static String _itemLabel(AppLocalizations l10n, PrescriptionItem item, String epc) {
-    final medicine = item.medicine?.name ?? formatEpc(epc);
-    final patient = item.prescription?.hospitalization?.patient?.fullName ?? item.hospitalization?.patient?.fullName;
-    return patient == null || patient.isEmpty ? medicine : l10n.operationBanner_foreignTagItem(medicine, patient);
   }
 }
 
@@ -241,6 +267,7 @@ class RfidAutoCompleteCountdownBanner extends StatefulWidget {
 
 class _RfidAutoCompleteCountdownBannerState extends State<RfidAutoCompleteCountdownBanner> {
   Timer? _ticker;
+  final DateTime _startedAt = DateTime.now();
 
   @override
   void initState() {
@@ -261,14 +288,69 @@ class _RfidAutoCompleteCountdownBannerState extends State<RfidAutoCompleteCountd
     return ms <= 0 ? 0 : (ms / 1000).ceil();
   }
 
+  // B04: amber kart, solda halka içinde kalan saniye.
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return OperationBanner(
-      tone: BannerTone.warning,
-      icon: PhosphorIcons.timer(),
-      title: l10n.operationBanner_autoCompleteTitle,
-      message: l10n.operationBanner_autoCompleteMessage(_remainingSeconds),
+    final total = widget.autoCompleteAt.difference(_startedAt).inMilliseconds;
+    final left = widget.autoCompleteAt.difference(DateTime.now()).inMilliseconds;
+    final fraction = total <= 0 ? 0.0 : (left / total).clamp(0.0, 1.0);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: MedColors.amberLight, borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: 44,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.square(
+                  dimension: 44,
+                  child: CircularProgressIndicator(
+                    value: fraction,
+                    strokeWidth: 4,
+                    color: MedColors.amber,
+                    backgroundColor: MedColors.amber.withValues(alpha: 0.2),
+                  ),
+                ),
+                Text(
+                  '$_remainingSeconds',
+                  style: const TextStyle(
+                    fontFamily: MedFonts.title,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: MedColors.amberText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.operationBanner_autoCompleteTitle,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                Text(
+                  l10n.operationBanner_autoCompleteMessage(_remainingSeconds),
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text2),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
