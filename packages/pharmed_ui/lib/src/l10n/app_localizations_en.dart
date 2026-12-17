@@ -1371,6 +1371,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waste_action_destruction => 'Destruction';
 
   @override
+  String get waste_listTitle => 'Drugs that can be wasted or destroyed';
+
+  @override
+  String get waste_listHint => 'Amount cannot exceed the applied dose · fixed to the order for measured drugs';
+
+  @override
+  String get waste_hint_witnessNotRequired => 'No witness needed';
+
+  @override
+  String waste_label_applied(String dose) {
+    return 'Applied $dose';
+  }
+
+  @override
   String get wastage_success_title => 'Wastage recorded';
 
   @override
@@ -9630,6 +9644,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refund_action_start => 'Start Refund';
+
+  @override
+  String get refund_listTitle => 'Returnable items';
+
+  @override
+  String get refund_listHint => 'Items without hardware are returned one by one on the card';
+
+  @override
+  String get refund_footerDrawerHint => 'drawers will open';
+
+  @override
+  String get refund_hint_notRefundable => 'This item cannot be returned';
 
   @override
   String get refund_action_starting => 'Starting...';

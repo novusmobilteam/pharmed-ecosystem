@@ -7,7 +7,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../notifier/master_intake_selection_notifier.dart';
 import '../view/master_intake_view.dart';
-import 'intake_item_shell.dart';
+import '../../../../widgets/operation_item_card.dart';
 
 class IntakeOrderedItemCard extends StatelessWidget {
   const IntakeOrderedItemCard({super.key, required this.notifier, required this.item});
@@ -44,23 +44,23 @@ class IntakeOrderedItemCard extends StatelessWidget {
     ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
 
     final Widget? status = switch (true) {
-      _ when item.isRedirected => IntakeStatusStrip(
+      _ when item.isRedirected => OperationStatusStrip(
         icon: PhosphorIcons.lockSimple(),
         text: item.lastMovement?.type.label(context) ?? l10n.intake_hint_redirected,
         tone: MedTone.neutral,
       ),
       // Bu istasyona başka istasyondan yönlendirilmiş order (#307).
-      _ when item.redirectedOrder?.sendStationName != null => IntakeStatusStrip(
+      _ when item.redirectedOrder?.sendStationName != null => OperationStatusStrip(
         icon: PhosphorIcons.arrowBendDownRight(),
         text: l10n.intake_hint_redirectedFrom(item.redirectedOrder!.sendStationName!),
         tone: MedTone.info,
       ),
-      _ when overdueLocked => IntakeStatusStrip(
+      _ when overdueLocked => OperationStatusStrip(
         icon: PhosphorIcons.lockSimple(),
         text: l10n.intake_hint_overdueNotPermitted,
         tone: MedTone.warning,
       ),
-      _ when hasNoStock && !item.isEquivalentIntake => IntakeStatusStrip(
+      _ when hasNoStock && !item.isEquivalentIntake => OperationStatusStrip(
         icon: PhosphorIcons.xCircle(),
         text: item.hasNoStock ? l10n.intake_hint_noStock : l10n.intake_hint_insufficientStock,
         tone: MedTone.error,
@@ -74,7 +74,7 @@ class IntakeOrderedItemCard extends StatelessWidget {
                 onPressed: () => notifier.checkEquivalent(item.id),
               ),
       ),
-      _ when missingWitness => IntakeStatusStrip(
+      _ when missingWitness => OperationStatusStrip(
         icon: PhosphorIcons.warning(),
         text: l10n.intake_hint_witnessRequired,
         tone: MedTone.warning,
@@ -86,7 +86,7 @@ class IntakeOrderedItemCard extends StatelessWidget {
           onPressed: () => openIntakeWitnessDialog(context, notifier, item),
         ),
       ),
-      _ when witnessContext.witness != null => IntakeStatusStrip(
+      _ when witnessContext.witness != null => OperationStatusStrip(
         icon: PhosphorIcons.checkCircle(),
         text: l10n.intake_label_witnessName(witnessContext.witness!.fullName),
         tone: MedTone.success,
@@ -96,15 +96,15 @@ class IntakeOrderedItemCard extends StatelessWidget {
 
     final showStepper = !item.isRedirected && !overdueLocked && !(hasNoStock && !item.isEquivalentIntake);
 
-    return IntakeItemShell(
+    return OperationItemCard(
       title: item.medicine?.name ?? '',
       isSelected: isSelected,
       isEnabled: canInteract,
       onToggle: () => notifier.selectItem(item.id),
       flags: [
-        if (item.firstDoseEmergency) IntakeFlag(label: l10n.common_flagFirstDoseEmergency, tone: MedTone.error),
-        if (item.inCaseOfNecessity) IntakeFlag(label: l10n.common_flagInCaseOfNecessity, tone: MedTone.info),
-        if (item.askDoctor) IntakeFlag(label: l10n.common_flagAskDoctor, tone: MedTone.warning),
+        if (item.firstDoseEmergency) OperationFlag(label: l10n.common_flagFirstDoseEmergency, tone: MedTone.error),
+        if (item.inCaseOfNecessity) OperationFlag(label: l10n.common_flagInCaseOfNecessity, tone: MedTone.info),
+        if (item.askDoctor) OperationFlag(label: l10n.common_flagAskDoctor, tone: MedTone.warning),
       ],
       subtitle: subtitle,
       trailing: showStepper

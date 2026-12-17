@@ -5,7 +5,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../notifier/master_intake_selection_notifier.dart';
 import '../view/master_intake_view.dart';
-import 'intake_item_shell.dart';
+import '../../../../widgets/operation_item_card.dart';
 
 class IntakeOrderlessItemCard extends StatelessWidget {
   const IntakeOrderlessItemCard({super.key, required this.notifier, required this.item});
@@ -31,19 +31,19 @@ class IntakeOrderlessItemCard extends StatelessWidget {
     ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
 
     final Widget? status = isRedirected
-        ? IntakeStatusStrip(
+        ? OperationStatusStrip(
             icon: PhosphorIcons.lockSimple(),
             text: item.lastMovement?.type.label(context) ?? l10n.intake_hint_redirected,
             tone: MedTone.neutral,
           )
         : hasNoStock
-        ? IntakeStatusStrip(
+        ? OperationStatusStrip(
             icon: PhosphorIcons.xCircle(),
             text: item.hasNoStock ? l10n.intake_hint_noStock : l10n.intake_hint_insufficientStock,
             tone: MedTone.error,
           )
         : missingWitness
-        ? IntakeStatusStrip(
+        ? OperationStatusStrip(
             icon: PhosphorIcons.warning(),
             text: l10n.intake_hint_witnessRequired,
             tone: MedTone.warning,
@@ -56,14 +56,14 @@ class IntakeOrderlessItemCard extends StatelessWidget {
             ),
           )
         : witnessContext.witness != null
-        ? IntakeStatusStrip(
+        ? OperationStatusStrip(
             icon: PhosphorIcons.checkCircle(),
             text: l10n.intake_label_witnessName(witnessContext.witness!.fullName),
             tone: MedTone.success,
           )
         : null;
 
-    return IntakeItemShell(
+    return OperationItemCard(
       title: item.medicine?.name ?? '',
       isSelected: isSelected,
       isEnabled: canInteract,

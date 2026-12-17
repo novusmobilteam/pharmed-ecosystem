@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:pharmed_client/widgets/empty_widgets/no_data_view.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -9,6 +10,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../widgets/empty_widgets/empty_selection_view.dart';
 import '../../../../widgets/hospitalization_panel/hospitalization_panel.dart';
+import '../../../../widgets/hospitalization_panel/patient_detail_header.dart';
 import '../../../../core/hardware/printer/printer.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../dashboard/dashboard.dart';

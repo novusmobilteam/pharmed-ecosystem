@@ -1365,6 +1365,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get waste_action_destruction => 'İmha Et';
 
   @override
+  String get waste_listTitle => 'Fire / imha edilebilir ilaçlar';
+
+  @override
+  String get waste_listHint => 'Miktar uygulanan dozu aşamaz · ölçü birimli ilaçta order miktarına sabit';
+
+  @override
+  String get waste_hint_witnessNotRequired => 'Şahit gerekmez';
+
+  @override
+  String waste_label_applied(String dose) {
+    return 'Uygulanan $dose';
+  }
+
+  @override
   String get wastage_success_title => 'Fire kaydedildi';
 
   @override
@@ -9566,6 +9580,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get refund_action_start => 'İadeyi Başlat';
+
+  @override
+  String get refund_listTitle => 'İade edilebilir kalemler';
+
+  @override
+  String get refund_listHint => 'Donanımsız tipler kart üzerinde tek tek iade edilir';
+
+  @override
+  String get refund_footerDrawerHint => 'çekmece açılacak';
+
+  @override
+  String get refund_hint_notRefundable => 'Bu kalem iade edilemez';
 
   @override
   String get refund_action_starting => 'Başlatılıyor...';

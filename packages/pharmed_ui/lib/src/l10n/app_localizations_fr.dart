@@ -1382,6 +1382,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get waste_action_destruction => 'Destruction';
 
   @override
+  String get waste_listTitle => 'Médicaments à perte ou destruction';
+
+  @override
+  String get waste_listHint => 'La quantité ne peut dépasser la dose administrée · fixe pour les médicaments mesurés';
+
+  @override
+  String get waste_hint_witnessNotRequired => 'Pas de témoin requis';
+
+  @override
+  String waste_label_applied(String dose) {
+    return 'Administré $dose';
+  }
+
+  @override
   String get wastage_success_title => 'Gaspillage enregistré';
 
   @override
@@ -9673,6 +9687,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get refund_action_start => 'Démarrer le retour';
+
+  @override
+  String get refund_listTitle => 'Lignes retournables';
+
+  @override
+  String get refund_listHint => 'Les lignes sans matériel se retournent une par une sur la carte';
+
+  @override
+  String get refund_footerDrawerHint => 'les tiroirs s\'ouvriront';
+
+  @override
+  String get refund_hint_notRefundable => 'Cette ligne ne peut pas être retournée';
 
   @override
   String get refund_action_starting => 'Démarrage...';

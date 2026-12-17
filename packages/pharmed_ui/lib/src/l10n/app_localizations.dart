@@ -2643,6 +2643,30 @@ abstract class AppLocalizations {
   /// **'Destruction'**
   String get waste_action_destruction;
 
+  /// Waste selection list title
+  ///
+  /// In en, this message translates to:
+  /// **'Drugs that can be wasted or destroyed'**
+  String get waste_listTitle;
+
+  /// Waste selection list hint
+  ///
+  /// In en, this message translates to:
+  /// **'Amount cannot exceed the applied dose · fixed to the order for measured drugs'**
+  String get waste_listHint;
+
+  /// Waste group: witness not required pill
+  ///
+  /// In en, this message translates to:
+  /// **'No witness needed'**
+  String get waste_hint_witnessNotRequired;
+
+  /// Waste row: applied dose
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {dose}'**
+  String waste_label_applied(String dose);
+
   /// No description provided for @wastage_success_title.
   ///
   /// In en, this message translates to:
@@ -17654,6 +17678,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start Refund'**
   String get refund_action_start;
+
+  /// Refund selection list title
+  ///
+  /// In en, this message translates to:
+  /// **'Returnable items'**
+  String get refund_listTitle;
+
+  /// Refund selection list hint
+  ///
+  /// In en, this message translates to:
+  /// **'Items without hardware are returned one by one on the card'**
+  String get refund_listHint;
+
+  /// Refund footer: after item count
+  ///
+  /// In en, this message translates to:
+  /// **'drawers will open'**
+  String get refund_footerDrawerHint;
+
+  /// Refund item: not refundable strip
+  ///
+  /// In en, this message translates to:
+  /// **'This item cannot be returned'**
+  String get refund_hint_notRefundable;
 
   /// No description provided for @refund_action_starting.
   ///

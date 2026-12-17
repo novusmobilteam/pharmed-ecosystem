@@ -1516,6 +1516,14 @@
   "@waste_action_destruction": {
     "description": "Button label for the destruction (imha) action in the waste action bar"
   },
+  "waste_listTitle": "Fire / imha edilebilir ilaçlar",
+  "@waste_listTitle": {"description": "Waste selection list title"},
+  "waste_listHint": "Miktar uygulanan dozu aşamaz · ölçü birimli ilaçta order miktarına sabit",
+  "@waste_listHint": {"description": "Waste selection list hint"},
+  "waste_hint_witnessNotRequired": "Şahit gerekmez",
+  "@waste_hint_witnessNotRequired": {"description": "Waste group: witness not required pill"},
+  "waste_label_applied": "Uygulanan {dose}",
+  "@waste_label_applied": {"description": "Waste row: applied dose", "placeholders": {"dose": {"type": "String"}}},
   "wastage_success_title": "Fire kaydedildi",
   "wastage_success_message": "Lütfen fire kaydı yapılan ilacı fire kutusuna bırakınız.",
   "destruction_success_title": "İmha kaydedildi",
@@ -11853,6 +11861,14 @@
 "@refund_action_start": {
   "description": "Footer button on the refund selection screen that runs checks for the selected hardware refund items and starts the drawer queue"
 },
+  "refund_listTitle": "İade edilebilir kalemler",
+  "@refund_listTitle": {"description": "Refund selection list title"},
+  "refund_listHint": "Donanımsız tipler kart üzerinde tek tek iade edilir",
+  "@refund_listHint": {"description": "Refund selection list hint"},
+  "refund_footerDrawerHint": "çekmece açılacak",
+  "@refund_footerDrawerHint": {"description": "Refund footer: after item count"},
+  "refund_hint_notRefundable": "Bu kalem iade edilemez",
+  "@refund_hint_notRefundable": {"description": "Refund item: not refundable strip"},
 "refund_action_starting": "Başlatılıyor...",
 "@refund_action_starting": {
   "description": "Label of the refund start button while checks for the selected items are running"

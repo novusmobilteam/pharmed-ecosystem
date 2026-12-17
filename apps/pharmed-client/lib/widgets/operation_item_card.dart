@@ -1,5 +1,6 @@
-// [SWREQ-CLI-INTAKE-UI-001] [IEC 62304 §5.5]
-// İlaç Alım kalem kartının ortak kabuğu (Claude Design M10): seçilince açık
+// [SWREQ-CLI-OPITEM-UI-001] [IEC 62304 §5.5]
+// Hasta bazlı kabin işlemlerinin (alım, iade, fire/imha) kalem kartı kabuğu
+// (Claude Design M10/M12/M13): seçilince açık
 // mavi zemin + mavi çerçeve; işaret kutusu, ilaç adı + bayrak rozetleri, alt
 // satır (doz · doktor · saat), sağda miktar; altta tam genişlik durum şeridi
 // (şahit, stok yok, yönlendirme…). Seçilemeyen kalem soluk.
@@ -8,8 +9,8 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
-class IntakeItemShell extends StatelessWidget {
-  const IntakeItemShell({
+class OperationItemCard extends StatelessWidget {
+  const OperationItemCard({
     super.key,
     required this.title,
     required this.isSelected,
@@ -20,7 +21,12 @@ class IntakeItemShell extends StatelessWidget {
     this.trailing,
     this.status,
     this.below,
+    this.showCheckbox = true,
   });
+
+  /// false → işaret kutusu çizilmez (ör. kart üzerinden tek tek yapılan
+  /// donanımsız iade — kalem seçime girmez).
+  final bool showCheckbox;
 
   final String title;
   final bool isSelected;
@@ -36,7 +42,7 @@ class IntakeItemShell extends StatelessWidget {
   /// Sağdaki miktar seçici.
   final Widget? trailing;
 
-  /// Kartın altındaki tam genişlik durum şeridi — [IntakeStatusStrip].
+  /// Kartın altındaki tam genişlik durum şeridi — [OperationStatusStrip].
   final Widget? status;
 
   /// Şeridin altındaki ek bölüm (muadil / diğer istasyon seçenekleri).
@@ -47,11 +53,12 @@ class IntakeItemShell extends StatelessWidget {
     final head = Row(
       spacing: 14,
       children: [
-        MedCheckbox(
-          value: isSelected,
-          onChanged: isEnabled && onToggle != null ? (_) => onToggle!() : null,
-          size: MedCheckboxSize.md,
-        ),
+        if (showCheckbox)
+          MedCheckbox(
+            value: isSelected,
+            onChanged: isEnabled && onToggle != null ? (_) => onToggle!() : null,
+            size: MedCheckboxSize.md,
+          ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,29 +121,53 @@ class IntakeItemShell extends StatelessWidget {
 }
 
 /// Başlık yanındaki küçük renkli rozet.
-class IntakeFlag extends StatelessWidget {
-  const IntakeFlag({super.key, required this.label, required this.tone});
+class OperationFlag extends StatelessWidget {
+  const OperationFlag({super.key, required this.label, required MedTone this.tone, this.dot = false})
+    : background = null,
+      foreground = null;
+
+  /// Kendi renkleriyle (ör. iade tipinin rengi).
+  const OperationFlag.colored({
+    super.key,
+    required this.label,
+    required Color this.background,
+    required Color this.foreground,
+    this.dot = true,
+  }) : tone = null;
 
   final String label;
-  final MedTone tone;
+  final MedTone? tone;
+  final Color? background;
+  final Color? foreground;
+
+  /// true → etiketin solunda renkli nokta (M12 iade tipi rozeti).
+  final bool dot;
 
   @override
   Widget build(BuildContext context) {
-    final c = MedSemanticColors.of(tone);
+    final bg = background ?? MedSemanticColors.of(tone!).background;
+    final fg = foreground ?? MedSemanticColors.of(tone!).foreground;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: c.background, borderRadius: BorderRadius.circular(6)),
-      child: Text(
-        label,
-        style: TextStyle(fontFamily: MedFonts.sans, fontSize: 12, fontWeight: FontWeight.w600, color: c.foreground),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          if (dot) Container(width: 7, height: 7, decoration: BoxDecoration(color: fg, shape: BoxShape.circle)),
+          Text(
+            label,
+            style: TextStyle(fontFamily: MedFonts.sans, fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+          ),
+        ],
       ),
     );
   }
 }
 
 /// Kartın altındaki durum şeridi: ikon + metin, sağda isteğe bağlı eylem.
-class IntakeStatusStrip extends StatelessWidget {
-  const IntakeStatusStrip({super.key, required this.icon, required this.text, required this.tone, this.action});
+class OperationStatusStrip extends StatelessWidget {
+  const OperationStatusStrip({super.key, required this.icon, required this.text, required this.tone, this.action});
 
   final IconData icon;
   final String text;
