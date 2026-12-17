@@ -130,9 +130,10 @@ class CabinSelectionContentShell extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 spacing: 16,
                 children: [
-                  Expanded(child: extra!),
+                  Flexible(child: extra!),
                   SizedBox(
                     width: 320,
                     child: CabinOperationSearchField(onChanged: onSearchQueryChanged, hintText: searchHint),
