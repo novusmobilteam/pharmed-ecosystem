@@ -138,7 +138,7 @@ class _ItemCard extends ConsumerWidget {
             _ItemStatus.verifying => ItemCardColors.blue,
           };
 
-    return PatientOperationItemCard(
+    return OperationItemCard(
       item: item,
       bg: colors.bg,
       border: colors.border,
