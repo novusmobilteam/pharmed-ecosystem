@@ -44,7 +44,9 @@ String compactAssignmentLocation(BuildContext context, List<DrawerGroup> groups,
   }
   final slot = a.drawerUnit?.drawerSlot;
   final drawer = a.isKubikType ? (slot?.address ?? slot?.orderNumber) : (slot?.orderNumber ?? slot?.address);
-  return 'Ç${drawer ?? '?'} · ${compactUnitLabel(a.drawerUnit, kubik: a.isKubikType)}';
+  // "02" gibi adresler Konum kartlarıyla aynı biçimde "Ç2" yazılır.
+  final no = drawer is String ? (int.tryParse(drawer) ?? drawer) : drawer;
+  return 'Ç${no ?? '?'} · ${compactUnitLabel(a.drawerUnit, kubik: a.isKubikType)}';
 }
 
 class CabinAssignmentListView extends StatefulWidget {
