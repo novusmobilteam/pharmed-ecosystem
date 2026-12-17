@@ -4073,6 +4073,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get patientPicker_searchHint => 'Rechercher un patient';
 
   @override
+  String get patientPicker_filterAllPrescriptions => 'Toutes les prescriptions';
+
+  @override
   String get patientPicker_orderlessToggleLabel => 'Sans commande';
 
   @override

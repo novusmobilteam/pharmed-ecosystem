@@ -7731,6 +7731,12 @@ abstract class AppLocalizations {
   /// **'Search patient'**
   String get patientPicker_searchHint;
 
+  /// Patient picker filter chip: no order-time filter
+  ///
+  /// In en, this message translates to:
+  /// **'All prescriptions'**
+  String get patientPicker_filterAllPrescriptions;
+
   /// No description provided for @patientPicker_orderlessToggleLabel.
   ///
   /// In en, this message translates to:

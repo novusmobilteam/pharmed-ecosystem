@@ -2511,6 +2511,8 @@
   },
   "patientPicker_searchHint": "Rechercher un patient",
   "@patientPicker_searchHint": {},
+  "patientPicker_filterAllPrescriptions": "Toutes les prescriptions",
+  "@patientPicker_filterAllPrescriptions": {},
   "patientPicker_orderlessToggleLabel": "Sans commande",
   "@patientPicker_orderlessToggleLabel": {},
   "patientPicker_orderedToggleLabel": "Avec commande",

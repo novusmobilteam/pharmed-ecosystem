@@ -4049,6 +4049,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get patientPicker_searchHint => 'Hasta ara';
 
   @override
+  String get patientPicker_filterAllPrescriptions => 'Tüm Reçeteler';
+
+  @override
   String get patientPicker_orderlessToggleLabel => 'Ordersız';
 
   @override

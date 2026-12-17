@@ -4772,6 +4772,8 @@
   "@patientPicker_searchHint": {
     "description": "Search field hint text in the master cabin patient picker panel"
   },
+  "patientPicker_filterAllPrescriptions": "Tüm Reçeteler",
+  "@patientPicker_filterAllPrescriptions": {"description": "Patient picker filter chip: no order-time filter"},
   "patientPicker_orderlessToggleLabel": "Ordersız",
   "@patientPicker_orderlessToggleLabel": {
     "description": "Toggle button label for filtering to patients without an order"

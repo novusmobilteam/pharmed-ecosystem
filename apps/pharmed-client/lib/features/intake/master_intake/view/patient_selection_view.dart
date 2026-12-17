@@ -174,26 +174,23 @@ class _HospitalizationListView extends StatelessWidget {
                 onChanged: notifier.onSearchChanged,
                 hintText: context.l10n.patientPicker_searchHint,
               ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  // Alımda iade/fire filtreleri anlamsız — yalnızca order zamanı filtreleri (M10).
-                  for (final type in const [
-                    PatientFilterType.all,
-                    PatientFilterType.ordersDue,
-                    PatientFilterType.upcoming,
-                    PatientFilterType.overdue,
-                  ])
-                    DsFilterChip(
-                      label: type.label,
-                      selected: notifier.patientFilterType == type,
-                      onTap: () {
-                        notifier.selectFilterType(type);
-                        onFilterTypeChanged?.call(type);
-                      },
-                    ),
-                ],
+              // Tek satır, sığmazsa yatay kaydırılır (alt satıra kaymaz).
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    for (final type in PatientFilterType.values)
+                      DsFilterChip(
+                        label: type == PatientFilterType.all ? context.l10n.patientPicker_filterAllPrescriptions : type.label,
+                        selected: notifier.patientFilterType == type,
+                        onTap: () {
+                          notifier.selectFilterType(type);
+                          onFilterTypeChanged?.call(type);
+                        },
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

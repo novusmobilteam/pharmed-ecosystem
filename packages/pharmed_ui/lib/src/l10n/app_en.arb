@@ -2752,6 +2752,8 @@
   },
   "patientPicker_searchHint": "Search patient",
   "@patientPicker_searchHint": {},
+  "patientPicker_filterAllPrescriptions": "All prescriptions",
+  "@patientPicker_filterAllPrescriptions": {},
   "patientPicker_orderlessToggleLabel": "Without Order",
   "@patientPicker_orderlessToggleLabel": {},
   "patientPicker_orderedToggleLabel": "With Order",
