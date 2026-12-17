@@ -63,7 +63,11 @@ class CabinAssignmentListView extends StatefulWidget {
     this.showMiad = false,
     this.groups = const [],
     this.blockedReasonOf,
+    this.onRowTap,
   });
+
+  /// Seçim yokken satıra dokunma (ör. ilaç atamada düzenlemeyi açar).
+  final ValueChanged<MedicineAssignment>? onRowTap;
 
   /// Satır seçilemiyorsa nedeni (ör. "Yetki yok") — Seviye sütununda kırmızı
   /// rozet olarak gösterilir. Seçim kuralı çağıranın toggle'ındadır.
@@ -186,7 +190,7 @@ class _CabinAssignmentListViewState extends State<CabinAssignmentListView> {
           if (a != null) _toggle(a);
         }
       },
-      onRowTap: _selectable ? _toggle : null,
+      onRowTap: _selectable ? _toggle : widget.onRowTap,
       footerLabel: context.l10n.cabinAssignmentList_footer('${rows.length}'),
     );
   }

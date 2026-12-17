@@ -427,6 +427,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fault_closeFaultButton => 'Clôturer l\'enregistrement';
 
   @override
+  String get fault_newRecordEyebrow => 'NOUVEL ENREGISTREMENT';
+
+  @override
+  String get fault_historyEyebrow => 'HISTORIQUE';
+
+  @override
+  String get fault_activeFaultTitle => 'Cette case a une panne ouverte';
+
+  @override
+  String get fault_activeMaintenanceTitle => 'Cette case a une maintenance ouverte';
+
+  @override
+  String get fault_activeRecordHint => 'Remplissage, prise et autres opérations sont bloqués sur cette case.';
+
+  @override
   String get fault_recordCreatedSuccess => 'Enregistrement de panne créé.';
 
   @override
@@ -7746,6 +7761,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unload_fieldReturnedBy => 'Retourné Par';
 
   @override
+  String unload_label_hospitalization(String patient) {
+    return 'Hospitalisation : $patient';
+  }
+
+  @override
+  String get unload_column_quantity => 'Quantité';
+
+  @override
+  String get unload_column_returnDate => 'Retourné le';
+
+  @override
+  String get unload_column_status => 'Statut';
+
+  @override
+  String get unload_status_taken => 'Pris';
+
+  @override
+  String get unload_status_inBox => 'Dans la boîte';
+
+  @override
+  String get unload_status_inDrawer => 'Dans le tiroir';
+
+  @override
+  String unload_label_takenCount(String taken, String total) {
+    return '$taken / $total lignes';
+  }
+
+  @override
+  String get unload_label_takenSuffix => 'pris';
+
+  @override
   String get unload_action_startDrawerUnload => 'Démarrer le Vidage du Tiroir';
 
   @override
@@ -8044,6 +8090,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get assignment_edit_saveButton => 'Enregistrer les Modifications';
+
+  @override
+  String get assignment_edit_titleNew => 'Nouvelle affectation';
+
+  @override
+  String get assignment_edit_titleEdit => 'Modifier l\'affectation';
+
+  @override
+  String get assignment_edit_assignedCell => 'Case affectée';
+
+  @override
+  String get assignment_edit_unassignedCell => 'Case non affectée';
+
+  @override
+  String assignment_edit_resultCount(String count) {
+    return '$count résultats';
+  }
 
   @override
   String get assignment_edit_previousPage => 'Précédent';

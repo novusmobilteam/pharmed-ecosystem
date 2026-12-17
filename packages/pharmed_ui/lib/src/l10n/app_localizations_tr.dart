@@ -425,6 +425,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fault_closeFaultButton => 'Kaydı Sonlandır';
 
   @override
+  String get fault_newRecordEyebrow => 'YENİ KAYIT';
+
+  @override
+  String get fault_historyEyebrow => 'GEÇMİŞ';
+
+  @override
+  String get fault_activeFaultTitle => 'Bu gözde aktif arıza kaydı var';
+
+  @override
+  String get fault_activeMaintenanceTitle => 'Bu gözde aktif bakım kaydı var';
+
+  @override
+  String get fault_activeRecordHint => 'Arızalı gözde dolum, alım ve diğer işlemler yapılamaz.';
+
+  @override
   String get fault_recordCreatedSuccess => 'Arıza kaydı oluşturuldu.';
 
   @override
@@ -7691,6 +7706,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unload_fieldReturnedBy => 'İade Eden';
 
   @override
+  String unload_label_hospitalization(String patient) {
+    return 'Yatış: $patient';
+  }
+
+  @override
+  String get unload_column_quantity => 'Miktar';
+
+  @override
+  String get unload_column_returnDate => 'İade tarihi';
+
+  @override
+  String get unload_column_status => 'Durum';
+
+  @override
+  String get unload_status_taken => 'Alındı';
+
+  @override
+  String get unload_status_inBox => 'Kutuda';
+
+  @override
+  String get unload_status_inDrawer => 'Çekmecede';
+
+  @override
+  String unload_label_takenCount(String taken, String total) {
+    return '$taken / $total kalem';
+  }
+
+  @override
+  String get unload_label_takenSuffix => 'alındı';
+
+  @override
   String get unload_action_startDrawerUnload => 'Çekmece Boşaltmayı Başlat';
 
   @override
@@ -7984,6 +8030,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get assignment_edit_saveButton => 'Değişiklikleri Kaydet';
+
+  @override
+  String get assignment_edit_titleNew => 'Yeni atama';
+
+  @override
+  String get assignment_edit_titleEdit => 'Atamayı düzenle';
+
+  @override
+  String get assignment_edit_assignedCell => 'Atanmış göz';
+
+  @override
+  String get assignment_edit_unassignedCell => 'Atanmamış göz';
+
+  @override
+  String assignment_edit_resultCount(String count) {
+    return '$count sonuç';
+  }
 
   @override
   String get assignment_edit_previousPage => 'Önceki';

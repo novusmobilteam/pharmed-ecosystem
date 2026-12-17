@@ -873,6 +873,36 @@ abstract class AppLocalizations {
   /// **'Close Record'**
   String get fault_closeFaultButton;
 
+  /// Fault panel eyebrow (already uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'NEW RECORD'**
+  String get fault_newRecordEyebrow;
+
+  /// Fault panel history eyebrow (already uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'HISTORY'**
+  String get fault_historyEyebrow;
+
+  /// Fault panel active fault banner title
+  ///
+  /// In en, this message translates to:
+  /// **'This cell has an open fault record'**
+  String get fault_activeFaultTitle;
+
+  /// Fault panel active maintenance banner title
+  ///
+  /// In en, this message translates to:
+  /// **'This cell has an open maintenance record'**
+  String get fault_activeMaintenanceTitle;
+
+  /// Fault panel active record hint
+  ///
+  /// In en, this message translates to:
+  /// **'Refill, intake and other operations are blocked on this cell.'**
+  String get fault_activeRecordHint;
+
   /// No description provided for @fault_recordCreatedSuccess.
   ///
   /// In en, this message translates to:
@@ -14277,6 +14307,60 @@ abstract class AppLocalizations {
   /// **'Returned By'**
   String get unload_fieldReturnedBy;
 
+  /// Return drawer table: patient line
+  ///
+  /// In en, this message translates to:
+  /// **'Admission: {patient}'**
+  String unload_label_hospitalization(String patient);
+
+  /// Return drawer table header
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get unload_column_quantity;
+
+  /// Return drawer table header
+  ///
+  /// In en, this message translates to:
+  /// **'Returned at'**
+  String get unload_column_returnDate;
+
+  /// Return drawer table header
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get unload_column_status;
+
+  /// Return drawer row status
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get unload_status_taken;
+
+  /// Return drawer row status
+  ///
+  /// In en, this message translates to:
+  /// **'In box'**
+  String get unload_status_inBox;
+
+  /// Return drawer row status
+  ///
+  /// In en, this message translates to:
+  /// **'In drawer'**
+  String get unload_status_inDrawer;
+
+  /// Return drawer footer count
+  ///
+  /// In en, this message translates to:
+  /// **'{taken} / {total} items'**
+  String unload_label_takenCount(String taken, String total);
+
+  /// Return drawer footer suffix
+  ///
+  /// In en, this message translates to:
+  /// **'taken'**
+  String get unload_label_takenSuffix;
+
   /// No description provided for @unload_action_startDrawerUnload.
   ///
   /// In en, this message translates to:
@@ -14816,6 +14900,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Changes'**
   String get assignment_edit_saveButton;
+
+  /// Drug assignment edit panel title for an empty cell
+  ///
+  /// In en, this message translates to:
+  /// **'New assignment'**
+  String get assignment_edit_titleNew;
+
+  /// Drug assignment edit panel title for an assigned cell
+  ///
+  /// In en, this message translates to:
+  /// **'Edit assignment'**
+  String get assignment_edit_titleEdit;
+
+  /// Drug assignment edit panel pill
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned cell'**
+  String get assignment_edit_assignedCell;
+
+  /// Drug assignment edit panel pill
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned cell'**
+  String get assignment_edit_unassignedCell;
+
+  /// Drug assignment medicine list result count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results'**
+  String assignment_edit_resultCount(String count);
 
   /// No description provided for @assignment_edit_previousPage.
   ///
