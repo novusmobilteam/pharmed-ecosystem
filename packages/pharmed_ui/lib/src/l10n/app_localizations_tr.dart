@@ -9076,6 +9076,38 @@ class AppLocalizationsTr extends AppLocalizations {
   String get operationBanner_nonBlocking => 'Engellemez';
 
   @override
+  String get bedAssign_title => 'Göze yatak ata';
+
+  @override
+  String get bedAssign_assigned => 'Atanmış';
+
+  @override
+  String get bedAssign_unassigned => 'Atanmamış';
+
+  @override
+  String get bedAssign_stepService => '1 · SERVİS';
+
+  @override
+  String get bedAssign_stepRoom => '2 · ODA';
+
+  @override
+  String get bedAssign_stepBed => '3 · YATAK';
+
+  @override
+  String get bedAssign_infoTitle => 'Yatakta yatan hasta gözle birlikte gelir';
+
+  @override
+  String get bedAssign_infoMessage => 'Hasta taburcu olunca göz boşalır; yeni hasta aynı yatağa yatınca göz ona geçer.';
+
+  @override
+  String get bedAssign_empty => 'Liste boş';
+
+  @override
+  String mobileFault_drawerTitle(String no, String cells) {
+    return 'Çekmece $no · $cells göz';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override

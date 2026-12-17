@@ -9132,6 +9132,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get operationBanner_nonBlocking => 'Non-blocking';
 
   @override
+  String get bedAssign_title => 'Assign a bed to the cell';
+
+  @override
+  String get bedAssign_assigned => 'Assigned';
+
+  @override
+  String get bedAssign_unassigned => 'Unassigned';
+
+  @override
+  String get bedAssign_stepService => '1 · SERVICE';
+
+  @override
+  String get bedAssign_stepRoom => '2 · ROOM';
+
+  @override
+  String get bedAssign_stepBed => '3 · BED';
+
+  @override
+  String get bedAssign_infoTitle => 'The patient in the bed comes with the cell';
+
+  @override
+  String get bedAssign_infoMessage => 'When the patient is discharged the cell frees up; a new patient in the same bed takes it over.';
+
+  @override
+  String get bedAssign_empty => 'Empty list';
+
+  @override
+  String mobileFault_drawerTitle(String no, String cells) {
+    return 'Drawer $no · $cells cells';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override

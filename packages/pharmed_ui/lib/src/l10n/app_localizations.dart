@@ -16761,6 +16761,66 @@ abstract class AppLocalizations {
   /// **'Non-blocking'**
   String get operationBanner_nonBlocking;
 
+  /// Bed assignment panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Assign a bed to the cell'**
+  String get bedAssign_title;
+
+  /// Bed assignment status pill: assigned
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get bedAssign_assigned;
+
+  /// Bed assignment status pill: unassigned
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get bedAssign_unassigned;
+
+  /// Bed assignment column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'1 · SERVICE'**
+  String get bedAssign_stepService;
+
+  /// Bed assignment column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'2 · ROOM'**
+  String get bedAssign_stepRoom;
+
+  /// Bed assignment column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'3 · BED'**
+  String get bedAssign_stepBed;
+
+  /// Bed assignment info banner title
+  ///
+  /// In en, this message translates to:
+  /// **'The patient in the bed comes with the cell'**
+  String get bedAssign_infoTitle;
+
+  /// Bed assignment info banner message
+  ///
+  /// In en, this message translates to:
+  /// **'When the patient is discharged the cell frees up; a new patient in the same bed takes it over.'**
+  String get bedAssign_infoMessage;
+
+  /// Bed assignment column empty text
+  ///
+  /// In en, this message translates to:
+  /// **'Empty list'**
+  String get bedAssign_empty;
+
+  /// Mobile fault panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer {no} · {cells} cells'**
+  String mobileFault_drawerTitle(String no, String cells);
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:
