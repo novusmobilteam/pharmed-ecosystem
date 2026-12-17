@@ -382,6 +382,16 @@
   "@fault_closeFaultButton": {
     "description": "Submit button label when closing an existing active fault/maintenance record"
   },
+  "fault_newRecordEyebrow": "YENİ KAYIT",
+  "@fault_newRecordEyebrow": {"description": "Fault panel eyebrow (already uppercase)"},
+  "fault_historyEyebrow": "GEÇMİŞ",
+  "@fault_historyEyebrow": {"description": "Fault panel history eyebrow (already uppercase)"},
+  "fault_activeFaultTitle": "Bu gözde aktif arıza kaydı var",
+  "@fault_activeFaultTitle": {"description": "Fault panel active fault banner title"},
+  "fault_activeMaintenanceTitle": "Bu gözde aktif bakım kaydı var",
+  "@fault_activeMaintenanceTitle": {"description": "Fault panel active maintenance banner title"},
+  "fault_activeRecordHint": "Arızalı gözde dolum, alım ve diğer işlemler yapılamaz.",
+  "@fault_activeRecordHint": {"description": "Fault panel active record hint"},
   "fault_recordCreatedSuccess": "Arıza kaydı oluşturuldu.",
   "@fault_recordCreatedSuccess": {
     "description": "Success message shown after a fault record is successfully created"
@@ -9980,6 +9990,24 @@
   "@unload_fieldReturnedBy": {
     "description": "Field label on a medicine card showing which user returned the medicine; shared across return-drawer and return-box unload modes"
   },
+  "unload_label_hospitalization": "Yatış: {patient}",
+  "@unload_label_hospitalization": {"description": "Return drawer table: patient line", "placeholders": {"patient": {"type": "String"}}},
+  "unload_column_quantity": "Miktar",
+  "@unload_column_quantity": {"description": "Return drawer table header"},
+  "unload_column_returnDate": "İade tarihi",
+  "@unload_column_returnDate": {"description": "Return drawer table header"},
+  "unload_column_status": "Durum",
+  "@unload_column_status": {"description": "Return drawer table header"},
+  "unload_status_taken": "Alındı",
+  "@unload_status_taken": {"description": "Return drawer row status"},
+  "unload_status_inBox": "Kutuda",
+  "@unload_status_inBox": {"description": "Return drawer row status"},
+  "unload_status_inDrawer": "Çekmecede",
+  "@unload_status_inDrawer": {"description": "Return drawer row status"},
+  "unload_label_takenCount": "{taken} / {total} kalem",
+  "@unload_label_takenCount": {"description": "Return drawer footer count", "placeholders": {"taken": {"type": "String"}, "total": {"type": "String"}}},
+  "unload_label_takenSuffix": "alındı",
+  "@unload_label_takenSuffix": {"description": "Return drawer footer suffix"},
   "@unload_action_startDrawerUnload": {
     "description": "Footer button on the return-drawer unload selection screen; opens the physical return drawer"
   },
@@ -10106,6 +10134,16 @@
   "@assignment_edit_saveButton": {
     "description": "Primary button that saves the current assignment (drug + quantities) for the selected cell"
   },
+  "assignment_edit_titleNew": "Yeni atama",
+  "@assignment_edit_titleNew": {"description": "Drug assignment edit panel title for an empty cell"},
+  "assignment_edit_titleEdit": "Atamayı düzenle",
+  "@assignment_edit_titleEdit": {"description": "Drug assignment edit panel title for an assigned cell"},
+  "assignment_edit_assignedCell": "Atanmış göz",
+  "@assignment_edit_assignedCell": {"description": "Drug assignment edit panel pill"},
+  "assignment_edit_unassignedCell": "Atanmamış göz",
+  "@assignment_edit_unassignedCell": {"description": "Drug assignment edit panel pill"},
+  "assignment_edit_resultCount": "{count} sonuç",
+  "@assignment_edit_resultCount": {"description": "Drug assignment medicine list result count", "placeholders": {"count": {"type": "String"}}},
   "@assignment_edit_previousPage": {
     "description": "Button label to go to the previous page of the paginated drug search list"
   },

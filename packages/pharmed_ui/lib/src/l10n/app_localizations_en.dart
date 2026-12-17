@@ -426,6 +426,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fault_closeFaultButton => 'Close Record';
 
   @override
+  String get fault_newRecordEyebrow => 'NEW RECORD';
+
+  @override
+  String get fault_historyEyebrow => 'HISTORY';
+
+  @override
+  String get fault_activeFaultTitle => 'This cell has an open fault record';
+
+  @override
+  String get fault_activeMaintenanceTitle => 'This cell has an open maintenance record';
+
+  @override
+  String get fault_activeRecordHint => 'Refill, intake and other operations are blocked on this cell.';
+
+  @override
   String get fault_recordCreatedSuccess => 'Fault record created.';
 
   @override
@@ -7720,6 +7735,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unload_fieldReturnedBy => 'Returned By';
 
   @override
+  String unload_label_hospitalization(String patient) {
+    return 'Admission: $patient';
+  }
+
+  @override
+  String get unload_column_quantity => 'Quantity';
+
+  @override
+  String get unload_column_returnDate => 'Returned at';
+
+  @override
+  String get unload_column_status => 'Status';
+
+  @override
+  String get unload_status_taken => 'Taken';
+
+  @override
+  String get unload_status_inBox => 'In box';
+
+  @override
+  String get unload_status_inDrawer => 'In drawer';
+
+  @override
+  String unload_label_takenCount(String taken, String total) {
+    return '$taken / $total items';
+  }
+
+  @override
+  String get unload_label_takenSuffix => 'taken';
+
+  @override
   String get unload_action_startDrawerUnload => 'Start Drawer Unload';
 
   @override
@@ -8014,6 +8060,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assignment_edit_saveButton => 'Save Changes';
+
+  @override
+  String get assignment_edit_titleNew => 'New assignment';
+
+  @override
+  String get assignment_edit_titleEdit => 'Edit assignment';
+
+  @override
+  String get assignment_edit_assignedCell => 'Assigned cell';
+
+  @override
+  String get assignment_edit_unassignedCell => 'Unassigned cell';
+
+  @override
+  String assignment_edit_resultCount(String count) {
+    return '$count results';
+  }
 
   @override
   String get assignment_edit_previousPage => 'Previous';

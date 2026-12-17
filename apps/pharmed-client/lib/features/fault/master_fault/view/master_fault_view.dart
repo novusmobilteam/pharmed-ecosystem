@@ -136,7 +136,9 @@ class _MasterFaultViewState extends ConsumerState<MasterFaultView> {
     final viewedAssignments = _scope.ofCabin(_assignments, _scope.viewedCabinId);
 
     return CabinOperationSelectionLayout(
+      menu: widget.menu,
       left: StationCabinSelectionPanel(
+        subtitleOf: (cabin) => context.l10n.cabinSelection_drawerCount('${_scope.groupsOf(cabin.id).length}'),
         cabins: _scope.cabins,
         viewedCabinId: _scope.viewedCabinId,
         onCabinTap: _onCabinTap,
@@ -160,42 +162,31 @@ class _MasterFaultViewState extends ConsumerState<MasterFaultView> {
               ),
       ),
       right: CabinSelectionContentShell(
-        menu: widget.menu,
         showSearch: false,
         searchQuery: '',
         onSearchQueryChanged: (_) {},
         isLoading: isLoading,
+        // M15: göz seçiliyse sağ panelin tamamı seçili göz formu; değilse
+        // görüntülenen kabindeki açık arıza / bakım kayıtları.
         content: isLoading
             ? null
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: MedSpacing.xl,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: _ActiveFaultList(
-                      groups: groups,
-                      faults: state.faults,
-                      selectedUnitId: selectedUnitId,
-                      assignmentOf: _assignmentOf,
-                      onSelect: (unit) => _selectUnit(groups, unit),
-                    ),
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(
-                    flex: 2,
-                    child: _SelectedCellPanel(
-                      state: state,
-                      assignment: _assignmentOf(selectedUnitId),
-                      descriptionController: _descriptionController,
-                      onStatusChanged: notifier.onStatusChanged,
-                      onSubmit: () {
-                        notifier.onDescriptionChanged(_descriptionController.text);
-                        notifier.submit();
-                      },
-                    ),
-                  ),
-                ],
+            : (state is MasterFaultCellSelected || state is MasterFaultSaving)
+            ? _SelectedCellPanel(
+                state: state,
+                assignment: _assignmentOf(selectedUnitId),
+                descriptionController: _descriptionController,
+                onStatusChanged: notifier.onStatusChanged,
+                onSubmit: () {
+                  notifier.onDescriptionChanged(_descriptionController.text);
+                  notifier.submit();
+                },
+              )
+            : _ActiveFaultList(
+                groups: groups,
+                faults: state.faults,
+                selectedUnitId: selectedUnitId,
+                assignmentOf: _assignmentOf,
+                onSelect: (unit) => _selectUnit(groups, unit),
               ),
       ),
     );
@@ -367,7 +358,19 @@ class _ActiveFaultTile extends StatelessWidget {
   }
 }
 
-// ── Sağ sütun: seçili göz ──────────────────────────────────────────────────
+// ── Seçili göz (M15) ───────────────────────────────────────────────────────
+
+/// "Ç4 · B4" — iç yerleşimdeki göz kodu.
+String _cellCode(DrawerGroup group, DrawerUnit unit) {
+  final slot = group.slot;
+  final no = group.isKubik ? (slot.address ?? slot.orderNumber) : (slot.orderNumber ?? slot.address);
+  return 'Ç${no ?? '?'} · ${compactUnitLabel(unit, kubik: group.isKubik)}';
+}
+
+Text _eyebrow(String text) => Text(
+  text,
+  style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 12, letterSpacing: 1.2, color: MedColors.text3),
+);
 
 class _SelectedCellPanel extends StatelessWidget {
   const _SelectedCellPanel({
@@ -386,139 +389,280 @@ class _SelectedCellPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final s = state;
-    if (s is MasterFaultSaving) return const _SavingContent();
-    if (s is! MasterFaultCellSelected) {
-      return Center(
-        child: EmptyStateWidget(
-          size: EmptyStateSize.compact,
-          variant: EmptyStateVariant.noCellSelected,
-          title: context.l10n.common_selectCellTitle,
-          description: context.l10n.fault_selectCellPlaceholder,
-        ),
-      );
-    }
+    if (s is MasterFaultSaving) return const Center(child: MedLoadingIndicator());
+    if (s is! MasterFaultCellSelected) return const SizedBox.shrink();
+    final a = assignment;
 
-    final status = s.selectedUnit.workingStatus;
-    return ListView(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Konum + durum
-        Row(
-          spacing: 10,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: MedRadius.mdAll),
-              child: Icon(PhosphorIcons.squaresFour(), size: 18, color: MedColors.blue),
-            ),
-            Expanded(
-              child: Text(
-                _cellLocationLabel(s.selectedGroup, s.selectedUnit),
-                style: MedTextStyles.titleMd(color: MedColors.text),
+        Expanded(
+          child: ListView(
+            children: [
+              Row(
+                spacing: 14,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(color: MedColors.blue, borderRadius: BorderRadius.circular(8)),
+                    child: Text(
+                      _cellCode(s.selectedGroup, s.selectedUnit),
+                      style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 16, color: Colors.white),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      a?.medicine?.name ?? l10n.fault_noAssignedMedicine,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: MedFonts.title,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                        color: a?.medicine == null ? MedColors.text3 : MedColors.text,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            MedChip(
-              label: status.label,
-              size: MedChipSize.sm,
-              mono: false,
-              style: switch (status) {
-                CabinWorkingStatus.working => MedChipStyle.success,
-                CabinWorkingStatus.faulty => MedChipStyle.danger,
-                CabinWorkingStatus.maintenance => MedChipStyle.warning,
-              },
-            ),
-          ],
+              if (a?.medicine != null) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _StatChip(label: l10n.cabinAssignmentList_stockColumn, value: a!.totalQuantity.formatFractional),
+                    _StatChip(
+                      label: l10n.cabinAssignmentList_limitsColumn,
+                      value:
+                          '${a.minQuantity.formatFractional} / ${a.criticalQuantity.formatFractional} / ${a.maxQuantity.formatFractional}',
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 16),
+              if (!s.isNewRecord) ...[
+                _ActiveRecordBanner(fault: s.activeFault!, onClose: s.canSubmit ? onSubmit : null),
+                const SizedBox(height: 16),
+              ] else ...[
+                _eyebrow(l10n.fault_newRecordEyebrow),
+                const SizedBox(height: 8),
+                _RecordTypeSelector(selectedStatus: s.selectedStatus, onChanged: onStatusChanged),
+                const SizedBox(height: 16),
+              ],
+              Text(
+                l10n.fault_descriptionSectionLabel,
+                style: const TextStyle(
+                  fontFamily: MedFonts.sans,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: MedColors.text,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: descriptionController,
+                minLines: 3,
+                maxLines: 4,
+                style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text),
+                decoration: InputDecoration(
+                  hintText: l10n.fault_descriptionHint,
+                  hintStyle: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text4),
+                  filled: true,
+                  fillColor: MedColors.surface2,
+                  contentPadding: const EdgeInsets.all(16),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: MedColors.border, width: 1.5),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: MedColors.border, width: 1.5),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: MedColors.blue, width: 1.5),
+                  ),
+                ),
+              ),
+              if (s.faultHistory.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _eyebrow(l10n.fault_historyEyebrow),
+                const SizedBox(height: 8),
+                _History(history: s.faultHistory),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: MedSpacing.lg),
-        _AssignedMedicineCard(assignment: assignment),
-        const SizedBox(height: MedSpacing.lg),
-        if (!s.isNewRecord) ...[_ActiveFaultBanner(fault: s.activeFault!), const SizedBox(height: 14)],
         if (s.isNewRecord) ...[
-          _RecordTypeSelector(selectedStatus: s.selectedStatus, onChanged: onStatusChanged),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
+          const Divider(height: 1, thickness: 1, color: MedColors.border2),
+          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerRight,
+            child: MedButton(
+              label: l10n.fault_createRecordButton,
+              size: MedButtonSize.lg,
+              variant: s.selectedStatus == CabinWorkingStatus.maintenance
+                  ? MedButtonVariant.primary
+                  : MedButtonVariant.danger,
+              onPressed: s.canSubmit ? onSubmit : null,
+            ),
+          ),
         ],
-        _DescriptionField(controller: descriptionController),
-        const SizedBox(height: 14),
-        _RecordSubmitButton(
-          isNewRecord: s.isNewRecord,
-          status: s.selectedStatus,
-          enabled: s.canSubmit,
-          onTap: onSubmit,
-        ),
-        if (s.faultHistory.isNotEmpty) ...[const SizedBox(height: 18), _FaultHistory(history: s.faultHistory)],
       ],
     );
   }
 }
 
-class _AssignedMedicineCard extends StatelessWidget {
-  const _AssignedMedicineCard({required this.assignment});
+class _StatChip extends StatelessWidget {
+  const _StatChip({required this.label, required this.value});
 
-  final MedicineAssignment? assignment;
+  final String label;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
-    final a = assignment;
-    final medicine = a?.medicine;
-
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: MedColors.surface2,
-        borderRadius: MedRadius.mdAll,
-        border: Border.all(color: MedColors.border2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
         children: [
-          MedLabel(text: context.l10n.fault_assignedMedicineLabel, variant: MedLabelVariant.monoDetail),
-          if (medicine == null)
-            Text(context.l10n.fault_noAssignedMedicine, style: MedTextStyles.bodyMd(color: MedColors.text3))
-          else ...[
-            Row(
-              spacing: 8,
+          Text(label, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text2)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: MedColors.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Açık kayıt şeridi: arıza kırmızı, bakım sarı; sağda "Kaydı Sonlandır".
+class _ActiveRecordBanner extends StatelessWidget {
+  const _ActiveRecordBanner({required this.fault, required this.onClose});
+
+  final IFaultRecord fault;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isMaintenance = fault.workingStatus == CabinWorkingStatus.maintenance;
+    final tone = isMaintenance ? MedTone.warning : MedTone.error;
+    final c = MedSemanticColors.of(tone);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      decoration: BoxDecoration(color: c.background, borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        spacing: 14,
+        children: [
+          Icon(isMaintenance ? PhosphorIcons.wrench() : PhosphorIcons.xCircle(), size: 26, color: c.foreground),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
               children: [
-                Icon(PhosphorIcons.pill(), size: 18, color: MedColors.blue),
-                Expanded(
-                  child: Text(
-                    medicine.name ?? '—',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: MedTextStyles.titleSm(color: MedColors.text),
+                Text(
+                  isMaintenance ? l10n.fault_activeMaintenanceTitle : l10n.fault_activeFaultTitle,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
                   ),
                 ),
-              ],
-            ),
-            if (medicine.barcode != null) Text(medicine.barcode!, style: MedTextStyles.monoSm(color: MedColors.text3)),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                MedChip(
-                  label: '${context.l10n.cabinAssignmentList_stockColumn}: ${a!.stockRatioLabel}',
-                  size: MedChipSize.sm,
-                  mono: false,
-                ),
-                MedChip(
-                  label: '${context.l10n.common_minLabel} ${a.minQuantity.formatFractional}',
-                  size: MedChipSize.sm,
-                  mono: false,
-                ),
-                MedChip(
-                  label: '${context.l10n.common_criticalLabel} ${a.criticalQuantity.formatFractional}',
-                  size: MedChipSize.sm,
-                  mono: false,
-                ),
-                MedChip(
-                  label: '${context.l10n.common_maxLabel} ${a.maxQuantity.formatFractional}',
-                  size: MedChipSize.sm,
-                  mono: false,
+                Text(
+                  l10n.fault_activeRecordHint,
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text2),
                 ),
               ],
             ),
-          ],
+          ),
+          MedButton(
+            label: l10n.fault_closeFaultButton,
+            variant: isMaintenance ? MedButtonVariant.primary : MedButtonVariant.danger,
+            onPressed: onClose,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _History extends StatelessWidget {
+  const _History({required this.history});
+
+  final List<IFaultRecord> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: MedColors.border),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < history.length; i++)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                border: i == history.length - 1 ? null : const Border(bottom: BorderSide(color: MedColors.border2)),
+              ),
+              child: Row(
+                spacing: 12,
+                children: [
+                  SizedBox(
+                    width: 80,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: history[i].workingStatus == CabinWorkingStatus.maintenance
+                          ? DsStatusPill.tone(label: l10n.fault_historyStatusMaintenance, tone: MedTone.warning)
+                          : DsStatusPill.tone(label: l10n.fault_historyStatusFault, tone: MedTone.error),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          (history[i].description ?? '').isEmpty ? '—' : history[i].description!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: MedFonts.sans,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: MedColors.text,
+                          ),
+                        ),
+                        Text(
+                          _formatDateTime(history[i].startDate),
+                          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+                        ),
+                      ],
+                    ),
+                  ),
+                  history[i].endDate == null
+                      ? DsStatusPill.tone(label: l10n.fault_historyActiveBadge, tone: MedTone.error)
+                      : DsStatusPill.tone(label: l10n.fault_historyStatusCompleted, tone: MedTone.success),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -527,8 +671,8 @@ class _AssignedMedicineCard extends StatelessWidget {
 
 // ── Kayıt tipi seçimi (Arıza / Bakım) ──────────────────────────────────────
 
-/// İki seçenek kartı: ikon + başlık + seçim işareti. Seçili kart kendi
-/// renginde (arıza kırmızı, bakım amber) vurgulanır.
+/// İki büyük seçenek (M15): seçili olan kendi renginde (arıza kırmızı,
+/// bakım sarı) zemin + 2 px çerçeve.
 class _RecordTypeSelector extends StatelessWidget {
   const _RecordTypeSelector({required this.selectedStatus, required this.onChanged});
 
@@ -539,158 +683,54 @@ class _RecordTypeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
-      children: [
-        MedLabel(text: context.l10n.fault_recordTypeLabel, variant: MedLabelVariant.monoDetail),
-        Row(
-          spacing: 10,
-          children: [
-            Expanded(
-              child: _RecordTypeOption(
-                icon: PhosphorIcons.warningOctagon(),
-                label: context.l10n.fault_historyStatusFault,
-                color: MedColors.red,
-                background: MedColors.redLight,
-                isSelected: selectedStatus == CabinWorkingStatus.faulty,
-                onTap: () => onChanged(0),
+    Widget option(String label, MedTone tone, bool selected, VoidCallback onTap) {
+      final c = MedSemanticColors.of(tone);
+      return Expanded(
+        child: Material(
+          color: selected ? c.background : MedColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: selected ? c.foreground : MedColors.border, width: selected ? 2 : 1.5),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: SizedBox(
+              height: 56,
+              child: Center(
+                child: Text(
+                  label.toUpperCase(),
+                  style: TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                    color: selected ? c.foreground : MedColors.text2,
+                  ),
+                ),
               ),
-            ),
-            Expanded(
-              child: _RecordTypeOption(
-                icon: PhosphorIcons.wrench(),
-                label: context.l10n.fault_historyStatusMaintenance,
-                color: MedColors.amberText,
-                background: MedColors.amberLight,
-                isSelected: selectedStatus == CabinWorkingStatus.maintenance,
-                onTap: () => onChanged(1),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _RecordTypeOption extends StatelessWidget {
-  const _RecordTypeOption({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.background,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final Color background;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: MedRadius.mdAll,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? background : MedColors.surface,
-          borderRadius: MedRadius.mdAll,
-          border: Border.all(color: isSelected ? color : MedColors.border, width: isSelected ? 2 : 1.5),
-        ),
-        child: Row(
-          spacing: 10,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: isSelected ? color : MedColors.surface3,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 18, color: isSelected ? Colors.white : MedColors.text3),
-            ),
-            Expanded(
-              child: Text(
-                label,
-                style: MedTextStyles.titleMd(color: isSelected ? color : MedColors.text2),
-              ),
-            ),
-            Icon(
-              isSelected ? PhosphorIconsFill.checkCircle : PhosphorIcons.circle(),
-              size: 20,
-              color: isSelected ? color : MedColors.text4,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Kaydet butonu ──────────────────────────────────────────────────────────
-
-/// Yeni kayıt: "Kayıt Oluştur" — arıza seçiliyken kırmızı, bakımda amber.
-/// Açık kayıt: "Kaydı Sonlandır" — yeşil.
-class _RecordSubmitButton extends StatelessWidget {
-  const _RecordSubmitButton({
-    required this.isNewRecord,
-    required this.status,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  final bool isNewRecord;
-  final CabinWorkingStatus status;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color;
-    final IconData icon;
-    final String label;
-    if (!isNewRecord) {
-      color = MedColors.green;
-      icon = PhosphorIcons.checkCircle();
-      label = context.l10n.fault_closeFaultButton;
-    } else if (status == CabinWorkingStatus.maintenance) {
-      color = MedColors.amber;
-      icon = PhosphorIcons.wrench();
-      label = context.l10n.fault_createRecordButton;
-    } else {
-      color = MedColors.red;
-      icon = PhosphorIcons.warningOctagon();
-      label = context.l10n.fault_createRecordButton;
-    }
-
-    return Opacity(
-      opacity: enabled ? 1 : 0.5,
-      child: Material(
-        color: color,
-        borderRadius: MedRadius.mdAll,
-        child: InkWell(
-          onTap: enabled ? onTap : null,
-          borderRadius: MedRadius.mdAll,
-          child: SizedBox(
-            height: 46,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
-              children: [
-                Icon(icon, size: 18, color: Colors.white),
-                Text(label, style: MedTextStyles.titleMd(color: Colors.white)),
-              ],
             ),
           ),
         ),
-      ),
+      );
+    }
+
+    return Row(
+      spacing: 12,
+      children: [
+        option(
+          context.l10n.fault_faultSegmentLabel,
+          MedTone.error,
+          selectedStatus == CabinWorkingStatus.faulty,
+          () => onChanged(0),
+        ),
+        option(
+          context.l10n.fault_maintenanceSegmentLabel,
+          MedTone.warning,
+          selectedStatus == CabinWorkingStatus.maintenance,
+          () => onChanged(1),
+        ),
+      ],
     );
   }
 }

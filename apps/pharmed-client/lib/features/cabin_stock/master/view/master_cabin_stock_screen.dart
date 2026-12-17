@@ -65,7 +65,19 @@ class MasterCabinStockIdleView extends ConsumerWidget {
 
     return CabinOperationSelectionLayout(
       isLoading: notifier.isFetchingStocks,
+      menu: menu,
+      // [SWREQ-PRN-102] Filtredeki kabin(ler)in tüm atamaları — arama
+      // uygulanmadan. Filtre "Tümü" iken istasyondaki tüm kabinler basılır.
+      menuTrailing: ReceiptPrintButton(
+        enabled: !notifier.isFetchingStocks && printed.isNotEmpty,
+        buildReceipt: () => buildCabinStockReceipt(
+          cabinName: filterCabin?.name ?? (scope.cabins.length == 1 ? scope.cabins.first.name : null),
+          stocks: printed,
+          operatorName: ref.read(authNotifierProvider.notifier).currentUser?.fullName,
+        ),
+      ),
       left: StationCabinSelectionPanel(
+        subtitleOf: (cabin) => context.l10n.cabinSelection_drawerCount('${scope.groupsOf(cabin.id).length}'),
         cabins: scope.cabins,
         viewedCabinId: scope.viewedCabinId,
         onCabinTap: notifier.viewCabin,
@@ -78,24 +90,16 @@ class MasterCabinStockIdleView extends ConsumerWidget {
         ),
       ),
       right: CabinSelectionContentShell(
-        menu: menu,
-        // [SWREQ-PRN-102] Filtredeki kabin(ler)in tüm atamaları — arama
-        // uygulanmadan. Filtre "Tümü" iken istasyondaki tüm kabinler basılır.
-        menuTrailing: ReceiptPrintButton(
-          enabled: !notifier.isFetchingStocks && printed.isNotEmpty,
-          buildReceipt: () => buildCabinStockReceipt(
-            cabinName: filterCabin?.name ?? (scope.cabins.length == 1 ? scope.cabins.first.name : null),
-            stocks: printed,
-            operatorName: ref.read(authNotifierProvider.notifier).currentUser?.fullName,
-          ),
-        ),
-        extra: Padding(
-          padding: const EdgeInsets.only(bottom: 12.0),
-          child: StationCabinFilterBar(
-            cabins: scope.cabins,
-            selectedCabinId: scope.cabinFilter,
-            onChanged: notifier.setCabinFilter,
-          ),
+        extra: Row(
+          children: [
+            StationCabinFilterBar(
+              cabins: scope.cabins,
+              selectedCabinId: scope.cabinFilter,
+              onChanged: notifier.setCabinFilter,
+              totalCount: notifier.stocks.length,
+              countByCabin: scope.countByCabin(notifier.stocks),
+            ),
+          ],
         ),
         searchQuery: notifier.search,
         onSearchQueryChanged: notifier.onSearchChanged,
@@ -110,6 +114,7 @@ class MasterCabinStockIdleView extends ConsumerWidget {
                 onToggle: null,
                 cabinLabelOf: scope.cabins.length > 1 ? scope.cabinNameOf : null,
                 groups: scope.allGroups,
+                showMiad: true,
               ),
       ),
     );
