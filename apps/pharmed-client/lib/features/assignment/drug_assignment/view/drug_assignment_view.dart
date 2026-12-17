@@ -67,7 +67,9 @@ class _DrugAssignmentViewState extends ConsumerState<DrugAssignmentView> {
 
     return CabinOperationSelectionLayout(
       isLoading: state is DrugAssignmentLoading,
+      menu: widget.stationContext.menu,
       left: StationCabinSelectionPanel(
+        subtitleOf: (cabin) => context.l10n.cabinSelection_drawerCount('${scope.groupsOf(cabin.id).length}'),
         cabins: scope.cabins,
         viewedCabinId: scope.viewedCabinId,
         onCabinTap: notifier.viewCabin,
@@ -122,12 +124,13 @@ class _DrugAssignmentViewState extends ConsumerState<DrugAssignmentView> {
           assignments: scope.filtered(idle?.visibleAssignments ?? const []),
           groups: groups,
           onEdit: notifier.editAssignment,
-          menu: widget.stationContext.menu,
           onAssignmentSearchChanged: (value) => notifier.onAssignmentSearchChanged(value),
           cabins: scope.cabins,
           cabinFilter: scope.cabinFilter,
           onCabinFilterChanged: notifier.setCabinFilter,
           cabinLabelOf: scope.cabins.length > 1 ? scope.cabinNameOf : null,
+          totalCount: (idle?.visibleAssignments ?? const []).length,
+          countByCabin: scope.countByCabin(idle?.visibleAssignments ?? const []),
         ),
       },
     );

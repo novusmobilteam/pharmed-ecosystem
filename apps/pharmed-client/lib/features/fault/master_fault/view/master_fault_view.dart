@@ -136,7 +136,9 @@ class _MasterFaultViewState extends ConsumerState<MasterFaultView> {
     final viewedAssignments = _scope.ofCabin(_assignments, _scope.viewedCabinId);
 
     return CabinOperationSelectionLayout(
+      menu: widget.menu,
       left: StationCabinSelectionPanel(
+        subtitleOf: (cabin) => context.l10n.cabinSelection_drawerCount('${_scope.groupsOf(cabin.id).length}'),
         cabins: _scope.cabins,
         viewedCabinId: _scope.viewedCabinId,
         onCabinTap: _onCabinTap,
@@ -160,7 +162,6 @@ class _MasterFaultViewState extends ConsumerState<MasterFaultView> {
               ),
       ),
       right: CabinSelectionContentShell(
-        menu: widget.menu,
         showSearch: false,
         searchQuery: '',
         onSearchQueryChanged: (_) {},

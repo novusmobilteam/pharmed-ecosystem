@@ -5,15 +5,18 @@ class _AssignmentIdlePanel extends StatelessWidget {
     required this.assignments,
     required this.groups,
     required this.onEdit,
-    required this.menu,
     required this.onAssignmentSearchChanged,
     this.cabins = const [],
     this.cabinFilter,
     this.onCabinFilterChanged,
     this.cabinLabelOf,
+    this.totalCount,
+    this.countByCabin,
   });
 
-  final MenuItem menu;
+  /// Kabin filtresi sayaçları.
+  final int? totalCount;
+  final Map<int, int>? countByCabin;
   final List<MedicineAssignment> assignments;
   final List<DrawerGroup> groups;
   final ValueChanged<MedicineAssignment> onEdit;
@@ -28,16 +31,18 @@ class _AssignmentIdlePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CabinSelectionContentShell(
-      menu: menu,
       extra: onCabinFilterChanged == null || cabins.length < 2
           ? null
-          : Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: StationCabinFilterBar(
-                cabins: cabins,
-                selectedCabinId: cabinFilter,
-                onChanged: onCabinFilterChanged!,
-              ),
+          : Row(
+              children: [
+                StationCabinFilterBar(
+                  cabins: cabins,
+                  selectedCabinId: cabinFilter,
+                  onChanged: onCabinFilterChanged!,
+                  totalCount: totalCount,
+                  countByCabin: countByCabin,
+                ),
+              ],
             ),
       searchQuery: '',
       showSearch: true,

@@ -38,7 +38,9 @@ class UnloadDrawerSelectionView extends ConsumerWidget {
     final hasReturnDrawer = notifier.viewedCabinHasReturnDrawer;
 
     return CabinOperationSelectionLayout(
+      menu: menu,
       left: StationCabinSelectionPanel(
+        subtitleOf: (cabin) => context.l10n.cabinSelection_drawerCount('${scope.groupsOf(cabin.id).length}'),
         cabins: scope.cabins,
         viewedCabinId: scope.viewedCabinId,
         onCabinTap: notifier.viewCabin,
@@ -50,21 +52,17 @@ class UnloadDrawerSelectionView extends ConsumerWidget {
           selectedUnitIds: const {},
         ),
       ),
-      right: Column(
-        spacing: 12.0,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 400,
-            child: MedSegmentedButton(
-              selectedIndex: selectedIndex,
-              labels: [context.l10n.unload_segment_returnDrawer, context.l10n.unload_segment_returnBox],
-              onChanged: (i) => notifier.switchMode(i == 0 ? UnloadDrawerMode.drawer : UnloadDrawerMode.box),
-            ),
-          ),
-          Expanded(
-            child: CabinSelectionContentShell(
-              menu: menu,
+      right: CabinSelectionContentShell(
+              // İade çekmecesi / iade kutusu sekmeleri aramayla aynı satırda (M14).
+              extra: Row(
+                children: [
+                  MedSegmentedButton(
+                    selectedIndex: selectedIndex,
+                    labels: [context.l10n.unload_segment_returnDrawer, context.l10n.unload_segment_returnBox],
+                    onChanged: (i) => notifier.switchMode(i == 0 ? UnloadDrawerMode.drawer : UnloadDrawerMode.box),
+                  ),
+                ],
+              ),
               searchQuery: '',
               onSearchQueryChanged: notifier.onSearchChanged,
               showSearch: true,
@@ -105,6 +103,7 @@ class UnloadDrawerSelectionView extends ConsumerWidget {
                   ? null
                   : isBoxMode
                   ? MedButton(
+                      size: MedButtonSize.lg,
                       label: context.l10n.unload_action_completeBoxUnload,
                       isLoading: selection.isSubmitting,
                       onPressed: selection.canConfirm ? notifier.confirmBoxUnload : null,
@@ -119,6 +118,7 @@ class UnloadDrawerSelectionView extends ConsumerWidget {
                             style: MedTextStyles.bodySm(color: MedColors.amberText),
                           ),
                         MedButton(
+                          size: MedButtonSize.lg,
                           label: context.l10n.unload_action_startDrawerUnload,
                           onPressed: hasReturnDrawer && selection.items.isNotEmpty
                               ? notifier.startDrawerUnload
@@ -127,9 +127,6 @@ class UnloadDrawerSelectionView extends ConsumerWidget {
                       ],
                     ),
             ),
-          ),
-        ],
-      ),
     );
   }
 }
