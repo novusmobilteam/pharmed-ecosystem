@@ -149,6 +149,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     child: DashboardAppBar(
                       stationName: notifier.station?.name,
                       isHomeActive: notifier.isActiveRouteDashboard && notifier.pendingCabinRoute == null,
+                      isMenuActive: !notifier.isActiveRouteDashboard && notifier.activeRoute != 'settings',
                       isNavigationLocked: isNavigationLocked,
                       unreadQrCount: notifier.unreadQrCodes.length,
                       onUnreadQrTap: () => guarded(() => showUnreadQrCodesDialog(context)),
@@ -197,7 +198,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     MessageUtils.showWarningSnackbar(context, context.l10n.dashboard_navigationLockedWarning);
   }
 
-  void _showSettingsPopup(BuildContext context) => SettingsView.show(context);
+  void _showSettingsPopup(BuildContext context) =>
+      ref.read(dashboardNotifierProvider).navigateTo('settings');
 }
 
 class _DashboardBody extends ConsumerWidget {
@@ -222,6 +224,9 @@ class _DashboardBody extends ConsumerWidget {
 
     if (notifier.isActiveRouteDashboard) return const DashboardHome();
     if (notifier.activeRoute == 'menu') return const DashboardMenuPage();
+    if (notifier.activeRoute == 'settings') {
+      return SettingsPage(onBack: () => notifier.navigateTo('dashboard'));
+    }
 
     return DashboardRouteContent();
   }

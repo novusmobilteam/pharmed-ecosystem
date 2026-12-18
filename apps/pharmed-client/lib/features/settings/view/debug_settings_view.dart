@@ -29,27 +29,11 @@ class _DebugSettingsViewState extends ConsumerState<DebugSettingsView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: MedColors.amberLight, borderRadius: MedRadius.mdAll),
-                child: Icon(PhosphorIcons.bug(), color: MedColors.amberText, size: 26),
-              ),
-              const SizedBox(width: MedSpacing.lg),
-              Expanded(
-                child: Text(context.l10n.settingsView_debugNav, style: MedTextStyles.titleMd(color: MedColors.text)),
-              ),
-            ],
+          SettingsSectionHeader(
+            title: context.l10n.settingsView_debugNav,
+            description: context.l10n.settingsPage_debugDescription,
           ),
-          const SizedBox(height: MedSpacing.lg),
-          Text(
-            'Geliştirme ve saha tanılaması için araçlar. Buradaki ayarlar kabin işlemlerini etkilemez.',
-            style: MedTextStyles.bodyMd(color: MedColors.text2).copyWith(height: 1.5),
-          ),
-          const SizedBox(height: MedSpacing.xl),
-
+          const SizedBox(height: 24),
           _SettingsCard(
             children: [
               // ── Kabin seçimi ────────────────────────────────
@@ -152,7 +136,7 @@ class _CabinSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: MedColors.blue));
+      return SizedBox(width: 20, height: 20, child: MedLoadingIndicator());
     }
 
     if (error != null) {

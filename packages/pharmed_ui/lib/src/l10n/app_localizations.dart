@@ -3537,6 +3537,18 @@ abstract class AppLocalizations {
   /// **'Change Password'**
   String get changePassword_submitButton;
 
+  /// Tooltip of the eye button on password fields (settings)
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get changePassword_showPassword;
+
+  /// Tooltip of the eye-slash button on password fields (settings)
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get changePassword_hidePassword;
+
   /// No description provided for @changePassword_settingsDescription.
   ///
   /// In en, this message translates to:
@@ -12746,6 +12758,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsView_title;
+
+  /// Settings page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Settings for this station'**
+  String get settingsPage_subtitle;
+
+  /// Settings: language hint
+  ///
+  /// In en, this message translates to:
+  /// **'Interface language. The change applies immediately.'**
+  String get settingsPage_languageHint;
+
+  /// Settings: debug description
+  ///
+  /// In en, this message translates to:
+  /// **'Tools for development and field diagnostics. These settings do not affect cabinet operations.'**
+  String get settingsPage_debugDescription;
+
+  /// Settings: password changed hint
+  ///
+  /// In en, this message translates to:
+  /// **'Use your new password next time you sign in.'**
+  String get settingsPage_passwordSuccessHint;
+
+  /// Settings: notice clears hint
+  ///
+  /// In en, this message translates to:
+  /// **'This notice clears when you edit the form.'**
+  String get settingsPage_noticeClearsHint;
+
+  /// Settings: fingerprint description
+  ///
+  /// In en, this message translates to:
+  /// **'Your enrolled fingers. Enrolling a new finger opens a 3-step wizard (password → consent → scan).'**
+  String get settingsPage_fingerprintDescription;
+
+  /// Settings: delete finger dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete fingerprint?'**
+  String get settingsPage_fingerDeleteTitle;
+
+  /// Settings: delete finger dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'The {finger} record will be deleted. You will not be able to sign in with this finger.'**
+  String settingsPage_fingerDeleteMessage(String finger);
+
+  /// Settings: enroll finger button
+  ///
+  /// In en, this message translates to:
+  /// **'Enroll new finger'**
+  String get settingsPage_fingerEnrollButton;
+
+  /// Settings: finger saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get settingsPage_fingerSaved;
+
+  /// Settings: finger saved on date
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {date}'**
+  String settingsPage_fingerSavedOn(String date);
+
+  /// Settings: printer description
+  ///
+  /// In en, this message translates to:
+  /// **'Connected printer → test receipt → save. The test receipt is printed with the unsaved settings in the form.'**
+  String get settingsPage_printerDescription;
+
+  /// Settings: saved status
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get settingsPage_saved;
+
+  /// Settings: not saved status
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get settingsPage_notSaved;
+
+  /// Printer setup step 1
+  ///
+  /// In en, this message translates to:
+  /// **'Select printer'**
+  String get settingsPage_stepSelect;
+
+  /// Printer setup step 2
+  ///
+  /// In en, this message translates to:
+  /// **'Test receipt'**
+  String get settingsPage_stepTest;
+
+  /// Printer setup step 3
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get settingsPage_stepSave;
+
+  /// Printer: USB list label
+  ///
+  /// In en, this message translates to:
+  /// **'Connected USB printers'**
+  String get settingsPage_usbPrinters;
+
+  /// Printer: serial list label
+  ///
+  /// In en, this message translates to:
+  /// **'Serial ports'**
+  String get settingsPage_serialPorts;
+
+  /// Printer: Windows printers label
+  ///
+  /// In en, this message translates to:
+  /// **'Windows printers'**
+  String get settingsPage_windowsPrinters;
+
+  /// Printer: COM connection
+  ///
+  /// In en, this message translates to:
+  /// **'COM'**
+  String get settingsPage_connectionCom;
+
+  /// Printer: COM hint
+  ///
+  /// In en, this message translates to:
+  /// **'The cabinet's own COM port is not listed.'**
+  String get settingsPage_comHint;
+
+  /// Printer: selected badge
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get settingsPage_selected;
+
+  /// Printer: advanced section
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get settingsPage_advanced;
+
+  /// Printer: receipt preview label
+  ///
+  /// In en, this message translates to:
+  /// **'Test receipt preview'**
+  String get settingsPage_receiptPreview;
+
+  /// Printer: test ok hint
+  ///
+  /// In en, this message translates to:
+  /// **'If the receipt printed correctly, save.'**
+  String get settingsPage_testOkHint;
+
+  /// Printer: print test again
+  ///
+  /// In en, this message translates to:
+  /// **'Print test receipt again'**
+  String get settingsPage_testAgain;
+
+  /// Printer: save after successful test
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt is fine, save'**
+  String get settingsPage_saveAfterTest;
 
   /// No description provided for @settingsView_subtitle.
   ///
