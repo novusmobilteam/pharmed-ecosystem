@@ -106,9 +106,10 @@ class _NewCabinPanel extends StatelessWidget {
           const SizedBox(height: MedSpacing.sm),
           Row(
             children: [
-              TextButton(
+              MedButton(
+                label: context.l10n.common_dismissButton,
+                variant: MedButtonVariant.secondary,
                 onPressed: draft.isSaving ? null : notifier.cancelAddCabin,
-                child: Text(context.l10n.common_cancelButton),
               ),
               const SizedBox(width: MedSpacing.sm),
               MedButton(
@@ -241,9 +242,10 @@ class _EditCabinPanel extends StatelessWidget {
           const SizedBox(height: MedSpacing.sm),
           Row(
             children: [
-              TextButton(
+              MedButton(
+                label: l10n.common_dismissButton,
+                variant: MedButtonVariant.secondary,
                 onPressed: saving ? null : notifier.cancelEditCabin,
-                child: Text(l10n.common_cancelButton),
               ),
               const SizedBox(width: MedSpacing.sm),
               MedButton(

@@ -14,9 +14,8 @@ class CabinSettingsView extends StatelessWidget {
     final mobileIndex = notifier.selectedMobileIndex;
 
     return Container(
-      padding: MedSpacing.insetXl * 2,
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 12),
       alignment: Alignment.topCenter,
-      color: MedColors.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

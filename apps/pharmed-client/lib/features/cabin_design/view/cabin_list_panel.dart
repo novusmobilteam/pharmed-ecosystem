@@ -13,20 +13,41 @@ class _StationSidebar extends StatelessWidget {
     final selectedCameraId = selection is CameraSelection ? selection.cameraId : null;
     final cabins = notifier.stationCabins;
     final cameras = notifier.cameras;
-    final horizontal = MedSpacing.insetXl.left * 1.5;
+    const horizontal = 18.0;
 
-    return Container(
-      color: MedColors.surface,
+    return SizedBox.expand(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: MedSpacing.lg),
+              padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: 18),
               children: [
-                _SectionHeader(
-                  title: context.l10n.cabinDesign_cabinList_sectionTitle,
-                  badge: context.l10n.cabinDesign_cabinList_countBadge(cabins.length),
+                // C10: başlık + "Yeni kabin".
+                Padding(
+                  padding: const EdgeInsets.only(bottom: MedSpacing.md),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          context.l10n.cabinDesign_stationCabinsTitle,
+                          style: const TextStyle(
+                            fontFamily: MedFonts.sans,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: MedColors.text,
+                          ),
+                        ),
+                      ),
+                      MedButton(
+                        label: context.l10n.cabinDesign_newCabinShort,
+                        size: MedButtonSize.sm,
+                        variant: MedButtonVariant.secondary,
+                        prefixIcon: Icon(PhosphorIcons.plus()),
+                        onPressed: notifier.startAddCabin,
+                      ),
+                    ],
+                  ),
                 ),
                 for (final cabin in cabins) ...[
                   _CabinListItem(
@@ -56,7 +77,7 @@ class _StationSidebar extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: MedSpacing.insetXl * 1.5,
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
             child: Column(
               spacing: MedSpacing.sm,
               children: [
@@ -71,13 +92,6 @@ class _StationSidebar extends StatelessWidget {
                     isLoading: notifier.isAddingSerumLid,
                     onPressed: notifier.canAddSerumLid ? notifier.addSerumLid : null,
                   ),
-                MedButton(
-                  fullWidth: true,
-                  label: context.l10n.cabinDesign_cabinList_addCabinButton,
-                  prefixIcon: Icon(PhosphorIcons.plus()),
-                  onPressed: notifier.startAddCabin,
-                  variant: MedButtonVariant.secondary,
-                ),
                 MedButton(
                   fullWidth: true,
                   label: context.l10n.cabinDesign_cameraList_addCameraButton,
@@ -134,9 +148,19 @@ class _CabinListItem extends StatelessWidget {
       isSelected: isSelected,
       onTap: onTap,
       leading: Container(
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: _isPassive ? MedColors.text4 : MedColors.green),
+        width: 40,
+        height: 46,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: MedColors.surface3,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: MedColors.border),
+        ),
+        child: Icon(
+          PhosphorIcons.squaresFour(),
+          size: 20,
+          color: _isPassive ? MedColors.text4 : MedColors.text3,
+        ),
       ),
       title: cabin.name ?? '—',
       subtitle: cabin.type?.label,
@@ -187,11 +211,14 @@ class _SidebarTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: MedSpacing.insetXl,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? MedColors.blueLight : MedColors.surface,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border2),
-          borderRadius: MedRadius.mdAll,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        foregroundDecoration: BoxDecoration(
+          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border2, width: isSelected ? 2 : 1),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           spacing: 12.0,
@@ -226,7 +253,7 @@ class _SidebarTile extends StatelessWidget {
                   if (subtitle != null)
                     Text(
                       subtitle!,
-                      style: MedTextStyles.bodyMd(color: MedColors.text3),
+                      style: MedTextStyles.monoSm(color: MedColors.text3),
                       overflow: TextOverflow.ellipsis,
                     ),
                 ],
