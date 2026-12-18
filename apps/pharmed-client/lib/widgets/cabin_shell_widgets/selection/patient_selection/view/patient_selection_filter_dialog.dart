@@ -12,85 +12,41 @@ class PatientSelectionFilterDialog extends StatefulWidget {
 class PatientSelectionFilterDialogState extends State<PatientSelectionFilterDialog> {
   late final Map<String, dynamic> _values = {for (final f in widget.fields) f.key: f.initialValue};
 
+  // Yeni tasarım dialog kabuğu (MedAlertDialog): ikon, başlık, alanlar;
+  // altta "Vazgeç" + "Kaydet".
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(24),
-      child: Container(
-        width: 420,
-        constraints: const BoxConstraints(maxHeight: 640),
-        // padding: MedSpacing.insetXl,
-        decoration: const BoxDecoration(color: Colors.white, borderRadius: MedRadius.xl2All, boxShadow: MedShadows.md),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsetsGeometry.symmetric(
-                horizontal: MedSpacing.insetXl.left,
-                vertical: MedSpacing.insetXl.top,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(context.l10n.patientListPanel_filter_dialogTitle, style: MedTextStyles.titleMd()),
-                  Align(alignment: Alignment.topRight, child: CloseButton()),
-                ],
-              ),
-            ),
-            Divider(height: 1),
-            const SizedBox(height: MedSpacing.md),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: MedSpacing.insetXl,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final field in widget.fields) ...[
-                      if (field.label != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: MedSpacing.sm),
-                          child: Text(
-                            field.label!,
-                            style: MedTextStyles.bodyMd().copyWith(color: MedColors.text3, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      field.buildInput(context, _values[field.key], (v) => setState(() => _values[field.key] = v)),
-                      const SizedBox(height: MedSpacing.lg),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: MedSpacing.xl),
-            Padding(
-              padding: EdgeInsetsGeometry.only(
-                left: MedSpacing.insetXl.left,
-                right: MedSpacing.insetXl.left,
-                bottom: MedSpacing.insetXl.bottom,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(context.l10n.common_cancelButton),
+    final l10n = context.l10n;
+    return MedAlertDialog(
+      icon: PhosphorIcons.funnel(),
+      tone: MedTone.info,
+      title: l10n.patientListPanel_filter_dialogTitle,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 440),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final field in widget.fields) ...[
+                if (field.label != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: MedSpacing.sm),
+                    child: Text(
+                      field.label!,
+                      style: MedTextStyles.bodySm(color: MedColors.text2, weight: FontWeight.w600),
                     ),
                   ),
-                  const SizedBox(width: MedSpacing.md),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(_values),
-                      child: Text(context.l10n.common_saveButton),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+                field.buildInput(context, _values[field.key], (v) => setState(() => _values[field.key] = v)),
+                const SizedBox(height: MedSpacing.lg),
+              ],
+            ],
+          ),
         ),
       ),
+      cancelLabel: l10n.common_dismissButton,
+      confirmLabel: l10n.common_saveButton,
+      confirmIcon: Icon(PhosphorIcons.check()),
+      onConfirm: () => Navigator.of(context).pop(_values),
     );
   }
 }

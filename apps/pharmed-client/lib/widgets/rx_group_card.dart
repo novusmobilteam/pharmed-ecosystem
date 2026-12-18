@@ -418,9 +418,10 @@ class _RxItemRowState extends ConsumerState<_RxItemRow> {
                         isLoading: _isLoading,
                       ),
                       if (!_hasLoaded)
-                        TextButton(
+                        MedButton(
+                          label: context.l10n.movement_showAll,
+                          variant: MedButtonVariant.text,
                           onPressed: _loadMovements,
-                          child: Text(context.l10n.movement_showAll, style: MedTextStyles.bodyMd(color: MedColors.blue)),
                         ),
                     ],
                   ),

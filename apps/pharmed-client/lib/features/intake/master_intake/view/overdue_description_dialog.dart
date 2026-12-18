@@ -178,7 +178,7 @@ class _OverdueDescriptionDialogState extends ConsumerState<OverdueDescriptionDia
             children: [
               Row(
                 children: [
-                  Switch(
+                  MedToggle(
                     value: n.isSame,
                     onChanged: (v) {
                       setState(() => _writing = false);
