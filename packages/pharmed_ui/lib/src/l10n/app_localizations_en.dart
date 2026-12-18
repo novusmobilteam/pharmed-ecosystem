@@ -7414,6 +7414,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinDesign_dialogTitle => 'Cabin Design';
 
   @override
+  String get cabinDesign_pageSubtitle => 'Cabin layout, drawer order and camera';
+
+  @override
+  String cabinDesign_frontViewTitle(String cabin) {
+    return '$cabin · front view';
+  }
+
+  @override
+  String get cabinDesign_frontViewHint => 'Tap a drawer to see its properties';
+
+  @override
+  String get cabinDesign_drawerPropsTitle => 'Drawer properties';
+
+  @override
+  String get cabinDesign_saveDesignButton => 'Save design';
+
+  @override
+  String get cabinDesign_stationCabinsTitle => 'Station cabins';
+
+  @override
+  String get cabinDesign_newCabinShort => 'New cabin';
+
+  @override
   String get cabinDesign_syncBadge => 'SYNCED';
 
   @override

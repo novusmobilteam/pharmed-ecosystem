@@ -1,8 +1,10 @@
 // [SWREQ-UI-CABIN-DESIGN-001] [IEC 62304 §5.5]
-// Kabin dizaynı ekranı — dialog olarak açılır.
-//   - Sol: istasyon kabin listesi (+ ileride kameralar)
-//   - Sağ: seçime göre kabin görseli + ayarlar YA DA yeni kabin formu
-//   - Alt bar: Kaydet (seçili kabinin bekleyen değişiklikleri)
+// Kabin dizaynı ekranı (Claude Design C10/C20) — ana kabukta sayfa olarak açılır.
+//   - Üstte geri butonlu sayfa başlığı
+//   - Sol kart: istasyon kabinleri ve kameralar
+//   - Orta kart: kabin ön görünümü ("Kabini tara"), yer değiştirme bandı
+//   - Sağ kart: çekmece / kabin özellikleri, altta "Tasarımı kaydet"
+//   - Yeni kabin, kabin düzenleme ve kamera formları orta + sağ alanı kaplar
 //
 // Sınıf: Class B
 
@@ -32,29 +34,22 @@ part 'cabin_settings_view.dart';
 part 'camera_form_panel.dart';
 part 'mobile_layout_panel.dart';
 
-class CabinDesignDialog extends ConsumerStatefulWidget {
-  const CabinDesignDialog({super.key, this.onPersisted});
+class CabinDesignPage extends ConsumerStatefulWidget {
+  const CabinDesignPage({super.key, required this.onBack, this.onPersisted});
+
+  /// Geri butonu: açan taraf ana sayfaya döner.
+  final VoidCallback onBack;
 
   /// Backend'e kalıcı bir değişiklik yazıldığında çağrılır (birden fazla kez
-  /// gelebilir). Açan taraf, dialog kapanınca kendi kabin verisini yenilemek
+  /// gelebilir). Açan taraf, sayfa kapanınca kendi kabin verisini yenilemek
   /// için kullanır.
   final VoidCallback? onPersisted;
 
-  /// Dialog kapanınca, açıkken herhangi bir kalıcı değişiklik kaydedildiyse true.
-  static Future<bool> show(BuildContext context) async {
-    var persisted = false;
-    await showDialog<void>(
-      context: context,
-      builder: (_) => CabinDesignDialog(onPersisted: () => persisted = true),
-    );
-    return persisted;
-  }
-
   @override
-  ConsumerState<CabinDesignDialog> createState() => _CabinDesignDialogState();
+  ConsumerState<CabinDesignPage> createState() => _CabinDesignPageState();
 }
 
-class _CabinDesignDialogState extends ConsumerState<CabinDesignDialog> {
+class _CabinDesignPageState extends ConsumerState<CabinDesignPage> {
   @override
   void initState() {
     super.initState();
@@ -80,102 +75,74 @@ class _CabinDesignDialogState extends ConsumerState<CabinDesignDialog> {
   Widget build(BuildContext context) {
     final authNotif = ref.read(authNotifierProvider.notifier);
     final notifier = ref.watch(cabinDesignNotifierProvider);
-
     final selection = notifier.selection;
 
     return GestureDetector(
+      behavior: HitTestBehavior.translucent,
       onTap: authNotif.onUserActivity,
-      child: Dialog(
-        shape: RoundedRectangleBorder(borderRadius: MedRadius.lgAll),
-        insetPadding: MedSpacing.insetXl * 2,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1600, maxHeight: 950),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _Header(cabin: notifier.selectedCabin),
-              const Divider(height: 1, color: MedColors.border2),
-              Expanded(
-                child: switch ((notifier.hasStation, notifier.isLoading(CabinDesignNotifier.loadOp))) {
-                  (_, true) => const Center(child: MedLoadingIndicator()),
-                  (false, false) => _LoadFailedView(message: notifier.message(CabinDesignNotifier.loadOp)),
-                  (true, false) => Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(flex: 2, child: _StationSidebar(notifier: notifier)),
-                      const VerticalDivider(width: 1),
-                      Expanded(
-                        flex: 6,
-                        child: switch (selection) {
-                          NewCabinDraft draft => _NewCabinPanel(draft: draft, notifier: notifier),
-                          EditCabinForm form => _EditCabinPanel(form: form, notifier: notifier),
-                          // Key: başka kameraya/yeni kameraya geçişte form sıfırdan kurulsun.
-                          CameraSelection camera => _CameraFormPanel(
-                            key: ValueKey('camera-${camera.cameraId ?? 'new'}'),
-                            selection: camera,
-                            design: notifier,
-                          ),
-                          SelectedCabin() when notifier.isSwitchingCabin || notifier.cabin == null => const Center(
-                            child: MedLoadingIndicator(),
-                          ),
-                          SelectedCabin() => _Body(notifier: notifier),
-                          null => const Center(child: MedLoadingIndicator()),
-                        },
-                      ),
-                    ],
-                  ),
-                },
-              ),
-              const Divider(height: 1, color: MedColors.border2),
-              Padding(
-                padding: MedSpacing.insetXl,
-                child: _BottomBar(notifier: notifier),
-              ),
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MedPageHeader(
+            title: context.l10n.cabinDesign_dialogTitle,
+            subtitle: context.l10n.cabinDesign_pageSubtitle,
+            onBack: widget.onBack,
           ),
-        ),
+          const SizedBox(height: 20),
+          Expanded(
+            child: switch ((notifier.hasStation, notifier.isLoading(CabinDesignNotifier.loadOp))) {
+              (_, true) => const _DesignCard(child: Center(child: MedLoadingIndicator())),
+              (false, false) => _DesignCard(child: _LoadFailedView(message: notifier.message(CabinDesignNotifier.loadOp))),
+              (true, false) => Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(width: 320, child: _DesignCard(child: _StationSidebar(notifier: notifier))),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: switch (selection) {
+                      NewCabinDraft draft => _DesignCard(child: _NewCabinPanel(draft: draft, notifier: notifier)),
+                      EditCabinForm form => _DesignCard(child: _EditCabinPanel(form: form, notifier: notifier)),
+                      // Key: başka kameraya/yeni kameraya geçişte form sıfırdan kurulsun.
+                      CameraSelection camera => _DesignCard(
+                        child: _CameraFormPanel(
+                          key: ValueKey('camera-${camera.cameraId ?? 'new'}'),
+                          selection: camera,
+                          design: notifier,
+                        ),
+                      ),
+                      SelectedCabin() when notifier.isSwitchingCabin || notifier.cabin == null => const _DesignCard(
+                        child: Center(child: MedLoadingIndicator()),
+                      ),
+                      SelectedCabin() => _Body(notifier: notifier),
+                      null => const _DesignCard(child: Center(child: MedLoadingIndicator())),
+                    },
+                  ),
+                ],
+              ),
+            },
+          ),
+        ],
       ),
     );
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.cabin});
+/// C10 kartı: beyaz, 20 px köşe, ince kenarlık.
+class _DesignCard extends StatelessWidget {
+  const _DesignCard({required this.child});
 
-  final Cabin? cabin;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final subtitleParts = <String>[
-      if (cabin?.name != null) cabin!.name!,
-      if (cabin?.station?.title != null) cabin!.station!.title,
-      if (cabin?.type != null) cabin!.type!.label,
-    ];
-
-    return Padding(
-      padding: MedSpacing.insetXl,
-      child: Row(
-        children: [
-          MedRectangleIconButton(
-            iconData: PhosphorIcons.gridFour(),
-            color: MedColors.blue,
-            dimWhenDisabled: false,
-            iconColor: Colors.white,
-          ),
-          const SizedBox(width: MedSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.l10n.cabinDesign_dialogTitle, style: MedTextStyles.titleLg()),
-                if (subtitleParts.isNotEmpty)
-                  Text(subtitleParts.join(' · '), style: MedTextStyles.bodySm(color: MedColors.text3)),
-              ],
-            ),
-          ),
-          const CloseButton(),
-        ],
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: MedColors.surface, borderRadius: BorderRadius.circular(20)),
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: MedColors.border),
+        borderRadius: BorderRadius.circular(20),
       ),
+      child: child,
     );
   }
 }
@@ -208,15 +175,56 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: MedColors.surface2,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 7,
+    final cabin = notifier.selectedCabin;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: _DesignCard(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.cabinDesign_frontViewTitle(cabin?.name ?? '—'),
+                              style: const TextStyle(
+                                fontFamily: MedFonts.sans,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                                color: MedColors.text,
+                              ),
+                            ),
+                            Text(
+                              context.l10n.cabinDesign_frontViewHint,
+                              style: MedTextStyles.bodySm(color: MedColors.text3),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Bağlantı değişikliği varsa yeni bağlantıyı, yoksa çekmece
+                      // değişimini (aynı adreste tip değişimi) tarar. Mobil kabinde
+                      // kart taraması yok (#408).
+                      if (!notifier.isMobile)
+                        MedButton(
+                          label: notifier.pending.hasConnectionChange
+                              ? context.l10n.cabinDesign_basicSettings_rescanButton
+                              : context.l10n.cabinDesign_replace_scanButton,
+                          prefixIcon: Icon(PhosphorIcons.arrowsClockwise()),
+                          onPressed: notifier.canRescan ? notifier.rescanCabin : null,
+                          isLoading: notifier.isRescanning,
+                          size: MedButtonSize.sm,
+                          variant: MedButtonVariant.secondary,
+                        ),
+                    ],
+                  ),
+                ),
                 if (notifier.isSwapMode)
                   _SwapModeBanner(
                     address: notifier.selectedGroup?.address ?? '—',
@@ -225,7 +233,7 @@ class _Body extends StatelessWidget {
                 Expanded(
                   child: Center(
                     child: SingleChildScrollView(
-                      padding: MedSpacing.insetXl * 3,
+                      padding: const EdgeInsets.all(40),
                       // [#408] Mobil kabinde çekmece grubu yok; düzen mobil
                       // çekmecelerden çizilir.
                       child: notifier.isMobile
@@ -245,10 +253,25 @@ class _Body extends StatelessWidget {
               ],
             ),
           ),
-          const VerticalDivider(width: 1),
-          Expanded(flex: 5, child: CabinSettingsView(notifier: notifier)),
-        ],
-      ),
+        ),
+        const SizedBox(width: 20),
+        SizedBox(
+          width: 460,
+          child: _DesignCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: CabinSettingsView(notifier: notifier)),
+                const Divider(height: 1, thickness: 1, color: MedColors.border2),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 14, 22, 18),
+                  child: _BottomBar(notifier: notifier),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -264,13 +287,9 @@ class _SwapModeBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: MedSpacing.insetXl,
-      padding: MedSpacing.insetLg,
-      decoration: BoxDecoration(
-        color: MedColors.blueLight,
-        border: Border.all(color: MedColors.blue),
-        borderRadius: MedRadius.mdAll,
-      ),
+      margin: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: BorderRadius.circular(12)),
       child: Row(
         children: [
           Icon(PhosphorIcons.arrowsDownUp(), size: 18, color: MedColors.blue),
@@ -281,7 +300,12 @@ class _SwapModeBanner extends StatelessWidget {
               style: MedTextStyles.bodyMd(color: MedColors.text),
             ),
           ),
-          TextButton(onPressed: onCancel, child: Text(context.l10n.common_cancelButton)),
+          MedButton(
+            label: context.l10n.common_cancelButton,
+            size: MedButtonSize.sm,
+            variant: MedButtonVariant.secondary,
+            onPressed: onCancel,
+          ),
         ],
       ),
     );
@@ -318,10 +342,9 @@ class _BottomBar extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.common_cancelButton)),
-        const SizedBox(width: MedSpacing.sm),
         MedButton(
-          label: context.l10n.common_saveButton,
+          label: context.l10n.cabinDesign_saveDesignButton,
+          prefixIcon: Icon(PhosphorIcons.check()),
           isLoading: notifier.isSaving,
           onPressed: notifier.canSave ? () => _onSave(context) : null,
         ),

@@ -8507,6 +8507,20 @@
   "@cabinDesign_dialogTitle": {
     "description": "Cabin design dialog header title"
   },
+  "cabinDesign_pageSubtitle": "Kabin yerleşimi, çekmece sırası ve kamera",
+  "@cabinDesign_pageSubtitle": {"description": "Cabin design page subtitle (C10)"},
+  "cabinDesign_frontViewTitle": "{cabin} · ön görünüm",
+  "@cabinDesign_frontViewTitle": {"description": "Cabin design center card title (C10)", "placeholders": {"cabin": {"type": "String"}}},
+  "cabinDesign_frontViewHint": "Çekmeceye dokunarak özelliklerini görün",
+  "@cabinDesign_frontViewHint": {"description": "Cabin design center card subtitle (C10)"},
+  "cabinDesign_drawerPropsTitle": "Çekmece özellikleri",
+  "@cabinDesign_drawerPropsTitle": {"description": "Cabin design right card title (C10)"},
+  "cabinDesign_saveDesignButton": "Tasarımı kaydet",
+  "@cabinDesign_saveDesignButton": {"description": "Cabin design save button (C10)"},
+  "cabinDesign_stationCabinsTitle": "İstasyon kabinleri",
+  "@cabinDesign_stationCabinsTitle": {"description": "Cabin design left card title (C10)"},
+  "cabinDesign_newCabinShort": "Yeni kabin",
+  "@cabinDesign_newCabinShort": {"description": "Cabin design left card header button (C10)"},
   "cabinDesign_syncBadge": "SENKRON",
   "@cabinDesign_syncBadge": {
     "description": "Badge shown in the cabin design dialog header indicating the shown layout is in sync with the device"

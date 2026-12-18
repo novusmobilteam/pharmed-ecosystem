@@ -7437,6 +7437,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinDesign_dialogTitle => 'Conception de l\'armoire';
 
   @override
+  String get cabinDesign_pageSubtitle => 'Disposition, ordre des tiroirs et caméra';
+
+  @override
+  String cabinDesign_frontViewTitle(String cabin) {
+    return '$cabin · vue de face';
+  }
+
+  @override
+  String get cabinDesign_frontViewHint => 'Touchez un tiroir pour voir ses propriétés';
+
+  @override
+  String get cabinDesign_drawerPropsTitle => 'Propriétés du tiroir';
+
+  @override
+  String get cabinDesign_saveDesignButton => 'Enregistrer la conception';
+
+  @override
+  String get cabinDesign_stationCabinsTitle => 'Cabines de la station';
+
+  @override
+  String get cabinDesign_newCabinShort => 'Nouvelle cabine';
+
+  @override
   String get cabinDesign_syncBadge => 'SYNCHRONISÉ';
 
   @override

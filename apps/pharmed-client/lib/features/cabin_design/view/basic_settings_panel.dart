@@ -10,7 +10,6 @@ class _BasicSettingsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final isMaster = cabin.type == CabinType.master;
     final errorText = notifier.inlineError;
-    final isRescanning = notifier.isRescanning;
     final isTogglingStatus = notifier.isTogglingStatus;
 
     return Column(
@@ -24,21 +23,7 @@ class _BasicSettingsPanel extends StatelessWidget {
               style: MedTextStyles.titleSm(color: MedColors.text3),
             ),
             const Spacer(),
-            // Bağlantı değişikliği varsa yeni bağlantıyı, yoksa çekmece
-            // değişimini (aynı adreste tip değişimi) tarar. Mobil kabinde
-            // kart taraması yok (#408).
-            if (!notifier.isMobile) ...[
-              MedButton(
-                label: notifier.pending.hasConnectionChange
-                    ? context.l10n.cabinDesign_basicSettings_rescanButton
-                    : context.l10n.cabinDesign_replace_scanButton,
-                onPressed: notifier.canRescan ? notifier.rescanCabin : null,
-                isLoading: isRescanning,
-                size: MedButtonSize.sm,
-                variant: MedButtonVariant.secondary,
-              ),
-              const SizedBox(width: 4.0),
-            ],
+            // "Kabini tara" orta kartın başlığında (C10).
             if (!isMaster)
               MedButton(
                 label: cabin.status == Status.passive
@@ -53,18 +38,7 @@ class _BasicSettingsPanel extends StatelessWidget {
         ),
         if (errorText != null) ...[
           const SizedBox(height: MedSpacing.md),
-          Container(
-            padding: MedSpacing.insetMd,
-            decoration: BoxDecoration(
-              color: MedColors.redLight,
-              borderRadius: MedRadius.mdAll,
-              border: Border.all(color: MedColors.red),
-            ),
-            child: Text(
-              errorText,
-              style: MedTextStyles.bodyMd(color: MedColors.red, weight: FontWeight.bold),
-            ),
-          ),
+          MedBanner(title: errorText, tone: MedTone.error),
         ],
         if (notifier.replacements.isNotEmpty) ...[
           const SizedBox(height: MedSpacing.md),
