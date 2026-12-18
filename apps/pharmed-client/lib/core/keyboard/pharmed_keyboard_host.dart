@@ -10,6 +10,11 @@
 //     [MedOnScreenKeyboard] açılır. Sistemin giriş denetimi durum
 //     güncellemelerini almaya devam eder; fiziksel klavye (bakım/servis)
 //     yine çalışır.
+//   - Klavye yalnızca kullanıcı alana dokunduğunda açılır: ekran açılırken
+//     kendiliğinden odak alan (autofocus) alanlar klavyeyi açmaz; odak yine
+//     alandadır, fiziksel klavye ve barkod okuyucu yazabilir.
+//   - Tuşlar alana metin giriş istemcisi üzerinden yazar; alan bunu kullanıcı
+//     girişi sayar (onChanged, ör. hasta araması, ve biçimleyiciler çalışır).
 //   - Sayısal alanlar (kendi tuş takımı [MedNumpad] açılır) ve görünmez
 //     karekod okuma alanı (`TextInputType.none`) klavye açmaz.
 //   - Çekmece fiziksel olarak açıkken klavye açılmaz (Claude Design Bileşen-07).
@@ -27,6 +32,7 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +72,33 @@ class PharmedTextInputControl with TextInputControl {
   TextInputClient? _client;
   TextInputConfiguration? _config;
 
+  /// Son dokunuş (genel konum, zaman). Klavye yalnızca alana yeni dokunulduysa açılır.
+  Offset? _lastDownPosition;
+  DateTime? _lastDownAt;
+
+  /// Uygulamadaki tüm dokunuşları izlemeye başlar.
+  void startPointerTracking() => GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+
+  void stopPointerTracking() => GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+
+  void _onPointer(PointerEvent event) {
+    if (event is PointerDownEvent) {
+      _lastDownPosition = event.position;
+      _lastDownAt = DateTime.now();
+    }
+  }
+
+  /// Son dokunuş, kısa süre önce [context]'in kutusunun içinde mi oldu?
+  bool _tappedOn(BuildContext context) {
+    final at = _lastDownAt;
+    final pos = _lastDownPosition;
+    if (at == null || pos == null) return false;
+    if (DateTime.now().difference(at) > const Duration(milliseconds: 1500)) return false;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) return false;
+    return (Offset.zero & box.size).contains(box.globalToLocal(pos));
+  }
+
   @override
   void attach(TextInputClient client, TextInputConfiguration configuration) {
     _client = client;
@@ -92,6 +125,8 @@ class PharmedTextInputControl with TextInputControl {
     final context = focus?.context;
     final editable = context?.findAncestorWidgetOfExactType<EditableText>();
     if (focus == null || context == null || editable == null || editable.readOnly) return;
+    // Autofocus ile gelen odakta açılmaz; kullanıcı alana dokunmalı.
+    if (!_tappedOn(context)) return;
     final decoration = context.findAncestorWidgetOfExactType<TextField>()?.decoration;
     final action = config.inputAction;
     keyboard.show(
@@ -100,6 +135,7 @@ class PharmedTextInputControl with TextInputControl {
       inputType: pharmedKeyboardInputType(config),
       label: decoration?.labelText ?? decoration?.hintText ?? '',
       onSubmit: () => _client?.performAction(action),
+      applyValue: (value) => _client?.updateEditingValue(value),
     );
   }
 
@@ -132,12 +168,18 @@ class _PharmedKeyboardHostState extends ConsumerState<PharmedKeyboardHost> {
   @override
   void initState() {
     super.initState();
-    if (kPharmedKeyboardEnabled) TextInput.setInputControl(_control);
+    if (kPharmedKeyboardEnabled) {
+      TextInput.setInputControl(_control);
+      _control.startPointerTracking();
+    }
   }
 
   @override
   void dispose() {
-    if (kPharmedKeyboardEnabled) TextInput.restorePlatformInputControl();
+    if (kPharmedKeyboardEnabled) {
+      _control.stopPointerTracking();
+      TextInput.restorePlatformInputControl();
+    }
     _keyboard.dispose();
     super.dispose();
   }
