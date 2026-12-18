@@ -11134,6 +11134,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fingerprint_enroll_scannerRetryButton => 'Réessayer';
 
   @override
+  String get fingerprint_enroll_stepPassword => 'Vérification du mot de passe';
+
+  @override
+  String get fingerprint_enroll_stepConsent => 'Consentement';
+
+  @override
+  String get fingerprint_enroll_stepFingers => 'Lecture du doigt';
+
+  @override
+  String get fingerprint_enroll_consentConfirmButton => 'Accepter et continuer';
+
+  @override
+  String get fingerprint_enroll_backButton => 'Retour';
+
+  @override
+  String get fingerprint_enroll_otherFingerButton => 'Choisir un autre doigt';
+
+  @override
+  String get fingerprint_enroll_finishButton => 'Terminer';
+
+  @override
+  String fingerprint_enroll_sampleDoneLabel(String index, String quality) {
+    return 'Lecture $index · qualité $quality';
+  }
+
+  @override
+  String fingerprint_enroll_samplePendingLabel(String index) {
+    return 'Lecture $index · en attente';
+  }
+
+  @override
+  String get fingerprint_enroll_legendSelected => 'Sélectionné';
+
+  @override
+  String get fingerprint_enroll_retryHint => 'Posez le doigt entièrement et à plat sur le lecteur.';
+
+  @override
+  String get fingerprint_enroll_retryButton => 'Relire';
+
+  @override
   String get fingerprint_finger_rightThumb => 'Pouce droit';
 
   @override

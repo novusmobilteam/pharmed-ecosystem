@@ -11008,6 +11008,46 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fingerprint_enroll_scannerRetryButton => 'Tekrar dene';
 
   @override
+  String get fingerprint_enroll_stepPassword => 'Şifre doğrulama';
+
+  @override
+  String get fingerprint_enroll_stepConsent => 'KVKK onayı';
+
+  @override
+  String get fingerprint_enroll_stepFingers => 'Parmak okuma';
+
+  @override
+  String get fingerprint_enroll_consentConfirmButton => 'Onayla ve devam et';
+
+  @override
+  String get fingerprint_enroll_backButton => 'Geri';
+
+  @override
+  String get fingerprint_enroll_otherFingerButton => 'Başka parmak seç';
+
+  @override
+  String get fingerprint_enroll_finishButton => 'Bitir';
+
+  @override
+  String fingerprint_enroll_sampleDoneLabel(String index, String quality) {
+    return '$index. okuma · kalite $quality';
+  }
+
+  @override
+  String fingerprint_enroll_samplePendingLabel(String index) {
+    return '$index. okuma · bekleniyor';
+  }
+
+  @override
+  String get fingerprint_enroll_legendSelected => 'Seçili';
+
+  @override
+  String get fingerprint_enroll_retryHint => 'Parmağınızı okuyucuya tam ve düz yerleştirin.';
+
+  @override
+  String get fingerprint_enroll_retryButton => 'Tekrar oku';
+
+  @override
   String get fingerprint_finger_rightThumb => 'Sağ başparmak';
 
   @override

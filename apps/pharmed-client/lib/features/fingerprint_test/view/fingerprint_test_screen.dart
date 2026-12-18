@@ -21,6 +21,8 @@ import 'package:pharmed_client/core/hardware/fingerprint/fingerprint.dart';
 import 'package:pharmed_client/features/auth/auth.dart';
 
 import '../notifier/fingerprint_test_notifier.dart';
+import 'package:pharmed_client/widgets/design_atoms.dart';
+
 import 'fingerprint_image_view.dart';
 
 class FingerprintTestScreen extends ConsumerWidget {
@@ -91,63 +93,25 @@ class _Header extends StatelessWidget {
       _ => ('Okuyucu kapalı', MedChipStyle.neutral),
     };
 
-    return Container(
-      height: 60,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: MedColors.surface,
-        border: Border(bottom: BorderSide(color: MedColors.border)),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: MedSpacing.touchTarget,
-            height: MedSpacing.touchTarget,
-            child: IconButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.arrow_back_rounded, color: MedColors.text2),
-              tooltip: 'Geri',
-            ),
-          ),
-          const SizedBox(width: MedSpacing.md),
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: MedColors.blue, borderRadius: BorderRadius.circular(9)),
-            child: const Icon(Icons.fingerprint, color: Colors.white, size: 22),
-          ),
-          const SizedBox(width: MedSpacing.lg),
-          Text('Parmak İzi Okuyucu Testi', style: MedTextStyles.titleLg(color: MedColors.text)),
-          const SizedBox(width: MedSpacing.lg),
-          const MedChip(
-            label: 'DEV',
-            style: MedChipStyle.warning,
-            shape: MedChipShape.pill,
-            size: MedChipSize.sm,
-            showBorder: false,
-          ),
-          if (n.isMock) ...[
-            const SizedBox(width: MedSpacing.sm),
-            const MedChip(
-              label: 'MOCK',
-              style: MedChipStyle.info,
-              shape: MedChipShape.pill,
-              size: MedChipSize.sm,
-              showBorder: false,
-            ),
-          ],
-          const Spacer(),
-          MedStatusDot(
-            color: switch (style) {
-              MedChipStyle.success => MedColors.green,
-              MedChipStyle.danger => MedColors.red,
-              MedChipStyle.info => MedColors.blue,
-              _ => MedColors.text4,
+    // Claude Design C17: geri butonu, başlık, yol; sağda "Test sürümü" ve okuyucu durumu.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+      child: MedPageHeader(
+        title: 'Parmak İzi Okuyucu Testi',
+        subtitle: 'Ayarlar › Debug · servis ekranı',
+        onBack: () => Navigator.of(context).maybePop(),
+        actions: [
+          DsStatusPill.tone(label: 'Test sürümü', tone: MedTone.warning),
+          if (n.isMock) DsStatusPill.tone(label: 'Sahte okuyucu', tone: MedTone.info),
+          DsStatusPill.tone(
+            label: label,
+            tone: switch (style) {
+              MedChipStyle.success => MedTone.success,
+              MedChipStyle.danger => MedTone.error,
+              MedChipStyle.info => MedTone.info,
+              _ => MedTone.neutral,
             },
-            isPulsing: n.isCapturing,
           ),
-          const SizedBox(width: MedSpacing.md),
-          MedChip(label: label, style: style),
         ],
       ),
     );
@@ -715,7 +679,7 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(22, 12, 22, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -723,31 +687,31 @@ class _Card extends StatelessWidget {
       ),
     );
 
+    // C17 kartı: beyaz, 20 px köşe, ince kenarlık; başlık düz metin, sağda rozet.
     return Container(
-      decoration: BoxDecoration(
-        color: MedColors.surface,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: MedColors.surface, borderRadius: BorderRadius.circular(20)),
+      foregroundDecoration: BoxDecoration(
         border: Border.all(color: MedColors.border),
-        borderRadius: MedRadius.midAll,
-        boxShadow: MedShadows.sm,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          Container(
-            constraints: const BoxConstraints(minHeight: 50),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: MedColors.border2)),
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 4),
             child: Row(
               children: [
-                MedStatusDot(color: dotColor),
-                const SizedBox(width: MedSpacing.md),
                 Expanded(
                   child: Text(
-                    title.toUpperCase(),
-                    style: MedTextStyles.titleSm(color: MedColors.text2).copyWith(letterSpacing: 0.8),
+                    title,
+                    style: const TextStyle(
+                      fontFamily: MedFonts.sans,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: MedColors.text,
+                    ),
                   ),
                 ),
                 ?trailing,
@@ -852,8 +816,8 @@ class _MiniStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(color: MedColors.surface2, borderRadius: MedRadius.mdAll),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: MedColors.surface2, borderRadius: BorderRadius.circular(12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -872,11 +836,13 @@ class _ResultChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MedChip(
-      label: attempt.isSuccess ? 'Başarılı' : fingerprintFailureLabel(attempt.failure!),
-      style: attempt.isSuccess ? MedChipStyle.success : MedChipStyle.danger,
-      shape: MedChipShape.pill,
-      showBorder: false,
+    return DsStatusPill.tone(
+      label: attempt.isSuccess ? 'BAŞARILI' : fingerprintFailureLabel(attempt.failure!),
+      tone: attempt.isSuccess
+          ? MedTone.success
+          : attempt.failure == FingerprintFailureReason.lowQuality
+          ? MedTone.warning
+          : MedTone.error,
     );
   }
 }
@@ -975,29 +941,7 @@ class _SwitchRow extends StatelessWidget {
               child: _LabelBlock(label: label, description: description),
             ),
             const SizedBox(width: MedSpacing.md),
-            Opacity(
-              opacity: enabled ? 1 : 0.4,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 48,
-                height: 26,
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  color: value ? MedColors.blue : MedColors.border,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: AnimatedAlign(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  ),
-                ),
-              ),
-            ),
+            MedToggle(value: value, onChanged: onChanged, enabled: enabled),
           ],
         ),
       ),

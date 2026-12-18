@@ -335,6 +335,24 @@ class FingerprintEnrollmentNotifier extends ChangeNotifier {
   // 3. Parmak seçimi ve okuma
   // ─────────────────────────────────────────────────────────────────────
 
+  /// Rıza adımından şifre adımına döner (C16 "Geri").
+  void backToPassword() {
+    if (step != EnrollmentStep.consent || isSavingConsent) return;
+    step = EnrollmentStep.password;
+    passwordError = null;
+    _notify();
+  }
+
+  /// Seçili parmağı bırakır (C16 "Başka parmak seç").
+  void clearSelection() {
+    if (isCapturing || isSaving || isDeleting) return;
+    selected = null;
+    lastFailure = null;
+    lastQuality = null;
+    lastImage = null;
+    _notify();
+  }
+
   void select(FingerPosition position) {
     if (isCapturing || isSaving || isDeleting) return;
     selected = position;
