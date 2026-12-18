@@ -70,6 +70,8 @@ class MedKeyboardController extends ChangeNotifier {
 
   TextEditingController? _activeController;
   FocusNode? _activeFocusNode;
+  VoidCallback? _onSubmit;
+  ValueChanged<TextEditingValue>? _applyValue;
   String _targetLabel = '';
   bool _visible = false;
   MedKeyboardMode _mode = MedKeyboardMode.alpha;
@@ -94,9 +96,13 @@ class MedKeyboardController extends ChangeNotifier {
     MedKeyboardMode mode = MedKeyboardMode.alpha,
     MedKeyboardInputType inputType = MedKeyboardInputType.text,
     String label = '',
+    VoidCallback? onSubmit,
+    ValueChanged<TextEditingValue>? applyValue,
   }) {
     _activeController = controller;
     _activeFocusNode = focusNode;
+    _onSubmit = onSubmit;
+    _applyValue = applyValue;
     _mode = mode;
     _inputType = inputType;
     _targetLabel = label;
@@ -110,6 +116,8 @@ class MedKeyboardController extends ChangeNotifier {
   void hide() {
     _visible = false;
     _activeController = null;
+    _onSubmit = null;
+    _applyValue = null;
     _activeFocusNode?.unfocus();
     _activeFocusNode = null;
     notifyListeners();
@@ -143,11 +151,23 @@ class MedKeyboardController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Değeri alana yazar. [applyValue] verildiyse (metin giriş istemcisi) onun
+  /// üzerinden: alan bunu kullanıcı girişi sayar, `onChanged` ve biçimleyiciler
+  /// çalışır. Yoksa denetleyiciye doğrudan yazılır.
+  void _set(TextEditingController ctrl, TextEditingValue value) {
+    final apply = _applyValue;
+    if (apply != null) {
+      apply(value);
+    } else {
+      ctrl.value = value;
+    }
+  }
+
   /// Hedef alanı boşaltır.
   void clear() {
     final ctrl = _activeController;
     if (ctrl == null) return;
-    ctrl.value = const TextEditingValue(text: '', selection: TextSelection.collapsed(offset: 0));
+    _set(ctrl, const TextEditingValue(text: '', selection: TextSelection.collapsed(offset: 0)));
     notifyListeners();
   }
 
@@ -161,33 +181,35 @@ class MedKeyboardController extends ChangeNotifier {
 
     if (char == 'backspace') {
       if (!sel.isCollapsed) {
-        ctrl.value = TextEditingValue(
+        _set(ctrl, TextEditingValue(
           text: text.substring(0, sel.start) + text.substring(sel.end),
           selection: TextSelection.collapsed(offset: sel.start),
-        );
+        ));
       } else if (sel.start > 0) {
         // Çok birimli karakterleri (emoji vb.) bölmemek için karakter kümesi bazında sil.
         final before = text.substring(0, sel.start).characters;
         final trimmed = before.skipLast(1).string;
-        ctrl.value = TextEditingValue(
+        _set(ctrl, TextEditingValue(
           text: trimmed + text.substring(sel.start),
           selection: TextSelection.collapsed(offset: trimmed.length),
-        );
+        ));
       }
       notifyListeners();
       return;
     }
 
     if (char == 'enter') {
+      // Alanın gönderme eylemi (onSubmitted) klavye kapanmadan önce çalışır.
+      _onSubmit?.call();
       hide();
       return;
     }
 
     final c = shift && _mode == MedKeyboardMode.alpha ? medTurkishUpper(char) : char;
-    ctrl.value = TextEditingValue(
+    _set(ctrl, TextEditingValue(
       text: text.substring(0, sel.start) + c + text.substring(sel.end),
       selection: TextSelection.collapsed(offset: sel.start + c.length),
-    );
+    ));
     if (_shiftState == MedShiftState.once && _mode == MedKeyboardMode.alpha) {
       _shiftState = MedShiftState.off;
     }
@@ -213,9 +235,16 @@ class MedKeyboardScope extends InheritedNotifier<MedKeyboardController> {
 
 // ── Ana klavye widget'ı ───────────────────────────────────────────
 class MedOnScreenKeyboard extends StatelessWidget {
-  const MedOnScreenKeyboard({super.key, required this.controller});
+  const MedOnScreenKeyboard({super.key, required this.controller, this.floating = false, this.header});
 
   final MedKeyboardController controller;
+
+  /// true → ekranın altına yapışık şerit değil, kenarlıklı yüzen kart
+  /// (içerik yukarı kaymaz; konumu çağıran belirler).
+  final bool floating;
+
+  /// Yüzen kartta en üstte gösterilir (ör. sürükleme tutamacı).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +256,9 @@ class MedOnScreenKeyboard extends StatelessWidget {
           duration: MedMotion.medium,
           curve: const Cubic(0.4, 0, 0.2, 1),
           alignment: Alignment.bottomCenter,
-          child: controller.visible ? _KeyboardBody(controller: controller) : const SizedBox(width: double.infinity),
+          child: controller.visible
+              ? _KeyboardBody(controller: controller, floating: floating, header: header)
+              : SizedBox(width: floating ? 0 : double.infinity),
         );
       },
     );
@@ -235,8 +266,10 @@ class MedOnScreenKeyboard extends StatelessWidget {
 }
 
 class _KeyboardBody extends StatelessWidget {
-  const _KeyboardBody({required this.controller});
+  const _KeyboardBody({required this.controller, this.floating = false, this.header});
   final MedKeyboardController controller;
+  final bool floating;
+  final Widget? header;
 
   static const double _gap = 10;
 
@@ -244,18 +277,26 @@ class _KeyboardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: MedColors.surface2,
-        border: Border(top: BorderSide(color: MedColors.border, width: 2)),
-        boxShadow: [BoxShadow(color: Color(0x1F1E325A), blurRadius: 32, offset: Offset(0, -8))],
-      ),
+      decoration: floating
+          ? BoxDecoration(
+              color: MedColors.surface2,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: MedColors.border, width: 1.5),
+              boxShadow: const [BoxShadow(color: Color(0x331E325A), blurRadius: 40, offset: Offset(0, 12))],
+            )
+          : const BoxDecoration(
+              color: MedColors.surface2,
+              border: Border(top: BorderSide(color: MedColors.border, width: 2)),
+              boxShadow: [BoxShadow(color: Color(0x1F1E325A), blurRadius: 32, offset: Offset(0, -8))],
+            ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+          padding: floating ? const EdgeInsets.fromLTRB(16, 6, 16, 16) : const EdgeInsets.fromLTRB(20, 14, 20, 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              ?header,
               _PreviewStrip(controller: controller),
               const SizedBox(height: _gap),
               ..._rows(context),
