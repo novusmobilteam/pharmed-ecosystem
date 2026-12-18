@@ -395,6 +395,16 @@ class MobileRefillNotifier extends Notifier<MobileRefillState> {
       return;
     }
 
+    // Sahte okuyucuda kabin ve işlem etiketleri hazırlanır (gerçekte null).
+    ref
+        .read(mockRfidControllerProvider)
+        ?.report(
+          title: 'Dolum',
+          move: MockRfidMove.place,
+          operationEpcs: ready.expectedEpcs,
+          items: ready.prescriptionItems,
+          cabinTags: _expectedMap,
+        );
     final observed = await _drawer.scanClosed();
     if (state is! MobileRefillDrawerOpening) return; // tarama sırasında iptal / hata
     if (observed == null) {
