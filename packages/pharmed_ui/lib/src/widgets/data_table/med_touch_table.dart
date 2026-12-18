@@ -249,7 +249,7 @@ class _MedTouchTableState<T> extends State<MedTouchTable<T>> {
 
     final total = widget.totalCount ?? widget.rows.length;
 
-    return DecoratedBox(
+    return Container(
       decoration: BoxDecoration(
         color: MedColors.surface,
         borderRadius: MedRadius.xl2All,
@@ -465,7 +465,7 @@ class MedTableDetailLayout extends StatelessWidget {
                   padding: EdgeInsets.only(left: gap),
                   child: SizedBox(
                     width: detailWidth,
-                    child: DecoratedBox(
+                    child: Container(
                       decoration: BoxDecoration(
                         color: MedColors.surface,
                         borderRadius: MedRadius.xl2All,
