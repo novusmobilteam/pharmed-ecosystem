@@ -71,6 +71,7 @@ class MedKeyboardController extends ChangeNotifier {
   TextEditingController? _activeController;
   FocusNode? _activeFocusNode;
   VoidCallback? _onSubmit;
+  ValueChanged<TextEditingValue>? _applyValue;
   String _targetLabel = '';
   bool _visible = false;
   MedKeyboardMode _mode = MedKeyboardMode.alpha;
@@ -96,10 +97,12 @@ class MedKeyboardController extends ChangeNotifier {
     MedKeyboardInputType inputType = MedKeyboardInputType.text,
     String label = '',
     VoidCallback? onSubmit,
+    ValueChanged<TextEditingValue>? applyValue,
   }) {
     _activeController = controller;
     _activeFocusNode = focusNode;
     _onSubmit = onSubmit;
+    _applyValue = applyValue;
     _mode = mode;
     _inputType = inputType;
     _targetLabel = label;
@@ -114,6 +117,7 @@ class MedKeyboardController extends ChangeNotifier {
     _visible = false;
     _activeController = null;
     _onSubmit = null;
+    _applyValue = null;
     _activeFocusNode?.unfocus();
     _activeFocusNode = null;
     notifyListeners();
@@ -147,11 +151,23 @@ class MedKeyboardController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Değeri alana yazar. [applyValue] verildiyse (metin giriş istemcisi) onun
+  /// üzerinden: alan bunu kullanıcı girişi sayar, `onChanged` ve biçimleyiciler
+  /// çalışır. Yoksa denetleyiciye doğrudan yazılır.
+  void _set(TextEditingController ctrl, TextEditingValue value) {
+    final apply = _applyValue;
+    if (apply != null) {
+      apply(value);
+    } else {
+      ctrl.value = value;
+    }
+  }
+
   /// Hedef alanı boşaltır.
   void clear() {
     final ctrl = _activeController;
     if (ctrl == null) return;
-    ctrl.value = const TextEditingValue(text: '', selection: TextSelection.collapsed(offset: 0));
+    _set(ctrl, const TextEditingValue(text: '', selection: TextSelection.collapsed(offset: 0)));
     notifyListeners();
   }
 
@@ -165,18 +181,18 @@ class MedKeyboardController extends ChangeNotifier {
 
     if (char == 'backspace') {
       if (!sel.isCollapsed) {
-        ctrl.value = TextEditingValue(
+        _set(ctrl, TextEditingValue(
           text: text.substring(0, sel.start) + text.substring(sel.end),
           selection: TextSelection.collapsed(offset: sel.start),
-        );
+        ));
       } else if (sel.start > 0) {
         // Çok birimli karakterleri (emoji vb.) bölmemek için karakter kümesi bazında sil.
         final before = text.substring(0, sel.start).characters;
         final trimmed = before.skipLast(1).string;
-        ctrl.value = TextEditingValue(
+        _set(ctrl, TextEditingValue(
           text: trimmed + text.substring(sel.start),
           selection: TextSelection.collapsed(offset: trimmed.length),
-        );
+        ));
       }
       notifyListeners();
       return;
@@ -190,10 +206,10 @@ class MedKeyboardController extends ChangeNotifier {
     }
 
     final c = shift && _mode == MedKeyboardMode.alpha ? medTurkishUpper(char) : char;
-    ctrl.value = TextEditingValue(
+    _set(ctrl, TextEditingValue(
       text: text.substring(0, sel.start) + c + text.substring(sel.end),
       selection: TextSelection.collapsed(offset: sel.start + c.length),
-    );
+    ));
     if (_shiftState == MedShiftState.once && _mode == MedKeyboardMode.alpha) {
       _shiftState = MedShiftState.off;
     }
