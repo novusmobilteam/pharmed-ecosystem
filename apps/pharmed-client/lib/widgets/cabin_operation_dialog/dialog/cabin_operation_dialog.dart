@@ -45,7 +45,7 @@ class CabinOperationDialog extends StatelessWidget {
             children: [
               _Header(type: type, subtitle: subtitle),
               const SizedBox(height: 16),
-              _StepBar(input: statusInput),
+              OperationStepBar(current: statusInput.step, failed: statusInput.stepFailed),
               const SizedBox(height: 18),
               _StatusBlock(input: statusInput),
               if (stats.isNotEmpty) ...[const SizedBox(height: 14), OperationStatsRow(cells: stats)],
@@ -101,17 +101,19 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _StepBar extends StatelessWidget {
-  const _StepBar({required this.input});
+/// 4 adımlı çubuk: Ön tarama → Çekmece açık → Kapanış taraması → Kayıt.
+/// Mobil işlem dialoğu ve tutarsızlık çözümü (B12) ortak kullanır.
+class OperationStepBar extends StatelessWidget {
+  const OperationStepBar({super.key, required this.current, this.failed = false});
 
-  final OperationStatusInput input;
+  /// Etkin adım (0..3); önceki adımlar tamamlandı sayılır.
+  final int current;
+  final bool failed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final labels = [l10n.mobileOp_stepPreScan, l10n.mobileOp_stepDrawerOpen, l10n.mobileOp_stepCloseScan, l10n.mobileOp_stepSave];
-    final current = input.step;
-    final failed = input.stepFailed;
 
     Widget dot(int i) {
       final done = i < current;
@@ -181,9 +183,24 @@ class _StatusBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final (label, icon, _, _) = OperationStatusBadge.resolve(context, input);
-    final kind = input.kind;
+    return OperationStatusBlock(kind: input.kind, icon: icon, title: label);
+  }
+}
+
+/// Durum bloğu: daire içinde gösterge/ikon, BEKLEME/EYLEM/HATA, başlık ve
+/// isteğe bağlı açıklama (B03 / B12).
+class OperationStatusBlock extends StatelessWidget {
+  const OperationStatusBlock({super.key, required this.kind, required this.icon, required this.title, this.subtitle});
+
+  final OperationStatusKind kind;
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (Color fg, Color bg, String eyebrow) = switch (kind) {
       OperationStatusKind.waiting => (MedColors.blue, MedColors.blueLight, l10n.cabinExecution_stageWaiting),
       OperationStatusKind.action => (MedColors.amberText, MedColors.amberLight, l10n.cabinExecution_stageAction),
@@ -216,7 +233,7 @@ class _StatusBlock extends StatelessWidget {
                   style: TextStyle(fontFamily: MedFonts.mono, fontSize: 11, letterSpacing: 1.5, color: fg),
                 ),
               Text(
-                label,
+                title,
                 style: const TextStyle(
                   fontFamily: MedFonts.title,
                   fontSize: 22,
@@ -224,6 +241,8 @@ class _StatusBlock extends StatelessWidget {
                   color: MedColors.text,
                 ),
               ),
+              if (subtitle case final text?)
+                Text(text, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 15, color: MedColors.text2)),
             ],
           ),
         ),

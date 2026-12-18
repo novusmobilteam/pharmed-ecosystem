@@ -9345,6 +9345,27 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get census_extraStockDialogMessage => 'Saisissez le médicament trouvé en surplus pendant l\'inventaire et sa quantité.';
+
+  @override
+  String get census_extraStockAmountLabel => 'Quantité en surplus';
+
+  @override
+  String get census_extraStockAddToList => 'Ajouter à la liste';
+
+  @override
+  String get census_extraStockFailureNote => 'Une erreur de signalement n\'arrête pas l\'opération.';
+
+  @override
+  String get excessStock_runTitle => 'Résolution des incohérences';
+
+  @override
+  String get excessStock_drawerOpenSubtitle => 'La cabine est scannée à la fermeture.';
+
+  @override
+  String get excessStock_resolvedCount => 'Résolu';
+
+  @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
 
   @override
