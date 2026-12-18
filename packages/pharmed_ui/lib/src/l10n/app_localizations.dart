@@ -20205,6 +20205,78 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get fingerprint_enroll_scannerRetryButton;
 
+  /// Fingerprint enrollment step 1 label (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Password check'**
+  String get fingerprint_enroll_stepPassword;
+
+  /// Fingerprint enrollment step 2 label (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy consent'**
+  String get fingerprint_enroll_stepConsent;
+
+  /// Fingerprint enrollment step 3 label (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Finger reading'**
+  String get fingerprint_enroll_stepFingers;
+
+  /// Consent step primary button (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and continue'**
+  String get fingerprint_enroll_consentConfirmButton;
+
+  /// Consent step back button (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get fingerprint_enroll_backButton;
+
+  /// Finger step secondary button: clears the selected finger (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another finger'**
+  String get fingerprint_enroll_otherFingerButton;
+
+  /// Finger step primary button: saves pending fingers and closes (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get fingerprint_enroll_finishButton;
+
+  /// Label under a completed sample bar (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Read {index} · quality {quality}'**
+  String fingerprint_enroll_sampleDoneLabel(String index, String quality);
+
+  /// Label under a pending sample bar (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Read {index} · waiting'**
+  String fingerprint_enroll_samplePendingLabel(String index);
+
+  /// Hand diagram legend: selected finger (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get fingerprint_enroll_legendSelected;
+
+  /// Shown with a failed read in the fingerprint enrollment (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Place your finger fully and flat on the reader.'**
+  String get fingerprint_enroll_retryHint;
+
+  /// Retry reading after a failed fingerprint read (C16)
+  ///
+  /// In en, this message translates to:
+  /// **'Read again'**
+  String get fingerprint_enroll_retryButton;
+
   /// No description provided for @fingerprint_finger_rightThumb.
   ///
   /// In en, this message translates to:

@@ -11084,6 +11084,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fingerprint_enroll_scannerRetryButton => 'Try again';
 
   @override
+  String get fingerprint_enroll_stepPassword => 'Password check';
+
+  @override
+  String get fingerprint_enroll_stepConsent => 'Privacy consent';
+
+  @override
+  String get fingerprint_enroll_stepFingers => 'Finger reading';
+
+  @override
+  String get fingerprint_enroll_consentConfirmButton => 'Accept and continue';
+
+  @override
+  String get fingerprint_enroll_backButton => 'Back';
+
+  @override
+  String get fingerprint_enroll_otherFingerButton => 'Choose another finger';
+
+  @override
+  String get fingerprint_enroll_finishButton => 'Finish';
+
+  @override
+  String fingerprint_enroll_sampleDoneLabel(String index, String quality) {
+    return 'Read $index · quality $quality';
+  }
+
+  @override
+  String fingerprint_enroll_samplePendingLabel(String index) {
+    return 'Read $index · waiting';
+  }
+
+  @override
+  String get fingerprint_enroll_legendSelected => 'Selected';
+
+  @override
+  String get fingerprint_enroll_retryHint => 'Place your finger fully and flat on the reader.';
+
+  @override
+  String get fingerprint_enroll_retryButton => 'Read again';
+
+  @override
   String get fingerprint_finger_rightThumb => 'Right thumb';
 
   @override
