@@ -307,6 +307,8 @@ class _SkeletonRows extends StatelessWidget {
   }
 }
 
+/// Panel içi boş durum (Bileşenler 05 · MedEmptyState, küçük boy): yuvarlak
+/// ikon kutusu ve başlık.
 class _EmptyText extends StatelessWidget {
   const _EmptyText(this.text);
 
@@ -314,14 +316,7 @@ class _EmptyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 18),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text3),
-      ),
-    );
+    return EmptyStateWidget(size: EmptyStateSize.compact, icon: PhosphorIcons.tray(), title: text);
   }
 }
 

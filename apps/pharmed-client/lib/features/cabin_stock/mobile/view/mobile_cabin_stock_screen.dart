@@ -294,10 +294,7 @@ class _PatientStockCard extends StatelessWidget {
             ),
           ),
           if (groups.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Text(l10n.cabinStock_emptyTitle, style: MedTextStyles.bodySm(color: MedColors.text3)),
-            ),
+            EmptyStateWidget(size: EmptyStateSize.compact, icon: PhosphorIcons.package(), title: l10n.cabinStock_emptyTitle),
           for (final (i, entry) in groups.entries.indexed) ...[
             if (i > 0) const Divider(height: 1, thickness: 1, color: MedColors.border2),
             Padding(
