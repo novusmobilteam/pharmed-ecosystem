@@ -79,7 +79,7 @@ class HospitalizationPanelState extends ConsumerState<HospitalizationPanel> {
                 // ),
                 const Spacer(),
                 if (widget.showTypeSelector) ...[
-                  Switch(
+                  MedToggle(
                     value: notifier.selectedIndex == 1,
                     onChanged: (mine) {
                       notifier.selectType(HospitalizationType.values.elementAt(mine ? 1 : 0));
