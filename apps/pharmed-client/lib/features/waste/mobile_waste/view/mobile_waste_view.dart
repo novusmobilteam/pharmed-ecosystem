@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_client/widgets/widgets.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:pharmed_utils/pharmed_utils.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../waste.dart';
@@ -21,15 +22,16 @@ class MobileWasteView extends ConsumerWidget {
       return const EmptyStateWidget(variant: EmptyStateVariant.cabinData);
     }
 
-    return _MobileWasteBodyView(cabinId: cabinId, menu: menu);
+    return _MobileWasteBodyView(cabinId: cabinId, menu: menu, data: cabinData!);
   }
 }
 
 class _MobileWasteBodyView extends ConsumerStatefulWidget {
-  const _MobileWasteBodyView({required this.cabinId, required this.menu});
+  const _MobileWasteBodyView({required this.cabinId, required this.menu, required this.data});
 
   final int cabinId;
   final MenuItem menu;
+  final CabinVisualizerData data;
 
   @override
   ConsumerState<_MobileWasteBodyView> createState() => _MobileWasteBodyViewState();
@@ -89,22 +91,15 @@ class _MobileWasteBodyViewState extends ConsumerState<_MobileWasteBodyView> {
       );
     }
 
-    return CabinOperationSelectionLayout(
-      left: PatientSelectionGuide(
-        patients: state.hospitalizations,
+    // Claude Design B08: üç panel — çekmeceler · gözler · hasta + kalemler.
+    return MobileOperationPage(
+      menu: widget.menu,
+      child: MobileBedCabinLayout(
+        data: widget.data,
+        mode: CabinOperationMode.assign,
         selectedPatient: state.selectedPatient,
-        isPatientLoading: state.isPatientLoading,
-        search: state.search,
-        onPatientTap: notifier.onPatientTap,
-        onSearchChanged: notifier.onSearchChanged,
-      ),
-      right: _RightPanel(state: state, notifier: notifier),
-      footer: _WasteActionBar(
-        state: state,
-        onQuantityChanged: notifier.onQuantityChanged,
-        onWastage: notifier.wastage,
-        onDestruction: notifier.destruction,
-        onClear: notifier.clearSelection,
+        onPatientSelected: notifier.onPatientTap,
+        patientContent: _RightPanel(state: state, notifier: notifier),
       ),
     );
   }
@@ -130,70 +125,73 @@ class _RightPanel extends StatelessWidget {
       return const EmptyStateWidget(variant: EmptyStateVariant.noWastableDrugs);
     }
 
-    return RxDrugPanel(
-      items: state.disposables,
-      selectedItem: state.selectedItem,
-      isBusy: state.isSaving,
-      onDrugTap: notifier.onDrugTap,
-    );
-  }
-}
-
-class _WasteActionBar extends StatelessWidget {
-  const _WasteActionBar({
-    required this.state,
-    required this.onQuantityChanged,
-    required this.onWastage,
-    required this.onDestruction,
-    required this.onClear,
-  });
-
-  final MobileWasteState state;
-  final ValueChanged<double> onQuantityChanged;
-  final VoidCallback onWastage;
-  final VoidCallback onDestruction;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedItem = state.selectedItem;
-    final isSaving = state.isSaving;
-    final canWaste = state.canWaste;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MedButton(
-          label: context.l10n.common_dismissButton,
-          variant: MedButtonVariant.ghost,
-          size: MedButtonSize.sm,
-          onPressed: selectedItem != null && !isSaving ? onClear : null,
+        Text(
+          l10n.mobileWaste_listTitle,
+          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, fontWeight: FontWeight.w600, color: MedColors.text),
         ),
-        const SizedBox(width: MedSpacing.md),
-        if (isSaving)
-          MedButton(
-            label: context.l10n.common_action_processing,
-            variant: MedButtonVariant.primary,
-            size: MedButtonSize.sm,
-            isLoading: true,
-            onPressed: null,
-          )
-        else ...[
-          MedButton(
-            label: context.l10n.waste_action_wastage,
-            variant: MedButtonVariant.secondary,
-            size: MedButtonSize.sm,
-            onPressed: canWaste ? onWastage : null,
+        Text(
+          l10n.mobileWaste_listSubtitle,
+          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: ListView.separated(
+            itemCount: state.disposables.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (context, i) {
+              final item = state.disposables[i];
+              final isSelected = state.selectedItem?.id == item.id;
+              final saving = state.isSaving && isSelected;
+              void select() {
+                if (!isSelected) notifier.onDrugTap(item);
+              }
+
+              return MobileActionItemCard(
+                item: item,
+                isSelected: isSelected,
+                quantity: state.quantity ?? 1,
+                maxQuantity: (item.dosePiece ?? 0).toDouble(),
+                subtitle: l10n.waste_label_applied(
+                  item.medicine?.prescriptionDoseText(context, item.dosePiece) ?? item.dosePiece.formatFractional,
+                ),
+                locked: state.isSaving,
+                onSelect: select,
+                onQuantityChanged: notifier.onQuantityChanged,
+                actions: [
+                  MedButton(
+                    label: l10n.waste_action_wastage,
+                    variant: MedButtonVariant.secondary,
+                    prefixIcon: Icon(PhosphorIcons.fire()),
+                    isLoading: saving,
+                    onPressed: state.isSaving
+                        ? null
+                        : () {
+                            select();
+                            notifier.wastage();
+                          },
+                  ),
+                  MedButton(
+                    label: l10n.waste_action_destruction,
+                    variant: MedButtonVariant.danger,
+                    prefixIcon: Icon(PhosphorIcons.trash()),
+                    onPressed: state.isSaving
+                        ? null
+                        : () {
+                            select();
+                            notifier.destruction();
+                          },
+                  ),
+                ],
+              );
+            },
           ),
-          const SizedBox(width: MedSpacing.md),
-          MedButton(
-            label: context.l10n.waste_action_destruction,
-            variant: MedButtonVariant.danger,
-            size: MedButtonSize.sm,
-            onPressed: canWaste ? onDestruction : null,
-          ),
-        ],
+        ),
       ],
     );
   }
 }
+

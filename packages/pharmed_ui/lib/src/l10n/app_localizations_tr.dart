@@ -9210,6 +9210,47 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinExecution_targetQueued => 'Sırada';
 
   @override
+  String get mobileWaste_listTitle => 'Fire / imha edilebilir ilaçlar';
+
+  @override
+  String get mobileWaste_listSubtitle => 'Uygulanan dozdan kalan miktar fire ya da imha edilir';
+
+  @override
+  String get mobileRefund_listTitle => 'İade edilebilir ilaçlar';
+
+  @override
+  String get mobileRefund_listSubtitle => 'Alınmış ama uygulanmamış ilaçlar kabine iade edilir';
+
+  @override
+  String get mobileStock_cellsSubtitle => 'Bilgi amaçlı';
+
+  @override
+  String get mobileStock_allCabin => 'Tüm kabin';
+
+  @override
+  String get mobileStock_searchHint => 'Hasta veya ilaç';
+
+  @override
+  String mobileStock_medicineCount(String count) {
+    return '$count ilaç';
+  }
+
+  @override
+  String mobileStock_tagCount(String count) {
+    return '$count etiket';
+  }
+
+  @override
+  String mobileStock_summary(String scope, String patients, String items) {
+    return '$scope · $patients hasta · $items kalem';
+  }
+
+  @override
+  String mobileStock_summaryNoRfid(String count) {
+    return ' · $count kalem RFID ile doğrulanamaz';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override

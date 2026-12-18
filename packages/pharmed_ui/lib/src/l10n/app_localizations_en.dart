@@ -9266,6 +9266,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinExecution_targetQueued => 'Queued';
 
   @override
+  String get mobileWaste_listTitle => 'Medicines that can be wasted / destroyed';
+
+  @override
+  String get mobileWaste_listSubtitle => 'The amount left from the applied dose is wasted or destroyed';
+
+  @override
+  String get mobileRefund_listTitle => 'Refundable medicines';
+
+  @override
+  String get mobileRefund_listSubtitle => 'Medicines taken but not applied are returned to the cabin';
+
+  @override
+  String get mobileStock_cellsSubtitle => 'For information';
+
+  @override
+  String get mobileStock_allCabin => 'Whole cabin';
+
+  @override
+  String get mobileStock_searchHint => 'Patient or medicine';
+
+  @override
+  String mobileStock_medicineCount(String count) {
+    return '$count meds';
+  }
+
+  @override
+  String mobileStock_tagCount(String count) {
+    return '$count tags';
+  }
+
+  @override
+  String mobileStock_summary(String scope, String patients, String items) {
+    return '$scope · $patients patients · $items items';
+  }
+
+  @override
+  String mobileStock_summaryNoRfid(String count) {
+    return ' · $count items cannot be verified by RFID';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override

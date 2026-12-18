@@ -9304,6 +9304,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinExecution_targetQueued => 'En attente';
 
   @override
+  String get mobileWaste_listTitle => 'Médicaments pouvant être perdus / détruits';
+
+  @override
+  String get mobileWaste_listSubtitle => 'La quantité restante de la dose appliquée est perdue ou détruite';
+
+  @override
+  String get mobileRefund_listTitle => 'Médicaments remboursables';
+
+  @override
+  String get mobileRefund_listSubtitle => 'Les médicaments pris mais non appliqués sont retournés';
+
+  @override
+  String get mobileStock_cellsSubtitle => 'À titre informatif';
+
+  @override
+  String get mobileStock_allCabin => 'Toute la cabine';
+
+  @override
+  String get mobileStock_searchHint => 'Patient ou médicament';
+
+  @override
+  String mobileStock_medicineCount(String count) {
+    return '$count méd.';
+  }
+
+  @override
+  String mobileStock_tagCount(String count) {
+    return '$count étiquettes';
+  }
+
+  @override
+  String mobileStock_summary(String scope, String patients, String items) {
+    return '$scope · $patients patients · $items articles';
+  }
+
+  @override
+  String mobileStock_summaryNoRfid(String count) {
+    return ' · $count articles non vérifiables par RFID';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
 
   @override
