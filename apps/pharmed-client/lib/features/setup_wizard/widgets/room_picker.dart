@@ -25,7 +25,7 @@ class _RoomBedSection extends StatelessWidget {
       ServicesLoadState.idle => const SizedBox.shrink(),
       ServicesLoadState.loading => const Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
-        child: CircularProgressIndicator.adaptive(),
+        child: MedLoadingIndicator(),
       ),
       ServicesLoadState.error => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -356,7 +356,7 @@ class _RoomRow extends StatelessWidget {
                       child: AnimatedRotation(
                         turns: isExpanded ? 0.5 : 0,
                         duration: const Duration(milliseconds: 180),
-                        child: const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: MedColors.text3),
+                        child: Icon(PhosphorIcons.caretDown(), size: 18, color: MedColors.text3),
                       ),
                     ),
                   ),
@@ -414,7 +414,7 @@ class _BedChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isSelected) ...[
-              const Icon(Icons.check_rounded, size: 11, color: Colors.white),
+              Icon(PhosphorIcons.check(), size: 11, color: Colors.white),
               const SizedBox(width: 4),
             ],
             Text(

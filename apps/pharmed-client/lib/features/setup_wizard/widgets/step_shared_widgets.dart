@@ -4,7 +4,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+/// C11 adım başlığı: "ADIM 1 / 5" (mono), büyük başlık, açıklama.
 class StepHeader extends StatelessWidget {
   const StepHeader({super.key, required this.badge, required this.title, required this.subtitle});
 
@@ -16,36 +18,35 @@ class StepHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.centerLeft,
-      padding: const EdgeInsets.fromLTRB(32, 28, 32, 16),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: MedColors.border2)),
-      ),
+      padding: const EdgeInsets.fromLTRB(32, 28, 32, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          MedChip(label: badge, style: MedChipStyle.info, size: MedChipSize.sm),
-          const SizedBox(height: 8),
+          Text(
+            badge.toUpperCase(),
+            style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, letterSpacing: 0.6, color: MedColors.text3),
+          ),
+          const SizedBox(height: 6),
           Text(
             title,
             style: const TextStyle(
               fontFamily: MedFonts.title,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
+              fontSize: 30,
+              fontWeight: FontWeight.w600,
               color: MedColors.text,
-              height: 1.1,
+              height: 1.15,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            subtitle,
-            style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
-          ),
+          const SizedBox(height: 8),
+          Text(subtitle, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 15, color: MedColors.text2)),
         ],
       ),
     );
   }
 }
 
+/// C11 adım alt çubuğu: çizgiyle ayrılmış, solda "Geri" (ilk adımda pasif),
+/// sağda birincil eylem.
 class StepFooter extends StatelessWidget {
   const StepFooter({super.key, this.note, this.onBack, this.onNext, this.nextLabel, this.nextIcon});
 
@@ -57,33 +58,37 @@ class StepFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-      decoration: const BoxDecoration(
-        color: MedColors.surface2,
-        border: Border(top: BorderSide(color: MedColors.border2)),
-      ),
-      child: Row(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 0, 32, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (onBack != null)
-            MedButton(
-              label: context.l10n.wizard_backButton,
-              variant: MedButtonVariant.ghost,
-              prefixIcon: const Icon(Icons.arrow_back_rounded, size: 16),
-              onPressed: onBack,
-            ),
-          if (note != null) ...[
-            const SizedBox(width: 12),
-            Text(note!, style: MedTextStyles.bodySm(color: MedColors.text3)),
-          ],
-          const Spacer(),
-          if (onNext != null)
-            MedButton(
-              label: nextLabel ?? context.l10n.session_timeout_continueButton,
-              size: MedButtonSize.lg,
-              onPressed: onNext,
-              prefixIcon: nextIcon,
-            ),
+          const Divider(height: 1, thickness: 1, color: MedColors.border2),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              MedButton(
+                label: context.l10n.wizard_backButton,
+                size: MedButtonSize.lg,
+                variant: MedButtonVariant.secondary,
+                prefixIcon: Icon(PhosphorIcons.caretLeft()),
+                onPressed: onBack,
+              ),
+              if (note != null) ...[
+                const SizedBox(width: 16),
+                Expanded(child: Text(note!, style: MedTextStyles.bodySm(color: MedColors.text3))),
+              ] else
+                const Spacer(),
+              const SizedBox(width: 16),
+              MedButton(
+                  label: nextLabel ?? context.l10n.session_timeout_continueButton,
+                  size: MedButtonSize.lg,
+                  onPressed: onNext,
+                  prefixIcon: nextIcon ?? Icon(PhosphorIcons.caretRight()),
+                ),
+            ],
+          ),
         ],
       ),
     );

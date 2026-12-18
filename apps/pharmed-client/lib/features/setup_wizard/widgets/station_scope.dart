@@ -43,7 +43,7 @@ class _StationsLoading extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(valueColor: AlwaysStoppedAnimation(MedColors.blue), strokeWidth: 2.5),
+            const MedLoadingIndicator(),
             const SizedBox(height: 14),
             Text(
               context.l10n.cabinTemperature_stationsLoadingMessage,
@@ -73,7 +73,7 @@ class _StationsError extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(color: MedColors.redLight, borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.wifi_off_rounded, color: MedColors.red, size: 22),
+              child: Icon(PhosphorIcons.wifiSlash(), color: MedColors.red, size: 22),
             ),
             const SizedBox(height: 12),
             Text(
@@ -86,7 +86,7 @@ class _StationsError extends StatelessWidget {
               label: context.l10n.common_retryButton,
               variant: MedButtonVariant.secondary,
               size: MedButtonSize.sm,
-              prefixIcon: const Icon(Icons.refresh_rounded, size: 15),
+              prefixIcon: Icon(PhosphorIcons.arrowsClockwise(), size: 15),
               onPressed: onRetry,
             ),
           ],
@@ -123,7 +123,7 @@ class _StationList extends StatelessWidget {
                 label: context.l10n.common_retryButton,
                 variant: MedButtonVariant.secondary,
                 size: MedButtonSize.sm,
-                prefixIcon: Icon(Icons.refresh_rounded, size: 15),
+                prefixIcon: Icon(PhosphorIcons.arrowsClockwise(), size: 15),
                 onPressed: onRetry,
               ),
             ],
@@ -176,7 +176,7 @@ class _StationTile extends StatelessWidget {
                 color: isSelected ? MedColors.blue : Colors.transparent,
                 border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: 2),
               ),
-              child: isSelected ? const Icon(Icons.check_rounded, size: 12, color: Colors.white) : null,
+              child: isSelected ? Icon(PhosphorIcons.check(), size: 12, color: Colors.white) : null,
             ),
             const SizedBox(width: 14),
             Expanded(
