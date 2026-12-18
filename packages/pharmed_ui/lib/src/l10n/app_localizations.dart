@@ -17025,6 +17025,48 @@ abstract class AppLocalizations {
   /// **'Medicines taken but not applied are returned to the cabin'**
   String get mobileRefund_listSubtitle;
 
+  /// Mobile cabin stock center panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'For information'**
+  String get mobileStock_cellsSubtitle;
+
+  /// Mobile cabin stock scope segment
+  ///
+  /// In en, this message translates to:
+  /// **'Whole cabin'**
+  String get mobileStock_allCabin;
+
+  /// Mobile cabin stock search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Patient or medicine'**
+  String get mobileStock_searchHint;
+
+  /// Mobile cabin stock patient medicine count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} meds'**
+  String mobileStock_medicineCount(String count);
+
+  /// Mobile cabin stock RFID tag count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tags'**
+  String mobileStock_tagCount(String count);
+
+  /// Mobile cabin stock footer summary
+  ///
+  /// In en, this message translates to:
+  /// **'{scope} · {patients} patients · {items} items'**
+  String mobileStock_summary(String scope, String patients, String items);
+
+  /// Mobile cabin stock footer: non-RFID item count suffix
+  ///
+  /// In en, this message translates to:
+  /// **' · {count} items cannot be verified by RFID'**
+  String mobileStock_summaryNoRfid(String count);
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:

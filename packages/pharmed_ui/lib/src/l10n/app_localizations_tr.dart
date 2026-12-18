@@ -9222,6 +9222,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mobileRefund_listSubtitle => 'Alınmış ama uygulanmamış ilaçlar kabine iade edilir';
 
   @override
+  String get mobileStock_cellsSubtitle => 'Bilgi amaçlı';
+
+  @override
+  String get mobileStock_allCabin => 'Tüm kabin';
+
+  @override
+  String get mobileStock_searchHint => 'Hasta veya ilaç';
+
+  @override
+  String mobileStock_medicineCount(String count) {
+    return '$count ilaç';
+  }
+
+  @override
+  String mobileStock_tagCount(String count) {
+    return '$count etiket';
+  }
+
+  @override
+  String mobileStock_summary(String scope, String patients, String items) {
+    return '$scope · $patients hasta · $items kalem';
+  }
+
+  @override
+  String mobileStock_summaryNoRfid(String count) {
+    return ' · $count kalem RFID ile doğrulanamaz';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override

@@ -9278,6 +9278,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mobileRefund_listSubtitle => 'Medicines taken but not applied are returned to the cabin';
 
   @override
+  String get mobileStock_cellsSubtitle => 'For information';
+
+  @override
+  String get mobileStock_allCabin => 'Whole cabin';
+
+  @override
+  String get mobileStock_searchHint => 'Patient or medicine';
+
+  @override
+  String mobileStock_medicineCount(String count) {
+    return '$count meds';
+  }
+
+  @override
+  String mobileStock_tagCount(String count) {
+    return '$count tags';
+  }
+
+  @override
+  String mobileStock_summary(String scope, String patients, String items) {
+    return '$scope · $patients patients · $items items';
+  }
+
+  @override
+  String mobileStock_summaryNoRfid(String count) {
+    return ' · $count items cannot be verified by RFID';
+  }
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override
