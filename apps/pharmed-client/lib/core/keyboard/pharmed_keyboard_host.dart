@@ -13,15 +13,19 @@
 //   - Sayısal alanlar (kendi tuş takımı [MedNumpad] açılır) ve görünmez
 //     karekod okuma alanı (`TextInputType.none`) klavye açmaz.
 //   - Çekmece fiziksel olarak açıkken klavye açılmaz (Claude Design Bileşen-07).
-//   - Klavye ekranın altını kaplar, içerik yukarı kayar. Klavye
-//     [TextFieldTapRegion] içinde olduğu için tuşa basmak alanın odağını
-//     düşürmez; alan dışına dokunmak odağı ve klavyeyi kapatır.
+//   - Klavye ekranın üstünde yüzen bir karttır; içerik yerinden oynamaz.
+//     Varsayılan konumu alt orta; üstteki tutamaçtan sürüklenerek alanın
+//     üstünden çekilebilir. Klavye [TextFieldTapRegion] içinde olduğu için
+//     tuşa basmak alanın odağını düşürmez; alan dışına dokunmak odağı ve
+//     klavyeyi kapatır.
 //
 // `--dart-define=PHARMED_KEYBOARD=false` ile kapatılabilir (geliştirici makinesi).
 // Windows tarafında dokunmatik klavyenin kendiliğinden açılması ayrıca
 // kurulumda kapatılır (README › Windows kurulumu).
 //
 // Sınıf: Class B
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -138,18 +142,90 @@ class _PharmedKeyboardHostState extends ConsumerState<PharmedKeyboardHost> {
     super.dispose();
   }
 
+  /// Sürüklenmiş konum (sol üst köşe); null → alt orta.
+  Offset? _position;
+
+  static const _margin = 16.0;
+
+  double _widthFor(Size screen) => math.min((screen.width * 0.72).clamp(640.0, 1180.0), math.max(0.0, screen.width - 2 * _margin));
+
   @override
   Widget build(BuildContext context) {
     if (!kPharmedKeyboardEnabled) return widget.child;
     return MedKeyboardScope(
       controller: _keyboard,
-      child: Column(
-        children: [
-          Expanded(child: widget.child),
-          TextFieldTapRegion(
-            child: Material(type: MaterialType.transparency, child: MedOnScreenKeyboard(controller: _keyboard)),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final screen = constraints.biggest;
+          final width = _widthFor(screen);
+          final pos = _position;
+          return Stack(
+            textDirection: TextDirection.ltr,
+            children: [
+              widget.child,
+              Positioned(
+                left: pos?.dx ?? (screen.width - width) / 2,
+                top: pos?.dy,
+                bottom: pos == null ? _margin : null,
+                width: width,
+                child: TextFieldTapRegion(
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: MedOnScreenKeyboard(
+                      controller: _keyboard,
+                      floating: true,
+                      header: _DragHandle(
+                        onDrag: (delta) => setState(() {
+                          final keyboardHeight = _keyboardKey.currentContext?.size?.height ?? 0;
+                          final start = _position ?? Offset((screen.width - width) / 2, screen.height - _margin - keyboardHeight);
+                          final next = start + delta;
+                          _position = Offset(
+                            next.dx.clamp(0.0, math.max(0.0, screen.width - width)),
+                            next.dy.clamp(0.0, math.max(0.0, screen.height - keyboardHeight)),
+                          );
+                        }),
+                        onReset: () => setState(() => _position = null),
+                      ),
+                      key: _keyboardKey,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  final _keyboardKey = GlobalKey();
+}
+
+/// Yüzen klavyenin sürükleme tutamacı; çift dokunuş alt ortaya döndürür.
+class _DragHandle extends StatelessWidget {
+  const _DragHandle({required this.onDrag, required this.onReset});
+
+  final ValueChanged<Offset> onDrag;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onPanUpdate: (d) => onDrag(d.delta),
+      onDoubleTap: onReset,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.move,
+        child: SizedBox(
+          height: 26,
+          child: Center(
+            child: Container(
+              width: 64,
+              height: 6,
+              decoration: BoxDecoration(color: MedColors.text4, borderRadius: BorderRadius.circular(3)),
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
