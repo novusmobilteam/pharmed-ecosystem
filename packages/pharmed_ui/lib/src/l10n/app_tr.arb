@@ -44,6 +44,10 @@
   "@common_pageNotFound": {
     "description": "Fallback message shown for unknown dashboard routes"
   },
+  "common_pageNotFoundDescription": "Aradığınız ekran bu sürümde yok ya da yetkiniz yok.",
+  "@common_pageNotFoundDescription": {"description": "Undefined route empty state description (C19)"},
+  "common_backToHomeButton": "Ana sayfaya dön",
+  "@common_backToHomeButton": {"description": "Undefined route empty state action (C19)"},
   "common_minLabel": "Min",
   "@common_minLabel": {
     "description": "Minimum quantity field label in drug assignment panel"

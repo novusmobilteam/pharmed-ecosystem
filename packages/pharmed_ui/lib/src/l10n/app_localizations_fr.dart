@@ -49,6 +49,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_pageNotFound => 'Page introuvable';
 
   @override
+  String get common_pageNotFoundDescription => 'Cet écran n\'existe pas dans cette version ou vous n\'y avez pas accès.';
+
+  @override
+  String get common_backToHomeButton => 'Retour à l\'accueil';
+
+  @override
   String get common_minLabel => 'Min';
 
   @override

@@ -108,7 +108,18 @@ class DashboardRouteContent extends ConsumerWidget {
                   ? RefillListView(stationContext: stationCabinsContext)
                   : const SizedBox.shrink(),
             'stock-movements' => StockMovementScreen(menu: activeMenu!),
-            _ => Center(child: Text(context.l10n.common_pageNotFound)),
+            // Tanımsız rota (C19): boş durum + ana sayfaya dönüş.
+            _ => NoDataView(
+              title: context.l10n.common_pageNotFound,
+              subtitle: context.l10n.common_pageNotFoundDescription,
+              iconData: PhosphorIcons.compass(),
+              action: MedButton(
+                label: context.l10n.common_backToHomeButton,
+                variant: MedButtonVariant.secondary,
+                prefixIcon: Icon(PhosphorIcons.house()),
+                onPressed: () => notifier.navigateTo('dashboard'),
+              ),
+            ),
           },
         ),
       ),
