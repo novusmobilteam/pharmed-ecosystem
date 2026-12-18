@@ -372,6 +372,16 @@ class MobileIntakeNotifier extends Notifier<MobileIntakeState> {
       return;
     }
 
+    // Sahte okuyucuda kabin ve işlem etiketleri hazırlanır (gerçekte null).
+    ref
+        .read(mockRfidControllerProvider)
+        ?.report(
+          title: 'Alım',
+          move: MockRfidMove.remove,
+          operationEpcs: ready.expectedEpcs,
+          items: ready.prescriptionItems,
+          cabinTags: _expectedMap,
+        );
     final observed = await _drawer.scanClosed();
     if (state is! MobileIntakeDrawerOpening) return; // tarama sırasında iptal / hata
     if (observed == null) {

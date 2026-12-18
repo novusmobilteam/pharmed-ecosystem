@@ -10,6 +10,7 @@ import 'core/services/service.dart';
 import 'core/storage/client_storage.dart';
 import 'features/settings/notifier/settings_notifier.dart';
 import 'widgets/build_variant_badge.dart';
+import 'widgets/mock_rfid_panel.dart';
 
 /// `-t` verilmeden çalıştırılırsa (ör. `flutter run`) dev ortamı açılır —
 /// main_dev.dart ile aynı: flavor, dosya log ve depo kurulmadan açılmaz (#356).
@@ -71,7 +72,9 @@ class _MyAppState extends ConsumerState<MyApp> {
         ],
         supportedLocales: const [Locale('tr'), Locale('en'), Locale('fr')],
         // [SWREQ-CORE-002] Test sürümlerinde köşede DEV · PC / DEV · KABİN etiketi.
-        builder: (context, child) => BuildVariantBadge(child: child ?? const SizedBox.shrink()),
+        // [SWREQ-CORE-007] Sahte RFID'de etiket paneli (dialogların üstünde).
+        builder: (context, child) =>
+            BuildVariantBadge(child: MockRfidPanelHost(child: child ?? const SizedBox.shrink())),
         home: const AppRouter(),
       ),
     );

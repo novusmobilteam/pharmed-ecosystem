@@ -343,6 +343,16 @@ class MobileUnloadNotifier extends Notifier<MobileUnloadState> {
       return;
     }
 
+    // Sahte okuyucuda kabin ve işlem etiketleri hazırlanır (gerçekte null).
+    ref
+        .read(mockRfidControllerProvider)
+        ?.report(
+          title: 'Boşaltma',
+          move: MockRfidMove.remove,
+          operationEpcs: ready.expectedEpcs,
+          items: ready.prescriptionItems,
+          cabinTags: _expectedMap,
+        );
     final observed = await _drawer.scanClosed();
     if (state is! MobileUnloadDrawerOpening) return; // tarama sırasında iptal / hata
     if (observed == null) {

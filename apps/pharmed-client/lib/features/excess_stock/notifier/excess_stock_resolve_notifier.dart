@@ -37,6 +37,7 @@ final excessStockResolveNotifierProvider = ChangeNotifierProvider.autoDispose<Ex
     unloadExcessStocks: ref.read(unloadMobileExcessStocksUseCaseProvider),
     drawer: MobileDrawerOrchestrator(ref: ref),
     closeMockDrawer: () => closeMockMobileDrawer(ref),
+    mockRfid: ref.read(mockRfidControllerProvider),
   );
 });
 
@@ -76,10 +77,12 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
     required UnloadMobileExcessStocksUseCase unloadExcessStocks,
     required MobileDrawerOrchestrator drawer,
     VoidCallback? closeMockDrawer,
+    MockRfidController? mockRfid,
   }) : _getExcessStocks = getExcessStocks,
        _unloadExcessStocks = unloadExcessStocks,
        _drawer = drawer,
-       _closeMockDrawer = closeMockDrawer {
+       _closeMockDrawer = closeMockDrawer,
+       _mockRfid = mockRfid {
     _drawer.init(onStageChange: _onDrawerStage, flowName: 'mobileExcessStock');
   }
 
@@ -87,6 +90,9 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
   final UnloadMobileExcessStocksUseCase _unloadExcessStocks;
   final MobileDrawerOrchestrator _drawer;
   final VoidCallback? _closeMockDrawer;
+
+  /// Sahte okuyucu (yalnızca test sürümü; gerçekte `null`).
+  final MockRfidController? _mockRfid;
 
   /// Sahte donanımda çekmecenin kapanmasını taklit eder (yalnızca test sürümü).
   void closeMockDrawer() => _closeMockDrawer?.call();
@@ -233,6 +239,12 @@ class ExcessStockResolveNotifier extends ChangeNotifier with ApiRequestMixin {
     _pending = List.of(job.items);
     _setPhase(ExcessResolvePhase.scanningBefore);
 
+    _mockRfid?.report(
+      title: 'Tutarsızlık çözümü',
+      move: MockRfidMove.remove,
+      operationEpcs: job.tags,
+      labels: {for (final i in job.items) if (i.rfidTag != null && i.materialName != null) i.rfidTag!: i.materialName!},
+    );
     final before = await _drawer.scanClosed();
     if (_disposed || _phase != ExcessResolvePhase.scanningBefore) return;
     if (before == null) {
