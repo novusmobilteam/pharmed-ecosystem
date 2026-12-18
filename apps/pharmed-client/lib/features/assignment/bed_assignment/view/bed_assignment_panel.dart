@@ -26,6 +26,7 @@ class BedAssignmentPanel extends StatelessWidget {
     required this.onBedSelected,
     required this.onSave,
     required this.onDelete,
+    required this.onReset,
   });
 
   final BedAssignmentState state;
@@ -34,6 +35,7 @@ class BedAssignmentPanel extends StatelessWidget {
   final ValueChanged<Bed?> onBedSelected;
   final VoidCallback onSave;
   final VoidCallback onDelete;
+  final VoidCallback onReset;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +47,7 @@ class BedAssignmentPanel extends StatelessWidget {
         onBedSelected: onBedSelected,
         onSave: onSave,
         onDelete: onDelete,
+        onReset: onReset,
       ),
       BedAssignmentSaving _ => const _SavingContent(),
       _ => const _PlaceholderContent(),
@@ -112,6 +115,7 @@ class _CellSelectedContent extends StatelessWidget {
     required this.onBedSelected,
     required this.onSave,
     required this.onDelete,
+    required this.onReset,
   });
 
   final BedAssignmentCellSelected state;
@@ -120,9 +124,12 @@ class _CellSelectedContent extends StatelessWidget {
   final ValueChanged<Bed?> onBedSelected;
   final VoidCallback onSave;
   final VoidCallback onDelete;
+  final VoidCallback onReset;
 
   // Claude Design B09: göz kodu + başlık + durum; Servis → Oda → Yatak
-  // sütunları; seçim özeti; bilgi bandı; altta "Atamayı kaldır" / "Kaydet".
+  // sütunları; seçim özeti; bilgi bandı; altta "Atamayı kaldır" / "Vazgeç" /
+  // "Kaydet". Atanmış gözde seçim kayıtlı yatakla gelir; başka yatak seçilince
+  // "Atamayı Değiştir" ile taşınır.
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -137,7 +144,12 @@ class _CellSelectedContent extends StatelessWidget {
     final existing = s.existingAssignment;
     final isAssigned = existing != null;
     final summaryBed = s.selectedBed ?? existing?.bed;
-    final patientName = existing?.hospitalization?.patient?.fullName;
+    // Atanmış göz başka yatağa taşınıyor mu?
+    final isMoving = isAssigned && s.selectedBed != null && s.selectedBed!.id != existing?.bedId;
+    final initialBedId = existing?.bedId;
+    final isDirty = s.selectedBed?.id != initialBedId || (!isAssigned && s.selectedService != null);
+    final canSave = s.selectedBed != null && (!isAssigned || isMoving);
+    final patientName = isMoving ? null : existing?.hospitalization?.patient?.fullName;
     final summary = [
       s.selectedService?.name ?? existing?.hospitalization?.physicalService?.name,
       summaryBed?.room?.name ?? s.selectedRoom?.name,
@@ -171,8 +183,7 @@ class _CellSelectedContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        if (!isAssigned)
-          SizedBox(
+        SizedBox(
               height: 260,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,10 +289,17 @@ class _CellSelectedContent extends StatelessWidget {
             ),
             const Spacer(),
             MedButton(
-              label: l10n.common_saveButton,
+              label: l10n.common_dismissButton,
+              variant: MedButtonVariant.secondary,
               size: MedButtonSize.lg,
-              prefixIcon: Icon(PhosphorIcons.check()),
-              onPressed: !isAssigned && s.selectedBed != null ? onSave : null,
+              onPressed: isDirty ? onReset : null,
+            ),
+            const SizedBox(width: 12),
+            MedButton(
+              label: isMoving ? l10n.assignment_changeAssignmentButton : l10n.common_saveButton,
+              size: MedButtonSize.lg,
+              prefixIcon: Icon(isMoving ? PhosphorIcons.arrowsLeftRight() : PhosphorIcons.check()),
+              onPressed: canSave ? onSave : null,
             ),
           ],
         ),

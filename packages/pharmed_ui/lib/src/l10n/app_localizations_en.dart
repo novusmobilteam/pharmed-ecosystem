@@ -9159,6 +9159,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bedAssign_empty => 'Empty list';
 
   @override
+  String get bedAssign_successMoved => 'Cell moved to the new bed.';
+
+  @override
   String mobileFault_drawerTitle(String no, String cells) {
     return 'Drawer $no · $cells cells';
   }

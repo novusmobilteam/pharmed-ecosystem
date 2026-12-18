@@ -60,7 +60,11 @@ class _BedAssignmentViewState extends ConsumerState<BedAssignmentView> {
         MessageUtils.showErrorSnackbar(context, next.message);
         notifier.dismissError();
       } else if (next is BedAssignmentSuccess) {
-        final msg = next.isCreated ? context.l10n.assignment_success_created : context.l10n.assignment_success_deleted;
+        final msg = next.message.isNotEmpty
+            ? next.message
+            : next.isCreated
+            ? context.l10n.assignment_success_created
+            : context.l10n.assignment_success_deleted;
         MessageUtils.showSuccessSnackbar(context, msg);
         notifier.dismissSuccess();
       }
@@ -98,6 +102,7 @@ class _BedAssignmentViewState extends ConsumerState<BedAssignmentView> {
           onBedSelected: notifier.onBedSelected,
           onSave: notifier.saveAssignment,
           onDelete: notifier.deleteAssignment,
+          onReset: notifier.resetSelection,
         ),
       ),
     );

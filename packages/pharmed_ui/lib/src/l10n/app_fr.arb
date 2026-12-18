@@ -5836,6 +5836,8 @@
   "@bedAssign_infoMessage": {},
   "bedAssign_empty": "Liste vide",
   "@bedAssign_empty": {},
+  "bedAssign_successMoved": "Case déplacée vers le nouveau lit.",
+  "@bedAssign_successMoved": {},
   "mobileFault_drawerTitle": "Tiroir {no} · {cells} cases",
   "@mobileFault_drawerTitle": {"placeholders": {"no": {"type": "String"}, "cells": {"type": "String"}}},
   "witnessDialog_message": "{medicine} nécessite l'approbation d'un second utilisateur. Le témoin doit être différent de l'opérateur.",

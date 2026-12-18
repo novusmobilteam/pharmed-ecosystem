@@ -11210,6 +11210,8 @@
   "@bedAssign_infoMessage": {"description": "Bed assignment info banner message"},
   "bedAssign_empty": "Liste boş",
   "@bedAssign_empty": {"description": "Bed assignment column empty text"},
+  "bedAssign_successMoved": "Göz yeni yatağa taşındı.",
+  "@bedAssign_successMoved": {"description": "Snackbar after a mobile cabin cell's bed assignment is moved to another bed (B09)"},
   "mobileFault_drawerTitle": "Çekmece {no} · {cells} göz",
   "@mobileFault_drawerTitle": {"description": "Mobile fault panel title", "placeholders": {"no": {"type": "String"}, "cells": {"type": "String"}}},
   "witnessDialog_message": "{medicine} için ikinci bir kullanıcının onayı gerekli. Şahit, işlemi yapan kişiden farklı olmalıdır.",

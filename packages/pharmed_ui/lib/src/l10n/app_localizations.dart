@@ -16815,6 +16815,12 @@ abstract class AppLocalizations {
   /// **'Empty list'**
   String get bedAssign_empty;
 
+  /// Snackbar after a mobile cabin cell's bed assignment is moved to another bed (B09)
+  ///
+  /// In en, this message translates to:
+  /// **'Cell moved to the new bed.'**
+  String get bedAssign_successMoved;
+
   /// Mobile fault panel title
   ///
   /// In en, this message translates to:
