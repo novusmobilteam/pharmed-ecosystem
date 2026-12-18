@@ -194,16 +194,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   void _showNavigationLockedWarning(BuildContext context) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.dashboard_navigationLockedWarning),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 3),
-        ),
-      );
+    MessageUtils.showWarningSnackbar(context, context.l10n.dashboard_navigationLockedWarning);
   }
 
   void _showSettingsPopup(BuildContext context) => SettingsView.show(context);

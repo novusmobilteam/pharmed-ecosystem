@@ -21171,6 +21171,60 @@ abstract class AppLocalizations {
   /// **'Select the compartments to process. Compartment 1 is at the front.'**
   String get cabinOperation_trayCompartmentsSelectHint;
 
+  /// Serum open shelf / tray items dialog message in selection mode (M02 SerumShelfItemsDialog)
+  ///
+  /// In en, this message translates to:
+  /// **'There are {count} medicines here. Select the ones to include in this operation.'**
+  String cabinOperation_shelfSelectMessage(String count);
+
+  /// Serum open shelf dialog message in drug assignment mode
+  ///
+  /// In en, this message translates to:
+  /// **'Select a medicine to edit or add a new one.'**
+  String get cabinOperation_shelfAssignMessage;
+
+  /// Confirm button of serum shelf / tray selection dialogs
+  ///
+  /// In en, this message translates to:
+  /// **'Apply selection ({count})'**
+  String cabinOperation_applySelection(String count);
+
+  /// Stock quantity label in serum shelf / tray dialog rows
+  ///
+  /// In en, this message translates to:
+  /// **'Stock {count}'**
+  String cabinOperation_stockCount(String count);
+
+  /// Stock level pill: normal
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get cabinOperation_stockNormal;
+
+  /// Stock level pill: low
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get cabinOperation_stockLow;
+
+  /// Stock level pill: critical
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get cabinOperation_stockCritical;
+
+  /// Stock level pill: no stock
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get cabinOperation_stockEmpty;
+
+  /// Suffix on a disabled row in serum shelf / tray selection dialogs
+  ///
+  /// In en, this message translates to:
+  /// **'not selectable'**
+  String get cabinOperation_notSelectable;
+
   /// No description provided for @assignment_idle_serumCompartmentLocationLabel.
   ///
   /// In en, this message translates to:

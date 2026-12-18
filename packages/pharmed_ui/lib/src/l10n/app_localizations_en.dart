@@ -11624,6 +11624,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select the compartments to process. Compartment 1 is at the front.';
 
   @override
+  String cabinOperation_shelfSelectMessage(String count) {
+    return 'There are $count medicines here. Select the ones to include in this operation.';
+  }
+
+  @override
+  String get cabinOperation_shelfAssignMessage => 'Select a medicine to edit or add a new one.';
+
+  @override
+  String cabinOperation_applySelection(String count) {
+    return 'Apply selection ($count)';
+  }
+
+  @override
+  String cabinOperation_stockCount(String count) {
+    return 'Stock $count';
+  }
+
+  @override
+  String get cabinOperation_stockNormal => 'Normal';
+
+  @override
+  String get cabinOperation_stockLow => 'Low';
+
+  @override
+  String get cabinOperation_stockCritical => 'Critical';
+
+  @override
+  String get cabinOperation_stockEmpty => 'Out of stock';
+
+  @override
+  String get cabinOperation_notSelectable => 'not selectable';
+
+  @override
   String assignment_idle_serumCompartmentLocationLabel(String shelf, String tray, String compartment) {
     return 'Serum — Shelf $shelf, T-$tray, Compartment $compartment';
   }

@@ -13,6 +13,8 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import 'serum_items_list.dart';
+
 /// [tray]'in gözlerindeki atamalar: göz no (1 en ön) → atama. Avadanlığın
 /// kendi id'sine yapılmış eski atama tek gözlü avadanlıkta 1. göze düşer.
 Map<int, MedicineAssignment> trayCompartmentAssignments(SerumTray tray, Iterable<MedicineAssignment> assignments) {
@@ -78,159 +80,109 @@ class _TrayCompartmentsDialog extends StatefulWidget {
 class _TrayCompartmentsDialogState extends State<_TrayCompartmentsDialog> {
   bool get _isAssignMode => widget.onOpenCompartment != null;
 
+  late final Map<int, MedicineAssignment> _byNo = trayCompartmentAssignments(widget.tray, widget.assignments);
+
+  /// Seçim modunda pencere içi seçim; "Seçimi uygula" ile notifier'a aktarılır.
+  late final Set<MedicineAssignment> _picked = {
+    for (final a in _byNo.values)
+      if (widget.isSelected?.call(a) ?? false) a,
+  };
+
+  bool _selectable(MedicineAssignment a) => widget.onToggle != null && (widget.canSelect?.call(a) ?? true);
+
   void _open(int compartmentNo) {
     Navigator.of(context).pop();
     widget.onOpenCompartment?.call(compartmentNo);
   }
 
-  void _toggle(MedicineAssignment a) {
-    widget.onToggle?.call(a);
-    // Seçim notifier'da; pencere onu dinlemediği için yeniden çizilir.
-    setState(() {});
+  void _toggle(MedicineAssignment a) => setState(() => _picked.contains(a) ? _picked.remove(a) : _picked.add(a));
+
+  void _apply() {
+    Navigator.of(context).pop();
+    for (final a in _byNo.values) {
+      final was = widget.isSelected?.call(a) ?? false;
+      if (was != _picked.contains(a) && _selectable(a)) widget.onToggle?.call(a);
+    }
   }
 
+  // Claude Design M02 · SerumShelfItemsDialog düzeni: gözler arka üstte, ön
+  // altta (avadanlığa önden bakan kullanıcının gördüğü sıra; 1. göz en altta).
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tray = widget.tray;
-    final byNo = trayCompartmentAssignments(tray, widget.assignments);
-
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: MedRadius.lgAll),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
-        child: Padding(
-          padding: MedSpacing.insetXl,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(PhosphorIcons.rows(), size: 18, color: MedColors.blue),
-                  const SizedBox(width: MedSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      l10n.cabinOperation_serumTrayTitle(widget.shelfNo, widget.trayStepNo),
-                      style: MedTextStyles.titleMd(),
-                    ),
-                  ),
-                  Text(
-                    l10n.cabinOperation_trayCompartmentFill('${byNo.length}', '${tray.compartmentCount}'),
-                    style: MedTextStyles.bodySm(color: MedColors.text3),
-                  ),
-                ],
-              ),
-              const SizedBox(height: MedSpacing.sm),
-              Text(
-                _isAssignMode ? l10n.cabinOperation_trayCompartmentsAssignHint : l10n.cabinOperation_trayCompartmentsSelectHint,
-                style: MedTextStyles.bodySm(color: MedColors.text3),
-              ),
-              const SizedBox(height: MedSpacing.lg),
-              // Arka üstte, ön altta — avadanlığa önden bakan kullanıcının
-              // gördüğü sıra; 1. göz en altta.
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: tray.compartmentCount,
-                  separatorBuilder: (_, _) => const SizedBox(height: MedSpacing.xs),
-                  itemBuilder: (_, i) {
-                    final no = tray.compartmentCount - i;
-                    return _row(context, no, byNo[no]);
-                  },
-                ),
-              ),
-              const SizedBox(height: MedSpacing.lg),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.common_closeButton)),
-              ),
-            ],
-          ),
+    final title = l10n.cabinOperation_serumTrayTitle(widget.shelfNo, widget.trayStepNo);
+    final hint = _isAssignMode ? l10n.cabinOperation_trayCompartmentsAssignHint : l10n.cabinOperation_trayCompartmentsSelectHint;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.cabinOperation_trayCompartmentFill('${_byNo.length}', '${tray.compartmentCount}'),
+          style: MedTextStyles.bodySm(color: MedColors.text3),
         ),
-      ),
+        const SizedBox(height: MedSpacing.sm),
+        SerumItemsFrame(
+          children: [
+            for (var i = 0; i < tray.compartmentCount; i++) _row(context, tray.compartmentCount - i),
+          ],
+        ),
+      ],
+    );
+
+    if (_isAssignMode || widget.onToggle == null) {
+      return MedAlertDialog(
+        icon: PhosphorIcons.rows(),
+        title: title,
+        message: hint,
+        content: content,
+        confirmLabel: l10n.common_closeButton,
+        confirmVariant: MedButtonVariant.secondary,
+        onConfirm: () => Navigator.of(context).pop(),
+      );
+    }
+    return MedAlertDialog(
+      icon: PhosphorIcons.rows(),
+      title: title,
+      message: hint,
+      content: content,
+      cancelLabel: l10n.common_dismissButton,
+      confirmLabel: l10n.cabinOperation_applySelection('${_picked.length}'),
+      confirmIcon: Icon(PhosphorIcons.check()),
+      onConfirm: _apply,
     );
   }
 
-  Widget _row(BuildContext context, int no, MedicineAssignment? a) {
+  Widget _row(BuildContext context, int no) {
     final l10n = context.l10n;
     final tray = widget.tray;
+    final a = _byNo[no];
     final registered = tray.cellIdOf(no) != null;
-    final selectable = a != null && widget.onToggle != null && (widget.canSelect?.call(a) ?? true);
-    final selected = a != null && (widget.isSelected?.call(a) ?? false);
-    final VoidCallback? onTap = _isAssignMode
-        ? (registered ? () => _open(no) : null)
-        : (selectable ? () => _toggle(a) : null);
-
     final tag = no == 1
         ? l10n.cabinOperation_trayCompartmentFrontTag
         : no == tray.compartmentCount
         ? l10n.cabinOperation_trayCompartmentBackTag
         : null;
+    final label = [l10n.cabinOperation_trayCompartmentLabel('$no'), ?tag].join(' · ');
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: MedRadius.mdAll,
-      child: Container(
-        padding: MedSpacing.insetMd,
-        decoration: BoxDecoration(
-          color: selected ? MedColors.blueLight : (a == null ? MedColors.surface2 : MedColors.surface),
-          border: Border.all(color: selected ? MedColors.blue : MedColors.border2),
-          borderRadius: MedRadius.mdAll,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: a == null ? MedColors.surface3 : MedColors.blueLight,
-                borderRadius: MedRadius.smAll,
-              ),
-              child: Text('$no', style: MedTextStyles.monoSm(color: a == null ? MedColors.text3 : MedColors.blue)),
-            ),
-            const SizedBox(width: MedSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(l10n.cabinOperation_trayCompartmentLabel('$no'), style: MedTextStyles.bodySm(color: MedColors.text3)),
-                      if (tag != null) ...[
-                        const SizedBox(width: MedSpacing.xs),
-                        Text('· $tag', style: MedTextStyles.bodySm(color: MedColors.text4)),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    a?.medicine?.name ?? l10n.drawerStatus_empty,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: a == null
-                        ? MedTextStyles.bodyMd(color: MedColors.text4)
-                        : MedTextStyles.bodyMd(color: MedColors.text, weight: FontWeight.w600),
-                  ),
-                ],
-              ),
-            ),
-            if (a != null)
-              Padding(
-                padding: const EdgeInsets.only(right: MedSpacing.sm),
-                child: Text(
-                  '${a.totalQuantity.toStringAsFixed(0)} / ${a.maxQuantity.toInt()}',
-                  style: MedTextStyles.monoSm(color: MedColors.text3),
-                ),
-              ),
-            if (_isAssignMode)
-              Icon(a == null ? PhosphorIcons.plus() : PhosphorIcons.caretRight(), size: 16, color: MedColors.text3)
-            else if (widget.onToggle != null)
-              Checkbox(value: selected, onChanged: selectable ? (_) => _toggle(a) : null),
-          ],
-        ),
-      ),
+    if (_isAssignMode) {
+      return SerumItemRow(
+        title: a?.medicine?.name ?? l10n.drawerStatus_empty,
+        subtitle: label,
+        assignment: a,
+        leadingNo: no,
+        showCaret: true,
+        onTap: registered ? () => _open(no) : null,
+      );
+    }
+    final selectable = a != null && _selectable(a);
+    return SerumItemRow(
+      title: a?.medicine?.name ?? l10n.drawerStatus_empty,
+      subtitle: a != null && !selectable && widget.onToggle != null ? '$label · ${l10n.cabinOperation_notSelectable}' : label,
+      assignment: a,
+      checked: widget.onToggle != null && a != null ? _picked.contains(a) : null,
+      leadingNo: widget.onToggle != null && a != null ? null : no,
+      onTap: selectable ? () => _toggle(a) : null,
     );
   }
 }

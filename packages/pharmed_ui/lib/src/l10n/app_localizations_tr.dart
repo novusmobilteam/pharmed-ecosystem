@@ -11550,6 +11550,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinOperation_trayCompartmentsSelectHint => 'İşlem yapılacak gözleri seçin. 1. göz en öndedir.';
 
   @override
+  String cabinOperation_shelfSelectMessage(String count) {
+    return 'Burada $count ilaç var. Bu işleme dahil edeceklerinizi seçin.';
+  }
+
+  @override
+  String get cabinOperation_shelfAssignMessage => 'Düzenlemek için bir ilaç seçin ya da yeni ilaç ekleyin.';
+
+  @override
+  String cabinOperation_applySelection(String count) {
+    return 'Seçimi uygula ($count)';
+  }
+
+  @override
+  String cabinOperation_stockCount(String count) {
+    return 'Stok $count';
+  }
+
+  @override
+  String get cabinOperation_stockNormal => 'Normal';
+
+  @override
+  String get cabinOperation_stockLow => 'Düşük';
+
+  @override
+  String get cabinOperation_stockCritical => 'Kritik';
+
+  @override
+  String get cabinOperation_stockEmpty => 'Stok yok';
+
+  @override
+  String get cabinOperation_notSelectable => 'seçilemez';
+
+  @override
   String assignment_idle_serumCompartmentLocationLabel(String shelf, String tray, String compartment) {
     return 'Serum — Raf $shelf, A-$tray, Göz $compartment';
   }

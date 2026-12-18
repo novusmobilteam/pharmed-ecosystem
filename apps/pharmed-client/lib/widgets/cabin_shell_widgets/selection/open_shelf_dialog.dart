@@ -13,6 +13,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import 'serum_items_list.dart';
 import 'tray_compartments_dialog.dart';
 
 /// İşlem seçim ekranlarında (dolum/sayım/boşaltma/imha) serum avadanlığına
@@ -119,10 +120,24 @@ class _OpenShelfDialog extends StatefulWidget {
 }
 
 class _OpenShelfDialogState extends State<_OpenShelfDialog> {
-  void _toggle(MedicineAssignment a) {
-    widget.onToggle?.call(a);
-    // Seçim notifier'da; pencere onu dinlemediği için yeniden çizilir.
-    setState(() {});
+  /// Seçim modunda pencere içi seçim; "Seçimi uygula" ile notifier'a aktarılır.
+  late final Set<MedicineAssignment> _picked = {
+    for (final a in widget.assignments)
+      if (widget.isSelected?.call(a) ?? false) a,
+  };
+
+  bool get _isSelectMode => widget.onToggle != null && widget.onOpen == null;
+
+  bool _selectable(MedicineAssignment a) => widget.onToggle != null && (widget.canSelect?.call(a) ?? true);
+
+  void _toggle(MedicineAssignment a) => setState(() => _picked.contains(a) ? _picked.remove(a) : _picked.add(a));
+
+  void _apply() {
+    Navigator.of(context).pop();
+    for (final a in widget.assignments) {
+      final was = widget.isSelected?.call(a) ?? false;
+      if (was != _picked.contains(a) && _selectable(a)) widget.onToggle?.call(a);
+    }
   }
 
   void _open(MedicineAssignment a) {
@@ -135,123 +150,68 @@ class _OpenShelfDialogState extends State<_OpenShelfDialog> {
     widget.onAdd?.call();
   }
 
+  // Claude Design M02 · SerumShelfItemsDialog: ikon, başlık, açıklama,
+  // çerçeveli liste; altta "Vazgeç" + "Seçimi uygula (n)".
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final stepNo = widget.trayStepNo;
     final items = [...widget.assignments]
       ..sort((a, b) => (a.medicine?.name ?? '').toLowerCase().compareTo((b.medicine?.name ?? '').toLowerCase()));
+    final title = stepNo == null
+        ? l10n.cabinOperation_openShelfTitle(widget.shelfNo)
+        : l10n.cabinOperation_serumTrayTitle(widget.shelfNo, stepNo);
 
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: MedRadius.lgAll),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
-        child: Padding(
-          padding: MedSpacing.insetXl,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(PhosphorIcons.rows(), size: 18, color: MedColors.blue),
-                  const SizedBox(width: MedSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      stepNo == null
-                          ? l10n.cabinOperation_openShelfTitle(widget.shelfNo)
-                          : l10n.cabinOperation_serumTrayTitle(widget.shelfNo, stepNo),
-                      style: MedTextStyles.titleMd(),
-                    ),
-                  ),
-                  Text(
-                    l10n.cabinOperation_openShelfMedicineCount(items.length),
-                    style: MedTextStyles.bodySm(color: MedColors.text3),
-                  ),
-                ],
-              ),
-              const SizedBox(height: MedSpacing.lg),
-              if (items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: MedSpacing.xl),
-                  child: Text(
-                    stepNo == null ? l10n.cabinOperation_openShelfEmpty : l10n.cabinOperation_serumTrayEmpty,
-                    textAlign: TextAlign.center,
-                    style: MedTextStyles.bodyMd(color: MedColors.text3),
-                  ),
-                )
-              else
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: MedSpacing.xs),
-                    itemBuilder: (_, i) => _row(items[i]),
-                  ),
-                ),
-              const SizedBox(height: MedSpacing.lg),
-              Row(
-                children: [
-                  if (widget.onAdd != null)
-                    MedButton(
-                      label: l10n.cabinOperation_openShelfAddMedicine,
-                      prefixIcon: Icon(PhosphorIcons.plus()),
-                      variant: MedButtonVariant.secondary,
-                      onPressed: _add,
-                    ),
-                  const Spacer(),
-                  TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.common_closeButton)),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _row(MedicineAssignment a) {
-    final selectable = widget.onToggle != null && (widget.canSelect?.call(a) ?? true);
-    final selected = widget.isSelected?.call(a) ?? false;
-    final VoidCallback? onTap = widget.onOpen != null ? () => _open(a) : (selectable ? () => _toggle(a) : null);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: MedRadius.mdAll,
-      child: Container(
-        padding: MedSpacing.insetMd,
-        decoration: BoxDecoration(
-          color: selected ? MedColors.blueLight : MedColors.surface,
-          border: Border.all(color: selected ? MedColors.blue : MedColors.border2),
-          borderRadius: MedRadius.mdAll,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    a.medicine?.name ?? '-',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: MedTextStyles.bodyMd(color: MedColors.text, weight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${a.totalQuantity.toStringAsFixed(0)} / ${a.maxQuantity.toInt()}',
-                    style: MedTextStyles.monoSm(color: MedColors.text3),
-                  ),
-                ],
-              ),
+    final content = items.isEmpty
+        ? Padding(
+            padding: const EdgeInsets.symmetric(vertical: MedSpacing.lg),
+            child: Text(
+              stepNo == null ? l10n.cabinOperation_openShelfEmpty : l10n.cabinOperation_serumTrayEmpty,
+              style: MedTextStyles.bodyMd(color: MedColors.text3),
             ),
-            if (widget.onOpen != null)
-              Icon(PhosphorIcons.caretRight(), size: 16, color: MedColors.text3)
-            else if (widget.onToggle != null)
-              Checkbox(value: selected, onChanged: selectable ? (_) => _toggle(a) : null),
-          ],
-        ),
-      ),
+          )
+        : SerumItemsFrame(
+            children: [
+              for (final a in items)
+                _isSelectMode
+                    ? SerumItemRow(
+                        title: a.medicine?.name ?? '-',
+                        subtitle: _selectable(a) ? null : l10n.cabinOperation_notSelectable,
+                        assignment: a,
+                        checked: _picked.contains(a),
+                        onTap: _selectable(a) ? () => _toggle(a) : null,
+                      )
+                    : SerumItemRow(
+                        title: a.medicine?.name ?? '-',
+                        assignment: a,
+                        showCaret: widget.onOpen != null,
+                        onTap: widget.onOpen != null ? () => _open(a) : null,
+                      ),
+            ],
+          );
+
+    if (_isSelectMode) {
+      return MedAlertDialog(
+        icon: PhosphorIcons.tray(),
+        title: title,
+        message: items.isEmpty ? null : l10n.cabinOperation_shelfSelectMessage('${items.length}'),
+        content: content,
+        cancelLabel: l10n.common_dismissButton,
+        confirmLabel: l10n.cabinOperation_applySelection('${_picked.length}'),
+        confirmIcon: Icon(PhosphorIcons.check()),
+        onConfirm: items.isEmpty ? null : _apply,
+      );
+    }
+    return MedAlertDialog(
+      icon: PhosphorIcons.tray(),
+      title: title,
+      message: widget.onAdd != null ? l10n.cabinOperation_shelfAssignMessage : l10n.cabinOperation_openShelfMedicineCount(items.length),
+      content: content,
+      cancelLabel: widget.onAdd != null ? l10n.common_closeButton : null,
+      confirmLabel: widget.onAdd != null ? l10n.cabinOperation_openShelfAddMedicine : l10n.common_closeButton,
+      confirmVariant: widget.onAdd != null ? MedButtonVariant.primary : MedButtonVariant.secondary,
+      confirmIcon: widget.onAdd != null ? Icon(PhosphorIcons.plus()) : null,
+      onConfirm: widget.onAdd != null ? _add : () => Navigator.of(context).pop(),
     );
   }
 }
