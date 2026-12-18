@@ -70,6 +70,7 @@ class MedKeyboardController extends ChangeNotifier {
 
   TextEditingController? _activeController;
   FocusNode? _activeFocusNode;
+  VoidCallback? _onSubmit;
   String _targetLabel = '';
   bool _visible = false;
   MedKeyboardMode _mode = MedKeyboardMode.alpha;
@@ -94,9 +95,11 @@ class MedKeyboardController extends ChangeNotifier {
     MedKeyboardMode mode = MedKeyboardMode.alpha,
     MedKeyboardInputType inputType = MedKeyboardInputType.text,
     String label = '',
+    VoidCallback? onSubmit,
   }) {
     _activeController = controller;
     _activeFocusNode = focusNode;
+    _onSubmit = onSubmit;
     _mode = mode;
     _inputType = inputType;
     _targetLabel = label;
@@ -110,6 +113,7 @@ class MedKeyboardController extends ChangeNotifier {
   void hide() {
     _visible = false;
     _activeController = null;
+    _onSubmit = null;
     _activeFocusNode?.unfocus();
     _activeFocusNode = null;
     notifyListeners();
@@ -179,6 +183,8 @@ class MedKeyboardController extends ChangeNotifier {
     }
 
     if (char == 'enter') {
+      // Alanın gönderme eylemi (onSubmitted) klavye kapanmadan önce çalışır.
+      _onSubmit?.call();
       hide();
       return;
     }
