@@ -48,7 +48,7 @@ class _ScanIdle extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: MedColors.blue.withAlpha(51), width: 2),
               ),
-              child: Icon(Icons.settings_input_component_rounded, size: 36, color: MedColors.blue),
+              child: Icon(PhosphorIcons.plugs(), size: 36, color: MedColors.blue),
             ),
             const SizedBox(height: 20),
             Text(
@@ -70,7 +70,7 @@ class _ScanIdle extends StatelessWidget {
             MedButton(
               label: context.l10n.wizard_startScanButton,
               size: MedButtonSize.lg,
-              prefixIcon: const Icon(Icons.radar_rounded, size: 18),
+              prefixIcon: Icon(PhosphorIcons.broadcast(), size: 18),
               onPressed: onScan,
             ),
           ],
@@ -104,7 +104,7 @@ class _ScanInProgress extends StatelessWidget {
               color: MedColors.blueLight,
               border: Border.all(color: MedColors.blue),
             ),
-            child: Icon(Icons.computer_outlined, color: MedColors.blue),
+            child: Icon(PhosphorIcons.desktop(), color: MedColors.blue),
           ),
           const SizedBox(height: 10),
           Text(
@@ -147,7 +147,7 @@ class _ScanFound extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.check_circle_rounded, size: 20, color: MedColors.green),
+                Icon(PhosphorIcons.checkCircle(), size: 20, color: MedColors.green),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -200,7 +200,7 @@ class _ScanFound extends StatelessWidget {
                   label: context.l10n.wizard_rescanButton,
                   variant: MedButtonVariant.ghost,
                   size: MedButtonSize.sm,
-                  prefixIcon: const Icon(Icons.refresh_rounded, size: 15),
+                  prefixIcon: Icon(PhosphorIcons.arrowsClockwise(), size: 15),
                   onPressed: onReset,
                 ),
               ],
@@ -255,7 +255,7 @@ class _ScannedDrawerRow extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(isKubik ? Icons.grid_view_rounded : Icons.view_agenda_rounded, size: 13, color: MedColors.text3),
+                Icon(isKubik ? PhosphorIcons.squaresFour() : PhosphorIcons.rows(), size: 13, color: MedColors.text3),
                 const SizedBox(width: 5),
                 Text(
                   typeName,
@@ -314,7 +314,7 @@ class _ScanError extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.error_outline_rounded, size: 20, color: MedColors.red),
+                Icon(PhosphorIcons.warningCircle(), size: 20, color: MedColors.red),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -336,7 +336,7 @@ class _ScanError extends StatelessWidget {
           MedButton(
             label: context.l10n.common_retryButton,
             variant: MedButtonVariant.secondary,
-            prefixIcon: const Icon(Icons.refresh_rounded, size: 16),
+            prefixIcon: Icon(PhosphorIcons.arrowsClockwise(), size: 16),
             onPressed: onRetry,
           ),
         ],
@@ -383,10 +383,10 @@ class _ScanLogRow extends StatelessWidget {
               ScanLogStatus.pending => SizedBox(
                 width: 14,
                 height: 14,
-                child: CircularProgressIndicator(strokeWidth: 1.8, valueColor: AlwaysStoppedAnimation(MedColors.blue)),
+                child: MedLoadingIndicator(size: 14),
               ),
-              ScanLogStatus.ok => Icon(Icons.check_circle_rounded, size: 16, color: MedColors.green),
-              ScanLogStatus.error => Icon(Icons.cancel_rounded, size: 16, color: MedColors.red),
+              ScanLogStatus.ok => Icon(PhosphorIcons.checkCircle(), size: 16, color: MedColors.green),
+              ScanLogStatus.error => Icon(PhosphorIcons.xCircle(), size: 16, color: MedColors.red),
             },
           ),
           const SizedBox(width: 10),

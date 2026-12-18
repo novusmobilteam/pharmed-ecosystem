@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_client/core/setup/app_setup_notifier.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+
+import '../../../widgets/top_bar_items.dart';
 import '../../auth/auth.dart';
 import '../notifier/setup_wizard_notifier.dart';
 import '../state/setup_wizard_state.dart';
@@ -62,31 +65,31 @@ class WizardActiveView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(setupWizardNotifierProvider.notifier);
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 920),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Container(
-            decoration: BoxDecoration(
-              color: MedColors.surface,
-              border: Border.all(color: MedColors.border),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: MedShadows.md,
-            ),
-            clipBehavior: Clip.hardEdge,
+    // Claude Design C11: üst bar (logo · saat), solda adımlar kartı, sağda
+    // aktif adım kartı.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(40, 28, 40, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _WizardTopBar(),
+          const SizedBox(height: 24),
+          Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                StepSidebarView(currentStep: state.currentStep, completedSteps: state.completedSteps),
-                Container(width: 1, color: MedColors.border2),
-                Expanded(
-                  child: _buildStep(context, state: state, notifier: notifier),
+                SizedBox(
+                  width: 400,
+                  child: _WizardCard(
+                    child: StepSidebarView(currentStep: state.currentStep, completedSteps: state.completedSteps),
+                  ),
                 ),
+                const SizedBox(width: 20),
+                Expanded(child: _WizardCard(child: _buildStep(context, state: state, notifier: notifier))),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -109,6 +112,55 @@ class WizardActiveView extends ConsumerWidget {
   }
 }
 
+class _WizardTopBar extends StatelessWidget {
+  const _WizardTopBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      height: 56,
+      child: Row(
+        children: [
+          PharmedMark(size: 40),
+          SizedBox(width: 12),
+          Text(
+            'Pharmed',
+            style: TextStyle(
+              fontFamily: MedFonts.title,
+              fontSize: 26,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.4,
+              color: MedColors.brand,
+            ),
+          ),
+          Spacer(),
+          TopBarClockPill(),
+        ],
+      ),
+    );
+  }
+}
+
+/// C11 kartı: beyaz, 20 px köşe, ince kenarlık.
+class _WizardCard extends StatelessWidget {
+  const _WizardCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: MedColors.surface, borderRadius: BorderRadius.circular(20)),
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: MedColors.border),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: child,
+    );
+  }
+}
+
 // MARK: Kaydediliyor
 class _WizardSavingView extends StatelessWidget {
   const _WizardSavingView();
@@ -119,7 +171,7 @@ class _WizardSavingView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(valueColor: AlwaysStoppedAnimation(MedColors.blue)),
+          const MedLoadingIndicator(),
           SizedBox(height: 16),
           Text(
             context.l10n.wizard_savingMessage,
@@ -181,8 +233,8 @@ class WizardSuccessViewState extends ConsumerState<WizardSuccessView> with Singl
                   Container(
                     width: 72,
                     height: 72,
-                    decoration: BoxDecoration(color: const Color(0xFFE6F7F2), borderRadius: BorderRadius.circular(20)),
-                    child: const Icon(Icons.check_circle_rounded, size: 36, color: Color(0xFF0D9E6C)),
+                    decoration: BoxDecoration(color: MedColors.greenLight, borderRadius: BorderRadius.circular(20)),
+                    child: Icon(PhosphorIcons.checkCircle(), size: 36, color: MedColors.green),
                   ),
                   const SizedBox(height: 20),
                   Text(
@@ -190,7 +242,7 @@ class WizardSuccessViewState extends ConsumerState<WizardSuccessView> with Singl
                     style: const TextStyle(
                       fontFamily: MedFonts.title,
                       fontSize: 22,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: MedColors.text,
                     ),
                     textAlign: TextAlign.center,
@@ -230,7 +282,7 @@ class WizardSuccessViewState extends ConsumerState<WizardSuccessView> with Singl
                   MedButton(
                     label: context.l10n.wizard_successLoginButton,
                     size: MedButtonSize.lg,
-                    prefixIcon: const Icon(Icons.login_rounded, size: 18),
+                    prefixIcon: Icon(PhosphorIcons.signIn()),
                     onPressed: () async {
                       ref.read(authNotifierProvider.notifier).logout();
                       ref.read(appSetupStatusProvider.notifier).markComplete();
@@ -265,7 +317,7 @@ class WizardErrorView extends ConsumerWidget {
             padding: const EdgeInsets.all(36),
             decoration: BoxDecoration(
               color: MedColors.surface,
-              border: Border.all(color: const Color(0xFFFCA5A5)),
+              border: Border.all(color: MedColors.border),
               borderRadius: BorderRadius.circular(20),
               boxShadow: MedShadows.md,
             ),
@@ -275,8 +327,8 @@ class WizardErrorView extends ConsumerWidget {
                 Container(
                   width: 64,
                   height: 64,
-                  decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(18)),
-                  child: const Icon(Icons.error_outline_rounded, size: 32, color: MedColors.red),
+                  decoration: BoxDecoration(color: MedColors.redLight, borderRadius: BorderRadius.circular(18)),
+                  child: Icon(PhosphorIcons.warningCircle(), size: 32, color: MedColors.red),
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -284,7 +336,7 @@ class WizardErrorView extends ConsumerWidget {
                   style: const TextStyle(
                     fontFamily: MedFonts.title,
                     fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: MedColors.text,
                   ),
                 ),
@@ -299,7 +351,7 @@ class WizardErrorView extends ConsumerWidget {
                 MedButton(
                   label: context.l10n.wizard_retryButton,
                   variant: MedButtonVariant.secondary,
-                  prefixIcon: const Icon(Icons.refresh_rounded, size: 16),
+                  prefixIcon: Icon(PhosphorIcons.arrowsClockwise()),
                   onPressed: notifier.retryFromError,
                 ),
               ],
