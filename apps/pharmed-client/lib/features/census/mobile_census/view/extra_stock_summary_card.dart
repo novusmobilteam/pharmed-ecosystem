@@ -10,15 +10,46 @@ class _ExtraStockSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (extraStocks.isEmpty) return const SizedBox.shrink();
 
-    return OperationBanner(
-      tone: BannerTone.warning,
-      icon: PhosphorIcons.warningCircle(PhosphorIconsStyle.bold),
-      title: context.l10n.census_extraStockSummaryTitle,
-      message: context.l10n.census_extraStockSummaryMessage,
+    // B06 sayım özeti: fazla stok satırları + mavi bilgi notu.
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
       child: Column(
-        children: extraStocks
-            .map((stock) => _ExtraStockRow(stock: stock, onRemove: () => onRemove(stock.localId)))
-            .toList(),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ...extraStocks.map((stock) => _ExtraStockRow(stock: stock, onRemove: () => onRemove(stock.localId))),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: BorderRadius.circular(10)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 10,
+              children: [
+                Icon(PhosphorIcons.info(), size: 20, color: MedColors.blue),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.census_extraStockSummaryMessage,
+                        style: const TextStyle(
+                          fontFamily: MedFonts.sans,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: MedColors.text,
+                        ),
+                      ),
+                      Text(
+                        l10n.census_extraStockFailureNote,
+                        style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text2),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -35,8 +66,8 @@ class _ExtraStockRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: MedColors.surface, borderRadius: MedRadius.mdAll),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(color: MedColors.surface2, borderRadius: BorderRadius.circular(10)),
         child: Row(
           children: [
             Expanded(
@@ -45,12 +76,8 @@ class _ExtraStockRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    stock.medicine.name ?? '—',
-                    style: MedTextStyles.bodyMd(color: MedColors.text, weight: FontWeight.w600),
-                  ),
-                  Text(
-                    '${stock.quantity.formatFractional} ${stock.medicine.operationUnitLocalized(context)}',
-                    style: MedTextStyles.bodySm(color: MedColors.text2),
+                    '${stock.medicine.name ?? '—'} · ${stock.quantity.formatFractional} ${stock.medicine.operationUnitLocalized(context)}',
+                    style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text),
                   ),
                 ],
               ),

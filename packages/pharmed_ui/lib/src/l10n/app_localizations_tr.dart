@@ -9251,6 +9251,27 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get census_extraStockDialogMessage => 'Sayım sırasında kabinde fazladan bulduğunuz ilacı ve adedini girin.';
+
+  @override
+  String get census_extraStockAmountLabel => 'Fazla adet';
+
+  @override
+  String get census_extraStockAddToList => 'Listeye ekle';
+
+  @override
+  String get census_extraStockFailureNote => 'Bildirim hatası işlemi durdurmaz.';
+
+  @override
+  String get excessStock_runTitle => 'Tutarsızlık çözümü';
+
+  @override
+  String get excessStock_drawerOpenSubtitle => 'Kapanınca kabin taranacak.';
+
+  @override
+  String get excessStock_resolvedCount => 'Çözüldü';
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override

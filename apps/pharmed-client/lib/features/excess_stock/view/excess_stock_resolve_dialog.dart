@@ -56,10 +56,13 @@ class _ExcessStockResolveDialogState extends ConsumerState<ExcessStockResolveDia
     final n = ref.watch(excessStockResolveNotifierProvider);
     final l10n = context.l10n;
 
+    final running = n.phase != ExcessResolvePhase.selecting && n.jobs.isNotEmpty;
     final dialog = MedDialog(
-      title: l10n.excessStock_dialogTitle,
-      subtitle: l10n.excessStock_dialogSubtitle,
-      icon: PhosphorIcons.tag(),
+      title: running && n.phase != ExcessResolvePhase.done
+          ? '${l10n.excessStock_runTitle} · ${l10n.excessStock_drawerProgress((n.jobIndex + 1).clamp(1, n.jobs.length), n.jobs.length)}'
+          : l10n.excessStock_dialogTitle,
+      subtitle: running ? null : l10n.excessStock_dialogSubtitle,
+      icon: running ? PhosphorIcons.archive() : PhosphorIcons.warning(),
       width: 820,
       // İşlem sürerken X = işlemi sonlandır (açık çekmece kapanınca biter).
       onClose: n.isRunning ? n.requestEnd : () => Navigator.of(context).maybePop(),
@@ -90,19 +93,69 @@ class _ExcessStockResolveDialogState extends ConsumerState<ExcessStockResolveDia
           icon: PhosphorIcons.warning(),
           message: l10n.excessStock_hint_stillPresent(n.pending.length),
         ),
-      if (n.phase == ExcessResolvePhase.done)
-        OperationBanner(
-          tone: n.skippedIds.isEmpty && n.unlocated.isEmpty ? BannerTone.success : BannerTone.warning,
+      if (n.phase == ExcessResolvePhase.done) ...[
+        OperationStatusBlock(
+          kind: OperationStatusKind.success,
           icon: PhosphorIcons.checkCircle(),
           title: l10n.excessStock_doneTitle,
-          message: l10n.excessStock_doneSummary(n.resolvedIds.length, n.skippedIds.length),
+          subtitle: l10n.excessStock_doneSummary(n.resolvedIds.length, n.skippedIds.length),
         ),
+        const SizedBox(height: 10),
+        Row(
+          spacing: 8,
+          children: [
+            DsStatusPill.tone(label: '${l10n.excessStock_resolvedCount} ${n.resolvedIds.length}', tone: MedTone.success),
+            if (n.skippedIds.isNotEmpty)
+              DsStatusPill.tone(label: '${l10n.excessStock_status_skipped} ${n.skippedIds.length}', tone: MedTone.warning),
+          ],
+        ),
+        const SizedBox(height: 14),
+      ],
+      ..._progress(context, n),
       if (n.unlocated.isNotEmpty && n.phase != ExcessResolvePhase.selecting)
         OperationBanner(
           tone: BannerTone.warning,
           icon: PhosphorIcons.warningCircle(),
           message: l10n.excessStock_unlocated(n.unlocated.length),
         ),
+    ];
+  }
+
+  /// B12: çözüm sürerken adım çubuğu ve durum bloğu.
+  List<Widget> _progress(BuildContext context, ExcessStockResolveNotifier n) {
+    final l10n = context.l10n;
+    final drawerStage = ref.watch(mobileDrawerSessionProvider.select((s) => s.stage));
+    final (int step, bool failed) = switch (n.phase) {
+      ExcessResolvePhase.scanningBefore => (0, false),
+      ExcessResolvePhase.drawerOpen => (1, false),
+      ExcessResolvePhase.verifying => (2, false),
+      ExcessResolvePhase.stillPresent => (2, true),
+      ExcessResolvePhase.saving => (3, false),
+      ExcessResolvePhase.error || ExcessResolvePhase.fatal => (n.jobs.isEmpty ? 0 : 2, true),
+      _ => (-1, false),
+    };
+    if (step < 0) return const [];
+    final opened = drawerStage is MobileDrawerOpened;
+    final (OperationStatusKind kind, IconData icon, String title, String? subtitle)? status = switch (n.phase) {
+      ExcessResolvePhase.scanningBefore => (OperationStatusKind.waiting, PhosphorIcons.scan(), l10n.excessStock_hint_scanning, null),
+      ExcessResolvePhase.drawerOpen when opened => (
+        OperationStatusKind.action,
+        PhosphorIcons.arrowLineUp(),
+        l10n.excessStock_hint_drawerOpen,
+        l10n.excessStock_drawerOpenSubtitle,
+      ),
+      ExcessResolvePhase.drawerOpen => (OperationStatusKind.waiting, PhosphorIcons.archive(), l10n.common_action_drawerOpening, null),
+      ExcessResolvePhase.verifying => (OperationStatusKind.waiting, PhosphorIcons.scan(), l10n.excessStock_hint_verifying, null),
+      ExcessResolvePhase.saving => (OperationStatusKind.waiting, PhosphorIcons.floppyDisk(), l10n.common_action_saving, null),
+      _ => null,
+    };
+    return [
+      OperationStepBar(current: step, failed: failed),
+      const SizedBox(height: 16),
+      if (status != null) ...[
+        OperationStatusBlock(kind: status.$1, icon: status.$2, title: status.$3, subtitle: status.$4),
+        const SizedBox(height: 14),
+      ],
     ];
   }
 
@@ -118,22 +171,39 @@ class _ExcessStockResolveDialogState extends ConsumerState<ExcessStockResolveDia
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MedCheckbox(value: n.allSelected, onChanged: (_) => n.toggleAll(), label: context.l10n.excessStock_selectAll),
-          const SizedBox(height: MedSpacing.md),
+          Align(
+            alignment: Alignment.centerRight,
+            child: MedButton(
+              label: context.l10n.excessStock_selectAll,
+              variant: MedButtonVariant.text,
+              size: MedButtonSize.sm,
+              onPressed: n.toggleAll,
+            ),
+          ),
+          const SizedBox(height: 6),
           Flexible(
-            child: ListView.separated(
-              shrinkWrap: true,
-              itemCount: n.items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: MedSpacing.md),
-              itemBuilder: (context, i) {
-                final item = n.items[i];
-                final selectable = n.isSelectable(item);
-                return _ExcessStockRow(
-                  item: item,
-                  selected: n.selectedIds.contains(item.inconsistencyId),
-                  onToggle: selectable ? () => n.toggle(item.inconsistencyId) : null,
-                );
-              },
+            child: Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(color: MedColors.surface, borderRadius: BorderRadius.circular(12)),
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: MedColors.border),
+              ),
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: n.items.length,
+                separatorBuilder: (_, _) => const Divider(height: 1, thickness: 1, color: MedColors.border2),
+                itemBuilder: (context, i) {
+                  final item = n.items[i];
+                  final selectable = n.isSelectable(item);
+                  return _ExcessStockRow(
+                    item: item,
+                    flat: true,
+                    selected: n.selectedIds.contains(item.inconsistencyId),
+                    onToggle: selectable ? () => n.toggle(item.inconsistencyId) : null,
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -225,7 +295,10 @@ class _ExcessStockResolveDialogState extends ConsumerState<ExcessStockResolveDia
 enum _RowStatus { pending, removed, stillPresent, skipped }
 
 class _ExcessStockRow extends StatelessWidget {
-  const _ExcessStockRow({required this.item, this.selected = false, this.onToggle, this.status});
+  const _ExcessStockRow({required this.item, this.selected = false, this.onToggle, this.status, this.flat = false});
+
+  /// true → çerçevesiz satır (seçim listesinde tek çerçeve içinde).
+  final bool flat;
 
   final MobileExcessStock item;
   final bool selected;
@@ -246,43 +319,51 @@ class _ExcessStockRow extends StatelessWidget {
       if (item.reportedAt != null) item.reportedAt!.formattedDateTime,
     ];
 
-    return InkWell(
-      onTap: status == null ? onToggle : null,
-      borderRadius: MedRadius.mdAll,
-      child: Container(
-        padding: MedSpacing.insetLg,
-        decoration: BoxDecoration(
-          color: MedColors.surface2,
-          borderRadius: MedRadius.mdAll,
-          border: Border.all(color: selected ? MedColors.blue : MedColors.border2),
-        ),
-        child: Row(
-          spacing: MedSpacing.lg,
-          children: [
-            if (status == null)
-              MedCheckbox(value: selected, enabled: onToggle != null, onChanged: (_) => onToggle?.call()),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: MedSpacing.xs,
-                children: [
-                  Text(
-                    item.materialName ?? '—',
-                    style: MedTextStyles.titleSm(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    details.join('  ·  '),
-                    style: MedTextStyles.bodySm(color: MedColors.text3),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+    final content = Row(
+      spacing: 14,
+      children: [
+        if (status == null)
+          MedCheckbox(value: selected, enabled: onToggle != null, onChanged: (_) => onToggle?.call()),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(
+                item.materialName ?? '—',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: MedFonts.sans,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: MedColors.text,
+                ),
               ),
-            ),
-            if (status case final s?) _StatusChip(status: s),
-          ],
+              Text(
+                details.join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 12, color: MedColors.text3),
+              ),
+            ],
+          ),
+        ),
+        if (status case final s?) _StatusChip(status: s),
+      ],
+    );
+
+    return Material(
+      color: selected ? MedColors.blueLight : MedColors.surface,
+      borderRadius: flat ? null : BorderRadius.circular(10),
+      child: InkWell(
+        onTap: status == null ? onToggle : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          foregroundDecoration: flat
+              ? null
+              : BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: MedColors.border)),
+          child: content,
         ),
       ),
     );

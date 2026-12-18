@@ -454,8 +454,11 @@ class DashboardNotifier extends ChangeNotifier with ApiRequestMixin {
   /// Okutulmayan karekod uyarılarını yeniler. Kullanıcıya özgüdür (sunucu
   /// kullanıcıyı token'dan alır); oturum yokken istek atılmaz, liste boşalır.
   /// Periyodik yenilemeye ek olarak giriş sonrası ve okutma sonrası çağrılır.
+  ///
+  /// Mobil kabinde karekod okutma akışı yok: uyarı (app bar, ana sayfa,
+  /// menü sayacı) hiç gösterilmez, istek de atılmaz.
   Future<void> refreshUnreadQrCodes() async {
-    if (currentUser == null) {
+    if (currentUser == null || _deviceMode == CabinType.mobile) {
       clearUnreadQrCodes();
       return;
     }

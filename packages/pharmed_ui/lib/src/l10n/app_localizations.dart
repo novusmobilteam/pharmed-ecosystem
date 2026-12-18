@@ -17067,6 +17067,48 @@ abstract class AppLocalizations {
   /// **' · {count} items cannot be verified by RFID'**
   String mobileStock_summaryNoRfid(String count);
 
+  /// Excess stock dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the medicine you found in excess during the count and its quantity.'**
+  String get census_extraStockDialogMessage;
+
+  /// Excess stock dialog quantity label
+  ///
+  /// In en, this message translates to:
+  /// **'Excess quantity'**
+  String get census_extraStockAmountLabel;
+
+  /// Excess stock dialog primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Add to list'**
+  String get census_extraStockAddToList;
+
+  /// Excess stock summary info note second line
+  ///
+  /// In en, this message translates to:
+  /// **'A reporting error does not stop the operation.'**
+  String get census_extraStockFailureNote;
+
+  /// Excess stock dialog title while running
+  ///
+  /// In en, this message translates to:
+  /// **'Inconsistency resolution'**
+  String get excessStock_runTitle;
+
+  /// Excess stock drawer open status subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The cabin is scanned when it closes.'**
+  String get excessStock_drawerOpenSubtitle;
+
+  /// Excess stock done pill label
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get excessStock_resolvedCount;
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:
