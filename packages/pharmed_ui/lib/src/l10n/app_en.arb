@@ -6488,6 +6488,8 @@
   "@bedAssign_infoMessage": {},
   "bedAssign_empty": "Empty list",
   "@bedAssign_empty": {},
+  "bedAssign_successMoved": "Cell moved to the new bed.",
+  "@bedAssign_successMoved": {},
   "mobileFault_drawerTitle": "Drawer {no} · {cells} cells",
   "@mobileFault_drawerTitle": {"placeholders": {"no": {"type": "String"}, "cells": {"type": "String"}}},
   "witnessDialog_message": "{medicine} needs a second user's approval. The witness must be someone other than the operator.",

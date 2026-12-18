@@ -9103,6 +9103,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get bedAssign_empty => 'Liste boş';
 
   @override
+  String get bedAssign_successMoved => 'Göz yeni yatağa taşındı.';
+
+  @override
   String mobileFault_drawerTitle(String no, String cells) {
     return 'Çekmece $no · $cells göz';
   }

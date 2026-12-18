@@ -9,6 +9,8 @@
 //
 // Sınıf: Class B
 
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
@@ -140,6 +142,15 @@ class BedAssignmentNotifier extends Notifier<BedAssignmentState> {
       return;
     }
 
+    _selectCell(coord);
+  }
+
+  /// Gözü seçer; atanmışsa mevcut servis / oda / yatak seçili gelir ve
+  /// başka yatağa taşınabilmesi için servisin odaları yüklenir.
+  void _selectCell(MobileCellCoord coord) {
+    final current = state;
+    final selectedSlot = state.selectedSlot;
+    if (selectedSlot == null) return;
     final cellId = _resolveCellId(mobileSlots: state.mobileSlots, coord: coord);
     final existingAssignment = cellId != null ? state.assignments.firstWhereOrNull((a) => a.cellId == cellId) : null;
 
@@ -156,6 +167,44 @@ class BedAssignmentNotifier extends Notifier<BedAssignmentState> {
       selectedRoom: existingAssignment?.bed?.room,
       selectedService: existingAssignment?.hospitalization?.physicalService ?? existingAssignment?.bed?.room?.service,
     );
+    final service = (state as BedAssignmentCellSelected).selectedService;
+    if (existingAssignment != null && service?.id != null) unawaited(_loadExistingRooms(coord, service!));
+  }
+
+  /// Atanmış gözde mevcut servisin odalarını ve odanın yataklarını yükler;
+  /// seçim korunur (atamayı başka yatağa taşımak için).
+  Future<void> _loadExistingRooms(MobileCellCoord coord, HospitalService service) async {
+    final result = await _getService.call(service.id!);
+    final current = state;
+    if (current is! BedAssignmentCellSelected || current.selectedCell != coord) return;
+    if (current.selectedService?.id != service.id || current.rooms.isNotEmpty) return;
+    result.when(
+      ok: (full) {
+        final rooms = full?.rooms ?? const <Room>[];
+        final room = rooms.firstWhereOrNull((r) => r.id == current.selectedRoom?.id) ?? current.selectedRoom;
+        final bed = room?.beds.firstWhereOrNull((b) => b.id == current.selectedBed?.id) ?? current.selectedBed;
+        state = current.copyWith(
+          selectedService: full ?? service,
+          rooms: rooms,
+          selectedRoom: room,
+          beds: room?.beds,
+          selectedBed: bed,
+        );
+      },
+      error: (e) => MedLogger.warn(
+        unit: LogUnit.assignment,
+        swreq: 'SWREQ-CLI-ASSIGN-001',
+        message: 'Atanmış gözün servis odaları yüklenemedi',
+        context: {'serviceId': service.id, 'error': e.message},
+      ),
+    );
+  }
+
+  /// Seçimi gözün kayıtlı haline döndürür (Vazgeç).
+  void resetSelection() {
+    final current = state;
+    if (current is! BedAssignmentCellSelected) return;
+    _selectCell(current.selectedCell);
   }
 
   Future<void> onServiceSelected(HospitalService? service) async {
@@ -239,6 +288,7 @@ class BedAssignmentNotifier extends Notifier<BedAssignmentState> {
         cabinId: current.cabinId,
         selectedCell: current.selectedCell,
         isCreated: true,
+        message: current.existingAssignment != null ? contextlessL10n().bedAssign_successMoved : '',
       ),
       error: (e) {
         state = BedAssignmentError(message: e.message, previousState: current);
@@ -283,6 +333,7 @@ class BedAssignmentNotifier extends Notifier<BedAssignmentState> {
     required MobileCellCoord selectedCell,
     required int cabinId,
     required bool isCreated,
+    String message = '',
   }) async {
     final result = await _getAssignments.call();
 
@@ -294,7 +345,7 @@ class BedAssignmentNotifier extends Notifier<BedAssignmentState> {
         selectedCell: selectedCell,
         assignments: assignments,
         cabinId: cabinId,
-        message: '',
+        message: message,
         isCreated: isCreated,
       ),
       error: (e) => BedAssignmentError(
@@ -319,23 +370,8 @@ class BedAssignmentNotifier extends Notifier<BedAssignmentState> {
   void dismissSuccess() {
     final current = state;
     if (current is! BedAssignmentSuccess) return;
-
-    final cellId = _resolveCellId(mobileSlots: current.mobileSlots, coord: current.selectedCell);
-    final existingAssignment = cellId != null ? current.assignments.firstWhereOrNull((a) => a.cellId == cellId) : null;
-
-    state = BedAssignmentCellSelected(
-      slots: current.slots,
-      cabinId: current.cabinId,
-      mobileSlots: current.mobileSlots,
-      assignments: current.assignments,
-      selectedSlot: current.selectedSlot,
-      selectedCell: current.selectedCell,
-      services: _services,
-      existingAssignment: existingAssignment,
-      selectedBed: existingAssignment?.bed,
-      selectedRoom: existingAssignment?.bed?.room,
-      selectedService: existingAssignment?.hospitalization?.physicalService ?? existingAssignment?.bed?.room?.service,
-    );
+    // Göz kayıtlı haliyle yeniden seçilir (atanmışsa odalar da yüklenir).
+    _selectCell(current.selectedCell);
   }
 
   int? _resolveCellId({required List<MobileDrawerSlot> mobileSlots, required MobileCellCoord coord}) {
