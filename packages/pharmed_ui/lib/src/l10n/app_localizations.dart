@@ -13761,6 +13761,48 @@ abstract class AppLocalizations {
   /// **'Cabin Design'**
   String get cabinDesign_dialogTitle;
 
+  /// Cabin design page subtitle (C10)
+  ///
+  /// In en, this message translates to:
+  /// **'Cabin layout, drawer order and camera'**
+  String get cabinDesign_pageSubtitle;
+
+  /// Cabin design center card title (C10)
+  ///
+  /// In en, this message translates to:
+  /// **'{cabin} · front view'**
+  String cabinDesign_frontViewTitle(String cabin);
+
+  /// Cabin design center card subtitle (C10)
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a drawer to see its properties'**
+  String get cabinDesign_frontViewHint;
+
+  /// Cabin design right card title (C10)
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer properties'**
+  String get cabinDesign_drawerPropsTitle;
+
+  /// Cabin design save button (C10)
+  ///
+  /// In en, this message translates to:
+  /// **'Save design'**
+  String get cabinDesign_saveDesignButton;
+
+  /// Cabin design left card title (C10)
+  ///
+  /// In en, this message translates to:
+  /// **'Station cabins'**
+  String get cabinDesign_stationCabinsTitle;
+
+  /// Cabin design left card header button (C10)
+  ///
+  /// In en, this message translates to:
+  /// **'New cabin'**
+  String get cabinDesign_newCabinShort;
+
   /// No description provided for @cabinDesign_syncBadge.
   ///
   /// In en, this message translates to:

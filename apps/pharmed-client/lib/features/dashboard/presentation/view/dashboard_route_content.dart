@@ -126,19 +126,17 @@ class _CabinDesignRouteHandler extends StatefulWidget {
 }
 
 class _CabinDesignRouteHandlerState extends State<_CabinDesignRouteHandler> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final notifier = widget.notifier;
-      final persisted = await CabinDesignDialog.show(context);
-      if (mounted) notifier.navigateTo('dashboard');
-      // Kabin dizaynında kaydedilen değişiklikler dashboard'daki kabin
-      // verisine (ve ondan türeyen tüm route context'lerine) yansısın.
-      if (persisted) await notifier.reloadStationCabins();
-    });
+  bool _persisted = false;
+
+  // Kabin Dizayn ana kabukta sayfa olarak açılır (C10). Geri dönünce, açıkken
+  // kaydedilen değişiklikler dashboard'daki kabin verisine (ve ondan türeyen
+  // tüm route context'lerine) yansısın.
+  Future<void> _back() async {
+    final notifier = widget.notifier;
+    notifier.navigateTo('dashboard');
+    if (_persisted) await notifier.reloadStationCabins();
   }
 
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context) => CabinDesignPage(onBack: _back, onPersisted: () => _persisted = true);
 }

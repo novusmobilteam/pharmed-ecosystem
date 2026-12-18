@@ -7385,6 +7385,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinDesign_dialogTitle => 'Kabin Dizaynı';
 
   @override
+  String get cabinDesign_pageSubtitle => 'Kabin yerleşimi, çekmece sırası ve kamera';
+
+  @override
+  String cabinDesign_frontViewTitle(String cabin) {
+    return '$cabin · ön görünüm';
+  }
+
+  @override
+  String get cabinDesign_frontViewHint => 'Çekmeceye dokunarak özelliklerini görün';
+
+  @override
+  String get cabinDesign_drawerPropsTitle => 'Çekmece özellikleri';
+
+  @override
+  String get cabinDesign_saveDesignButton => 'Tasarımı kaydet';
+
+  @override
+  String get cabinDesign_stationCabinsTitle => 'İstasyon kabinleri';
+
+  @override
+  String get cabinDesign_newCabinShort => 'Yeni kabin';
+
+  @override
   String get cabinDesign_syncBadge => 'SENKRON';
 
   @override

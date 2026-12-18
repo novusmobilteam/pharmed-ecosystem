@@ -94,9 +94,10 @@ class _CameraFormPanelState extends ConsumerState<_CameraFormPanel> {
                         style: MedTextStyles.titleMd(),
                       ),
                     ),
-                    IconButton(
+                    MedIconButton(
+                      icon: PhosphorIcons.x(),
+                      tooltip: l10n.common_closeButton,
                       onPressed: f.isBusy ? null : widget.design.closeCameraForm,
-                      icon: Icon(PhosphorIcons.x()),
                     ),
                   ],
                 ),
@@ -198,10 +199,10 @@ class _CameraFormPanelState extends ConsumerState<_CameraFormPanel> {
           if (f.isDiscovering)
             const MedLoadingIndicator(size: 16)
           else
-            IconButton(
+            MedIconButton(
+              icon: PhosphorIcons.arrowsClockwise(),
               tooltip: l10n.cabinDesign_cameraSetup_refreshTooltip,
               onPressed: f.isBusy ? null : f.discover,
-              icon: const Icon(Icons.refresh_rounded, size: 20),
             ),
         ],
       ),
@@ -231,10 +232,11 @@ class _CameraFormPanelState extends ConsumerState<_CameraFormPanel> {
       if (!f.manualEntry)
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(
+          child: MedButton(
+            label: l10n.cabinDesign_cameraSetup_manualEntryButton,
+            variant: MedButtonVariant.text,
+            prefixIcon: Icon(PhosphorIcons.pencilSimple()),
             onPressed: f.isBusy ? null : () => f.setManualEntry(true),
-            icon: const Icon(Icons.edit_outlined, size: 16),
-            label: Text(l10n.cabinDesign_cameraSetup_manualEntryButton),
           ),
         )
       else ...[
@@ -261,9 +263,10 @@ class _CameraFormPanelState extends ConsumerState<_CameraFormPanel> {
         if (f.checkError != null) _Message(text: f.checkError!, tone: _MessageTone.error),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton(
+          child: MedButton(
+            label: l10n.cabinDesign_cameraSetup_backToListButton,
+            variant: MedButtonVariant.text,
             onPressed: f.isBusy ? null : () => f.setManualEntry(false),
-            child: Text(l10n.cabinDesign_cameraSetup_backToListButton),
           ),
         ),
       ],
@@ -811,40 +814,17 @@ class _ConfirmDeleteCameraDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: MedRadius.lgAll),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: Padding(
-          padding: MedSpacing.insetXl * 1.5,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: MedSpacing.md,
-            children: [
-              Text(context.l10n.cabinDesign_camera_deleteConfirmTitle, style: MedTextStyles.titleMd()),
-              Text(
-                context.l10n.cabinDesign_camera_deleteConfirmMessage(name),
-                style: MedTextStyles.bodyMd(color: MedColors.text2),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(context.l10n.common_cancelButton),
-                  ),
-                  const SizedBox(width: MedSpacing.sm),
-                  MedButton(
-                    label: context.l10n.cabinDesign_camera_deleteButton,
-                    onPressed: () => Navigator.of(context).pop(true),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+    return MedAlertDialog(
+      tone: MedTone.error,
+      icon: PhosphorIcons.trash(),
+      title: context.l10n.cabinDesign_camera_deleteConfirmTitle,
+      message: context.l10n.cabinDesign_camera_deleteConfirmMessage(name),
+      cancelLabel: context.l10n.common_dismissButton,
+      onCancel: () => Navigator.of(context).pop(false),
+      confirmLabel: context.l10n.cabinDesign_camera_deleteButton,
+      confirmVariant: MedButtonVariant.danger,
+      confirmIcon: Icon(PhosphorIcons.trash()),
+      onConfirm: () => Navigator.of(context).pop(true),
     );
   }
 }
