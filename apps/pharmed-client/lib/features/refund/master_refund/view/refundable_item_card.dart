@@ -26,50 +26,75 @@ class RefundableItemCard extends StatelessWidget {
     final isDirectLoading = notifier.itemStatuses[item.id] is RefundCheckLoading;
     final isLocked = notifier.isStartingRefund;
 
-    return InkWell(
-      onTap: isSelectable && !isLocked ? () => notifier.toggleItem(item) : null,
-      child: Padding(
-        padding: MedSpacing.insetXl,
-        child: Row(
-          spacing: MedSpacing.lg,
-          children: [
-            _LeadingIndicator(isSelectable: isSelectable, isDirect: isDirect, isSelected: isSelected),
-            _DoseBadge(dose: item.dosePiece, unitLabel: unitLabel, isSelected: isSelected),
-            Expanded(
-              child: _MedicineInfo(item: item, returnType: returnType),
-            ),
-            if (isRefundable)
-              SizedBox(
-                width: 130,
-                child: MedDoseStepper(
-                  type: DoseStepperType.compact,
-                  value: notifier.amountFor(item.id).toDouble(),
-                  min: 0.01,
-                  max: notifier.maxAmountFor(item.id).toDouble(),
-                  onChanged: (v) => notifier.updateAmount(
-                    item.id,
-                    v,
-                    onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
-                  ),
-                  unit: unitLabel,
-                ),
-              ),
-            if (isDirect)
-              MedButton(
-                label: isDirectLoading
-                    ? context.l10n.refund_directReturnSendingLabel
-                    : context.l10n.refund_directReturnButton,
-                size: MedButtonSize.sm,
-                variant: MedButtonVariant.success,
-                prefixIcon: Icon(PhosphorIcons.arrowUUpLeft()),
-                isLoading: isDirectLoading,
-                onPressed: isDirectLoading || isLocked
-                    ? null
-                    : () => _confirmDirectRefund(context, returnType: returnType, unitLabel: unitLabel),
-              ),
-          ],
+    final l10n = context.l10n;
+    final performedBy = item.lastMovement?.performedBy?.fullName;
+    final subtitle = [
+      item.medicineBarcode,
+      l10n.refund_appliedDateLabel(item.time.formattedDateTime),
+      if (performedBy != null && performedBy.trim().isNotEmpty) performedBy,
+    ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+
+    final stepper = SizedBox(
+      width: 160,
+      child: MedDoseStepper(
+        type: DoseStepperType.compact,
+        value: notifier.amountFor(item.id).toDouble(),
+        min: 0.01,
+        max: notifier.maxAmountFor(item.id).toDouble(),
+        onChanged: (v) => notifier.updateAmount(
+          item.id,
+          v,
+          onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
         ),
+        unit: unitLabel,
       ),
+    );
+
+    // M12: donanımlı → seçilebilir kart; donanımsız → miktar + "İade Et";
+    // iade edilemez → soluk kart, gri bilgi şeridi.
+    return PatientOperationItemCard(
+      title: item.medicineName,
+      isSelected: isSelected,
+      isEnabled: isRefundable && !isLocked,
+      onToggle: isSelectable ? () => notifier.toggleItem(item) : null,
+      showCheckbox: isSelectable || !isRefundable,
+      flags: [
+        if (returnType != null)
+          OperationFlag.colored(
+            label: returnType.label,
+            background: returnType.bakcgroundColor,
+            foreground: returnType.foregroundColor,
+          ),
+        if (item.collectStationName case final station?) OperationFlag(label: station, tone: MedTone.info),
+      ],
+      subtitle: subtitle,
+      trailing: !isRefundable
+          ? null
+          : isDirect
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 10,
+              children: [
+                stepper,
+                MedButton(
+                  label: isDirectLoading ? l10n.refund_directReturnSendingLabel : l10n.refund_directReturnButton,
+                  variant: MedButtonVariant.secondary,
+                  prefixIcon: Icon(PhosphorIcons.downloadSimple()),
+                  isLoading: isDirectLoading,
+                  onPressed: isDirectLoading || isLocked
+                      ? null
+                      : () => _confirmDirectRefund(context, returnType: returnType, unitLabel: unitLabel),
+                ),
+              ],
+            )
+          : stepper,
+      status: isRefundable
+          ? null
+          : OperationStatusStrip(
+              icon: PhosphorIcons.info(),
+              text: l10n.refund_hint_notRefundable,
+              tone: MedTone.neutral,
+            ),
     );
   }
 
@@ -102,106 +127,6 @@ class RefundableItemCard extends StatelessWidget {
           MessageUtils.showErrorSnackbar(context, msg ?? context.l10n.refund_error_genericCheckFailed);
         },
       ),
-    );
-  }
-}
-
-class _LeadingIndicator extends StatelessWidget {
-  const _LeadingIndicator({required this.isSelectable, required this.isDirect, required this.isSelected});
-
-  final bool isSelectable;
-  final bool isDirect;
-  final bool isSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    if (isSelectable) {
-      // Dokunma satırın kendisinden gelir; checkbox yalnızca durumu gösterir.
-      return IgnorePointer(
-        child: MedCheckbox(value: isSelected, onChanged: (_) {}, size: MedCheckboxSize.md),
-      );
-    }
-    if (isDirect) {
-      return MedRectangleIconButton(
-        iconData: PhosphorIcons.lightning(),
-        size: 22,
-        color: MedColors.greenLight,
-        iconColor: MedColors.green,
-      );
-    }
-    return const SizedBox.shrink();
-  }
-}
-
-class _DoseBadge extends StatelessWidget {
-  const _DoseBadge({required this.dose, required this.unitLabel, required this.isSelected});
-
-  final num dose;
-  final String unitLabel;
-  final bool isSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = isSelected ? Colors.white : MedColors.text;
-    return Container(
-      height: 45,
-      width: 45,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: isSelected ? MedColors.blue : MedColors.surface2, borderRadius: MedRadius.lgAll),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(dose.formatFractional.toString(), style: MedTextStyles.titleMd(color: foreground)),
-          Text(unitLabel, style: MedTextStyles.bodySm(color: foreground)),
-        ],
-      ),
-    );
-  }
-}
-
-class _MedicineInfo extends StatelessWidget {
-  const _MedicineInfo({required this.item, required this.returnType});
-
-  final CabinTargetedPrescriptionItem item;
-  final ReturnType? returnType;
-
-  @override
-  Widget build(BuildContext context) {
-    final performedBy = item.lastMovement?.performedBy?.fullName;
-    final meta = [
-      item.medicineBarcode,
-      context.l10n.refund_appliedDateLabel(item.time.formattedDateTime),
-      if (performedBy != null && performedBy.isNotEmpty) context.l10n.refund_performedByLabel(performedBy),
-    ].join('  -  ');
-
-    return Column(
-      spacing: MedSpacing.xs,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(item.medicineName, style: MedTextStyles.titleSm(), overflow: TextOverflow.ellipsis),
-        Text(meta, style: MedTextStyles.monoSm(), overflow: TextOverflow.ellipsis),
-        Wrap(
-          spacing: MedSpacing.sm,
-          runSpacing: MedSpacing.xs,
-          children: [
-            MedChip(
-              label: returnType?.label ?? '-',
-              background: returnType?.bakcgroundColor,
-              foreground: returnType?.foregroundColor,
-              showBorder: false,
-              shape: MedChipShape.pill,
-            ),
-            if (item.collectStationName case final station?)
-              MedChip(
-                label: station,
-                background: MedColors.purple,
-                foreground: Colors.white,
-                showBorder: false,
-                shape: MedChipShape.pill,
-              ),
-          ],
-        ),
-      ],
     );
   }
 }

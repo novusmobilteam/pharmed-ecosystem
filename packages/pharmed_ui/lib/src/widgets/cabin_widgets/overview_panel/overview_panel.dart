@@ -11,3 +11,4 @@ part 'master_cabin_overview_panel.dart';
 part 'mobile_cabin_overview_panel.dart';
 part 'cabin_layout_overview_panel.dart';
 part 'drawer_layout_overview_panel.dart';
+part '_drawer_queue_visual.dart';

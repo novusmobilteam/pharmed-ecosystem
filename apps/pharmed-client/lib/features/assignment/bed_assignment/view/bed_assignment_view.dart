@@ -9,6 +9,7 @@
 // Sınıf: Class B
 
 import 'package:flutter/material.dart';
+import 'package:pharmed_client/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_client/features/assignment/bed_assignment/view/bed_assignment_panel.dart';
 import 'package:pharmed_core/pharmed_core.dart';
@@ -81,6 +82,7 @@ class _BedAssignmentViewState extends ConsumerState<BedAssignmentView> {
         onSlotTap: notifier.onSlotTap,
       ),
       centerPanel: MobileCabinDrawerPanel(
+        drawerNo: mobileDrawerNo(state.slots, state.selectedSlotId),
         mode: CabinOperationMode.assign,
         slot: state.selectedSlot,
         selectedCell: state.selectedCell,

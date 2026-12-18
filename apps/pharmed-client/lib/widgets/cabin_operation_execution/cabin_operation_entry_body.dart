@@ -5,6 +5,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../core/mixins/mixins.dart';
 import '../cabin_shell_widgets/selection/serum_location_label.dart';
+import '../cabin_shell_widgets/selection/cabin_assignment_list_view.dart';
 import 'cabin_operation_execution.dart';
 
 /// Kübik / birim doz ayrımını, göz etiketini ve SKT kurallarını tek yerde
@@ -53,9 +54,17 @@ class CabinOperationEntryBody extends StatelessWidget {
       final units = drawerGroup?.units ?? const [];
       final visualUnits = kubikUnitsInVisualOrder(units);
       final unitIndex = visualUnits.indexWhere((u) => u.id == target.assignment.drawerUnit?.id);
+      // Göz etiketi Konum / Çekmece detayı ve başlıktaki kodla aynı
+      // kaynaktan: satır harfi (orderNo) + sütun (compartmentNo).
+      String labelOf(CabinOperationTarget t) => compactUnitLabel(t.assignment.drawerUnit, kubik: true);
+
+      final current = job.targets.indexWhere((t) => t.assignment.id == target.assignment.id);
+      final upcoming = serum != null || current < 0
+          ? const <(String, String)>[]
+          : [for (final t in job.targets.skip(current + 1)) (labelOf(t), t.assignment.medicine?.name ?? '')];
       return CabinCubicEntryCard(
         target: target,
-        cellLabel: unitIndex >= 0 ? cubicCellLabel(unitIndex) : '-',
+        cellLabel: labelOf(target),
         cellNumber: unitIndex >= 0 ? unitIndex + 1 : job.targets.indexOf(target) + 1,
         cellCount: units.isNotEmpty ? units.length : job.targets.length,
         enabled: enabled,
@@ -68,6 +77,7 @@ class CabinOperationEntryBody extends StatelessWidget {
         miadRequired: target.miadRequired,
         badgeText: serum?.badge,
         positionText: serum?.position,
+        upcoming: upcoming,
       );
     }
 

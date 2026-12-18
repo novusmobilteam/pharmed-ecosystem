@@ -1,29 +1,39 @@
-// pharmed-client/core/hardware/service/rfid/mock_rfid_service.dart
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
-/// Dev/test flavor için sabit tag listesi döner.
-/// Gerçek TCP bağlantısı kurmaz.
+/// Sahte RFID okuyucu (HARDWARE=mock / RFID_REAL=false).
+///
+/// Gerçek TCP bağlantısı kurmaz. Okuyucunun "gördüğü" etiketler [tags]
+/// listesidir (EPC → RSSI); geliştirme panelinden etiket eklenip çıkarılarak
+/// kabine ilaç konması / kabinden ilaç alınması taklit edilir. Başlangıçta boştur.
 class MockRfidService implements IRfidService {
-  static const _mockTags = [
-    RfidTag(epc: '010CE280689400005017CFB6', rssi: -45, antenna: 1),
-    RfidTag(epc: '010CE280689400004017CFB5', rssi: -52, antenna: 1),
-    RfidTag(epc: '010CE280689400003017CFB4', rssi: -48, antenna: 1),
-    RfidTag(epc: '010CE280689400002017CFB3', rssi: -61, antenna: 1),
-    RfidTag(epc: '010CE280689400001017CFB2', rssi: -55, antenna: 1),
-    RfidTag(epc: '010CE280689400000017CFB1', rssi: -43, antenna: 1),
-    RfidTag(epc: '010CE280689400009017CFB0', rssi: -58, antenna: 1),
-    RfidTag(epc: '010CE280689400008017CFAF', rssi: -50, antenna: 1),
-    RfidTag(epc: '010CE280689400007017CFAE', rssi: -47, antenna: 1),
-    RfidTag(epc: '010CE280689400006017CFAD', rssi: -54, antenna: 1),
-  ];
+  /// Kabin içindeki etiketin RSSI'ı (antene yakın, güçlü).
+  static const insideRssi = -50;
 
   bool _connected = false;
 
-  /// Mock: scan çağrıldığında bu index'ten sonraki tag'leri döner.
-  /// Test senaryolarında dışarıdan set edilebilir.
-  List<RfidTag> mockTags = List.of(_mockTags);
+  /// Okuyucunun gördüğü etiketler: EPC → RSSI. Değişiklik sonraki okumalara yansır.
+  final ValueNotifier<Map<String, int>> tags = ValueNotifier(const {});
+
+  /// Etiketi kabine koyar (varsa RSSI'ını günceller).
+  void putTag(String epc, {int rssi = insideRssi}) => tags.value = Map.unmodifiable({...tags.value, epc: rssi});
+
+  /// Etiketi kabinden çıkarır.
+  void removeTag(String epc) {
+    if (!tags.value.containsKey(epc)) return;
+    tags.value = Map.unmodifiable(Map.of(tags.value)..remove(epc));
+  }
+
+  /// Etiket listesini topluca değiştirir.
+  void setTags(Map<String, int> value) => tags.value = Map.unmodifiable(value);
+
+  List<RfidTag> get _currentTags => [
+    for (final MapEntry(key: epc, value: rssi) in tags.value.entries) RfidTag(epc: epc, rssi: rssi, antenna: 1),
+  ];
 
   @override
   bool get isConnected => _connected;
@@ -37,6 +47,7 @@ class MockRfidService implements IRfidService {
 
   @override
   Future<void> disconnect() async {
+    await stopInventory();
     _connected = false;
   }
 
@@ -46,7 +57,7 @@ class MockRfidService implements IRfidService {
     }
     // Gerçek scan süresini simüle et
     await Future.delayed(const Duration(seconds: 2));
-    return Result.ok(List.of(mockTags));
+    return Result.ok(_currentTags);
   }
 
   @override
@@ -60,13 +71,45 @@ class MockRfidService implements IRfidService {
     return const Result.ok(RfidReaderInfo(firmwareVersion: '3.2', readerType: 1, maxPower: 30, currentPower: 22));
   }
 
+  StreamController<RfidTag>? _inventory;
+  Timer? _inventoryTimer;
+
+  /// Real-time mode taklidi: [tags] her 500 ms'de bir yeniden okunur.
+  /// Gerçek okuyucudaki 3 sn'lik kayıp zaman aşımına takılmasın diye
+  /// etiketler sürekli tazelenir; [tags] değişirse (etiket eklendi/çıkarıldı)
+  /// sonraki okumalara yansır.
   @override
   Stream<RfidTag> startInventory() {
-    throw UnimplementedError();
+    if (!_connected) {
+      throw StateError('startInventory: bağlı değil. Önce connect() çağırın.');
+    }
+    if (_inventory != null) {
+      throw StateError('startInventory: zaten aktif. Önce stopInventory() çağırın.');
+    }
+    final controller = StreamController<RfidTag>();
+    _inventory = controller;
+    void emitAll() {
+      if (controller.isClosed) return;
+      for (final tag in _currentTags) {
+        controller.add(tag);
+      }
+    }
+
+    controller.onListen = () {
+      emitAll();
+      _inventoryTimer = Timer.periodic(const Duration(milliseconds: 500), (_) => emitAll());
+    };
+    return controller.stream;
   }
 
   @override
-  Future<Result<void>> stopInventory() {
-    throw UnimplementedError();
+  Future<Result<void>> stopInventory() async {
+    _inventoryTimer?.cancel();
+    _inventoryTimer = null;
+    final controller = _inventory;
+    _inventory = null;
+    // Dinleyici yoksa close() future'u tamamlanmaz — beklenmez.
+    unawaited(controller?.close());
+    return const Result.ok(null);
   }
 }

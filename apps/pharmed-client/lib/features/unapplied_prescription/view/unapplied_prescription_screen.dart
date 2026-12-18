@@ -6,6 +6,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../../widgets/empty_widgets/no_data_view.dart';
 import '../../../widgets/empty_widgets/empty_selection_view.dart';
 import '../../../widgets/hospitalization_panel/hospitalization_panel.dart';
+import '../../../widgets/hospitalization_panel/patient_detail_header.dart';
 import '../../../widgets/widgets.dart';
 
 import '../../dashboard/dashboard.dart';
@@ -37,10 +38,11 @@ class UnappliedPrescriptionScreenState extends ConsumerState<UnappliedPrescripti
         ScreenTitle(menu: menu!),
         Expanded(
           child: Row(
-            spacing: 12.0,
+            spacing: 20.0,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(flex: 2, child: _LeftPanel(notifier)),
-              Expanded(flex: 7, child: _RightPanel(notifier)),
+              Expanded(flex: 4, child: _LeftPanel(notifier)),
+              Expanded(flex: 11, child: _RightPanel(notifier)),
             ],
           ),
         ),
@@ -79,13 +81,15 @@ class _RightPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = notifier.selectedHospitalization != null
-        ? notifier.selectedHospitalization?.patient?.fullName ?? '-'
-        : 'Hasta Seçilmedi';
-
     return Container(
       alignment: Alignment.center,
-      decoration: MedDecoration.panelDecoration,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
+      ),
       child: Builder(
         builder: (context) {
           if (notifier.isLoading(notifier.fetchOp)) return Center(child: MedLoadingIndicator());
@@ -107,23 +111,17 @@ class _RightPanel extends StatelessWidget {
             );
           }
 
-          return Column(
-            spacing: 4.0,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: MedSpacing.insetXl,
-                child: Text(title, style: MedTextStyles.titleSm()),
-              ),
-              Divider(height: 0),
-
-              Expanded(
-                child: Padding(
-                  padding: MedSpacing.insetMd,
-                  child: RxCarousel(items: notifier.items),
-                ),
-              ),
-            ],
+          // C07 ile aynı gösterim: hasta kartı ve güne göre gruplanmış kalem tablosu.
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+            child: Column(
+              spacing: 14,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PatientDetailHeader(hospitalization: notifier.selectedHospitalization, margin: EdgeInsets.zero),
+                Expanded(child: RxDayTable(items: notifier.items)),
+              ],
+            ),
           );
         },
       ),

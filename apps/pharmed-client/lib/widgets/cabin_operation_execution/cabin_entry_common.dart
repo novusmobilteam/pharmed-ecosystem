@@ -44,34 +44,47 @@ class CabinQuantityStepper extends StatelessWidget {
     if (parsed != null && parsed >= 0) onChanged(parsed);
   }
 
+  // M04/M05: beyaz kutu, açık mavi ± butonlar, ortada Sora değer.
+  // Vurgulu (işlemin asıl miktarı, örn. dolum) kutu mavi kenarlıklı.
   @override
   Widget build(BuildContext context) {
     final buttonSize = large ? largeButtonSize : compactButtonSize;
     final current = value;
-    final color = emphasized ? MedColors.blue : (large ? MedColors.text : MedColors.text2);
-    final base = large ? MedTextStyles.titleLg(color: color) : MedTextStyles.titleMd(color: color);
-    final style = base.copyWith(fontWeight: emphasized || large ? FontWeight.w700 : null, fontSize: large ? 36 : null);
+    final canDecrease = (current ?? 0) > 0;
 
-    return Row(
-      children: [
-        _StepButton(
-          size: buttonSize,
-          icon: Icons.remove,
-          onTap: (current ?? 0) > 0 ? () => onChanged((current! - 1).clamp(0, double.infinity).toDouble()) : null,
-        ),
-        Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _openNumpad(context),
-            child: Text(
-              current == null ? '—' : formatEntryQuantity(current),
-              textAlign: TextAlign.center,
-              style: style,
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: emphasized ? MedColors.blue : MedColors.border, width: emphasized ? 1.5 : 1)),
+      child: Row(
+        children: [
+          _StepButton(
+            size: buttonSize,
+            icon: Icons.remove,
+            onTap: canDecrease ? () => onChanged((current! - 1).clamp(0, double.infinity).toDouble()) : null,
+          ),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _openNumpad(context),
+              child: Text(
+                current == null ? '—' : formatEntryQuantity(current),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: MedFonts.title,
+                  fontSize: large ? 30 : 22,
+                  fontWeight: FontWeight.w600,
+                  color: current == null ? MedColors.text3 : MedColors.text,
+                ),
+              ),
             ),
           ),
-        ),
-        _StepButton(size: buttonSize, icon: Icons.add, onTap: () => onChanged((current ?? 0) + 1)),
-      ],
+          _StepButton(size: buttonSize, icon: Icons.add, onTap: () => onChanged((current ?? 0) + 1)),
+        ],
+      ),
     );
   }
 }
@@ -85,23 +98,124 @@ class _StepButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onTap != null;
     return Material(
-      color: MedColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: MedRadius.smAll,
-        side: const BorderSide(color: MedColors.border),
-      ),
+      color: enabled ? MedColors.blueLight : MedColors.surface2,
+      borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: onTap,
-        borderRadius: MedRadius.smAll,
+        borderRadius: BorderRadius.circular(8),
         child: SizedBox.square(
           dimension: size,
-          child: Icon(
-            icon,
-            size: size * 0.4,
-            color: onTap != null ? MedColors.text2 : MedColors.text3.withValues(alpha: 0.4),
+          child: Icon(icon, size: size * 0.45, color: enabled ? MedColors.blue : MedColors.text3.withValues(alpha: 0.5)),
+        ),
+      ),
+    );
+  }
+}
+
+/// SKT seçim kutusu: takvim ikonu + tarih (ya da "SKT seçin") + ok / uyarı.
+class CabinMiadField extends StatelessWidget {
+  const CabinMiadField({
+    super.key,
+    required this.date,
+    required this.hasError,
+    required this.onTap,
+    this.height = CabinQuantityStepper.compactButtonSize + 10,
+  });
+
+  final DateTime? date;
+  final bool hasError;
+  final VoidCallback onTap;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = hasError ? MedColors.red : MedColors.blue;
+    return Material(
+      color: MedColors.surface,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Container(
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: hasError ? MedColors.red : MedColors.border, width: hasError ? 1.5 : 1)),
+          child: Row(
+            spacing: 10,
+            children: [
+              Icon(Icons.calendar_today_outlined, size: 18, color: color),
+              Expanded(
+                child: Text(
+                  date?.formattedDate ?? context.l10n.cabinExecution_selectExpiry,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: date != null ? MedColors.text : MedColors.text2,
+                  ),
+                ),
+              ),
+              Icon(
+                hasError ? Icons.warning_amber_rounded : Icons.keyboard_arrow_down_rounded,
+                size: 20,
+                color: hasError ? MedColors.red : MedColors.text3,
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Doğrulama bandı (M04: "Derinlik 2 için SKT zorunlu").
+class CabinEntryErrorBanner extends StatelessWidget {
+  const CabinEntryErrorBanner({super.key, required this.title, this.message});
+
+  final String title;
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: BoxDecoration(
+        color: MedColors.redLight,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: MedColors.red.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        spacing: 16,
+        children: [
+          Icon(Icons.cancel_outlined, color: MedColors.red, size: 26),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 2,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                if (message != null)
+                  Text(message!, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text2)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

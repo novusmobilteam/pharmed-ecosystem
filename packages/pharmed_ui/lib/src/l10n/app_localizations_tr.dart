@@ -425,6 +425,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fault_closeFaultButton => 'Kaydı Sonlandır';
 
   @override
+  String get fault_newRecordEyebrow => 'YENİ KAYIT';
+
+  @override
+  String get fault_historyEyebrow => 'GEÇMİŞ';
+
+  @override
+  String get fault_activeFaultTitle => 'Bu gözde aktif arıza kaydı var';
+
+  @override
+  String get fault_activeMaintenanceTitle => 'Bu gözde aktif bakım kaydı var';
+
+  @override
+  String get fault_activeRecordHint => 'Arızalı gözde dolum, alım ve diğer işlemler yapılamaz.';
+
+  @override
   String get fault_recordCreatedSuccess => 'Arıza kaydı oluşturuldu.';
 
   @override
@@ -1103,6 +1118,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get intake_action_start => 'Alıma başla';
 
   @override
+  String get intake_tab_free => 'Serbest İlaç';
+
+  @override
+  String get intake_label_selectedSuffix => 'seçildi';
+
+  @override
+  String get intake_hint_redirected => 'Yönlendirildi';
+
+  @override
+  String get intake_action_enterWitness => 'Şahit gir';
+
+  @override
+  String intake_label_dailyMax(String value) {
+    return 'Günlük maks. $value';
+  }
+
+  @override
   String get intake_action_drawerOpen => 'İlaçları alın';
 
   @override
@@ -1346,6 +1378,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get waste_action_destruction => 'İmha Et';
+
+  @override
+  String get waste_listTitle => 'Fire / imha edilebilir ilaçlar';
+
+  @override
+  String get waste_listHint => 'Miktar uygulanan dozu aşamaz · ölçü birimli ilaçta order miktarına sabit';
+
+  @override
+  String get waste_hint_witnessNotRequired => 'Şahit gerekmez';
+
+  @override
+  String waste_label_applied(String dose) {
+    return 'Uygulanan $dose';
+  }
 
   @override
   String get wastage_success_title => 'Fire kaydedildi';
@@ -3536,6 +3582,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get patient_fieldProtocolNo => 'Protokol No';
 
   @override
+  String patientCard_room(String room) {
+    return 'Oda $room';
+  }
+
+  @override
+  String patientCard_bed(String bed) {
+    return 'Yatak $bed';
+  }
+
+  @override
   String get activeIngredient_dialogSelectTitle => 'Etken Madde Seç';
 
   @override
@@ -4020,6 +4076,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get patientPicker_searchHint => 'Hasta ara';
+
+  @override
+  String get patientPicker_filterAllPrescriptions => 'Tüm Reçeteler';
 
   @override
   String get patientPicker_orderlessToggleLabel => 'Ordersız';
@@ -7735,6 +7794,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unload_fieldReturnedBy => 'İade Eden';
 
   @override
+  String unload_label_hospitalization(String patient) {
+    return 'Yatış: $patient';
+  }
+
+  @override
+  String get unload_column_quantity => 'Miktar';
+
+  @override
+  String get unload_column_returnDate => 'İade tarihi';
+
+  @override
+  String get unload_column_status => 'Durum';
+
+  @override
+  String get unload_status_taken => 'Alındı';
+
+  @override
+  String get unload_status_inBox => 'Kutuda';
+
+  @override
+  String get unload_status_inDrawer => 'Çekmecede';
+
+  @override
+  String unload_label_takenCount(String taken, String total) {
+    return '$taken / $total kalem';
+  }
+
+  @override
+  String get unload_label_takenSuffix => 'alındı';
+
+  @override
   String get unload_action_startDrawerUnload => 'Çekmece Boşaltmayı Başlat';
 
   @override
@@ -8030,6 +8120,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assignment_edit_saveButton => 'Değişiklikleri Kaydet';
 
   @override
+  String get assignment_edit_titleNew => 'Yeni atama';
+
+  @override
+  String get assignment_edit_titleEdit => 'Atamayı düzenle';
+
+  @override
+  String get assignment_edit_assignedCell => 'Atanmış göz';
+
+  @override
+  String get assignment_edit_unassignedCell => 'Atanmamış göz';
+
+  @override
+  String assignment_edit_resultCount(String count) {
+    return '$count sonuç';
+  }
+
+  @override
   String get assignment_edit_previousPage => 'Önceki';
 
   @override
@@ -8297,6 +8404,50 @@ class AppLocalizationsTr extends AppLocalizations {
   String get urgentPatientTermination_listTitle => 'Acil Hastalar';
 
   @override
+  String urgentPatient_rowTitle(String id) {
+    return 'Acil Hasta #$id';
+  }
+
+  @override
+  String get urgentPatient_recordOpen => 'Kayıt Açık';
+
+  @override
+  String get urgentPatient_transferHint => 'ilaçlar aktarılır';
+
+  @override
+  String get urgentPatient_sourceEyebrow => 'KAYNAK · ACİL KAYIT';
+
+  @override
+  String get urgentPatient_targetEyebrow => 'HEDEF · GERÇEK YATIŞ';
+
+  @override
+  String get urgentPatient_targetTitle => 'Eşleştirilecek hasta';
+
+  @override
+  String urgentPatient_openedAt(String time) {
+    return 'Açılış $time';
+  }
+
+  @override
+  String urgentPatient_admittedAt(String time) {
+    return 'Yatış $time';
+  }
+
+  @override
+  String get urgentPatient_selected => 'Seçildi';
+
+  @override
+  String get urgentPatient_footerNote => 'Eşleştirme geri alınamaz; onay istenir. İlaç alınmış kayıt silinemez.';
+
+  @override
+  String get urgentPatient_deleteRecord => 'Kaydı sil';
+
+  @override
+  String urgentPatient_matchConfirmMessage(String code, String patient) {
+    return 'Acil Hasta #$code kaydı $patient hastasıyla eşleştirilip sonlandırılacak. Bu işlem geri alınamaz.';
+  }
+
+  @override
   String get urgentPatientTermination_selectHint => 'Devam etmek için bir acil hasta seçin';
 
   @override
@@ -8562,6 +8713,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get myPatients_myPatientsPanelTitle => 'Hastalarım';
 
   @override
+  String get myPatients_servicePanelTitle => 'Servis hastaları';
+
+  @override
+  String get myPatients_servicePanelSubtitle => 'Aktif servisin yatan hastaları · mobilde kabine atanmış hastalar';
+
+  @override
+  String get myPatients_myPanelSubtitle => 'Alım ekranındaki “Hastalarım” filtresi bu listeyi kullanır';
+
+  @override
+  String get myPatients_inList => 'Listede';
+
+  @override
+  String get myPatients_addAction => 'Ekle';
+
+  @override
+  String get myPatients_removeAction => 'Çıkar';
+
+  @override
   String get myPatients_emptyTitle => 'Henüz tanımlı hastanız bulunmamaktadır.';
 
   @override
@@ -8686,6 +8855,44 @@ class AppLocalizationsTr extends AppLocalizations {
       'Soldaki listeden bir hasta seçtiğinizde, o hastaya ait istemler incelemeniz için burada listelenir.';
 
   @override
+  String get rxReview_rangeAll => 'Tümü';
+
+  @override
+  String get rxReview_rangeToday => 'Bugün';
+
+  @override
+  String get rxReview_rangeLast3 => 'Son 3 gün';
+
+  @override
+  String get rxReview_rangeLast7 => 'Son 7 gün';
+
+  @override
+  String get rxReview_statusAll => 'Tümü';
+
+  @override
+  String get rxReview_statusPending => 'Bekleyen';
+
+  @override
+  String get rxReview_statusOverdue => 'Gecikmiş';
+
+  @override
+  String get rxReview_statusPlanned => 'Planlandı';
+
+  @override
+  String get rxReview_customRange => 'Tarih seç';
+
+  @override
+  String rxReview_dayCount(String count) {
+    return '$count ilaç';
+  }
+
+  @override
+  String get rxReview_filterEmptyTitle => 'Bu filtreye uyan kalem yok';
+
+  @override
+  String get rxReview_filterEmptyHint => 'Tarih aralığını ya da durumu değiştirin.';
+
+  @override
   String get refund_selectionEmptyDescription =>
       'İade işlemi hasta bazında yürütülür. Soldaki listeden bir hasta seçtiğinizde, o hastaya uygulanmış ve iade edilebilir ilaçlar burada listelenir.';
 
@@ -8742,6 +8949,415 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cabinExecution_errorTitle => 'İşlem kaydedilemedi';
+
+  @override
+  String cabinExecution_subtitleOpen(String cabin, String drawer) {
+    return '$cabin · $drawer açık';
+  }
+
+  @override
+  String get cabinExecution_locationTitle => 'Konum';
+
+  @override
+  String get cabinExecution_locationSubtitle => 'Kuyruktaki çekmeceler';
+
+  @override
+  String get cabinExecution_cabinActive => 'Aktif';
+
+  @override
+  String get cabinExecution_cabinWaiting => 'Sırada';
+
+  @override
+  String get cabinExecution_drawerDetailTitle => 'Çekmece detayı';
+
+  @override
+  String get cabinExecution_legendActive => 'Aktif';
+
+  @override
+  String get cabinExecution_legendCompleted => 'Tamamlandı';
+
+  @override
+  String get cabinExecution_legendFailed => 'Başarısız';
+
+  @override
+  String get cabinExecution_legendPending => 'Bekliyor';
+
+  @override
+  String get cabinExecution_legendNotInQueue => 'Kuyrukta değil';
+
+  @override
+  String get cabinExecution_unitLabel => 'Birim';
+
+  @override
+  String cabinExecution_depthLabel(String no) {
+    return 'Derinlik $no';
+  }
+
+  @override
+  String cabinExecution_recordedLabel(String qty) {
+    return 'kayıtta $qty';
+  }
+
+  @override
+  String get cabinExecution_cellsTitle => 'Gözler';
+
+  @override
+  String get cabinExecution_cellHeader => 'GÖZ';
+
+  @override
+  String get cabinExecution_expiryHeader => 'SKT';
+
+  @override
+  String get cabinExecution_selectExpiry => 'SKT seçin';
+
+  @override
+  String get cabinExecution_sharedExpiryLabel => 'Tüm gözlere tek SKT';
+
+  @override
+  String cabinExecution_expiryMissingTitle(String cells) {
+    return '$cells için SKT zorunlu';
+  }
+
+  @override
+  String get cabinExecution_expiryMissingMessage => 'Miktar girilen gözde SKT seçilmeden Tamamla açılmaz. Geçmiş SKT kabul edilmez.';
+
+  @override
+  String cabinExecution_cellOfTotal(String current, String total) {
+    return 'GÖZ $current / $total';
+  }
+
+  @override
+  String get cabinExecution_expiryLabel => 'SKT';
+
+  @override
+  String get cabinExecution_expiryRequiredLabel => 'SKT · zorunlu';
+
+  @override
+  String cabinExecution_difference(String value) {
+    return 'Fark $value';
+  }
+
+  @override
+  String get cabinExecution_upcomingLids => 'SIRADAKİ KAPAKLAR';
+
+  @override
+  String get cabinExecution_stageWaiting => 'BEKLEME';
+
+  @override
+  String get cabinExecution_stageAction => 'EYLEM';
+
+  @override
+  String get cabinExecution_stageError => 'HATA';
+
+  @override
+  String get cabinExecution_confirmAndSave => 'Onayla ve kaydet';
+
+  @override
+  String intakeCheck_failedTitle(String count) {
+    return '$count kalem kontrolden geçmedi';
+  }
+
+  @override
+  String get intakeCheck_failedMessage => 'Alıma yalnızca başarılı kalemlerle devam edebilirsiniz.';
+
+  @override
+  String get intakeCheck_checkingMessage => 'Seçilen kalemler sunucuda kontrol ediliyor, lütfen bekleyin.';
+
+  @override
+  String get intakeCheck_itemSuccess => 'Kontrol başarılı';
+
+  @override
+  String get intakeCheck_itemWaiting => 'Kontrol ediliyor…';
+
+  @override
+  String intakeCheck_continueCount(String count) {
+    return 'Alıma devam et ($count)';
+  }
+
+  @override
+  String get mobileCabin_title => 'Mobil kabin';
+
+  @override
+  String mobileCabin_drawerCount(String count) {
+    return '$count çekmece';
+  }
+
+  @override
+  String mobileCabin_drawerCode(String no) {
+    return 'Ç$no';
+  }
+
+  @override
+  String mobileCabin_cellCount(String count) {
+    return '$count göz';
+  }
+
+  @override
+  String get mobileCabin_drawerFaulty => 'Arızalı';
+
+  @override
+  String get mobileCabin_drawerMaintenance => 'Bakımda';
+
+  @override
+  String mobileCabin_cellsTitle(String drawer) {
+    return '$drawer · gözler';
+  }
+
+  @override
+  String get mobileCabin_cellsTitlePlain => 'Gözler';
+
+  @override
+  String get mobileCabin_cellsSubtitle => 'Gözlere dokunun veya sağdan hasta seçin';
+
+  @override
+  String mobileCabin_cellCode(String no) {
+    return 'G$no';
+  }
+
+  @override
+  String get mobileCabin_cellUnassigned => 'Hasta atanmamış';
+
+  @override
+  String get mobileCabin_cellUnassignedHint => 'Yatak Atama ekranından atayın';
+
+  @override
+  String mobileCabin_drawerFooter(String drawer) {
+    return 'ÇEKMECE $drawer · ÜSTTEN GÖRÜNÜM · ÖN ALTTA';
+  }
+
+  @override
+  String get mobileCabin_pickPatientTitle => 'Hasta seçin';
+
+  @override
+  String get mobileCabin_pickPatientSubtitle => 'Hasta seçilince gözü otomatik seçilir';
+
+  @override
+  String get mobileCabin_changePatient => 'Hastayı değiştir';
+
+  @override
+  String get rxCard_noRfid => 'RFID yok';
+
+  @override
+  String mobileCabin_selectedSummary(String count) {
+    return '$count kalem seçildi';
+  }
+
+  @override
+  String get mobileCabin_selectHint => 'Başlamak için ilaç seçin';
+
+  @override
+  String get mobileOp_stepPreScan => 'Ön tarama';
+
+  @override
+  String get mobileOp_stepDrawerOpen => 'Çekmece açık';
+
+  @override
+  String get mobileOp_stepCloseScan => 'Kapanış taraması';
+
+  @override
+  String get mobileOp_stepSave => 'Kayıt';
+
+  @override
+  String get operationBanner_blocking => 'Engeller';
+
+  @override
+  String get operationBanner_nonBlocking => 'Engellemez';
+
+  @override
+  String get bedAssign_title => 'Göze yatak ata';
+
+  @override
+  String get bedAssign_assigned => 'Atanmış';
+
+  @override
+  String get bedAssign_unassigned => 'Atanmamış';
+
+  @override
+  String get bedAssign_stepService => '1 · SERVİS';
+
+  @override
+  String get bedAssign_stepRoom => '2 · ODA';
+
+  @override
+  String get bedAssign_stepBed => '3 · YATAK';
+
+  @override
+  String get bedAssign_infoTitle => 'Yatakta yatan hasta gözle birlikte gelir';
+
+  @override
+  String get bedAssign_infoMessage => 'Hasta taburcu olunca göz boşalır; yeni hasta aynı yatağa yatınca göz ona geçer.';
+
+  @override
+  String get bedAssign_empty => 'Liste boş';
+
+  @override
+  String mobileFault_drawerTitle(String no, String cells) {
+    return 'Çekmece $no · $cells göz';
+  }
+
+  @override
+  String witnessDialog_message(String medicine) {
+    return '$medicine için ikinci bir kullanıcının onayı gerekli. Şahit, işlemi yapan kişiden farklı olmalıdır.';
+  }
+
+  @override
+  String get witnessDialog_messageGeneric => 'Bu işlem için ikinci bir kullanıcının onayı gerekli. Şahit, işlemi yapan kişiden farklı olmalıdır.';
+
+  @override
+  String get witnessDialog_sessionHint => 'Girilen şahit bu oturumda şahit gerektiren diğer kalemlere de otomatik atanır.';
+
+  @override
+  String get witnessDialog_confirmWitness => 'Şahidi onayla';
+
+  @override
+  String get intakeOverdue_title => 'Zamanı geçmiş ilaç alımı';
+
+  @override
+  String get intakeOverdue_message => 'Her ilaç için gerekçe seçin ya da tek ortak gerekçe kullanın.';
+
+  @override
+  String get intakeOverdue_sameToggle => 'Tüm ilaçlar için tek gerekçe';
+
+  @override
+  String intakeOverdue_allMedicines(String count) {
+    return 'Tüm ilaçlar ($count)';
+  }
+
+  @override
+  String get intakeOverdue_newReason => '+ Yeni gerekçe';
+
+  @override
+  String get intakeOverdue_pickReason => 'Gerekçe seçin';
+
+  @override
+  String get intakeOverdue_continue => 'Devam et';
+
+  @override
+  String get drawerDetail_frontSide => 'ÖN · KULLANICI TARAFI';
+
+  @override
+  String get drawerDetail_open => 'AÇIK';
+
+  @override
+  String get drawerDetail_serumEyebrow => 'SERUM KABİNİ';
+
+  @override
+  String drawerDetail_shelf(String no) {
+    return 'Raf $no';
+  }
+
+  @override
+  String get drawerDetail_lockedShelf => 'Kilitli raf';
+
+  @override
+  String get drawerDetail_openShelf => 'Açık Raf';
+
+  @override
+  String get drawerDetail_takeGive => 'Al-Ver';
+
+  @override
+  String drawerDetail_trayLabel(String no) {
+    return 'A-$no';
+  }
+
+  @override
+  String get drawerDetail_legendOpenLid => 'Açık kapak';
+
+  @override
+  String get drawerDetail_legendDone => 'Tamamlandı';
+
+  @override
+  String get drawerDetail_legendQueued => 'Sırada';
+
+  @override
+  String get drawerDetail_kubikInfo => 'Kapaklar sırayla açılır. Hiç giriş yapılmayan göz kaydedilmeden geçilir.';
+
+  @override
+  String get drawerDetail_serumInfo => 'Aynı anda tek avadanlık açılır. Avadanlığı yerine itince sıradakine geçilir.';
+
+  @override
+  String drawerDetail_unitCode(String no) {
+    return 'G$no';
+  }
+
+  @override
+  String drawerDetail_drawerCode(String no) {
+    return 'Ç$no';
+  }
+
+  @override
+  String get cabinExecution_drawerTargets => 'BU ÇEKMECEDEKİ HEDEFLER';
+
+  @override
+  String get cabinExecution_targetProcessing => 'İşleniyor';
+
+  @override
+  String get cabinExecution_targetDone => 'Tamamlandı';
+
+  @override
+  String get cabinExecution_targetQueued => 'Sırada';
+
+  @override
+  String get mobileWaste_listTitle => 'Fire / imha edilebilir ilaçlar';
+
+  @override
+  String get mobileWaste_listSubtitle => 'Uygulanan dozdan kalan miktar fire ya da imha edilir';
+
+  @override
+  String get mobileRefund_listTitle => 'İade edilebilir ilaçlar';
+
+  @override
+  String get mobileRefund_listSubtitle => 'Alınmış ama uygulanmamış ilaçlar kabine iade edilir';
+
+  @override
+  String get mobileStock_cellsSubtitle => 'Bilgi amaçlı';
+
+  @override
+  String get mobileStock_allCabin => 'Tüm kabin';
+
+  @override
+  String get mobileStock_searchHint => 'Hasta veya ilaç';
+
+  @override
+  String mobileStock_medicineCount(String count) {
+    return '$count ilaç';
+  }
+
+  @override
+  String mobileStock_tagCount(String count) {
+    return '$count etiket';
+  }
+
+  @override
+  String mobileStock_summary(String scope, String patients, String items) {
+    return '$scope · $patients hasta · $items kalem';
+  }
+
+  @override
+  String mobileStock_summaryNoRfid(String count) {
+    return ' · $count kalem RFID ile doğrulanamaz';
+  }
+
+  @override
+  String get census_extraStockDialogMessage => 'Sayım sırasında kabinde fazladan bulduğunuz ilacı ve adedini girin.';
+
+  @override
+  String get census_extraStockAmountLabel => 'Fazla adet';
+
+  @override
+  String get census_extraStockAddToList => 'Listeye ekle';
+
+  @override
+  String get census_extraStockFailureNote => 'Bildirim hatası işlemi durdurmaz.';
+
+  @override
+  String get excessStock_runTitle => 'Tutarsızlık çözümü';
+
+  @override
+  String get excessStock_drawerOpenSubtitle => 'Kapanınca kabin taranacak.';
+
+  @override
+  String get excessStock_resolvedCount => 'Çözüldü';
 
   @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
@@ -8814,6 +9430,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get refillList_panelTitle => 'Dolum Listeleri';
+
+  @override
+  String get refillList_panelSubtitle => 'Eczaneden hazırlanan listeler';
+
+  @override
+  String get refillList_assignedToLabel => 'Dolum yapacak';
+
+  @override
+  String get refillList_dateLabel => 'Tarih';
+
+  @override
+  String get refillList_targetInfoHint => 'Hedef miktar yalnızca bilgi amaçlı';
 
   @override
   String get refillList_tab_waiting => 'Bekleyen';
@@ -9131,6 +9759,100 @@ class AppLocalizationsTr extends AppLocalizations {
   String get qrScan_operationUnscanned => 'Okutulmayan Karekodlar';
 
   @override
+  String get unscannedQr_scopeMine => 'Benim alımlarım';
+
+  @override
+  String get unscannedQr_scopeStation => 'Tüm istasyon';
+
+  @override
+  String get unscannedQr_searchHint => 'İlaç veya hasta';
+
+  @override
+  String unscannedQr_selectionLabel(String items, String codes) {
+    return '$items kalem seçildi · $codes karekod okutulacak';
+  }
+
+  @override
+  String get unscannedQr_scanSelected => 'Seçilenleri okut';
+
+  @override
+  String get unscannedQr_header_medicine => 'İlaç';
+
+  @override
+  String get unscannedQr_header_patient => 'Hasta';
+
+  @override
+  String get unscannedQr_header_intake => 'Alım';
+
+  @override
+  String get unscannedQr_header_missing => 'Eksik kod';
+
+  @override
+  String get unscannedQr_scan => 'Okut';
+
+  @override
+  String get redirectedOrders_tabPending => 'Bekleyen';
+
+  @override
+  String get redirectedOrders_tabAll => 'Tümü';
+
+  @override
+  String get redirectedOrders_searchHint => 'Hasta veya ilaç';
+
+  @override
+  String get redirectedOrders_header_date => 'Tarih';
+
+  @override
+  String get redirectedOrders_header_status => 'Durum';
+
+  @override
+  String get redirectedOrders_statusPending => 'Bekliyor';
+
+  @override
+  String get redirectedOrders_statusCancelling => 'İptal ediliyor';
+
+  @override
+  String get redirectedOrders_statusCancelled => 'İptal edildi';
+
+  @override
+  String get redirectedOrders_statusReceived => 'Alındı';
+
+  @override
+  String get redirectedOrders_cancelAction => 'İptal';
+
+  @override
+  String get redirectedOrders_cancelTitle => 'Yönlendirme iptal edilsin mi?';
+
+  @override
+  String redirectedOrders_cancelMessage(String patient, String drug, String station) {
+    return '$patient için $drug yönlendirmesi iptal edilecek. Order bu istasyonda tekrar alınabilir hale gelir; $station listesinden düşer.';
+  }
+
+  @override
+  String get redirectedOrders_cancelConfirm => 'Yönlendirmeyi iptal et';
+
+  @override
+  String get redirectedOrders_emptyTitle => 'Yönlendirilmiş order yok';
+
+  @override
+  String get stationInventory_searchHint => 'İlaç, barkod veya kabin';
+
+  @override
+  String get stationInventory_header_medicine => 'İlaç';
+
+  @override
+  String get stationInventory_header_cabin => 'Kabin';
+
+  @override
+  String get stationInventory_header_location => 'Konum';
+
+  @override
+  String get stationInventory_header_quantity => 'Miktar';
+
+  @override
+  String get stationInventory_emptyTitle => 'İstasyonda ilaç ataması yok';
+
+  @override
   String get qrScan_closeTooltip => 'Kapat';
 
   @override
@@ -9430,6 +10152,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get refund_action_start => 'İadeyi Başlat';
+
+  @override
+  String get refund_listTitle => 'İade edilebilir kalemler';
+
+  @override
+  String get refund_listHint => 'Donanımsız tipler kart üzerinde tek tek iade edilir';
+
+  @override
+  String get refund_footerDrawerHint => 'çekmece açılacak';
+
+  @override
+  String get refund_hint_notRefundable => 'Bu kalem iade edilemez';
 
   @override
   String get refund_action_starting => 'Başlatılıyor...';
@@ -10523,6 +11257,81 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cabinSelection_stripTitle => 'Kabinler';
+
+  @override
+  String get cabinSelection_areaTitle => 'Kabin alanı';
+
+  @override
+  String get cabinSelection_allCabins => 'Tüm kabinler';
+
+  @override
+  String cabinSelection_drawerCount(String count) {
+    return '$count çekmece';
+  }
+
+  @override
+  String cabinSelection_interiorTitle(String cabin) {
+    return '$cabin · iç yerleşim';
+  }
+
+  @override
+  String get cabinSelection_interiorTitleNoCabin => 'İç yerleşim';
+
+  @override
+  String get cabinSelection_interiorHint => 'Göze dokun: seç · çekmece başlığına dokun: tümü';
+
+  @override
+  String get cabinSelection_interiorHintDrawer => 'Çekmeceye dokun: seç';
+
+  @override
+  String get cabinSelection_legendAssigned => 'Atanmış';
+
+  @override
+  String get cabinSelection_legendSelected => 'Seçili';
+
+  @override
+  String get cabinSelection_legendEmpty => 'Atanmamış';
+
+  @override
+  String get cabinSelection_legendFaulty => 'Arızalı';
+
+  @override
+  String cabinSelection_summaryItems(String count) {
+    return '$count kalem';
+  }
+
+  @override
+  String cabinSelection_summaryDrawers(String count) {
+    return '$count çekmece';
+  }
+
+  @override
+  String cabinSelection_summaryCabins(String count) {
+    return '$count kabin';
+  }
+
+  @override
+  String get cabinSelection_clearSelection => 'Seçimi temizle';
+
+  @override
+  String cabinAssignmentList_footer(String count) {
+    return '$count kalem';
+  }
+
+  @override
+  String get cabinAssignmentList_limitsColumn => 'Min/Kr/Maks';
+
+  @override
+  String get cabinAssignmentList_levelColumn => 'Seviye';
+
+  @override
+  String get cabinAssignmentList_levelCritical => 'Kritik';
+
+  @override
+  String get cabinAssignmentList_levelLow => 'Düşük';
+
+  @override
+  String get cabinAssignmentList_levelNormal => 'Normal';
 
   @override
   String get cabinSelection_stripHint => 'İç yerleşimi görmek için kabine dokunun';

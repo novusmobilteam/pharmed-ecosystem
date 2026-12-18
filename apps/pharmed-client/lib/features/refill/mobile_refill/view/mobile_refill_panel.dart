@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../../core/hardware/hardware.dart';
 import '../../../../widgets/widgets.dart';
@@ -68,7 +69,7 @@ class MobileRefillPanel extends StatelessWidget {
 
   Widget _buildReady(BuildContext context, MobileRefillNotifier notifier, MobileRefillReady ready) {
     return Column(
-      spacing: 8.0,
+      spacing: 12.0,
       children: [
         CabinActivePatientCard(
           patient: ready.patient,
@@ -77,18 +78,12 @@ class MobileRefillPanel extends StatelessWidget {
           onChange: _isProcessActive ? null : onChangePatient,
         ),
 
-        MedFilterChipGroup<PrescriptionMovementType?>(
-          options: [null, ...PrescriptionMovementType.refillableTypes],
-          selected: ready.statusFilter,
-          onChanged: notifier.onStatusFilterChanged,
-          labelBuilder: (type) => type?.label(context) ?? context.l10n.filter_all,
-          bgColor: ready.statusFilter?.backgroundColor,
-        ),
-        MedFilterChipGroup<DateRangePreset>(
-          options: DateRangePreset.values,
-          selected: ready.datePreset,
-          labelBuilder: (p) => p.label(context.l10n),
-          onChanged: notifier.onDatePresetChanged,
+        MobileRxFilterBar(
+          datePreset: ready.datePreset,
+          onDatePresetChanged: notifier.onDatePresetChanged,
+          statusOptions: [null, ...PrescriptionMovementType.refillableTypes],
+          statusFilter: ready.statusFilter,
+          onStatusFilterChanged: notifier.onStatusFilterChanged,
         ),
         Expanded(
           child: _PrescriptionList(
@@ -163,19 +158,20 @@ class _RefillActionBar extends StatelessWidget {
   final bool hasSelection;
   final VoidCallback onStart;
 
+  // B01/B02: ayraç + solda seçim özeti, sağda büyük "Doluma başla".
   @override
   Widget build(BuildContext context) {
-    if (state is MobileRefillReady) {
-      return SizedBox(
-        width: context.width,
-        child: MedButton(
-          label: context.l10n.refill_action_start,
-          onPressed: hasSelection ? onStart : null,
-          size: MedButtonSize.sm,
-        ),
-      );
-    } else {
-      return SizedBox();
-    }
+    final ready = state;
+    if (ready is! MobileRefillReady) return const SizedBox();
+    final count = ready.selectedItemIds.length;
+    return MobileOperationFooter(
+      summary: hasSelection ? context.l10n.mobileCabin_selectedSummary('$count') : context.l10n.mobileCabin_selectHint,
+      button: MedButton(
+        label: context.l10n.refill_action_start,
+        size: MedButtonSize.lg,
+        prefixIcon: Icon(PhosphorIcons.downloadSimple()),
+        onPressed: hasSelection ? onStart : null,
+      ),
+    );
   }
 }

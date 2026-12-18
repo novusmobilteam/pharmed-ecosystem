@@ -70,8 +70,8 @@ class CabinTypeReferenceView extends StatelessWidget {
           color: isActive ? MedColors.blueLight : MedColors.surface,
           borderRadius: MedRadius.lgAll,
           boxShadow: isActive ? null : MedShadows.sm,
-          border: Border.all(color: isActive ? MedColors.blue : MedColors.border, width: isActive ? 2.0 : 1.0),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.lgAll, border: Border.all(color: isActive ? MedColors.blue : MedColors.border, width: isActive ? 2.0 : 1.0)),
         padding: MedSpacing.insetSm,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

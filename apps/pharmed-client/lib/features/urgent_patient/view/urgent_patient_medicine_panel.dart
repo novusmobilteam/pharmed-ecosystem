@@ -1,5 +1,6 @@
 part of 'urgent_patient_screen.dart';
 
+/// C09 orta sütun (KAYNAK): acil kaydın başlığı, açılış bilgisi ve alınan ilaçlar.
 class UrgentPatientDetailPanel extends StatelessWidget {
   const UrgentPatientDetailPanel({super.key, required this.notifier});
 
@@ -7,323 +8,209 @@ class UrgentPatientDetailPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final patient = notifier.selectedUrgentPatient;
-    final bool isMedicineTaken = patient?.prescriptionItems?.isNotEmpty ?? false;
+    final items = patient?.prescriptionItems ?? const <PrescriptionItem>[];
 
-    if (patient == null) {
-      return Center(
-        child: Text(
-          context.l10n.urgentPatientTermination_selectHint,
-          style: MedTextStyles.bodyMd(color: MedColors.text3),
-        ),
-      );
-    }
-
-    return Column(
-      spacing: 6.0,
-      children: [
-        Expanded(
-          child: Container(
-            decoration: MedDecoration.panelDecoration,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+      decoration: _cardDecoration(),
+      child: patient == null
+          ? Center(
+              child: Text(
+                l10n.urgentPatientTermination_selectHint,
+                textAlign: TextAlign.center,
+                style: MedTextStyles.bodyMd(color: MedColors.text3),
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _UrgentPatientDetailHeader(patient: patient),
-                const SizedBox(height: MedSpacing.lg),
-                if (isMedicineTaken)
-                  Expanded(
-                    child: Padding(
-                      padding: MedSpacing.panelInsetPadding,
+                Row(
+                  spacing: 12,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(color: MedColors.redLight, borderRadius: BorderRadius.circular(12)),
+                      child: Icon(PhosphorIcons.siren(), size: 24, color: MedColors.red),
+                    ),
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
                         children: [
+                          _eyebrow(l10n.urgentPatient_sourceEyebrow),
                           Text(
-                            context.l10n.urgentPatientTermination_takenMedicinesTitle.toUpperCase(),
-                            style: MedTextStyles.bodySm(color: MedColors.text3),
+                            l10n.urgentPatient_rowTitle(_urgentCode(patient)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: MedFonts.title,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              color: MedColors.text,
+                            ),
                           ),
-                          const SizedBox(height: MedSpacing.sm),
-                          Expanded(child: _UrgentPatientMedicineList(items: patient.prescriptionItems!)),
                         ],
                       ),
                     ),
-                  ),
-
-                if (!isMedicineTaken)
-                  Expanded(
-                    child: Center(
-                      child: NoDataView(
-                        title: context.l10n.urgentPatientTermination_noMedicineEmptyTitle,
-                        subtitle: context.l10n.urgentPatientTermination_noMedicineEmptyDescription,
-                        iconData: PhosphorIcons.pill(),
-                        medTone: MedTone.error,
-                      ),
-                    ),
-                  ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  [
+                    l10n.urgentPatient_openedAt(_dayTime(patient.admissionDate)),
+                    patient.inpatientService?.name,
+                  ].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text2),
+                ),
+                const SizedBox(height: 10),
+                _eyebrow('${l10n.urgentPatientTermination_takenMedicinesTitle.toUpperCase()} · ${items.length}'),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: items.isEmpty
+                      ? Center(
+                          child: NoDataView(
+                            title: l10n.urgentPatientTermination_noMedicineEmptyTitle,
+                            subtitle: l10n.urgentPatientTermination_noMedicineEmptyDescription,
+                            iconData: PhosphorIcons.pill(),
+                            medTone: MedTone.error,
+                          ),
+                        )
+                      : ListView.separated(
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 8),
+                          itemBuilder: (context, i) => _TakenMedicineRow(item: items[i]),
+                        ),
+                ),
               ],
             ),
-          ),
-        ),
-
-        UrgentPatientFooter(
-          urgentPatient: notifier.selectedUrgentPatient!,
-          targetPatient: notifier.selectedHospitalization,
-          isSubmitting: notifier.isSubmitting,
-          onSubmit: () => notifier.submit(
-            onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
-            onSuccess: () => MessageUtils.showSuccessSnackbar(context, context.l10n.common_operationSuccessMessage),
-          ),
-          isDeleting: notifier.isDeleting,
-          onDelete: () => notifier.deleteUrgentPatient(
-            onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
-            onSuccess: () => MessageUtils.showSuccessSnackbar(context, context.l10n.common_operationSuccessMessage),
-          ),
-        ),
-      ],
     );
   }
 }
 
-class _UrgentPatientDetailHeader extends StatelessWidget {
-  const _UrgentPatientDetailHeader({required this.patient});
+class _TakenMedicineRow extends StatelessWidget {
+  const _TakenMedicineRow({required this.item});
 
-  final UrgentPatient patient;
+  final PrescriptionItem item;
 
   @override
   Widget build(BuildContext context) {
-    final bool isMedicineTaken = patient.prescriptionItems?.isNotEmpty ?? false;
-
+    final t = item.applicationDate ?? item.activityDate ?? item.time;
+    final qty = item.medicine?.prescriptionDoseText(context, item.dosePiece) ?? item.dosePiece.formatFractional;
     return Container(
-      height: 120,
-      alignment: Alignment.centerLeft,
-      padding: MedSpacing.insetLg * 2,
-      decoration: BoxDecoration(
-        color: MedColors.redLight,
-        borderRadius: const BorderRadius.only(topLeft: MedRadius.md, topRight: MedRadius.md),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(color: MedColors.surface2, borderRadius: BorderRadius.circular(10)),
       child: Row(
+        spacing: 12,
         children: [
-          MedAvatar(initials: 'AH', palette: AvatarPalette.red, size: 48, showBorder: false),
-
-          const SizedBox(width: MedSpacing.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Row(
-                children: [
-                  Text(context.l10n.urgentPatientTermination_defaultPatientLabel, style: MedTextStyles.titleMd()),
-                  const SizedBox(width: 18),
-                  Text(
-                    context.l10n.urgentPatientTermination_openRecordChip,
-                    style: MedTextStyles.monoSm(color: MedColors.red),
-                  ),
-                ],
+          Text(
+            t == null ? '--:--' : DateFormat('HH:mm').format(t),
+            style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 14, color: MedColors.text3),
+          ),
+          Expanded(
+            child: Text(
+              item.medicine?.name ?? '—',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: MedFonts.sans,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: MedColors.text,
               ),
-              SizedBox(height: 4),
-              Text(
-                'KOD ${patient.id} · ID ${patient.patient?.id}',
-                style: MedTextStyles.monoMd(color: MedColors.text3),
-              ),
-            ],
-          ),
-          SizedBox(width: MedSpacing.md),
-          Container(
-            width: 1,
-            height: 48,
-            color: MedColors.border,
-            margin: const EdgeInsets.symmetric(horizontal: MedSpacing.md),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                context.l10n.urgentPatientTermination_serviceLabel,
-                style: MedTextStyles.bodySm(color: MedColors.text3),
-              ),
-              Text(patient.inpatientService?.name ?? '—', style: MedTextStyles.monoMd()),
-            ],
-          ),
-          SizedBox(width: MedSpacing.xl),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(context.l10n.drugActivity_column_date, style: MedTextStyles.bodySm(color: MedColors.text3)),
-              Text(patient.admissionDate.formattedDateTime, style: MedTextStyles.monoMd()),
-            ],
-          ),
-
-          Spacer(),
-          if (isMedicineTaken && patient.prescriptionItems != null)
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(context.l10n.drugActivity_column_quantity, style: MedTextStyles.bodySm(color: MedColors.text3)),
-                Text(patient.prescriptionItems!.length.toString(), style: MedTextStyles.titleXl()),
-              ],
             ),
+          ),
+          Text(qty, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text2)),
         ],
       ),
     );
   }
 }
 
-class _UrgentPatientMedicineList extends StatelessWidget {
-  const _UrgentPatientMedicineList({required this.items});
+/// C09 alt şerit: bilgi notu, "Kaydı sil" (yalnız ilaç alınmamış kayıtta) ve
+/// "Eşleştir ve Sonlandır" (ilaç alınmış kayıt + hedef hasta seçiliyken).
+/// İki eylem de onay ister.
+class UrgentPatientFooter extends StatelessWidget {
+  const UrgentPatientFooter({super.key, required this.notifier});
 
-  final List<PrescriptionItem> items;
+  final UrgentPatientNotifier notifier;
 
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: items.length,
-      itemBuilder: (BuildContext context, int index) {
-        final item = items.elementAt(index);
-        final dose = item.medicine?.prescriptionDoseText(context, item.dosePiece) ?? item.dosePiece.formatFractional;
-        return Container(
-          margin: EdgeInsets.only(bottom: 8.0),
-          padding: MedSpacing.insetXl,
-          decoration: BoxDecoration(
-            border: Border.all(width: 1, color: MedColors.border),
-            color: MedColors.surface,
-            borderRadius: MedRadius.mdAll,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                flex: 4,
-                child: Column(
-                  spacing: 4.0,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item.medicine?.name ?? '', style: MedTextStyles.titleMd()),
-                    Text(item.medicine?.barcode ?? '', style: MedTextStyles.monoMd(color: MedColors.text4)),
-                  ],
-                ),
-              ),
-
-              Expanded(
-                flex: 2,
-                child: Column(
-                  spacing: 4.0,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.enumCore_cabinInventoryTypeIntakeFieldText,
-                      style: MedTextStyles.monoMd(color: MedColors.text4),
-                    ),
-                    Text(dose, style: MedTextStyles.titleSm()),
-                  ],
-                ),
-              ),
-
-              Expanded(
-                flex: 1,
-                child: Column(
-                  spacing: 4.0,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.l10n.movement_performedBy, style: MedTextStyles.monoMd(color: MedColors.text4)),
-                    Text(item.applicationUser?.fullName.toString() ?? '-', style: MedTextStyles.titleSm()),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+  void _confirmMatch(BuildContext context) {
+    final l10n = context.l10n;
+    final urgent = notifier.selectedUrgentPatient!;
+    final target = notifier.selectedHospitalization!;
+    MessageUtils.showConfirmDialog(
+      context: context,
+      action: ConfirmAction.custom,
+      customTitle: l10n.urgentPatientTermination_finalizeButton,
+      customMessage: l10n.urgentPatient_matchConfirmMessage(
+        _urgentCode(urgent),
+        target.patient?.fullName ?? '—',
+      ),
+      confirmButtonText: l10n.urgentPatientTermination_finalizeButton,
+      color: MedColors.red,
+      iconData: PhosphorIcons.link(),
+      onConfirm: () => notifier.submit(
+        onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
+        onSuccess: () => MessageUtils.showSuccessSnackbar(context, l10n.common_operationSuccessMessage),
+      ),
     );
   }
-}
 
-class UrgentPatientFooter extends StatelessWidget {
-  const UrgentPatientFooter({
-    super.key,
-    required this.urgentPatient,
-    this.targetPatient,
-    required this.isSubmitting,
-    required this.onSubmit,
-    required this.isDeleting,
-    required this.onDelete,
-  });
-
-  final UrgentPatient urgentPatient;
-  final Hospitalization? targetPatient;
-
-  final bool isSubmitting;
-  final VoidCallback onSubmit;
-
-  final bool isDeleting;
-  final VoidCallback onDelete;
+  void _confirmDelete(BuildContext context) {
+    final l10n = context.l10n;
+    MessageUtils.showConfirmDialog(
+      context: context,
+      action: ConfirmAction.delete,
+      onConfirm: () => notifier.deleteUrgentPatient(
+        onFailed: (msg) => MessageUtils.showErrorSnackbar(context, msg),
+        onSuccess: () => MessageUtils.showSuccessSnackbar(context, l10n.common_operationSuccessMessage),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    bool isMedicineTaken = urgentPatient.prescriptionItems?.isNotEmpty ?? false;
+    final l10n = context.l10n;
+    final urgent = notifier.selectedUrgentPatient;
+    final taken = urgent?.prescriptionItems?.isNotEmpty ?? false;
+    final canDelete = urgent != null && !taken;
+    final canMatch = urgent != null && taken && notifier.selectedHospitalization != null;
 
     return Container(
-      alignment: Alignment.center,
-      padding: MedSpacing.panelInsetPadding,
-      decoration: MedDecoration.panelDecoration,
-      child: isMedicineTaken ? buildTerminateView(context) : buildDeleteView(context),
-    );
-  }
-
-  Widget buildTerminateView(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.urgentPatientTermination_sourceLabel,
-                style: MedTextStyles.titleSm(color: MedColors.text3),
-              ),
-              Text(
-                context.l10n.urgentPatientTermination_sourceValue(urgentPatient.id.toString()),
-                style: MedTextStyles.monoMd(),
-              ),
-            ],
-          ),
-        ),
-        if (targetPatient != null)
+      padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
+      decoration: _cardDecoration(),
+      child: Row(
+        spacing: 12,
+        children: [
+          Icon(PhosphorIcons.info(), size: 18, color: MedColors.text3),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.urgentPatientTermination_targetLabel,
-                  style: MedTextStyles.titleSm(color: MedColors.text3),
-                ),
-                Text(
-                  '${targetPatient!.patient?.fullName ?? '—'} · ${targetPatient!.inpatientService?.name ?? '—'}',
-                  style: MedTextStyles.monoMd(),
-                ),
-              ],
+            child: Text(
+              l10n.urgentPatient_footerNote,
+              style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text2),
             ),
           ),
-        MedButton(
-          label: context.l10n.urgentPatientTermination_finalizeButton,
-          variant: MedButtonVariant.success,
-          isLoading: isSubmitting,
-          onPressed: onSubmit,
-          isActive: targetPatient != null,
-        ),
-      ],
-    );
-  }
-
-  Widget buildDeleteView(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: MedButton(
-        label: context.l10n.common_deleteTooltip,
-        variant: MedButtonVariant.error,
-        isLoading: isDeleting,
-        onPressed: onDelete,
+          MedButton(
+            label: l10n.urgentPatient_deleteRecord,
+            prefixIcon: Icon(PhosphorIcons.trash(), size: 18),
+            size: MedButtonSize.lg,
+            variant: MedButtonVariant.secondary,
+            isLoading: notifier.isDeleting,
+            isActive: canDelete,
+            onPressed: () => _confirmDelete(context),
+          ),
+          MedButton(
+            label: l10n.urgentPatientTermination_finalizeButton,
+            prefixIcon: Icon(PhosphorIcons.link(), size: 18),
+            size: MedButtonSize.lg,
+            variant: MedButtonVariant.danger,
+            isLoading: notifier.isSubmitting,
+            isActive: canMatch,
+            onPressed: () => _confirmMatch(context),
+          ),
+        ],
       ),
     );
   }

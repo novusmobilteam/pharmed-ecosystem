@@ -33,25 +33,21 @@ class CabinOperationScaffold extends StatelessWidget {
   final double spacing;
   final EdgeInsets padding;
 
-  static const double _defaultLeftWidth = 260;
+  static const double _defaultLeftWidth = 300;
   static const double _defaultRightWidth = 350;
-  static const double _defaultSpacing = 16;
+  static const double _defaultSpacing = 20;
 
+  // Claude Design B01: sol sabit, orta ve sağ esnek (orta : sağ = 5 : 6).
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Sol panel — sabit genişlik
         SizedBox(width: leftPanelWidth, child: leftPanel),
         SizedBox(width: spacing),
-
-        // Orta panel — kalan alanı kaplar
-        Expanded(child: centerPanel),
+        Expanded(flex: 5, child: centerPanel),
         SizedBox(width: spacing),
-
-        // Sağ panel — sabit genişlik
-        SizedBox(width: rightPanelWidth, child: rightPanel),
+        Expanded(flex: 6, child: ConstrainedBox(constraints: BoxConstraints(minWidth: rightPanelWidth), child: rightPanel)),
       ],
     );
   }

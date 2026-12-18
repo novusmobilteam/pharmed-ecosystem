@@ -11,6 +11,8 @@ final unscannedBarcodesNotifierProvider = ChangeNotifierProvider.autoDispose<Uns
   );
 });
 
+/// Okutulmayan karekodlar (Claude Design C08): oturumdaki kullanıcının
+/// alımları; sunucu araması, sonsuz kaydırma, tekli ve toplu okutma.
 class UnscannedBarcodesNotifier extends ChangeNotifier with ApiRequestMixin, PaginationMixin<PrescriptionItem> {
   final GetUnscannedBarcodesUseCase _getUnscannedBarcodesUseCase;
   final ScanQrCodeUseCase _scanQrCodeUseCase;
@@ -26,8 +28,14 @@ class UnscannedBarcodesNotifier extends ChangeNotifier with ApiRequestMixin, Pag
   final OperationKey fetchOp = OperationKey.fetch();
   final OperationKey scanOp = OperationKey.custom('scan-qr');
 
+  @override
+  bool get accumulatePages => true;
+
   /// Kalemin okutulması gereken kutu adedi — dialog'daki okutma alanı sayısı.
   int requiredQrCountOf(PrescriptionItem item) => item.requiredQrCount;
+
+  /// Kalemde toplam okutulması gereken karekod (okunmuş + eksik).
+  int totalQrCountOf(PrescriptionItem item) => (item.qrCodeCount ?? 0) + item.requiredQrCount;
 
   /// İlacın barkodu — farklı ilacın karekodunu reddetmek için. İlaç değilse
   /// (sarf malzeme vb.) GTIN kontrolü yapılmaz.
@@ -39,6 +47,7 @@ class UnscannedBarcodesNotifier extends ChangeNotifier with ApiRequestMixin, Pag
   @override
   Future<void> fetch() async {
     await fetchPagedData(
+      op: fetchOp,
       fetchMethod: (skip, take) => _getUnscannedBarcodesUseCase.call(
         params: PagedQueryParams(searchQuery: searchQuery, skip: skip, take: take),
       ),
@@ -58,5 +67,14 @@ class UnscannedBarcodesNotifier extends ChangeNotifier with ApiRequestMixin, Pag
       ),
     );
     return result.when(ok: (_) => const Result.ok(null), error: (e) => Result.error(e));
+  }
+
+  /// Okutma sonrası liste ilk sayfadan (arama korunur).
+  Future<void> reload() async {
+    if (currentPage != 1) {
+      setPage(1);
+    } else {
+      await fetch();
+    }
   }
 }

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+
+import '../screen_title.dart';
 
 class CabinOperationSelectionLayout extends StatelessWidget {
   const CabinOperationSelectionLayout({
@@ -10,7 +13,14 @@ class CabinOperationSelectionLayout extends StatelessWidget {
     this.footer,
     this.isLoading = false,
     this.flex,
+    this.menu,
+    this.menuTrailing,
   });
+
+  /// Verilirse üstte ekran başlığı (geri + başlık + açıklama) gösterilir —
+  /// M01'de başlık panellerin üstündedir, sağ panelin içinde değil.
+  final MenuItem? menu;
+  final Widget? menuTrailing;
 
   final double leftWidth;
   final Widget left;
@@ -25,13 +35,16 @@ class CabinOperationSelectionLayout extends StatelessWidget {
       return Center(child: MedLoadingIndicator());
     }
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (menu != null) ...[ScreenTitle(menu: menu!, trailing: menuTrailing), const SizedBox(height: 20)],
         Expanded(
           child: Row(
-            spacing: 12.0,
+            spacing: 20.0,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(flex: flex ?? 3, child: left),
-              Expanded(flex: 7, child: right),
+              Expanded(flex: 5, child: right),
             ],
           ),
         ),

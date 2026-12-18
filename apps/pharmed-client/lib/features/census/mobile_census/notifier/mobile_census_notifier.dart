@@ -366,6 +366,16 @@ class MobileCensusNotifier extends Notifier<MobileCensusState> {
       return;
     }
 
+    // Sahte okuyucuda kabin ve işlem etiketleri hazırlanır (gerçekte null).
+    ref
+        .read(mockRfidControllerProvider)
+        ?.report(
+          title: 'Sayım',
+          move: MockRfidMove.keep,
+          operationEpcs: ready.expectedEpcs,
+          items: ready.prescriptionItems,
+          cabinTags: _expectedMap,
+        );
     final observed = await _drawer.scanClosed();
     if (state is! MobileCensusDrawerOpening) return; // tarama sırasında iptal / hata
     if (observed == null) {

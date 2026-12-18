@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
@@ -40,40 +40,68 @@ class HospitalizationPanelState extends ConsumerState<HospitalizationPanel> {
   Widget build(BuildContext context) {
     final notifier = ref.watch(hospitalizationNotifierProvider);
 
+    // C07: başlık + sayı ve "Hastalarım" anahtarı, arama, hasta satırları.
     return Container(
-      decoration: MedDecoration.panelDecoration,
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: MedSpacing.insetLg,
-            child: Text(context.l10n.myPatients_activeHospitalizationsPanelTitle, style: MedTextStyles.titleSm()),
-          ),
-          Container(
-            padding: MedSpacing.insetMd,
-            color: MedColors.border2,
-            child: Column(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 12),
+            child: Row(
+              spacing: 10,
               children: [
-                CabinOperationSearchField(
-                  onChanged: notifier.onSearchChanged,
-                  hintText: context.l10n.patientPicker_searchHint,
+                Flexible(
+                  child: Text(
+                    context.l10n.myPatients_activeHospitalizationsPanelTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: MedFonts.title,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w600,
+                      color: MedColors.text,
+                    ),
+                  ),
                 ),
+                // Container(
+                //   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                //   decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(10)),
+                //   child: Text(
+                //     '${notifier.filteredHospitalizations.length}',
+                //     style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text2),
+                //   ),
+                // ),
+                const Spacer(),
+                if (widget.showTypeSelector) ...[
+                  Switch(
+                    value: notifier.selectedIndex == 1,
+                    onChanged: (mine) {
+                      notifier.selectType(HospitalizationType.values.elementAt(mine ? 1 : 0));
+                      widget.onTypeChanged?.call();
+                    },
+                  ),
+                  Text(
+                    context.l10n.patientPicker_myPatientsToggleLabel,
+                    style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text),
+                  ),
+                ],
               ],
             ),
           ),
-          SizedBox(height: MedSpacing.sm),
-          if (widget.showTypeSelector)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: MedSpacing.insetLg.left),
-              child: MedSegmentedButton(
-                selectedIndex: notifier.selectedIndex,
-                onChanged: (index) {
-                  notifier.selectType(HospitalizationType.values.elementAt(index));
-                  widget.onTypeChanged?.call();
-                },
-                labels: [context.l10n.enumCore_patientFilterAll, context.l10n.patientPicker_myPatientsToggleLabel],
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: CabinOperationSearchField(
+              onChanged: notifier.onSearchChanged,
+              hintText: context.l10n.patientPicker_searchHint,
             ),
+          ),
+          const SizedBox(height: 12),
           if (notifier.isLoading(notifier.fetchHospitalizationsOp))
             Expanded(child: Center(child: MedLoadingIndicator()))
           else
@@ -81,7 +109,7 @@ class HospitalizationPanelState extends ConsumerState<HospitalizationPanel> {
               child: notifier.filteredHospitalizations.isEmpty
                   ? const EmptyStateWidget(variant: EmptyStateVariant.noResults)
                   : Padding(
-                      padding: MedSpacing.insetLg,
+                      padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
                       child: ListView.separated(
                         itemCount: notifier.filteredHospitalizations.length,
                         separatorBuilder: (_, _) => const SizedBox(height: MedSpacing.sm),

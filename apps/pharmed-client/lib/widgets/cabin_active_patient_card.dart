@@ -96,65 +96,55 @@ class CabinActivePatientCard extends StatelessWidget {
     return parts.isEmpty ? null : parts.join(' · ');
   }
 
+  // Claude Design B02: gri başlık kartı — avatar, ad, protokol/konum,
+  // sağda "Hastayı değiştir".
   @override
   Widget build(BuildContext context) {
+    final details = [patient.protocolNo, _location].whereType<String>().join(' · ');
     return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: MedColors.surface,
-        borderRadius: MedRadius.lgAll,
-        border: Border.all(color: MedColors.border),
-        boxShadow: MedShadows.sm,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-        child: Row(
-          children: [
-            MedAvatar(initials: _initials, palette: AvatarPalette.blue, size: 32),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _PatientInfo(fullName: patient.fullName, location: _location),
-            ),
-            if (onChange != null) _ChangeButton(onTap: onChange!),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PatientInfo extends StatelessWidget {
-  const _PatientInfo({required this.fullName, this.location});
-
-  final String fullName;
-
-  /// Null ise konum satırı gösterilmez.
-  final String? location;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(fullName, style: MedTextStyles.titleSm(), maxLines: 1, overflow: TextOverflow.ellipsis),
-        if (location != null) Text(location!, style: MedTextStyles.monoMd(color: MedColors.text3)),
-      ],
-    );
-  }
-}
-
-class _ChangeButton extends StatelessWidget {
-  const _ChangeButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: MedRectangleIconButton(
         color: MedColors.surface2,
-        iconColor: MedColors.text2,
-        iconData: PhosphorIcons.userSwitch(),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: MedColors.border),
+      ),
+      child: Row(
+        children: [
+          MedAvatar(initials: _initials, palette: AvatarPalette.blue, size: 44),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  patient.fullName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.title,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                if (details.isNotEmpty)
+                  Text(
+                    details,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 12, color: MedColors.text2),
+                  ),
+              ],
+            ),
+          ),
+          if (onChange != null)
+            MedButton(
+              label: context.l10n.mobileCabin_changePatient,
+              variant: MedButtonVariant.secondary,
+              prefixIcon: Icon(PhosphorIcons.arrowsLeftRight()),
+              onPressed: onChange,
+            ),
+        ],
       ),
     );
   }

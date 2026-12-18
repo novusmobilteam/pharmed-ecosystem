@@ -600,6 +600,9 @@ class _MasterCabinCell extends StatelessWidget {
                 ? [const Color(0xFFF0F0F0), const Color(0xFFE0E0E0)]
                 : [colors.bgLight, colors.bgDark],
           ),
+          borderRadius: BorderRadius.circular(isKubik ? 7 : 5),
+        ),
+        foregroundDecoration: BoxDecoration(
           border: Border.all(
             color: isSelected ? MedColors.blue : (_isLocked ? const Color(0xFFCCCCCC) : colors.border),
             width: isSelected ? 2 : 1.5,

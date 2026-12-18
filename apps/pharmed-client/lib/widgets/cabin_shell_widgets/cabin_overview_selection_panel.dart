@@ -4,6 +4,8 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import 'selection/cabin_assignment_list_view.dart';
+
 class CabinOverviewSelectionPanel extends StatelessWidget {
   const CabinOverviewSelectionPanel({
     super.key,
@@ -53,58 +55,217 @@ class CabinOverviewSelectionPanel extends StatelessWidget {
   final VoidCallback? onChangeCabin;
   final Cabin? cabin;
 
+  // Claude Design M01: başlık "{kabin} · iç yerleşim" + ipucu, lejant,
+  // çekmece kartları. Dış çerçeveyi StationCabinSelectionPanel verir.
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: MedDecoration.panelDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (cabin != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                cabin == null ? l10n.cabinSelection_interiorTitleNoCabin : l10n.cabinSelection_interiorTitle(cabin!.name ?? '—'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: MedFonts.sans,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: MedColors.text,
+                ),
+              ),
+            ),
+            // İstasyon geneli seçim ekranlarında kabin üstteki şeritten
+            // değiştirilir — buton yalnızca callback verilince çıkar.
+            if (onChangeCabin != null)
+              TextButton.icon(
+                onPressed: onChangeCabin,
+                label: Text(l10n.cabinOperation_changeCabinButton),
+                icon: Icon(PhosphorIcons.arrowLeft()),
+              )
+            else if (onCellTap != null || onDrawerTap != null || onSerumTrayTap != null)
+              Flexible(
+                child: Text(
+                  wholeDrawerTap ? l10n.cabinSelection_interiorHintDrawer : l10n.cabinSelection_interiorHint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text3),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        const _Legend(),
+        const SizedBox(height: 10),
+        Expanded(
+          child: ListView.separated(
+            itemCount: groups.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            itemBuilder: (BuildContext context, int index) {
+              final group = groups.elementAt(index);
+              return _DrawerView(
+                key: ValueKey(group.slot.id ?? index),
+                group: group,
+                assignments: assignments,
+                selectedUnitIds: selectedUnitIds,
+                selectedCellIds: selectedCellIds,
+                onCellTap: onCellTap,
+                onSerumTrayTap: onSerumTrayTap,
+                onDrawerTap: onDrawerTap,
+                allowFaultyTap: allowFaultyTap,
+                wholeDrawerTap: wholeDrawerTap,
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Göz durumu — ızgara hücresi ve lejant aynı görsel dili kullanır.
+enum _CellState { assigned, selected, empty, faulty }
+
+/// Tek göz/avadanlık kutusu (M01): konum etiketi, seviye noktası.
+class _Cell extends StatelessWidget {
+  const _Cell({required this.label, required this.state, this.level, this.height, this.onTap, this.trailing});
+
+  final String label;
+  final _CellState state;
+
+  /// Atanmış gözün stok seviyesi; kritik/düşük ise sağ üstte nokta.
+  final MedCellStockLevel? level;
+  final double? height;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, border, fg) = switch (state) {
+      _CellState.selected => (MedColors.blue, MedColors.blue, Colors.white),
+      _CellState.assigned => (MedColors.surface, MedColors.border, MedColors.text2),
+      _CellState.empty => (MedColors.surface2, MedColors.border2, MedColors.text4),
+      _CellState.faulty => (MedColors.surface3, MedColors.border, MedColors.text4),
+    };
+    final dot = switch (level) {
+      MedCellStockLevel.critical => MedColors.red,
+      MedCellStockLevel.low => MedColors.amber,
+      _ => null,
+    };
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(color: border),
+        ),
+        child: Stack(
+          children: [
+            if (state == _CellState.faulty) const Positioned.fill(child: CustomPaint(painter: _HatchPainter())),
+            Center(
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
                 children: [
-                  Text(cabin!.name.toString(), style: MedTextStyles.titleMd()),
-                  // İstasyon geneli seçim ekranlarında kabin üstteki şeritten
-                  // değiştirilir — buton yalnızca callback verilince çıkar.
-                  if (onChangeCabin != null)
-                    TextButton.icon(
-                      onPressed: onChangeCabin,
-                      label: Text(context.l10n.cabinOperation_changeCabinButton),
-                      icon: Icon(PhosphorIcons.arrowLeft()),
-                    )
-                  else
-                    const SizedBox(height: 40),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: MedFonts.mono,
+                        fontSize: 13,
+                        fontWeight: state == _CellState.selected ? FontWeight.w600 : FontWeight.w400,
+                        color: fg,
+                      ),
+                    ),
+                  ),
+                  ?trailing,
                 ],
               ),
             ),
-          Expanded(
-            child: ListView.separated(
-              itemCount: groups.length,
-              separatorBuilder: (BuildContext context, int index) {
-                return Divider(height: 2, thickness: 1, color: MedColors.border);
-              },
-              itemBuilder: (BuildContext context, int index) {
-                final group = groups.elementAt(index);
-                return _DrawerView(
-                  key: ValueKey(group.slot.id ?? index),
-                  group: group,
-                  assignments: assignments,
-                  selectedUnitIds: selectedUnitIds,
-                  selectedCellIds: selectedCellIds,
-                  onCellTap: onCellTap,
-                  onSerumTrayTap: onSerumTrayTap,
-                  onDrawerTap: onDrawerTap,
-                  allowFaultyTap: allowFaultyTap,
-                  wholeDrawerTap: wholeDrawerTap,
-                );
-              },
-            ),
-          ),
-        ],
+            if (dot != null && state != _CellState.faulty)
+              Positioned(
+                top: 3,
+                right: 3,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: dot,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 1),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Arızalı göz taraması (çapraz ince çizgiler).
+class _HatchPainter extends CustomPainter {
+  const _HatchPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = MedColors.border
+      ..strokeWidth = 1;
+    canvas.save();
+    canvas.clipRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(5)));
+    for (double x = -size.height; x < size.width; x += 6) {
+      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), paint);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Widget box(_CellState state, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        SizedBox(width: 16, height: 12, child: _Cell(label: '', state: state)),
+        Text(label, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text2)),
+      ],
+    );
+    Widget dot(Color c, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+        Text(label, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text2)),
+      ],
+    );
+    return Wrap(
+      spacing: 14,
+      runSpacing: 6,
+      children: [
+        box(_CellState.assigned, l10n.cabinSelection_legendAssigned),
+        box(_CellState.selected, l10n.cabinSelection_legendSelected),
+        box(_CellState.empty, l10n.cabinSelection_legendEmpty),
+        box(_CellState.faulty, l10n.cabinSelection_legendFaulty),
+        dot(MedColors.red, l10n.cabinAssignmentList_levelCritical),
+        dot(MedColors.amber, l10n.cabinAssignmentList_levelLow),
+      ],
     );
   }
 }
@@ -133,8 +294,9 @@ class _DrawerView extends StatelessWidget {
   final void Function(DrawerUnit shelf, SerumTray tray)? onSerumTrayTap;
   final void Function(DrawerGroup)? onDrawerTap;
 
-  static const double _cellHeight = 100;
-  static const double _spacing = 4;
+  static const double _unitCellHeight = 60;
+  static const double _kubikCellHeight = 48;
+  static const double _spacing = 6;
   static const int _crossAxisCount = 4;
 
   /// Çekmece başlığı. Birim doz çekmecede derinlik (arkaya doğru bölme)
@@ -144,6 +306,13 @@ class _DrawerView extends StatelessWidget {
     final steps = group.slot.drawerConfig?.numberOfSteps ?? 0;
     if (group.isSerum || group.isKubik || steps <= 0) return group.name;
     return '${group.name} (${context.l10n.cabin_cellCount(steps)})';
+  }
+
+  /// "Ç3" — çekmecenin kısa kodu (listedeki Konum ile aynı).
+  String get _drawerCode {
+    final slot = group.slot;
+    final no = group.isKubik ? (slot.address ?? slot.orderNumber) : (slot.orderNumber ?? slot.address);
+    return 'Ç${no ?? '?'}';
   }
 
   Map<int, MedicineAssignment> get _assignmentByUnitId {
@@ -162,68 +331,30 @@ class _DrawerView extends StatelessWidget {
     final cellTap = drawerOnly ? null : onCellTap;
     final trayTap = drawerOnly ? null : onSerumTrayTap;
 
+    final double cellHeight = group.isKubik ? _kubikCellHeight : _unitCellHeight;
+
     Widget container(int index, DrawerUnit unit) {
       final assignment = _assignmentByUnitId[unit.id];
-      final medicine = assignment?.medicine;
-      final label = medicine != null ? medicine.name.toString() : context.l10n.drawerStatus_empty;
-      final bool isEmpty = medicine == null;
+      final bool isEmpty = assignment?.medicine == null;
       final bool isSelected = unit.id != null && selectedUnitIds.contains(unit.id);
-      final status = unit.workingStatus;
-      final bool isFaulty = status != CabinWorkingStatus.working;
-
+      final bool isFaulty = unit.workingStatus != CabinWorkingStatus.working;
       // Seçili göz her durumda seçili görünür (arıza ekranında arızalı göz seçilebilir).
-      final Color cellcolor = isSelected
-          ? MedColors.blue
+      final state = isSelected
+          ? _CellState.selected
           : isFaulty
-          ? status.color.withAlpha(30)
+          ? _CellState.faulty
           : isEmpty
-          ? MedColors.surface3
-          : MedColors.blueLight;
-      final Color? textColor = isSelected
-          ? Colors.white
-          : isFaulty
-          ? status.color
-          : isEmpty
-          ? null
-          : MedColors.text;
-      final Color borderColor = isSelected
-          ? Colors.transparent
-          : isFaulty
-          ? status.color
-          : isEmpty
-          ? MedColors.border
-          : MedColors.blue;
-
-      return GestureDetector(
-        onTap: ((isFaulty && !allowFaultyTap) || cellTap == null) ? null : () => cellTap(unit),
-        child: Container(
-          height: _cellHeight,
-          padding: MedSpacing.insetMd,
-          decoration: BoxDecoration(
-            color: cellcolor,
-            borderRadius: MedRadius.smAll,
-            border: Border.all(width: 2, color: borderColor),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('G-${index + 1}', style: MedTextStyles.monoSm(color: textColor)),
-                  if (isSelected)
-                    Icon(PhosphorIcons.checkCircle(), size: 16, color: textColor)
-                  else if (isFaulty)
-                    Icon(PhosphorIcons.wrench(), size: 16, color: textColor),
-                ],
-              ),
-              Text(
-                label,
-                style: MedTextStyles.monoSm(color: textColor).copyWith(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
+          ? _CellState.empty
+          : _CellState.assigned;
+      return Tooltip(
+        message: assignment?.medicine?.name ?? context.l10n.drawerStatus_empty,
+        waitDuration: const Duration(milliseconds: 600),
+        child: _Cell(
+          label: compactUnitLabel(unit, kubik: group.isKubik),
+          state: state,
+          height: cellHeight,
+          level: assignment == null || isEmpty ? null : assignmentStockLevel(assignment),
+          onTap: ((isFaulty && !allowFaultyTap) || cellTap == null) ? null : () => cellTap(unit),
         ),
       );
     }
@@ -286,28 +417,61 @@ class _DrawerView extends StatelessWidget {
         ? assignedSerumCellIds.isNotEmpty && assignedSerumCellIds.every(selectedCellIds.contains)
         : assignedUnitIdsInGroup.isNotEmpty && assignedUnitIdsInGroup.every(selectedUnitIds.contains);
 
+    final int selectedInGroup = group.isSerum
+        ? assignedSerumCellIds.where(selectedCellIds.contains).length
+        : assignedUnitIdsInGroup.where(selectedUnitIds.contains).length;
+
     final drawer = Container(
-      padding: MedSpacing.insetLg,
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      decoration: BoxDecoration(
+        color: MedColors.surface2,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: isDrawerFullySelected ? MedColors.blue : MedColors.border2),
+      ),
       child: Column(
-        spacing: 4.0,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6.0,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           GestureDetector(
             // opaque: başlık satırının boş alanına basmak da çekmeceyi seçer.
             behavior: HitTestBehavior.opaque,
             onTap: onDrawerTap != null ? () => onDrawerTap!(group) : null,
             child: SizedBox(
-              height: 40,
+              height: 28,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                spacing: 8,
                 children: [
-                  Text(_drawerTitle(context), style: MedTextStyles.titleSm()),
-                  if (onDrawerTap != null)
-                    Icon(
-                      isDrawerFullySelected ? PhosphorIconsFill.checkCircle : PhosphorIcons.circle(),
-                      size: 26,
-                      color: isDrawerFullySelected ? MedColors.blue : MedColors.text3,
+                  Text(
+                    _drawerCode,
+                    style: const TextStyle(
+                      fontFamily: MedFonts.sans,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: MedColors.text,
                     ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      _drawerTitle(context),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text3),
+                    ),
+                  ),
+                  if (selectedInGroup > 0)
+                    Container(
+                      constraints: const BoxConstraints(minWidth: 22),
+                      height: 22,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: MedColors.blue, borderRadius: BorderRadius.circular(11)),
+                      child: Text(
+                        '$selectedInGroup',
+                        style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 12, color: Colors.white),
+                      ),
+                    )
+                  else if (onDrawerTap != null)
+                    Icon(PhosphorIcons.circle(), size: 20, color: MedColors.text4),
                 ],
               ),
             ),
@@ -343,7 +507,7 @@ class _DrawerView extends StatelessWidget {
                   crossAxisCount: normalColumnCount,
                   crossAxisSpacing: _spacing,
                   mainAxisSpacing: _spacing,
-                  mainAxisExtent: _cellHeight,
+                  mainAxisExtent: cellHeight,
                 ),
                 itemCount: normalUnits.length,
                 itemBuilder: (context, index) => container(index, normalUnits.elementAt(index)),
@@ -352,7 +516,7 @@ class _DrawerView extends StatelessWidget {
               if (!isReturnDrawer) return normalGrid;
 
               final rowCount = (group.compartmentCount / cols).ceil();
-              final gridHeight = rowCount * _cellHeight + (rowCount - 1) * _spacing;
+              final gridHeight = rowCount * cellHeight + (rowCount - 1) * _spacing;
 
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,7 +590,7 @@ class _SerumShelvesView extends StatelessWidget {
   final Set<int> selectedCellIds;
   final void Function(DrawerUnit shelf, SerumTray tray)? onTrayTap;
 
-  static const double _shelfHeight = 72;
+  static const double _shelfHeight = 52;
   static const double _spacing = 4;
 
   /// Avadanlık (DrawerCell) id → atamalar. Normal avadanlıkta tek atama,
@@ -453,7 +617,26 @@ class _SerumShelvesView extends StatelessWidget {
     return Column(
       spacing: _spacing,
       children: [
-        for (final shelf in shelves) SizedBox(height: _shelfHeight, child: _shelfRow(context, shelf, byCellId)),
+        for (final (i, shelf) in shelves.indexed)
+          SizedBox(
+            height: _shelfHeight,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 30,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'R${i + 1}',
+                      style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 11, color: MedColors.text3),
+                    ),
+                  ),
+                ),
+                Expanded(child: _shelfRow(context, shelf, byCellId)),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -482,7 +665,10 @@ class _SerumShelvesView extends StatelessWidget {
           borderRadius: MedRadius.smAll,
           border: Border.all(color: MedColors.border),
         ),
-        child: Text(context.l10n.cabinOperation_serumShelfNoTrays, style: MedTextStyles.bodySm(color: MedColors.text4)),
+        child: Text(
+          context.l10n.cabinOperation_serumShelfNoTrays,
+          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 11, color: MedColors.text4),
+        ),
       );
     }
 
@@ -573,61 +759,33 @@ class _SerumTrayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isEmpty = !assignments.any((a) => a.medicine != null);
-
-    // Normal gözlerle aynı renk mantığı: seçili > arızalı/bakımda > dolu > boş.
+    // Normal gözlerle aynı durum dili: seçili > arızalı/bakımda > dolu > boş.
     final isFaulty = status != CabinWorkingStatus.working;
-    final Color cellColor = isSelected
-        ? MedColors.blue
+    final state = isSelected
+        ? _CellState.selected
         : isFaulty
-        ? status.color.withAlpha(30)
-        : (isEmpty ? MedColors.surface3 : MedColors.blueLight);
-    final Color? textColor = isSelected
-        ? Colors.white
-        : isFaulty
-        ? status.color
-        : (isEmpty ? null : MedColors.text);
-    final Color borderColor = isSelected
-        ? Colors.transparent
-        : isFaulty
-        ? status.color
-        : (isEmpty ? MedColors.border : MedColors.blue);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: MedSpacing.insetSm,
-        decoration: BoxDecoration(
-          color: cellColor,
-          borderRadius: MedRadius.smAll,
-          border: Border.all(width: 2, color: borderColor),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  isOpenShelf ? context.l10n.cabinDesign_serum_traySizeOpenShelfLabel : 'A-$stepNo',
-                  style: MedTextStyles.monoSm(color: textColor),
-                ),
-                if (isSelected)
-                  Icon(PhosphorIcons.checkCircle(), size: 14, color: textColor)
-                else if (isFaulty)
-                  Icon(PhosphorIcons.wrench(), size: 14, color: textColor)
-                else if (compartmentCount > 1)
-                  _CompartmentStrip(count: compartmentCount, filled: filledCompartments, color: textColor),
-              ],
-            ),
-            Text(
-              _label(context),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: MedTextStyles.monoSm(color: textColor).copyWith(fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
+        ? _CellState.faulty
+        : (isEmpty ? _CellState.empty : _CellState.assigned);
+    final named = assignments.where((a) => a.medicine != null).toList();
+    final level = named.length == 1 ? assignmentStockLevel(named.single) : null;
+    final label = isOpenShelf
+        ? '${context.l10n.cabinDesign_serum_traySizeOpenShelfLabel} · ${_label(context)}'
+        : 'A-$stepNo';
+    return Tooltip(
+      message: _label(context),
+      waitDuration: const Duration(milliseconds: 600),
+      child: _Cell(
+        label: label,
+        state: state,
+        level: level,
+        onTap: onTap,
+        trailing: compartmentCount > 1 && state != _CellState.faulty
+            ? _CompartmentStrip(
+                count: compartmentCount,
+                filled: filledCompartments,
+                color: state == _CellState.selected ? Colors.white : MedColors.blue,
+              )
+            : null,
       ),
     );
   }
@@ -652,7 +810,7 @@ class _CompartmentStrip extends StatelessWidget {
         for (var no = 1; no <= count; no++)
           Container(
             width: 5,
-            height: 12,
+            height: 10,
             decoration: BoxDecoration(
               color: filled.contains(no) ? c : Colors.transparent,
               border: Border.all(color: c.withAlpha(160)),

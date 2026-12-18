@@ -48,7 +48,9 @@ class MasterUnloadSelectionView extends ConsumerWidget {
 
     return CabinOperationSelectionLayout(
       isLoading: selection.isLoadingAssignments,
+      menu: menu,
       left: StationCabinSelectionPanel(
+        subtitleOf: (cabin) => context.l10n.cabinSelection_drawerCount('${scope.groupsOf(cabin.id).length}'),
         cabins: scope.cabins,
         viewedCabinId: scope.viewedCabinId,
         selectedCountByCabin: selection.selectedCountByCabin,
@@ -80,14 +82,16 @@ class MasterUnloadSelectionView extends ConsumerWidget {
         ),
       ),
       right: CabinSelectionContentShell(
-        menu: menu,
-        extra: Padding(
-          padding: const EdgeInsets.only(bottom: 12.0),
-          child: StationCabinFilterBar(
-            cabins: scope.cabins,
-            selectedCabinId: scope.cabinFilter,
-            onChanged: selection.setCabinFilter,
-          ),
+        extra: Row(
+          children: [
+            StationCabinFilterBar(
+              cabins: scope.cabins,
+              selectedCabinId: scope.cabinFilter,
+              onChanged: selection.setCabinFilter,
+              totalCount: selection.assignments.length,
+              countByCabin: scope.countByCabin(selection.assignments),
+            ),
+          ],
         ),
         searchQuery: selection.search,
         onSearchQueryChanged: selection.onSearchChanged,
@@ -129,18 +133,21 @@ class MasterUnloadSelectionView extends ConsumerWidget {
                   selection.replaceAssignment(assignment, selected, onSuccess: showSuccess, onFailed: showFailure);
                 },
               ),
-        footer: selection.canStart
-            ? MedButton(
-                label: context.l10n.unload_action_start,
-                suffixIcon: Icon(PhosphorIcons.arrowRight()),
-                onPressed: () => selection.startUnload(
+        footerLeading: CabinSelectionSummary(selected: selection.selectedAssignments, cabinIdOf: scope.cabinIdOf),
+        footer: CabinSelectionActions(
+          startLabel: context.l10n.unload_action_start,
+          startIcon: PhosphorIcons.uploadSimple(),
+          startVariant: MedButtonVariant.primary,
+          onClear: selection.selectedAssignments.isEmpty ? null : selection.clearSelection,
+          onStart: selection.canStart
+              ? () => selection.startUnload(
                   onQueueReady: (jobs, skipped) {
                     ref.read(masterUnloadExecutionNotifierProvider).start(jobs);
                   },
                   onFailed: (failure) => MessageUtils.showErrorSnackbar(context, failure.message(context)),
-                ),
-              )
-            : null,
+                )
+              : null,
+        ),
       ),
     );
   }

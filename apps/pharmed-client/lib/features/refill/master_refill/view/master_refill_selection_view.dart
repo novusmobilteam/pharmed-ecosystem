@@ -24,7 +24,9 @@ class MasterRefillSelectionView extends ConsumerWidget {
 
     return CabinOperationSelectionLayout(
       isLoading: selection.isLoadingAssignments,
+      menu: menu,
       left: StationCabinSelectionPanel(
+        subtitleOf: (cabin) => context.l10n.cabinSelection_drawerCount('${scope.groupsOf(cabin.id).length}'),
         cabins: scope.cabins,
         viewedCabinId: scope.viewedCabinId,
         selectedCountByCabin: selection.selectedCountByCabin,
@@ -55,14 +57,17 @@ class MasterRefillSelectionView extends ConsumerWidget {
         ),
       ),
       right: CabinSelectionContentShell(
-        menu: menu,
-        extra: Padding(
-          padding: const EdgeInsets.only(bottom: 12.0),
-          child: StationCabinFilterBar(
-            cabins: scope.cabins,
-            selectedCabinId: scope.cabinFilter,
-            onChanged: selection.setCabinFilter,
-          ),
+        // Sekmeler içerikleri kadar geniş (M01): sınırsız genişlik için Row.
+        extra: Row(
+          children: [
+            StationCabinFilterBar(
+              cabins: scope.cabins,
+              selectedCabinId: scope.cabinFilter,
+              onChanged: selection.setCabinFilter,
+              totalCount: selection.assignments.length,
+              countByCabin: scope.countByCabin(selection.assignments),
+            ),
+          ],
         ),
         searchQuery: selection.search,
         onSearchQueryChanged: selection.onSearchChanged,
@@ -83,20 +88,20 @@ class MasterRefillSelectionView extends ConsumerWidget {
                 groups: scope.allGroups,
                 showMiad: true,
               ),
-        footer: selection.canStart
-            ? MedButton(
-                label: context.l10n.refill_action_startAuto,
-                suffixIcon: Icon(PhosphorIcons.arrowRight()),
-                size: MedButtonSize.lg,
-                variant: MedButtonVariant.primary,
-                onPressed: () => selection.startRefill(
+        footerLeading: CabinSelectionSummary(selected: selection.selectedAssignments, cabinIdOf: scope.cabinIdOf),
+        footer: CabinSelectionActions(
+          startLabel: context.l10n.refill_action_start,
+          startIcon: PhosphorIcons.downloadSimple(),
+          onClear: selection.selectedAssignments.isEmpty ? null : selection.clearSelection,
+          onStart: selection.canStart
+              ? () => selection.startRefill(
                   onQueueReady: (jobs, skipped) {
                     ref.read(masterRefillExecutionNotifierProvider).start(jobs);
                   },
                   onFailed: (failure) => MessageUtils.showErrorSnackbar(context, failure.message(context)),
-                ),
-              )
-            : null,
+                )
+              : null,
+        ),
       ),
     );
   }

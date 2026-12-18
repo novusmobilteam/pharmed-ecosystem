@@ -17,19 +17,20 @@ class OperationDialogFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: const BoxDecoration(
-        color: MedColors.bg,
-        border: Border(top: BorderSide(color: MedColors.border, width: 0.5)),
-      ),
+    // B03: eylemler sağa hizalı, ipucu solda küçük metin.
+    if (content.hint.isEmpty && content.actions.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
       child: Row(
         children: [
           Expanded(
-            child: Text(content.hint, style: MedTextStyles.bodySm(color: MedColors.text3)),
+            child: Text(content.hint, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3)),
           ),
-          if (content.actions.isNotEmpty) const SizedBox(width: MedSpacing.sm),
-          ...content.actions,
+          if (content.actions.isNotEmpty) const SizedBox(width: 12),
+          for (final (i, action) in content.actions.indexed) ...[
+            if (i > 0) const SizedBox(width: 10),
+            action,
+          ],
         ],
       ),
     );
@@ -40,24 +41,24 @@ class OperationDialogFooter extends StatelessWidget {
 class FooterActions {
   /// Primary aksiyon (tamamla). [onPressed] null ise disabled.
   static Widget primary(String label, VoidCallback? onPressed) =>
-      MedButton(label: label, size: MedButtonSize.sm, onPressed: onPressed);
+      MedButton(label: label, size: MedButtonSize.md, onPressed: onPressed);
 
   static Widget secondary(String label, VoidCallback? onPressed) =>
-      MedButton(label: label, size: MedButtonSize.sm, onPressed: onPressed, variant: MedButtonVariant.secondary);
+      MedButton(label: label, size: MedButtonSize.md, onPressed: onPressed, variant: MedButtonVariant.secondary);
 
   /// "Tekrar Dene" — Error state'inde.
   static Widget retry(VoidCallback onPressed) =>
-      MedButton(label: contextlessL10n().common_retryButton, size: MedButtonSize.sm, onPressed: onPressed);
+      MedButton(label: contextlessL10n().common_retryButton, size: MedButtonSize.md, onPressed: onPressed);
 
   /// "Tamam" — FatalError dismiss.
   static Widget dismiss(VoidCallback onPressed) => MedButton(
     label: contextlessL10n().common_okButton,
-    size: MedButtonSize.sm,
+    size: MedButtonSize.md,
     variant: MedButtonVariant.danger,
     onPressed: onPressed,
   );
 
   /// Loading butonu — Saving.
   static Widget saving() =>
-      MedButton(label: contextlessL10n().common_action_saving, size: MedButtonSize.sm, isLoading: true, onPressed: null);
+      MedButton(label: contextlessL10n().common_action_saving, size: MedButtonSize.md, isLoading: true, onPressed: null);
 }

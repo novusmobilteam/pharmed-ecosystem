@@ -85,10 +85,10 @@ class MedicineAssignmentCard extends StatelessWidget {
           padding: MedSpacing.insetXl,
           decoration: BoxDecoration(
             color: MedColors.surface,
-            border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
             borderRadius: MedRadius.midAll,
             boxShadow: MedShadows.sm,
           ),
+          foregroundDecoration: BoxDecoration(borderRadius: MedRadius.midAll, border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,

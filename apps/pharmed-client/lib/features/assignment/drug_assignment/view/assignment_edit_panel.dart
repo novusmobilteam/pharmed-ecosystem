@@ -1,45 +1,207 @@
 part of 'drug_assignment_view.dart';
 
+// M16: tek sütun — göz kodu + başlık, Muadil / Tüm İlaçlar + arama, ilaç
+// listesi (sayfalı), Min / Kritik / Maks seçicileri, hata şeridi, alt çubuk.
 class _AssignmentEditPanel extends StatelessWidget {
   const _AssignmentEditPanel({required this.state, required this.notifier});
 
   final DrugAssignmentCellSelected state;
   final DrugAssignmentNotifier notifier;
 
+  String _cellCode(BuildContext context) {
+    final serum = _serumTargetLabel(context);
+    if (serum != null) return serum;
+    final group = state.selectedGroup;
+    final unit = group.units.where((u) => u.id == state.target.unitId).firstOrNull;
+    final slot = group.slot;
+    final no = group.isKubik ? (slot.address ?? slot.orderNumber) : (slot.orderNumber ?? slot.address);
+    return 'Ç${no ?? '?'} · ${compactUnitLabel(unit, kubik: group.isKubik)}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final error = state.quantityError;
     return Container(
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
       decoration: BoxDecoration(
-        border: Border.all(width: 2, color: MedColors.border),
         color: MedColors.surface,
-        borderRadius: MedRadius.mdAll,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
       ),
-      padding: MedSpacing.insetXl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_serumTargetLabel(context) case final label?) ...[
-            Row(
+          Row(
+            spacing: 14,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: MedColors.blue, borderRadius: BorderRadius.circular(8)),
+                child: Text(
+                  _cellCode(context),
+                  style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 16, color: Colors.white),
+                ),
+              ),
+              Flexible(
+                child: Text(
+                  state.isAssigned ? l10n.assignment_edit_titleEdit : l10n.assignment_edit_titleNew,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.title,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+              ),
+              DsStatusPill.tone(
+                label: state.isAssigned ? l10n.assignment_edit_assignedCell : l10n.assignment_edit_unassignedCell,
+                tone: state.isAssigned ? MedTone.info : MedTone.neutral,
+              ),
+            ],
+          ),
+          // Atanmış gözde mevcut ilaç göz önünde (M15'teki atanmış ilaç kartı gibi).
+          if (state.isAssigned && state.assignment.medicine != null) ...[
+            const SizedBox(height: 14),
+            _CurrentAssignmentCard(assignment: state.assignment),
+          ],
+          const SizedBox(height: 16),
+          Expanded(child: _MedicineSelectionPanel(state: state, notifier: notifier)),
+          const SizedBox(height: 16),
+          _QuantityFormPanel(state: state, notifier: notifier),
+          if (error != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              decoration: BoxDecoration(color: MedColors.redLight, borderRadius: BorderRadius.circular(12)),
+              child: Row(
+                spacing: 14,
+                children: [
+                  Icon(PhosphorIcons.xCircle(), size: 24, color: MedColors.redText),
+                  Expanded(
+                    child: Text(
+                      _QuantityFormPanel.errorMessage(context, error),
+                      style: const TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: MedColors.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          const Divider(height: 1, thickness: 1, color: MedColors.border2),
+          const SizedBox(height: 16),
+          Row(
+            spacing: 12,
+            children: [
+              MedButton(
+                label: l10n.assignment_edit_cancelButton,
+                variant: MedButtonVariant.secondary,
+                size: MedButtonSize.lg,
+                onPressed: notifier.cancelEditing,
+              ),
+              const Spacer(),
+              if (state.canDelete)
+                MedButton(
+                  label: l10n.assignment_edit_removeLink,
+                  variant: MedButtonVariant.danger,
+                  size: MedButtonSize.lg,
+                  onPressed: notifier.deleteAssignment,
+                ),
+              MedButton(
+                label: l10n.assignment_edit_saveButton,
+                size: MedButtonSize.lg,
+                onPressed: state.canSave ? notifier.saveAssignment : null,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CurrentAssignmentCard extends StatelessWidget {
+  const _CurrentAssignmentCard({required this.assignment});
+
+  final MedicineAssignment assignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final a = assignment;
+    final medicine = a.medicine!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: MedColors.surface2,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: MedColors.border2),
+      ),
+      child: Row(
+        spacing: 14,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: MedColors.blueLight, borderRadius: BorderRadius.circular(10)),
+            child: Icon(PhosphorIcons.pill(), size: 22, color: MedColors.blue),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
               children: [
-                Icon(PhosphorIcons.rows(), size: 16, color: MedColors.blue),
-                const SizedBox(width: MedSpacing.sm),
-                Text(label, style: MedTextStyles.titleSm()),
+                Text(
+                  l10n.fault_assignedMedicineLabel,
+                  style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 11, letterSpacing: 1, color: MedColors.text3),
+                ),
+                Text(
+                  medicine.name ?? '—',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                if (medicine.barcode != null)
+                  Text(
+                    medicine.barcode!,
+                    style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text3),
+                  ),
               ],
             ),
-            const SizedBox(height: MedSpacing.md),
-          ],
-          Expanded(
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(8)),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
               children: [
-                Expanded(
-                  flex: 4,
-                  child: _MedicineSelectionPanel(state: state, notifier: notifier),
+                Text(
+                  l10n.cabinAssignmentList_limitsColumn,
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text2),
                 ),
-                VerticalDivider(width: 55),
-                Expanded(
-                  flex: 2,
-                  child: _QuantityFormPanel(state: state, notifier: notifier),
+                Text(
+                  '${a.minQuantity.formatFractional} / ${a.criticalQuantity.formatFractional} / ${a.maxQuantity.formatFractional}',
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: MedColors.text,
+                  ),
                 ),
               ],
             ),
@@ -70,52 +232,73 @@ class _MedicineSelectionPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final page = state.selectedPage;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (state.isAssigned) ...[
-          MedSegmentedButton(
-            selectedIndex: state.listMode.index,
-            onChanged: notifier.onListModeChanged,
-            labels: [
-              context.l10n.assignment_edit_equivalentMedicinesSegment,
-              context.l10n.assignment_edit_allMedicinesSegment,
-            ],
-          ),
-          const SizedBox(height: MedSpacing.md),
-        ],
-        MedTextInputField(
-          onChanged: (value) => notifier.onSearchChanged(value),
-          hintText: context.l10n.assignment_edit_searchHint,
+        Row(
+          spacing: 16,
+          children: [
+            if (state.isAssigned)
+              DsSegment(
+                selectedIndex: state.listMode.index,
+                onChanged: notifier.onListModeChanged,
+                labels: [l10n.assignment_edit_equivalentMedicinesSegment, l10n.assignment_edit_allMedicinesSegment],
+                // Sayı yalnızca açık sekmede ve servis bildiriyorsa (muadilde -1 gelebilir).
+                counts: [
+                  state.listMode == MedicineListMode.equivalent && page.totalCount >= 0 ? page.totalCount : null,
+                  state.listMode == MedicineListMode.all && page.totalCount >= 0 ? page.totalCount : null,
+                ],
+              ),
+            Expanded(
+              child: CabinOperationSearchField(
+                autofocus: false,
+                onChanged: notifier.onSearchChanged,
+                hintText: l10n.assignment_edit_searchHint,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: MedSpacing.md),
+        const SizedBox(height: 12),
         Expanded(
-          child: page.isLoading
-              ? const Center(child: MedLoadingIndicator())
-              : page.error != null
-              ? const EmptyStateWidget(variant: EmptyStateVariant.error, size: EmptyStateSize.compact)
-              : page.items.isEmpty
-              ? const EmptyStateWidget(variant: EmptyStateVariant.noResults, size: EmptyStateSize.compact)
-              : ListView.separated(
-                  itemCount: page.items.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1, color: MedColors.border2),
-                  itemBuilder: (context, index) {
-                    final medicine = page.items[index];
-                    return _MedicineListItem(
-                      medicine: medicine,
-                      isSelected: state.selectedDrug?.id == medicine.id,
-                      isInCabin: notifier.isMedicineAlreadyInCabin(state, medicine),
-                      onTap: () => notifier.onDrugSelected(medicine),
-                    );
-                  },
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: MedColors.border)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: page.isLoading
+                      ? const Center(child: MedLoadingIndicator())
+                      : page.error != null
+                      ? const EmptyStateWidget(variant: EmptyStateVariant.error, size: EmptyStateSize.compact)
+                      : page.items.isEmpty
+                      ? const EmptyStateWidget(variant: EmptyStateVariant.noResults, size: EmptyStateSize.compact)
+                      : ListView.separated(
+                          itemCount: page.items.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1, color: MedColors.border2),
+                          itemBuilder: (context, index) {
+                            final medicine = page.items[index];
+                            return _MedicineListItem(
+                              medicine: medicine,
+                              isSelected: state.selectedDrug?.id == medicine.id,
+                              isInCabin: notifier.isMedicineAlreadyInCabin(state, medicine),
+                              onTap: () => notifier.onDrugSelected(medicine),
+                            );
+                          },
+                        ),
                 ),
+                if (page.totalCount > 0 && page.totalPages > 0)
+                  _PaginationBar(page: page, onPrevious: notifier.onPreviousPage, onNext: notifier.onNextPage),
+              ],
+            ),
+          ),
         ),
-        if (page.totalCount > page.pageSize) ...[
-          const SizedBox(height: MedSpacing.sm),
-          _PaginationBar(page: page, onPrevious: notifier.onPreviousPage, onNext: notifier.onNextPage),
-        ],
       ],
     );
   }
@@ -136,44 +319,42 @@ class _MedicineListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        color: isSelected ? MedColors.blueLight : null,
-        child: Row(
-          children: [
-            Icon(
-              isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-              size: 18,
-              color: isSelected ? MedColors.blue : MedColors.border,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    medicine.name ?? '-',
-                    style: MedTextStyles.bodyMd(color: MedColors.text, weight: FontWeight.w600),
-                  ),
-                  Text(
-                    medicine.name ?? '-',
-                    style: MedTextStyles.bodySm(color: MedColors.text3),
-                  ), // alt satır — bkz. not
-                ],
-              ),
-            ),
-            if (isInCabin)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: MedColors.surface3, borderRadius: MedRadius.smAll),
-                child: Text(
-                  context.l10n.assignment_edit_inCabinBadge,
-                  style: TextStyle(fontFamily: MedFonts.mono, fontSize: 9, color: MedColors.text3),
+    return Material(
+      color: isSelected ? MedColors.blueLight : MedColors.surface,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      medicine.name ?? '-',
+                      style: const TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: MedColors.text,
+                      ),
+                    ),
+                    if (medicine.barcode != null)
+                      Text(
+                        medicine.barcode!,
+                        style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: MedColors.text3),
+                      ),
+                  ],
                 ),
               ),
-          ],
+              if (isInCabin) DsStatusPill.tone(label: context.l10n.assignment_edit_inCabinBadge, tone: MedTone.success),
+              if (isSelected) Icon(PhosphorIcons.checkCircle(), size: 24, color: MedColors.blue),
+            ],
+          ),
         ),
       ),
     );
@@ -189,24 +370,42 @@ class _PaginationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        TextButton.icon(
-          onPressed: page.hasPreviousPage ? onPrevious : null,
-          icon: Icon(PhosphorIcons.caretLeft(), size: 14),
-          label: Text(context.l10n.assignment_edit_previousPage),
+    Widget btn(IconData icon, VoidCallback? onTap) => SizedBox(
+      width: 40,
+      height: 40,
+      child: Material(
+        color: MedColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: const BorderSide(color: MedColors.border),
         ),
-        Text(
-          context.l10n.assignment_edit_pageIndicator(page.page + 1, page.totalPages),
-          style: MedTextStyles.bodySm(color: MedColors.text3),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onTap,
+          child: Icon(icon, size: 18, color: onTap == null ? MedColors.text4 : MedColors.text),
         ),
-        TextButton.icon(
-          onPressed: page.hasNextPage ? onNext : null,
-          icon: Icon(PhosphorIcons.caretRight(), size: 14),
-          label: Text(context.l10n.assignment_edit_nextPage),
-        ),
-      ],
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: const BoxDecoration(
+        color: MedColors.surface2,
+        border: Border(top: BorderSide(color: MedColors.border2)),
+      ),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: Text(
+              '${context.l10n.assignment_edit_resultCount('${page.totalCount}')} · '
+              '${context.l10n.assignment_edit_pageIndicator(page.page + 1, page.totalPages)}',
+              style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text2),
+            ),
+          ),
+          btn(PhosphorIcons.caretLeft(), page.hasPreviousPage ? onPrevious : null),
+          btn(PhosphorIcons.caretRight(), page.hasNextPage ? onNext : null),
+        ],
+      ),
     );
   }
 }
@@ -219,85 +418,47 @@ class _QuantityFormPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final medicine = state.selectedDrug ?? state.assignment.medicine;
-    final suffix = medicine?.pieceUnitLabel ?? context.l10n.common_defaultUnitFallback;
+    final suffix = medicine?.pieceUnitLabel ?? l10n.common_defaultUnitFallback;
     final error = state.quantityError;
 
-    return Column(
+    Widget field(String label, int? value, bool hasError, ValueChanged<int?> onChanged) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          Text(label, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 14, color: MedColors.text2)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(13),
+              border: hasError ? Border.all(color: MedColors.red, width: 1.5) : null,
+            ),
+            child: MedDoseStepper(
+              type: DoseStepperType.compact,
+              value: (value ?? 0).toDouble(),
+              min: 0,
+              step: 1,
+              unit: suffix,
+              title: label,
+              onChanged: (v) => onChanged(v.round()),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Row(
+      spacing: 16,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        MedButton(
-          label: context.l10n.assignment_edit_cancelButton,
-          variant: MedButtonVariant.ghost,
-          size: MedButtonSize.sm,
-          fullWidth: true,
-          onPressed: notifier.cancelEditing,
-        ),
-        SizedBox(height: 16.0),
-        MedValueCard(
-          label: context.l10n.common_minLabel,
-          value: state.minQty?.toString() ?? '0',
-          density: MedValueCardDensity.compact,
-          suffix: suffix,
-          hasError: _minHasError(error),
-          onTap: () async {
-            final result = await showNumpadView(context, initialValue: state.minQty?.toCustomString() ?? '');
-            if (result != null) {
-              notifier.onMinQtyChanged(int.tryParse(result));
-            }
-          },
-        ),
-        SizedBox(height: 12.0),
-        MedValueCard(
-          label: context.l10n.common_criticalLabel,
-          value: state.criticalQty?.toString() ?? '0',
-          density: MedValueCardDensity.compact,
-          suffix: suffix,
-          hasError: _criticalHasError(error),
-          onTap: () async {
-            final result = await showNumpadView(context, initialValue: state.criticalQty?.toCustomString() ?? '');
-            if (result != null) {
-              notifier.onCriticalQtyChanged(int.tryParse(result));
-            }
-          },
-        ),
-        SizedBox(height: 12.0),
-        MedValueCard(
-          label: context.l10n.common_maxLabel,
-          value: state.maxQty?.toString() ?? '0',
-          density: MedValueCardDensity.compact,
-          suffix: suffix,
-          hasError: _maxHasError(error),
-          onTap: () async {
-            final result = await showNumpadView(context, initialValue: state.maxQty?.toCustomString() ?? '');
-            if (result != null) {
-              notifier.onMaxQtyChanged(int.tryParse(result));
-            }
-          },
-        ),
-        if (error != null) ...[
-          const SizedBox(height: 12.0),
-          Text(_errorMessage(context, error), style: MedTextStyles.bodySm(color: MedColors.amberText)),
-        ],
-
-        const Spacer(),
-        if (state.canDelete) ...[
-          MedButton(
-            label: context.l10n.assignment_edit_removeLink,
-            fullWidth: true,
-            variant: MedButtonVariant.error,
-            onPressed: notifier.deleteAssignment,
-          ),
-          const SizedBox(height: MedSpacing.sm),
-        ],
-        MedButton(
-          label: context.l10n.assignment_edit_saveButton,
-          fullWidth: true,
-          onPressed: state.canSave ? notifier.saveAssignment : null,
-        ),
+        field(l10n.common_minLabel, state.minQty, _minHasError(error), notifier.onMinQtyChanged),
+        field(l10n.common_criticalLabel, state.criticalQty, _criticalHasError(error), notifier.onCriticalQtyChanged),
+        field(l10n.common_maxLabel, state.maxQty, _maxHasError(error), notifier.onMaxQtyChanged),
       ],
     );
   }
+
   bool _minHasError(AssignmentQuantityError? e) => switch (e) {
     AssignmentQuantityError.missing => state.minQty == null,
     AssignmentQuantityError.minNotPositive => true,
@@ -316,7 +477,7 @@ class _QuantityFormPanel extends StatelessWidget {
     _ => false,
   };
 
-  String _errorMessage(BuildContext context, AssignmentQuantityError e) => switch (e) {
+  static String errorMessage(BuildContext context, AssignmentQuantityError e) => switch (e) {
     AssignmentQuantityError.missing => context.l10n.assignment_edit_quantityMissingError,
     AssignmentQuantityError.minNotPositive => context.l10n.assignment_edit_minNotPositiveError,
     AssignmentQuantityError.maxBelowMin => context.l10n.assignment_edit_maxBelowMinError,

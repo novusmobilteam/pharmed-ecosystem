@@ -21,14 +21,15 @@ class RefillListSelectionView extends StatelessWidget {
         ScreenTitle(menu: menu),
         Expanded(
           child: Row(
-            spacing: 12.0,
+            spacing: 20.0,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                flex: 2,
+                flex: 4,
                 child: _LeftPanel(key: Key('left-panel'), notifier: selectionNotifier),
               ),
               Expanded(
-                flex: 7,
+                flex: 11,
                 child: _RightPanel(
                   key: Key('right-panel'),
                   selectionNotifier: selectionNotifier,
@@ -43,6 +44,14 @@ class RefillListSelectionView extends StatelessWidget {
   }
 }
 
+const _panelDecoration = BoxDecoration(
+  color: MedColors.surface,
+  borderRadius: BorderRadius.all(Radius.circular(16)),
+  border: Border.fromBorderSide(BorderSide(color: MedColors.border)),
+  boxShadow: [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
+);
+
+// M03 sol: "Dolum listeleri" + açıklama, Bekleyen / Tamamlanan (sayılı), kartlar.
 class _LeftPanel extends StatelessWidget {
   const _LeftPanel({super.key, required this.notifier});
 
@@ -50,33 +59,46 @@ class _LeftPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
-      decoration: MedDecoration.panelDecoration,
+      decoration: _panelDecoration,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: MedSpacing.panelInsetPadding,
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
               children: [
-                Text(context.l10n.refillList_panelTitle, style: MedTextStyles.titleSm()),
-                SizedBox(height: 12.0),
-                MedSegmentedButton(
+                Text(
+                  l10n.refillList_panelTitle,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.sans,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+                Text(
+                  l10n.refillList_panelSubtitle,
+                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+                ),
+                const SizedBox(height: 12),
+                DsSegment(
                   selectedIndex: notifier.selectedTypeIndex,
-                  onChanged: (index) => notifier.selectType(index),
-                  labels: [context.l10n.refillList_tab_waiting, context.l10n.refillList_tab_completed],
+                  onChanged: notifier.selectType,
+                  labels: [l10n.refillList_tab_waiting, l10n.refillList_tab_completed],
+                  counts: [notifier.waitingLists.length, notifier.completedLists.length],
                 ),
               ],
             ),
           ),
-          Divider(height: 1, thickness: 1.5),
-
           Expanded(
             child: ListView.separated(
-              padding: MedSpacing.panelInsetPadding,
+              padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
               itemCount: notifier.visibleLists.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final list = notifier.visibleLists[index];
                 return RefillListCard(
@@ -93,6 +115,7 @@ class _LeftPanel extends StatelessWidget {
   }
 }
 
+// M03 sağ: liste başlığı + arama, kalem tablosu, alt çubuk.
 class _RightPanel extends StatelessWidget {
   const _RightPanel({super.key, required this.selectionNotifier, required this.executionNotifier});
 
@@ -101,120 +124,114 @@ class _RightPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final item = selectionNotifier.selectedList;
-
-    return Builder(
-      builder: (context) {
-        if (selectionNotifier.isDetailLoading) return Center(child: MedLoadingIndicator());
-        if (selectionNotifier.selectedList == null) {
-          return Center(
-            child: EmptySelectionView(
-              title: context.l10n.refillList_selectionEmptyTitle,
-              description: context.l10n.refillList_selectionEmptyDescription,
-              icon: PhosphorIcons.list(),
-            ),
-          );
-        }
-        return Column(
-          children: [
-            _RefillListHeaderView(key: Key('header'), item: item),
-            CabinOperationSearchField(
-              onChanged: selectionNotifier.onSearchChanged,
-              hintText: context.l10n.unload_hint_searchMedicine,
-            ),
-            SizedBox(height: 6.0),
-            Expanded(
-              child: RefillListTableView(
-                items: selectionNotifier.visibleDetails,
-                selectedItems: selectionNotifier.selectedItems,
-                onToggle: (value) {
-                  selectionNotifier.selectItem(value);
-                },
-              ),
-            ),
-            if (selectionNotifier.canStart)
-              _FooterView(
-                key: Key('footer'),
-                selectionNotifier: selectionNotifier,
-                executionNotifier: executionNotifier,
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _RefillListHeaderView extends StatelessWidget {
-  const _RefillListHeaderView({super.key, required this.item});
-
-  final RefillList? item;
-
-  @override
-  Widget build(BuildContext context) {
-    final user = item?.user;
+    final selectedCount = selectionNotifier.selectedItems.length;
 
     return Container(
-      margin: EdgeInsets.only(bottom: 12.0),
-      padding: MedSpacing.insetLg,
-      decoration: MedDecoration.panelDecoration,
-      child: Row(
-        spacing: 12.0,
-        children: [
-          MedAvatar(initials: user?.initials ?? '', palette: AvatarPalette.blue, size: 48, shape: BoxShape.rectangle),
-
-          Column(
-            spacing: 4.0,
-            crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+      decoration: _panelDecoration,
+      child: Builder(
+        builder: (context) {
+          if (selectionNotifier.isDetailLoading) return const Center(child: MedLoadingIndicator());
+          if (item == null) {
+            return EmptySelectionView(
+              title: l10n.refillList_selectionEmptyTitle,
+              description: l10n.refillList_selectionEmptyDescription,
+              icon: PhosphorIcons.list(),
+            );
+          }
+          final details = selectionNotifier.visibleDetails;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(context.l10n.refillList_listTitle(item?.id ?? 0), style: MedTextStyles.titleLg()),
               Row(
-                spacing: 6.0,
+                spacing: 16,
                 children: [
-                  Text(
-                    context.l10n.refillList_assignedUserNameLabel(user?.fullName ?? '-'),
-                    style: MedTextStyles.bodyMd(),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          l10n.refillList_listTitle(item.id ?? 0),
+                          style: const TextStyle(
+                            fontFamily: MedFonts.sans,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: MedColors.text,
+                          ),
+                        ),
+                        Text(
+                          [
+                            l10n.cabinSelection_summaryItems('${details.length}'),
+                            item.user?.fullName,
+                            item.date?.formattedDate,
+                          ].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
+                          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+                        ),
+                      ],
+                    ),
                   ),
-                  Text('-'),
-                  Text(
-                    context.l10n.refillList_createdDateLabel(item?.date?.formattedDateTime.toString() ?? ''),
-                    style: MedTextStyles.bodyMd(),
+                  SizedBox(
+                    width: 320,
+                    child: CabinOperationSearchField(
+                      autofocus: false,
+                      onChanged: selectionNotifier.onSearchChanged,
+                      hintText: l10n.unload_hint_searchMedicine,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: RefillListTableView(
+                  items: details,
+                  selectedItems: selectionNotifier.selectedItems,
+                  onToggle: selectionNotifier.selectItem,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Divider(height: 1, thickness: 1, color: MedColors.border2),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          if (selectedCount > 0) ...[
+                            TextSpan(
+                              text: l10n.cabinSelection_summaryItems('$selectedCount'),
+                              style: const TextStyle(fontWeight: FontWeight.w600, color: MedColors.text),
+                            ),
+                            TextSpan(text: ' ${l10n.intake_label_selectedSuffix} · '),
+                          ],
+                          TextSpan(text: l10n.refillList_targetInfoHint),
+                        ],
+                      ),
+                      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, color: MedColors.text2),
+                    ),
+                  ),
+                  MedButton(
+                    label: l10n.refill_action_start,
+                    prefixIcon: Icon(PhosphorIcons.downloadSimple()),
+                    size: MedButtonSize.lg,
+                    onPressed: selectionNotifier.canStart
+                        ? () => selectionNotifier.startFilling(
+                            onQueueReady: (jobs, listId, skipped) => executionNotifier.start(
+                              jobs,
+                              fillingListId: listId,
+                              skippedCount: skipped,
+                              details: selectionNotifier.selectedItems,
+                            ),
+                            onFailed: (failure) => MessageUtils.showErrorSnackbar(context, failure.message(context)),
+                          )
+                        : null,
                   ),
                 ],
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FooterView extends StatelessWidget {
-  const _FooterView({super.key, required this.selectionNotifier, required this.executionNotifier});
-
-  final RefillListSelectionNotifier selectionNotifier;
-  final RefillListExecutionNotifier executionNotifier;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(top: 6.0),
-      padding: MedSpacing.insetLg,
-      alignment: Alignment.centerRight,
-      decoration: MedDecoration.panelDecoration,
-      child: MedButton(
-        label: context.l10n.refill_action_start,
-        suffixIcon: Icon(PhosphorIcons.arrowRight()),
-        onPressed: () {
-          selectionNotifier.startFilling(
-            onQueueReady: (jobs, listId, skipped) => executionNotifier.start(
-              jobs,
-              fillingListId: listId,
-              skippedCount: skipped,
-              details: selectionNotifier.selectedItems,
-            ),
-            onFailed: (failure) => MessageUtils.showErrorSnackbar(context, failure.message(context)),
           );
         },
       ),

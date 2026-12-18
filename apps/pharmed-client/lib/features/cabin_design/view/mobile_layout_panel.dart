@@ -86,9 +86,9 @@ class _MobileDrawerFaceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: MedColors.surface,
           borderRadius: MedRadius.mdAll,
-          border: Border.all(color: borderColor, width: isSelected ? 2 : 1),
           boxShadow: MedShadows.sm,
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: borderColor, width: isSelected ? 2 : 1)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -249,13 +249,13 @@ class _MedTouchTableState<T> extends State<MedTouchTable<T>> {
 
     final total = widget.totalCount ?? widget.rows.length;
 
-    return DecoratedBox(
+    return Container(
       decoration: BoxDecoration(
         color: MedColors.surface,
         borderRadius: MedRadius.xl2All,
-        border: Border.all(color: MedColors.border),
         boxShadow: MedShadows.sm,
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: MedRadius.xl2All, border: Border.all(color: MedColors.border)),
       child: ClipRRect(
         borderRadius: MedRadius.xl2All,
         child: Column(
@@ -465,13 +465,13 @@ class MedTableDetailLayout extends StatelessWidget {
                   padding: EdgeInsets.only(left: gap),
                   child: SizedBox(
                     width: detailWidth,
-                    child: DecoratedBox(
+                    child: Container(
                       decoration: BoxDecoration(
                         color: MedColors.surface,
                         borderRadius: MedRadius.xl2All,
-                        border: Border.all(color: MedColors.border),
                         boxShadow: MedShadows.sm,
                       ),
+                      foregroundDecoration: BoxDecoration(borderRadius: MedRadius.xl2All, border: Border.all(color: MedColors.border)),
                       child: ClipRRect(borderRadius: MedRadius.xl2All, child: detail),
                     ),
                   ),

@@ -554,9 +554,9 @@ class _DiscoveredCameraTile extends StatelessWidget {
         padding: MedSpacing.insetMd,
         decoration: BoxDecoration(
           color: isSelected ? MedColors.blueLight : null,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
           borderRadius: MedRadius.mdAll,
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1)),
         child: Row(
           spacing: MedSpacing.md,
           children: [
@@ -749,9 +749,9 @@ class _OptionBox extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected ? MedColors.blueLight : null,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
           borderRadius: MedRadius.mdAll,
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1)),
         child: Text(label, style: MedTextStyles.bodyMd()),
       ),
     );
@@ -777,9 +777,9 @@ class _CabinPickBox extends StatelessWidget {
         padding: MedSpacing.insetMd,
         decoration: BoxDecoration(
           color: taken ? MedColors.surface3 : (isSelected ? MedColors.blueLight : null),
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
           borderRadius: MedRadius.mdAll,
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

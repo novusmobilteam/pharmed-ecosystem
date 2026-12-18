@@ -407,9 +407,9 @@ class _BedChip extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 32),
         decoration: BoxDecoration(
           color: isSelected ? MedColors.blue : MedColors.surface,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 1.5 : 0.5),
           borderRadius: BorderRadius.circular(6),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 1.5 : 0.5)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

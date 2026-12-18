@@ -873,6 +873,36 @@ abstract class AppLocalizations {
   /// **'Close Record'**
   String get fault_closeFaultButton;
 
+  /// Fault panel eyebrow (already uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'NEW RECORD'**
+  String get fault_newRecordEyebrow;
+
+  /// Fault panel history eyebrow (already uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'HISTORY'**
+  String get fault_historyEyebrow;
+
+  /// Fault panel active fault banner title
+  ///
+  /// In en, this message translates to:
+  /// **'This cell has an open fault record'**
+  String get fault_activeFaultTitle;
+
+  /// Fault panel active maintenance banner title
+  ///
+  /// In en, this message translates to:
+  /// **'This cell has an open maintenance record'**
+  String get fault_activeMaintenanceTitle;
+
+  /// Fault panel active record hint
+  ///
+  /// In en, this message translates to:
+  /// **'Refill, intake and other operations are blocked on this cell.'**
+  String get fault_activeRecordHint;
+
   /// No description provided for @fault_recordCreatedSuccess.
   ///
   /// In en, this message translates to:
@@ -2169,6 +2199,36 @@ abstract class AppLocalizations {
   /// **'Start intake'**
   String get intake_action_start;
 
+  /// Intake tab: free drug
+  ///
+  /// In en, this message translates to:
+  /// **'Free drug'**
+  String get intake_tab_free;
+
+  /// Intake footer: suffix after '{n} kalem'
+  ///
+  /// In en, this message translates to:
+  /// **'selected'**
+  String get intake_label_selectedSuffix;
+
+  /// Intake item status: redirected to another station
+  ///
+  /// In en, this message translates to:
+  /// **'Redirected'**
+  String get intake_hint_redirected;
+
+  /// Intake item: enter witness button
+  ///
+  /// In en, this message translates to:
+  /// **'Add witness'**
+  String get intake_action_enterWitness;
+
+  /// Orderless intake item: daily maximum
+  ///
+  /// In en, this message translates to:
+  /// **'Daily max {value}'**
+  String intake_label_dailyMax(String value);
+
   /// No description provided for @intake_action_drawerOpen.
   ///
   /// In en, this message translates to:
@@ -2612,6 +2672,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Destruction'**
   String get waste_action_destruction;
+
+  /// Waste selection list title
+  ///
+  /// In en, this message translates to:
+  /// **'Drugs that can be wasted or destroyed'**
+  String get waste_listTitle;
+
+  /// Waste selection list hint
+  ///
+  /// In en, this message translates to:
+  /// **'Amount cannot exceed the applied dose · fixed to the order for measured drugs'**
+  String get waste_listHint;
+
+  /// Waste group: witness not required pill
+  ///
+  /// In en, this message translates to:
+  /// **'No witness needed'**
+  String get waste_hint_witnessNotRequired;
+
+  /// Waste row: applied dose
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {dose}'**
+  String waste_label_applied(String dose);
 
   /// No description provided for @wastage_success_title.
   ///
@@ -6771,6 +6855,18 @@ abstract class AppLocalizations {
   /// **'Protocol No.'**
   String get patient_fieldProtocolNo;
 
+  /// Patient row: room
+  ///
+  /// In en, this message translates to:
+  /// **'Room {room}'**
+  String patientCard_room(String room);
+
+  /// Patient row: bed
+  ///
+  /// In en, this message translates to:
+  /// **'Bed {bed}'**
+  String patientCard_bed(String bed);
+
   /// No description provided for @activeIngredient_dialogSelectTitle.
   ///
   /// In en, this message translates to:
@@ -7688,6 +7784,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search patient'**
   String get patientPicker_searchHint;
+
+  /// Patient picker filter chip: no order-time filter
+  ///
+  /// In en, this message translates to:
+  /// **'All prescriptions'**
+  String get patientPicker_filterAllPrescriptions;
 
   /// No description provided for @patientPicker_orderlessToggleLabel.
   ///
@@ -14373,6 +14475,60 @@ abstract class AppLocalizations {
   /// **'Returned By'**
   String get unload_fieldReturnedBy;
 
+  /// Return drawer table: patient line
+  ///
+  /// In en, this message translates to:
+  /// **'Admission: {patient}'**
+  String unload_label_hospitalization(String patient);
+
+  /// Return drawer table header
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get unload_column_quantity;
+
+  /// Return drawer table header
+  ///
+  /// In en, this message translates to:
+  /// **'Returned at'**
+  String get unload_column_returnDate;
+
+  /// Return drawer table header
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get unload_column_status;
+
+  /// Return drawer row status
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get unload_status_taken;
+
+  /// Return drawer row status
+  ///
+  /// In en, this message translates to:
+  /// **'In box'**
+  String get unload_status_inBox;
+
+  /// Return drawer row status
+  ///
+  /// In en, this message translates to:
+  /// **'In drawer'**
+  String get unload_status_inDrawer;
+
+  /// Return drawer footer count
+  ///
+  /// In en, this message translates to:
+  /// **'{taken} / {total} items'**
+  String unload_label_takenCount(String taken, String total);
+
+  /// Return drawer footer suffix
+  ///
+  /// In en, this message translates to:
+  /// **'taken'**
+  String get unload_label_takenSuffix;
+
   /// No description provided for @unload_action_startDrawerUnload.
   ///
   /// In en, this message translates to:
@@ -14913,6 +15069,36 @@ abstract class AppLocalizations {
   /// **'Save Changes'**
   String get assignment_edit_saveButton;
 
+  /// Drug assignment edit panel title for an empty cell
+  ///
+  /// In en, this message translates to:
+  /// **'New assignment'**
+  String get assignment_edit_titleNew;
+
+  /// Drug assignment edit panel title for an assigned cell
+  ///
+  /// In en, this message translates to:
+  /// **'Edit assignment'**
+  String get assignment_edit_titleEdit;
+
+  /// Drug assignment edit panel pill
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned cell'**
+  String get assignment_edit_assignedCell;
+
+  /// Drug assignment edit panel pill
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned cell'**
+  String get assignment_edit_unassignedCell;
+
+  /// Drug assignment medicine list result count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results'**
+  String assignment_edit_resultCount(String count);
+
   /// No description provided for @assignment_edit_previousPage.
   ///
   /// In en, this message translates to:
@@ -15392,6 +15578,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Emergency Patients'**
   String get urgentPatientTermination_listTitle;
+
+  /// Urgent patient row title
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency patient #{id}'**
+  String urgentPatient_rowTitle(String id);
+
+  /// Urgent patient: open record badge
+  ///
+  /// In en, this message translates to:
+  /// **'Record open'**
+  String get urgentPatient_recordOpen;
+
+  /// Urgent patient: transfer arrow hint
+  ///
+  /// In en, this message translates to:
+  /// **'drugs are transferred'**
+  String get urgentPatient_transferHint;
+
+  /// Urgent patient termination: source panel eyebrow (already uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'SOURCE · EMERGENCY RECORD'**
+  String get urgentPatient_sourceEyebrow;
+
+  /// Urgent patient termination: target panel eyebrow (already uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'TARGET · ACTUAL ADMISSION'**
+  String get urgentPatient_targetEyebrow;
+
+  /// Urgent patient termination: target panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Patient to match'**
+  String get urgentPatient_targetTitle;
+
+  /// Urgent record opening time
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {time}'**
+  String urgentPatient_openedAt(String time);
+
+  /// Hospitalization admission time in target row
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted {time}'**
+  String urgentPatient_admittedAt(String time);
+
+  /// Selected badge on target patient row
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get urgentPatient_selected;
+
+  /// Urgent patient termination footer info note
+  ///
+  /// In en, this message translates to:
+  /// **'Matching cannot be undone and requires confirmation. A record with taken drugs cannot be deleted.'**
+  String get urgentPatient_footerNote;
+
+  /// Urgent patient termination: delete record button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record'**
+  String get urgentPatient_deleteRecord;
+
+  /// Confirm dialog message before matching an urgent record
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency record #{code} will be matched to {patient} and closed. This cannot be undone.'**
+  String urgentPatient_matchConfirmMessage(String code, String patient);
 
   /// No description provided for @urgentPatientTermination_selectHint.
   ///
@@ -15873,6 +16131,42 @@ abstract class AppLocalizations {
   /// **'My Patients'**
   String get myPatients_myPatientsPanelTitle;
 
+  /// My patients: left panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Service patients'**
+  String get myPatients_servicePanelTitle;
+
+  /// My patients: left panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Inpatients of the active service · on mobile, patients assigned to the cabinet'**
+  String get myPatients_servicePanelSubtitle;
+
+  /// My patients: right panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The “My patients” filter on the intake screen uses this list'**
+  String get myPatients_myPanelSubtitle;
+
+  /// My patients: badge on a service patient already in the user's list
+  ///
+  /// In en, this message translates to:
+  /// **'In list'**
+  String get myPatients_inList;
+
+  /// My patients: add row action
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get myPatients_addAction;
+
+  /// My patients: remove row action
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get myPatients_removeAction;
+
   /// No description provided for @myPatients_emptyTitle.
   ///
   /// In en, this message translates to:
@@ -16095,6 +16389,78 @@ abstract class AppLocalizations {
   /// **'When you select a patient from the list on the left, that patient\'s orders are listed here for your review.'**
   String get prescriptionReview_selectionEmptyDescription;
 
+  /// Rx review: date range all
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get rxReview_rangeAll;
+
+  /// Rx review: today
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get rxReview_rangeToday;
+
+  /// Rx review: last 3 days
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 days'**
+  String get rxReview_rangeLast3;
+
+  /// Rx review: last 7 days
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get rxReview_rangeLast7;
+
+  /// Rx review: status all
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get rxReview_statusAll;
+
+  /// Rx review: pending items
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get rxReview_statusPending;
+
+  /// Rx review: overdue items
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get rxReview_statusOverdue;
+
+  /// Prescription review: pending item whose time has not come yet
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get rxReview_statusPlanned;
+
+  /// Prescription review: custom date range button
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates'**
+  String get rxReview_customRange;
+
+  /// Prescription review: item count in day group header
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drugs'**
+  String rxReview_dayCount(String count);
+
+  /// Rx review: filter empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No items match this filter'**
+  String get rxReview_filterEmptyTitle;
+
+  /// Rx review: filter empty hint
+  ///
+  /// In en, this message translates to:
+  /// **'Change the date range or status.'**
+  String get rxReview_filterEmptyHint;
+
   /// No description provided for @refund_selectionEmptyDescription.
   ///
   /// In en, this message translates to:
@@ -16196,6 +16562,720 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save'**
   String get cabinExecution_errorTitle;
+
+  /// Execution screen subtitle: active cabin and open drawer
+  ///
+  /// In en, this message translates to:
+  /// **'{cabin} · {drawer} open'**
+  String cabinExecution_subtitleOpen(String cabin, String drawer);
+
+  /// Execution screen location card title
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get cabinExecution_locationTitle;
+
+  /// Execution screen location card subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Drawers in queue'**
+  String get cabinExecution_locationSubtitle;
+
+  /// Cabin strip subtitle for the cabin being processed
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get cabinExecution_cabinActive;
+
+  /// Cabin strip subtitle for other cabins
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get cabinExecution_cabinWaiting;
+
+  /// Execution screen drawer detail card title
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer detail'**
+  String get cabinExecution_drawerDetailTitle;
+
+  /// Queue legend: active drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get cabinExecution_legendActive;
+
+  /// Queue legend: completed drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get cabinExecution_legendCompleted;
+
+  /// Queue legend: failed drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get cabinExecution_legendFailed;
+
+  /// Queue legend: pending drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get cabinExecution_legendPending;
+
+  /// Queue legend: drawer not in queue
+  ///
+  /// In en, this message translates to:
+  /// **'Not in queue'**
+  String get cabinExecution_legendNotInQueue;
+
+  /// Execution header chip label for medicine unit
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get cabinExecution_unitLabel;
+
+  /// Unit-dose entry row label for a depth step
+  ///
+  /// In en, this message translates to:
+  /// **'Depth {no}'**
+  String cabinExecution_depthLabel(String no);
+
+  /// Unit-dose entry row: quantity on record
+  ///
+  /// In en, this message translates to:
+  /// **'recorded {qty}'**
+  String cabinExecution_recordedLabel(String qty);
+
+  /// Unit-dose entry table title
+  ///
+  /// In en, this message translates to:
+  /// **'Cells'**
+  String get cabinExecution_cellsTitle;
+
+  /// Unit-dose entry table column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'CELL'**
+  String get cabinExecution_cellHeader;
+
+  /// Unit-dose entry table expiry column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRY'**
+  String get cabinExecution_expiryHeader;
+
+  /// Expiry picker placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Select expiry'**
+  String get cabinExecution_selectExpiry;
+
+  /// Shared expiry bar label
+  ///
+  /// In en, this message translates to:
+  /// **'One expiry for all cells'**
+  String get cabinExecution_sharedExpiryLabel;
+
+  /// Validation banner title listing cells without expiry
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry required for {cells}'**
+  String cabinExecution_expiryMissingTitle(String cells);
+
+  /// Validation banner message for missing expiry
+  ///
+  /// In en, this message translates to:
+  /// **'Complete stays disabled until every cell with a quantity has an expiry. Past dates are not accepted.'**
+  String get cabinExecution_expiryMissingMessage;
+
+  /// Cubic entry card: cell position (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'CELL {current} / {total}'**
+  String cabinExecution_cellOfTotal(String current, String total);
+
+  /// Cubic entry card expiry field label
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get cabinExecution_expiryLabel;
+
+  /// Cubic entry card expiry field label when required
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry · required'**
+  String get cabinExecution_expiryRequiredLabel;
+
+  /// Count difference pill
+  ///
+  /// In en, this message translates to:
+  /// **'Difference {value}'**
+  String cabinExecution_difference(String value);
+
+  /// Cubic entry: upcoming lids section eyebrow (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'UPCOMING LIDS'**
+  String get cabinExecution_upcomingLids;
+
+  /// Hardware state layer eyebrow: system working (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'WAITING'**
+  String get cabinExecution_stageWaiting;
+
+  /// Hardware state layer eyebrow: user action needed (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'ACTION'**
+  String get cabinExecution_stageAction;
+
+  /// Hardware state layer eyebrow: hardware error (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'ERROR'**
+  String get cabinExecution_stageError;
+
+  /// Open bottle confirmation dialog primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and save'**
+  String get cabinExecution_confirmAndSave;
+
+  /// Intake check dialog title when some items failed
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item(s) failed the check'**
+  String intakeCheck_failedTitle(String count);
+
+  /// Intake check dialog message when some items failed
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue the intake only with the successful items.'**
+  String get intakeCheck_failedMessage;
+
+  /// Intake check dialog message while checking
+  ///
+  /// In en, this message translates to:
+  /// **'The selected items are being checked, please wait.'**
+  String get intakeCheck_checkingMessage;
+
+  /// Intake check row subtitle for a passed item
+  ///
+  /// In en, this message translates to:
+  /// **'Check passed'**
+  String get intakeCheck_itemSuccess;
+
+  /// Intake check row subtitle while checking
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get intakeCheck_itemWaiting;
+
+  /// Intake check dialog primary action with successful item count
+  ///
+  /// In en, this message translates to:
+  /// **'Continue intake ({count})'**
+  String intakeCheck_continueCount(String count);
+
+  /// Mobile cabin overview card title
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile cabin'**
+  String get mobileCabin_title;
+
+  /// Mobile cabin overview subtitle: drawer count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drawers'**
+  String mobileCabin_drawerCount(String count);
+
+  /// Short drawer code
+  ///
+  /// In en, this message translates to:
+  /// **'D{no}'**
+  String mobileCabin_drawerCode(String no);
+
+  /// Drawer card: cell count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cells'**
+  String mobileCabin_cellCount(String count);
+
+  /// Drawer card: faulty
+  ///
+  /// In en, this message translates to:
+  /// **'Faulty'**
+  String get mobileCabin_drawerFaulty;
+
+  /// Drawer card: under maintenance
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get mobileCabin_drawerMaintenance;
+
+  /// Mobile drawer panel title
+  ///
+  /// In en, this message translates to:
+  /// **'{drawer} · cells'**
+  String mobileCabin_cellsTitle(String drawer);
+
+  /// Mobile drawer panel title without drawer number
+  ///
+  /// In en, this message translates to:
+  /// **'Cells'**
+  String get mobileCabin_cellsTitlePlain;
+
+  /// Mobile drawer panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell or pick a patient on the right'**
+  String get mobileCabin_cellsSubtitle;
+
+  /// Short cell code
+  ///
+  /// In en, this message translates to:
+  /// **'C{no}'**
+  String mobileCabin_cellCode(String no);
+
+  /// Empty mobile cell title
+  ///
+  /// In en, this message translates to:
+  /// **'No patient assigned'**
+  String get mobileCabin_cellUnassigned;
+
+  /// Empty mobile cell hint
+  ///
+  /// In en, this message translates to:
+  /// **'Assign from the Bed Assignment screen'**
+  String get mobileCabin_cellUnassignedHint;
+
+  /// Mobile drawer panel footer caption (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'DRAWER {drawer} · TOP VIEW · FRONT AT BOTTOM'**
+  String mobileCabin_drawerFooter(String drawer);
+
+  /// Mobile cabin patient picker title
+  ///
+  /// In en, this message translates to:
+  /// **'Select a patient'**
+  String get mobileCabin_pickPatientTitle;
+
+  /// Mobile cabin patient picker subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The patient's cell is selected automatically'**
+  String get mobileCabin_pickPatientSubtitle;
+
+  /// Active patient card: change patient button
+  ///
+  /// In en, this message translates to:
+  /// **'Change patient'**
+  String get mobileCabin_changePatient;
+
+  /// Prescription card pill: medicine without RFID
+  ///
+  /// In en, this message translates to:
+  /// **'No RFID'**
+  String get rxCard_noRfid;
+
+  /// Mobile operation footer: selected item count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} item(s) selected'**
+  String mobileCabin_selectedSummary(String count);
+
+  /// Mobile operation footer hint when nothing selected
+  ///
+  /// In en, this message translates to:
+  /// **'Select medicines to start'**
+  String get mobileCabin_selectHint;
+
+  /// Mobile operation dialog step 1
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-scan'**
+  String get mobileOp_stepPreScan;
+
+  /// Mobile operation dialog step 2
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer open'**
+  String get mobileOp_stepDrawerOpen;
+
+  /// Mobile operation dialog step 3
+  ///
+  /// In en, this message translates to:
+  /// **'Closing scan'**
+  String get mobileOp_stepCloseScan;
+
+  /// Mobile operation dialog step 4
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get mobileOp_stepSave;
+
+  /// Anomaly band tag: blocks completion
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking'**
+  String get operationBanner_blocking;
+
+  /// Anomaly band tag: does not block completion
+  ///
+  /// In en, this message translates to:
+  /// **'Non-blocking'**
+  String get operationBanner_nonBlocking;
+
+  /// Bed assignment panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Assign a bed to the cell'**
+  String get bedAssign_title;
+
+  /// Bed assignment status pill: assigned
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get bedAssign_assigned;
+
+  /// Bed assignment status pill: unassigned
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get bedAssign_unassigned;
+
+  /// Bed assignment column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'1 · SERVICE'**
+  String get bedAssign_stepService;
+
+  /// Bed assignment column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'2 · ROOM'**
+  String get bedAssign_stepRoom;
+
+  /// Bed assignment column header (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'3 · BED'**
+  String get bedAssign_stepBed;
+
+  /// Bed assignment info banner title
+  ///
+  /// In en, this message translates to:
+  /// **'The patient in the bed comes with the cell'**
+  String get bedAssign_infoTitle;
+
+  /// Bed assignment info banner message
+  ///
+  /// In en, this message translates to:
+  /// **'When the patient is discharged the cell frees up; a new patient in the same bed takes it over.'**
+  String get bedAssign_infoMessage;
+
+  /// Bed assignment column empty text
+  ///
+  /// In en, this message translates to:
+  /// **'Empty list'**
+  String get bedAssign_empty;
+
+  /// Mobile fault panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer {no} · {cells} cells'**
+  String mobileFault_drawerTitle(String no, String cells);
+
+  /// Witness dialog message with medicine name
+  ///
+  /// In en, this message translates to:
+  /// **'{medicine} needs a second user's approval. The witness must be someone other than the operator.'**
+  String witnessDialog_message(String medicine);
+
+  /// Witness dialog message without medicine
+  ///
+  /// In en, this message translates to:
+  /// **'This operation needs a second user's approval. The witness must be someone other than the operator.'**
+  String get witnessDialog_messageGeneric;
+
+  /// Witness dialog footer hint
+  ///
+  /// In en, this message translates to:
+  /// **'The witness is also assigned to other items that need a witness in this session.'**
+  String get witnessDialog_sessionHint;
+
+  /// Witness dialog primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm witness'**
+  String get witnessDialog_confirmWitness;
+
+  /// Overdue intake dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue medicine intake'**
+  String get intakeOverdue_title;
+
+  /// Overdue intake dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a reason for each medicine or use one shared reason.'**
+  String get intakeOverdue_message;
+
+  /// Overdue intake dialog toggle
+  ///
+  /// In en, this message translates to:
+  /// **'One reason for all medicines'**
+  String get intakeOverdue_sameToggle;
+
+  /// Overdue intake shared card title
+  ///
+  /// In en, this message translates to:
+  /// **'All medicines ({count})'**
+  String intakeOverdue_allMedicines(String count);
+
+  /// Overdue intake chip to write a custom reason
+  ///
+  /// In en, this message translates to:
+  /// **'+ New reason'**
+  String get intakeOverdue_newReason;
+
+  /// Overdue intake missing reason note
+  ///
+  /// In en, this message translates to:
+  /// **'Select a reason'**
+  String get intakeOverdue_pickReason;
+
+  /// Overdue intake confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get intakeOverdue_continue;
+
+  /// Unit dose drawer detail bottom caption (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'FRONT · USER SIDE'**
+  String get drawerDetail_frontSide;
+
+  /// Unit dose drawer detail open-depth bracket (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'OPEN'**
+  String get drawerDetail_open;
+
+  /// Serum drawer detail eyebrow (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'SERUM CABINET'**
+  String get drawerDetail_serumEyebrow;
+
+  /// Serum shelf label
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf {no}'**
+  String drawerDetail_shelf(String no);
+
+  /// Serum shelf tag
+  ///
+  /// In en, this message translates to:
+  /// **'Locked shelf'**
+  String get drawerDetail_lockedShelf;
+
+  /// Serum open shelf label
+  ///
+  /// In en, this message translates to:
+  /// **'Open shelf'**
+  String get drawerDetail_openShelf;
+
+  /// Serum shelf take/give tag
+  ///
+  /// In en, this message translates to:
+  /// **'Take-Give'**
+  String get drawerDetail_takeGive;
+
+  /// Serum tray short label
+  ///
+  /// In en, this message translates to:
+  /// **'T-{no}'**
+  String drawerDetail_trayLabel(String no);
+
+  /// Kubik legend: open lid
+  ///
+  /// In en, this message translates to:
+  /// **'Open lid'**
+  String get drawerDetail_legendOpenLid;
+
+  /// Drawer detail legend: done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get drawerDetail_legendDone;
+
+  /// Drawer detail legend: queued
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get drawerDetail_legendQueued;
+
+  /// Kubik drawer detail info note
+  ///
+  /// In en, this message translates to:
+  /// **'Lids open one by one. A cell with no entry is skipped without saving.'**
+  String get drawerDetail_kubikInfo;
+
+  /// Serum drawer detail info note
+  ///
+  /// In en, this message translates to:
+  /// **'One tray opens at a time. Push the tray back to move to the next.'**
+  String get drawerDetail_serumInfo;
+
+  /// Unit dose compartment short code
+  ///
+  /// In en, this message translates to:
+  /// **'C{no}'**
+  String drawerDetail_unitCode(String no);
+
+  /// Drawer short code
+  ///
+  /// In en, this message translates to:
+  /// **'D{no}'**
+  String drawerDetail_drawerCode(String no);
+
+  /// Execution drawer detail: targets list eyebrow (uppercase)
+  ///
+  /// In en, this message translates to:
+  /// **'TARGETS IN THIS DRAWER'**
+  String get cabinExecution_drawerTargets;
+
+  /// Execution target status: current
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get cabinExecution_targetProcessing;
+
+  /// Execution target status: done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get cabinExecution_targetDone;
+
+  /// Execution target status: queued
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get cabinExecution_targetQueued;
+
+  /// Mobile waste right panel list title
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines that can be wasted / destroyed'**
+  String get mobileWaste_listTitle;
+
+  /// Mobile waste right panel list subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The amount left from the applied dose is wasted or destroyed'**
+  String get mobileWaste_listSubtitle;
+
+  /// Mobile refund right panel list title
+  ///
+  /// In en, this message translates to:
+  /// **'Refundable medicines'**
+  String get mobileRefund_listTitle;
+
+  /// Mobile refund right panel list subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines taken but not applied are returned to the cabin'**
+  String get mobileRefund_listSubtitle;
+
+  /// Mobile cabin stock center panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'For information'**
+  String get mobileStock_cellsSubtitle;
+
+  /// Mobile cabin stock scope segment
+  ///
+  /// In en, this message translates to:
+  /// **'Whole cabin'**
+  String get mobileStock_allCabin;
+
+  /// Mobile cabin stock search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Patient or medicine'**
+  String get mobileStock_searchHint;
+
+  /// Mobile cabin stock patient medicine count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} meds'**
+  String mobileStock_medicineCount(String count);
+
+  /// Mobile cabin stock RFID tag count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tags'**
+  String mobileStock_tagCount(String count);
+
+  /// Mobile cabin stock footer summary
+  ///
+  /// In en, this message translates to:
+  /// **'{scope} · {patients} patients · {items} items'**
+  String mobileStock_summary(String scope, String patients, String items);
+
+  /// Mobile cabin stock footer: non-RFID item count suffix
+  ///
+  /// In en, this message translates to:
+  /// **' · {count} items cannot be verified by RFID'**
+  String mobileStock_summaryNoRfid(String count);
+
+  /// Excess stock dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the medicine you found in excess during the count and its quantity.'**
+  String get census_extraStockDialogMessage;
+
+  /// Excess stock dialog quantity label
+  ///
+  /// In en, this message translates to:
+  /// **'Excess quantity'**
+  String get census_extraStockAmountLabel;
+
+  /// Excess stock dialog primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Add to list'**
+  String get census_extraStockAddToList;
+
+  /// Excess stock summary info note second line
+  ///
+  /// In en, this message translates to:
+  /// **'A reporting error does not stop the operation.'**
+  String get census_extraStockFailureNote;
+
+  /// Excess stock dialog title while running
+  ///
+  /// In en, this message translates to:
+  /// **'Inconsistency resolution'**
+  String get excessStock_runTitle;
+
+  /// Excess stock drawer open status subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The cabin is scanned when it closes.'**
+  String get excessStock_drawerOpenSubtitle;
+
+  /// Excess stock done pill label
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get excessStock_resolvedCount;
 
   /// No description provided for @cabinExecution_takeGive_title.
   ///
@@ -16310,6 +17390,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refill Lists'**
   String get refillList_panelTitle;
+
+  /// Refill list left panel subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Lists prepared by the pharmacy'**
+  String get refillList_panelSubtitle;
+
+  /// Refill list card: assigned user label
+  ///
+  /// In en, this message translates to:
+  /// **'Filled by'**
+  String get refillList_assignedToLabel;
+
+  /// Refill list card: date label
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get refillList_dateLabel;
+
+  /// Refill list footer hint
+  ///
+  /// In en, this message translates to:
+  /// **'Target quantity is for information only'**
+  String get refillList_targetInfoHint;
 
   /// No description provided for @refillList_tab_waiting.
   ///
@@ -16905,6 +18009,186 @@ abstract class AppLocalizations {
   /// **'Unscanned QR Codes'**
   String get qrScan_operationUnscanned;
 
+  /// Unscanned QR codes: scope tab for the signed-in user's intakes
+  ///
+  /// In en, this message translates to:
+  /// **'My intakes'**
+  String get unscannedQr_scopeMine;
+
+  /// Unscanned QR codes: scope tab for the whole station
+  ///
+  /// In en, this message translates to:
+  /// **'Whole station'**
+  String get unscannedQr_scopeStation;
+
+  /// Unscanned QR codes: search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Drug or patient'**
+  String get unscannedQr_searchHint;
+
+  /// Unscanned QR codes: selection bar label
+  ///
+  /// In en, this message translates to:
+  /// **'{items} items selected · {codes} codes to scan'**
+  String unscannedQr_selectionLabel(String items, String codes);
+
+  /// Unscanned QR codes: bulk scan button
+  ///
+  /// In en, this message translates to:
+  /// **'Scan selected'**
+  String get unscannedQr_scanSelected;
+
+  /// Unscanned QR codes table header
+  ///
+  /// In en, this message translates to:
+  /// **'Drug'**
+  String get unscannedQr_header_medicine;
+
+  /// Unscanned QR codes table header
+  ///
+  /// In en, this message translates to:
+  /// **'Patient'**
+  String get unscannedQr_header_patient;
+
+  /// Unscanned QR codes table header: intake time
+  ///
+  /// In en, this message translates to:
+  /// **'Intake'**
+  String get unscannedQr_header_intake;
+
+  /// Unscanned QR codes table header: missing / total codes
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get unscannedQr_header_missing;
+
+  /// Unscanned QR codes row action
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get unscannedQr_scan;
+
+  /// Redirected orders: pending tab
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get redirectedOrders_tabPending;
+
+  /// Redirected orders: all tab
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get redirectedOrders_tabAll;
+
+  /// Redirected orders: search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Patient or drug'**
+  String get redirectedOrders_searchHint;
+
+  /// Redirected orders table header
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get redirectedOrders_header_date;
+
+  /// Redirected orders table header
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get redirectedOrders_header_status;
+
+  /// Redirected order status
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get redirectedOrders_statusPending;
+
+  /// Redirected order status while cancel request runs
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling'**
+  String get redirectedOrders_statusCancelling;
+
+  /// Redirected order status
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get redirectedOrders_statusCancelled;
+
+  /// Redirected order status: taken at target station
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get redirectedOrders_statusReceived;
+
+  /// Redirected orders row action
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get redirectedOrders_cancelAction;
+
+  /// Redirected order cancel confirm title
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the redirection?'**
+  String get redirectedOrders_cancelTitle;
+
+  /// Redirected order cancel confirm message
+  ///
+  /// In en, this message translates to:
+  /// **'The {drug} redirection for {patient} will be cancelled. The order can be taken at this station again and leaves the {station} list.'**
+  String redirectedOrders_cancelMessage(String patient, String drug, String station);
+
+  /// Redirected order cancel confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel redirection'**
+  String get redirectedOrders_cancelConfirm;
+
+  /// Redirected orders empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No redirected orders'**
+  String get redirectedOrders_emptyTitle;
+
+  /// Station inventory search hint
+  ///
+  /// In en, this message translates to:
+  /// **'Drug, barcode or cabinet'**
+  String get stationInventory_searchHint;
+
+  /// Station inventory table header
+  ///
+  /// In en, this message translates to:
+  /// **'Drug'**
+  String get stationInventory_header_medicine;
+
+  /// Station inventory table header
+  ///
+  /// In en, this message translates to:
+  /// **'Cabinet'**
+  String get stationInventory_header_cabin;
+
+  /// Station inventory table header
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get stationInventory_header_location;
+
+  /// Station inventory table header
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get stationInventory_header_quantity;
+
+  /// Station inventory empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No drug assignments at this station'**
+  String get stationInventory_emptyTitle;
+
   /// No description provided for @qrScan_closeTooltip.
   ///
   /// In en, this message translates to:
@@ -17414,6 +18698,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start Refund'**
   String get refund_action_start;
+
+  /// Refund selection list title
+  ///
+  /// In en, this message translates to:
+  /// **'Returnable items'**
+  String get refund_listTitle;
+
+  /// Refund selection list hint
+  ///
+  /// In en, this message translates to:
+  /// **'Items without hardware are returned one by one on the card'**
+  String get refund_listHint;
+
+  /// Refund footer: after item count
+  ///
+  /// In en, this message translates to:
+  /// **'drawers will open'**
+  String get refund_footerDrawerHint;
+
+  /// Refund item: not refundable strip
+  ///
+  /// In en, this message translates to:
+  /// **'This item cannot be returned'**
+  String get refund_hint_notRefundable;
 
   /// No description provided for @refund_action_starting.
   ///
@@ -19376,6 +20684,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cabinets'**
   String get cabinSelection_stripTitle;
+
+  /// Cabin selection left panel title
+  ///
+  /// In en, this message translates to:
+  /// **'Cabinet area'**
+  String get cabinSelection_areaTitle;
+
+  /// Cabin filter: all cabinets
+  ///
+  /// In en, this message translates to:
+  /// **'All cabinets'**
+  String get cabinSelection_allCabins;
+
+  /// Cabin card subtitle: drawer count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drawers'**
+  String cabinSelection_drawerCount(String count);
+
+  /// Cabin interior layout heading
+  ///
+  /// In en, this message translates to:
+  /// **'{cabin} · layout'**
+  String cabinSelection_interiorTitle(String cabin);
+
+  /// Cabin interior layout heading without cabin name
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get cabinSelection_interiorTitleNoCabin;
+
+  /// Cabin interior hint
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to select · tap a drawer title for all'**
+  String get cabinSelection_interiorHint;
+
+  /// Cabin interior hint in whole-drawer mode
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a drawer to select'**
+  String get cabinSelection_interiorHintDrawer;
+
+  /// Cabin layout legend
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get cabinSelection_legendAssigned;
+
+  /// Cabin layout legend
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get cabinSelection_legendSelected;
+
+  /// Cabin layout legend
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get cabinSelection_legendEmpty;
+
+  /// Cabin layout legend
+  ///
+  /// In en, this message translates to:
+  /// **'Faulty'**
+  String get cabinSelection_legendFaulty;
+
+  /// Selection summary: item count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String cabinSelection_summaryItems(String count);
+
+  /// Selection summary: drawer count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drawers'**
+  String cabinSelection_summaryDrawers(String count);
+
+  /// Selection summary: cabinet count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cabinets'**
+  String cabinSelection_summaryCabins(String count);
+
+  /// Clear selection button
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get cabinSelection_clearSelection;
+
+  /// Cabin assignment table footer
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String cabinAssignmentList_footer(String count);
+
+  /// Cabin assignment table header: min / critical / max
+  ///
+  /// In en, this message translates to:
+  /// **'Min/Crit/Max'**
+  String get cabinAssignmentList_limitsColumn;
+
+  /// Cabin assignment table header: stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get cabinAssignmentList_levelColumn;
+
+  /// Stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get cabinAssignmentList_levelCritical;
+
+  /// Stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get cabinAssignmentList_levelLow;
+
+  /// Stock level
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get cabinAssignmentList_levelNormal;
 
   /// No description provided for @cabinSelection_stripHint.
   ///

@@ -427,6 +427,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fault_closeFaultButton => 'Clôturer l\'enregistrement';
 
   @override
+  String get fault_newRecordEyebrow => 'NOUVEL ENREGISTREMENT';
+
+  @override
+  String get fault_historyEyebrow => 'HISTORIQUE';
+
+  @override
+  String get fault_activeFaultTitle => 'Cette case a une panne ouverte';
+
+  @override
+  String get fault_activeMaintenanceTitle => 'Cette case a une maintenance ouverte';
+
+  @override
+  String get fault_activeRecordHint => 'Remplissage, prise et autres opérations sont bloqués sur cette case.';
+
+  @override
   String get fault_recordCreatedSuccess => 'Enregistrement de panne créé.';
 
   @override
@@ -1117,6 +1132,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intake_action_start => 'Démarrer la prise';
 
   @override
+  String get intake_tab_free => 'Médicament libre';
+
+  @override
+  String get intake_label_selectedSuffix => 'sélectionnées';
+
+  @override
+  String get intake_hint_redirected => 'Redirigé';
+
+  @override
+  String get intake_action_enterWitness => 'Ajouter un témoin';
+
+  @override
+  String intake_label_dailyMax(String value) {
+    return 'Max. quotidien $value';
+  }
+
+  @override
   String get intake_action_drawerOpen => 'Prendre les médicaments';
 
   @override
@@ -1363,6 +1395,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get waste_action_destruction => 'Destruction';
+
+  @override
+  String get waste_listTitle => 'Médicaments à perte ou destruction';
+
+  @override
+  String get waste_listHint => 'La quantité ne peut dépasser la dose administrée · fixe pour les médicaments mesurés';
+
+  @override
+  String get waste_hint_witnessNotRequired => 'Pas de témoin requis';
+
+  @override
+  String waste_label_applied(String dose) {
+    return 'Administré $dose';
+  }
 
   @override
   String get wastage_success_title => 'Gaspillage enregistré';
@@ -3560,6 +3606,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get patient_fieldProtocolNo => 'N° de protocole';
 
   @override
+  String patientCard_room(String room) {
+    return 'Chambre $room';
+  }
+
+  @override
+  String patientCard_bed(String bed) {
+    return 'Lit $bed';
+  }
+
+  @override
   String get activeIngredient_dialogSelectTitle => 'Sélectionner un principe actif';
 
   @override
@@ -4044,6 +4100,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get patientPicker_searchHint => 'Rechercher un patient';
+
+  @override
+  String get patientPicker_filterAllPrescriptions => 'Toutes les prescriptions';
 
   @override
   String get patientPicker_orderlessToggleLabel => 'Sans commande';
@@ -7790,6 +7849,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unload_fieldReturnedBy => 'Retourné Par';
 
   @override
+  String unload_label_hospitalization(String patient) {
+    return 'Hospitalisation : $patient';
+  }
+
+  @override
+  String get unload_column_quantity => 'Quantité';
+
+  @override
+  String get unload_column_returnDate => 'Retourné le';
+
+  @override
+  String get unload_column_status => 'Statut';
+
+  @override
+  String get unload_status_taken => 'Pris';
+
+  @override
+  String get unload_status_inBox => 'Dans la boîte';
+
+  @override
+  String get unload_status_inDrawer => 'Dans le tiroir';
+
+  @override
+  String unload_label_takenCount(String taken, String total) {
+    return '$taken / $total lignes';
+  }
+
+  @override
+  String get unload_label_takenSuffix => 'pris';
+
+  @override
   String get unload_action_startDrawerUnload => 'Démarrer le Vidage du Tiroir';
 
   @override
@@ -8090,6 +8180,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assignment_edit_saveButton => 'Enregistrer les Modifications';
 
   @override
+  String get assignment_edit_titleNew => 'Nouvelle affectation';
+
+  @override
+  String get assignment_edit_titleEdit => 'Modifier l\'affectation';
+
+  @override
+  String get assignment_edit_assignedCell => 'Case affectée';
+
+  @override
+  String get assignment_edit_unassignedCell => 'Case non affectée';
+
+  @override
+  String assignment_edit_resultCount(String count) {
+    return '$count résultats';
+  }
+
+  @override
   String get assignment_edit_previousPage => 'Précédent';
 
   @override
@@ -8383,6 +8490,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String get urgentPatientTermination_listTitle => 'Patients urgents';
 
   @override
+  String urgentPatient_rowTitle(String id) {
+    return 'Patient urgent n°$id';
+  }
+
+  @override
+  String get urgentPatient_recordOpen => 'Dossier ouvert';
+
+  @override
+  String get urgentPatient_transferHint => 'médicaments transférés';
+
+  @override
+  String get urgentPatient_sourceEyebrow => 'SOURCE · DOSSIER D\'URGENCE';
+
+  @override
+  String get urgentPatient_targetEyebrow => 'CIBLE · HOSPITALISATION RÉELLE';
+
+  @override
+  String get urgentPatient_targetTitle => 'Patient à associer';
+
+  @override
+  String urgentPatient_openedAt(String time) {
+    return 'Ouvert $time';
+  }
+
+  @override
+  String urgentPatient_admittedAt(String time) {
+    return 'Admis $time';
+  }
+
+  @override
+  String get urgentPatient_selected => 'Sélectionné';
+
+  @override
+  String get urgentPatient_footerNote => 'L\'association est irréversible et demande une confirmation. Un dossier avec des médicaments pris ne peut pas être supprimé.';
+
+  @override
+  String get urgentPatient_deleteRecord => 'Supprimer le dossier';
+
+  @override
+  String urgentPatient_matchConfirmMessage(String code, String patient) {
+    return 'Le dossier d\'urgence n°$code sera associé à $patient puis clôturé. Action irréversible.';
+  }
+
+  @override
   String get urgentPatientTermination_selectHint => 'Sélectionnez un patient urgent pour continuer';
 
   @override
@@ -8655,6 +8806,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get myPatients_myPatientsPanelTitle => 'Mes patients';
 
   @override
+  String get myPatients_servicePanelTitle => 'Patients du service';
+
+  @override
+  String get myPatients_servicePanelSubtitle => 'Patients hospitalisés du service actif · en mobile, patients affectés à l\'armoire';
+
+  @override
+  String get myPatients_myPanelSubtitle => 'Le filtre « Mes patients » de l\'écran de prise utilise cette liste';
+
+  @override
+  String get myPatients_inList => 'Dans la liste';
+
+  @override
+  String get myPatients_addAction => 'Ajouter';
+
+  @override
+  String get myPatients_removeAction => 'Retirer';
+
+  @override
   String get myPatients_emptyTitle => 'You don\'t have any assigned patients yet.';
 
   @override
@@ -8780,6 +8949,44 @@ class AppLocalizationsFr extends AppLocalizations {
       'Lorsque vous sélectionnez un patient dans la liste de gauche, les prescriptions de ce patient s\'affichent ici pour examen.';
 
   @override
+  String get rxReview_rangeAll => 'Tout';
+
+  @override
+  String get rxReview_rangeToday => 'Aujourd\'hui';
+
+  @override
+  String get rxReview_rangeLast3 => '3 derniers jours';
+
+  @override
+  String get rxReview_rangeLast7 => '7 derniers jours';
+
+  @override
+  String get rxReview_statusAll => 'Tout';
+
+  @override
+  String get rxReview_statusPending => 'En attente';
+
+  @override
+  String get rxReview_statusOverdue => 'En retard';
+
+  @override
+  String get rxReview_statusPlanned => 'Planifié';
+
+  @override
+  String get rxReview_customRange => 'Choisir les dates';
+
+  @override
+  String rxReview_dayCount(String count) {
+    return '$count médicaments';
+  }
+
+  @override
+  String get rxReview_filterEmptyTitle => 'Aucun élément ne correspond à ce filtre';
+
+  @override
+  String get rxReview_filterEmptyHint => 'Modifiez la période ou le statut.';
+
+  @override
   String get refund_selectionEmptyDescription =>
       'Les retours s\'effectuent par patient. Lorsque vous sélectionnez un patient dans la liste de gauche, les médicaments administrés à ce patient et pouvant être retournés s\'affichent ici.';
 
@@ -8836,6 +9043,415 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cabinExecution_errorTitle => 'Enregistrement impossible';
+
+  @override
+  String cabinExecution_subtitleOpen(String cabin, String drawer) {
+    return '$cabin · $drawer ouvert';
+  }
+
+  @override
+  String get cabinExecution_locationTitle => 'Emplacement';
+
+  @override
+  String get cabinExecution_locationSubtitle => 'Tiroirs en file';
+
+  @override
+  String get cabinExecution_cabinActive => 'Actif';
+
+  @override
+  String get cabinExecution_cabinWaiting => 'En attente';
+
+  @override
+  String get cabinExecution_drawerDetailTitle => 'Détail du tiroir';
+
+  @override
+  String get cabinExecution_legendActive => 'Actif';
+
+  @override
+  String get cabinExecution_legendCompleted => 'Terminé';
+
+  @override
+  String get cabinExecution_legendFailed => 'Échoué';
+
+  @override
+  String get cabinExecution_legendPending => 'En attente';
+
+  @override
+  String get cabinExecution_legendNotInQueue => 'Hors file';
+
+  @override
+  String get cabinExecution_unitLabel => 'Unité';
+
+  @override
+  String cabinExecution_depthLabel(String no) {
+    return 'Profondeur $no';
+  }
+
+  @override
+  String cabinExecution_recordedLabel(String qty) {
+    return 'enregistré $qty';
+  }
+
+  @override
+  String get cabinExecution_cellsTitle => 'Cases';
+
+  @override
+  String get cabinExecution_cellHeader => 'CASE';
+
+  @override
+  String get cabinExecution_expiryHeader => 'PÉREMPTION';
+
+  @override
+  String get cabinExecution_selectExpiry => 'Choisir la péremption';
+
+  @override
+  String get cabinExecution_sharedExpiryLabel => 'Une péremption pour toutes les cases';
+
+  @override
+  String cabinExecution_expiryMissingTitle(String cells) {
+    return 'Péremption requise pour $cells';
+  }
+
+  @override
+  String get cabinExecution_expiryMissingMessage => 'Terminer reste désactivé tant qu\'une case saisie n\'a pas de péremption. Les dates passées ne sont pas acceptées.';
+
+  @override
+  String cabinExecution_cellOfTotal(String current, String total) {
+    return 'CASE $current / $total';
+  }
+
+  @override
+  String get cabinExecution_expiryLabel => 'Péremption';
+
+  @override
+  String get cabinExecution_expiryRequiredLabel => 'Péremption · obligatoire';
+
+  @override
+  String cabinExecution_difference(String value) {
+    return 'Écart $value';
+  }
+
+  @override
+  String get cabinExecution_upcomingLids => 'COUVERCLES SUIVANTS';
+
+  @override
+  String get cabinExecution_stageWaiting => 'ATTENTE';
+
+  @override
+  String get cabinExecution_stageAction => 'ACTION';
+
+  @override
+  String get cabinExecution_stageError => 'ERREUR';
+
+  @override
+  String get cabinExecution_confirmAndSave => 'Confirmer et enregistrer';
+
+  @override
+  String intakeCheck_failedTitle(String count) {
+    return '$count article(s) n\'ont pas passé le contrôle';
+  }
+
+  @override
+  String get intakeCheck_failedMessage => 'Vous pouvez poursuivre uniquement avec les articles validés.';
+
+  @override
+  String get intakeCheck_checkingMessage => 'Les articles sélectionnés sont en cours de contrôle, veuillez patienter.';
+
+  @override
+  String get intakeCheck_itemSuccess => 'Contrôle réussi';
+
+  @override
+  String get intakeCheck_itemWaiting => 'Contrôle en cours…';
+
+  @override
+  String intakeCheck_continueCount(String count) {
+    return 'Continuer ($count)';
+  }
+
+  @override
+  String get mobileCabin_title => 'Cabine mobile';
+
+  @override
+  String mobileCabin_drawerCount(String count) {
+    return '$count tiroirs';
+  }
+
+  @override
+  String mobileCabin_drawerCode(String no) {
+    return 'T$no';
+  }
+
+  @override
+  String mobileCabin_cellCount(String count) {
+    return '$count cases';
+  }
+
+  @override
+  String get mobileCabin_drawerFaulty => 'En panne';
+
+  @override
+  String get mobileCabin_drawerMaintenance => 'Maintenance';
+
+  @override
+  String mobileCabin_cellsTitle(String drawer) {
+    return '$drawer · cases';
+  }
+
+  @override
+  String get mobileCabin_cellsTitlePlain => 'Cases';
+
+  @override
+  String get mobileCabin_cellsSubtitle => 'Touchez une case ou choisissez un patient à droite';
+
+  @override
+  String mobileCabin_cellCode(String no) {
+    return 'C$no';
+  }
+
+  @override
+  String get mobileCabin_cellUnassigned => 'Aucun patient';
+
+  @override
+  String get mobileCabin_cellUnassignedHint => 'Attribuez depuis l\'écran d\'affectation';
+
+  @override
+  String mobileCabin_drawerFooter(String drawer) {
+    return 'TIROIR $drawer · VUE DE DESSUS · AVANT EN BAS';
+  }
+
+  @override
+  String get mobileCabin_pickPatientTitle => 'Choisissez un patient';
+
+  @override
+  String get mobileCabin_pickPatientSubtitle => 'La case du patient est sélectionnée automatiquement';
+
+  @override
+  String get mobileCabin_changePatient => 'Changer de patient';
+
+  @override
+  String get rxCard_noRfid => 'Sans RFID';
+
+  @override
+  String mobileCabin_selectedSummary(String count) {
+    return '$count article(s) sélectionné(s)';
+  }
+
+  @override
+  String get mobileCabin_selectHint => 'Sélectionnez des médicaments pour commencer';
+
+  @override
+  String get mobileOp_stepPreScan => 'Pré-scan';
+
+  @override
+  String get mobileOp_stepDrawerOpen => 'Tiroir ouvert';
+
+  @override
+  String get mobileOp_stepCloseScan => 'Scan de fermeture';
+
+  @override
+  String get mobileOp_stepSave => 'Enregistrement';
+
+  @override
+  String get operationBanner_blocking => 'Bloquant';
+
+  @override
+  String get operationBanner_nonBlocking => 'Non bloquant';
+
+  @override
+  String get bedAssign_title => 'Attribuer un lit à la case';
+
+  @override
+  String get bedAssign_assigned => 'Attribué';
+
+  @override
+  String get bedAssign_unassigned => 'Non attribué';
+
+  @override
+  String get bedAssign_stepService => '1 · SERVICE';
+
+  @override
+  String get bedAssign_stepRoom => '2 · CHAMBRE';
+
+  @override
+  String get bedAssign_stepBed => '3 · LIT';
+
+  @override
+  String get bedAssign_infoTitle => 'Le patient du lit est lié à la case';
+
+  @override
+  String get bedAssign_infoMessage => 'À la sortie du patient la case se libère ; un nouveau patient dans le même lit la reprend.';
+
+  @override
+  String get bedAssign_empty => 'Liste vide';
+
+  @override
+  String mobileFault_drawerTitle(String no, String cells) {
+    return 'Tiroir $no · $cells cases';
+  }
+
+  @override
+  String witnessDialog_message(String medicine) {
+    return '$medicine nécessite l\'approbation d\'un second utilisateur. Le témoin doit être différent de l\'opérateur.';
+  }
+
+  @override
+  String get witnessDialog_messageGeneric => 'Cette opération nécessite l\'approbation d\'un second utilisateur. Le témoin doit être différent de l\'opérateur.';
+
+  @override
+  String get witnessDialog_sessionHint => 'Le témoin est aussi attribué aux autres articles qui en nécessitent un dans cette session.';
+
+  @override
+  String get witnessDialog_confirmWitness => 'Confirmer le témoin';
+
+  @override
+  String get intakeOverdue_title => 'Prise de médicament en retard';
+
+  @override
+  String get intakeOverdue_message => 'Choisissez un motif pour chaque médicament ou un motif commun.';
+
+  @override
+  String get intakeOverdue_sameToggle => 'Un motif pour tous les médicaments';
+
+  @override
+  String intakeOverdue_allMedicines(String count) {
+    return 'Tous les médicaments ($count)';
+  }
+
+  @override
+  String get intakeOverdue_newReason => '+ Nouveau motif';
+
+  @override
+  String get intakeOverdue_pickReason => 'Choisissez un motif';
+
+  @override
+  String get intakeOverdue_continue => 'Continuer';
+
+  @override
+  String get drawerDetail_frontSide => 'AVANT · CÔTÉ UTILISATEUR';
+
+  @override
+  String get drawerDetail_open => 'OUVERT';
+
+  @override
+  String get drawerDetail_serumEyebrow => 'ARMOIRE À SÉRUM';
+
+  @override
+  String drawerDetail_shelf(String no) {
+    return 'Étagère $no';
+  }
+
+  @override
+  String get drawerDetail_lockedShelf => 'Étagère verrouillée';
+
+  @override
+  String get drawerDetail_openShelf => 'Étagère ouverte';
+
+  @override
+  String get drawerDetail_takeGive => 'Prendre-Donner';
+
+  @override
+  String drawerDetail_trayLabel(String no) {
+    return 'P-$no';
+  }
+
+  @override
+  String get drawerDetail_legendOpenLid => 'Couvercle ouvert';
+
+  @override
+  String get drawerDetail_legendDone => 'Terminé';
+
+  @override
+  String get drawerDetail_legendQueued => 'En attente';
+
+  @override
+  String get drawerDetail_kubikInfo => 'Les couvercles s\'ouvrent un par un. Une case sans saisie est passée sans enregistrement.';
+
+  @override
+  String get drawerDetail_serumInfo => 'Un seul plateau s\'ouvre à la fois. Repoussez-le pour passer au suivant.';
+
+  @override
+  String drawerDetail_unitCode(String no) {
+    return 'C$no';
+  }
+
+  @override
+  String drawerDetail_drawerCode(String no) {
+    return 'T$no';
+  }
+
+  @override
+  String get cabinExecution_drawerTargets => 'CIBLES DE CE TIROIR';
+
+  @override
+  String get cabinExecution_targetProcessing => 'En cours';
+
+  @override
+  String get cabinExecution_targetDone => 'Terminé';
+
+  @override
+  String get cabinExecution_targetQueued => 'En attente';
+
+  @override
+  String get mobileWaste_listTitle => 'Médicaments pouvant être perdus / détruits';
+
+  @override
+  String get mobileWaste_listSubtitle => 'La quantité restante de la dose appliquée est perdue ou détruite';
+
+  @override
+  String get mobileRefund_listTitle => 'Médicaments remboursables';
+
+  @override
+  String get mobileRefund_listSubtitle => 'Les médicaments pris mais non appliqués sont retournés';
+
+  @override
+  String get mobileStock_cellsSubtitle => 'À titre informatif';
+
+  @override
+  String get mobileStock_allCabin => 'Toute la cabine';
+
+  @override
+  String get mobileStock_searchHint => 'Patient ou médicament';
+
+  @override
+  String mobileStock_medicineCount(String count) {
+    return '$count méd.';
+  }
+
+  @override
+  String mobileStock_tagCount(String count) {
+    return '$count étiquettes';
+  }
+
+  @override
+  String mobileStock_summary(String scope, String patients, String items) {
+    return '$scope · $patients patients · $items articles';
+  }
+
+  @override
+  String mobileStock_summaryNoRfid(String count) {
+    return ' · $count articles non vérifiables par RFID';
+  }
+
+  @override
+  String get census_extraStockDialogMessage => 'Saisissez le médicament trouvé en surplus pendant l\'inventaire et sa quantité.';
+
+  @override
+  String get census_extraStockAmountLabel => 'Quantité en surplus';
+
+  @override
+  String get census_extraStockAddToList => 'Ajouter à la liste';
+
+  @override
+  String get census_extraStockFailureNote => 'Une erreur de signalement n\'arrête pas l\'opération.';
+
+  @override
+  String get excessStock_runTitle => 'Résolution des incohérences';
+
+  @override
+  String get excessStock_drawerOpenSubtitle => 'La cabine est scannée à la fermeture.';
+
+  @override
+  String get excessStock_resolvedCount => 'Résolu';
 
   @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
@@ -8909,6 +9525,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get refillList_panelTitle => 'Listes de remplissage';
+
+  @override
+  String get refillList_panelSubtitle => 'Listes préparées par la pharmacie';
+
+  @override
+  String get refillList_assignedToLabel => 'Rempli par';
+
+  @override
+  String get refillList_dateLabel => 'Date';
+
+  @override
+  String get refillList_targetInfoHint => 'La quantité cible est indicative';
 
   @override
   String get refillList_tab_waiting => 'En attente';
@@ -9235,6 +9863,100 @@ class AppLocalizationsFr extends AppLocalizations {
   String get qrScan_operationUnscanned => 'Codes QR non scannés';
 
   @override
+  String get unscannedQr_scopeMine => 'Mes prises';
+
+  @override
+  String get unscannedQr_scopeStation => 'Toute la station';
+
+  @override
+  String get unscannedQr_searchHint => 'Médicament ou patient';
+
+  @override
+  String unscannedQr_selectionLabel(String items, String codes) {
+    return '$items lignes sélectionnées · $codes codes à scanner';
+  }
+
+  @override
+  String get unscannedQr_scanSelected => 'Scanner la sélection';
+
+  @override
+  String get unscannedQr_header_medicine => 'Médicament';
+
+  @override
+  String get unscannedQr_header_patient => 'Patient';
+
+  @override
+  String get unscannedQr_header_intake => 'Prise';
+
+  @override
+  String get unscannedQr_header_missing => 'Manquants';
+
+  @override
+  String get unscannedQr_scan => 'Scanner';
+
+  @override
+  String get redirectedOrders_tabPending => 'En attente';
+
+  @override
+  String get redirectedOrders_tabAll => 'Tous';
+
+  @override
+  String get redirectedOrders_searchHint => 'Patient ou médicament';
+
+  @override
+  String get redirectedOrders_header_date => 'Date';
+
+  @override
+  String get redirectedOrders_header_status => 'Statut';
+
+  @override
+  String get redirectedOrders_statusPending => 'En attente';
+
+  @override
+  String get redirectedOrders_statusCancelling => 'Annulation…';
+
+  @override
+  String get redirectedOrders_statusCancelled => 'Annulé';
+
+  @override
+  String get redirectedOrders_statusReceived => 'Reçu';
+
+  @override
+  String get redirectedOrders_cancelAction => 'Annuler';
+
+  @override
+  String get redirectedOrders_cancelTitle => 'Annuler la redirection ?';
+
+  @override
+  String redirectedOrders_cancelMessage(String patient, String drug, String station) {
+    return 'La redirection de $drug pour $patient sera annulée. L\'ordre redevient disponible ici et quitte la liste de $station.';
+  }
+
+  @override
+  String get redirectedOrders_cancelConfirm => 'Annuler la redirection';
+
+  @override
+  String get redirectedOrders_emptyTitle => 'Aucun ordre redirigé';
+
+  @override
+  String get stationInventory_searchHint => 'Médicament, code-barres ou armoire';
+
+  @override
+  String get stationInventory_header_medicine => 'Médicament';
+
+  @override
+  String get stationInventory_header_cabin => 'Armoire';
+
+  @override
+  String get stationInventory_header_location => 'Emplacement';
+
+  @override
+  String get stationInventory_header_quantity => 'Quantité';
+
+  @override
+  String get stationInventory_emptyTitle => 'Aucune affectation à cette station';
+
+  @override
   String get qrScan_closeTooltip => 'Fermer';
 
   @override
@@ -9537,6 +10259,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get refund_action_start => 'Démarrer le retour';
+
+  @override
+  String get refund_listTitle => 'Lignes retournables';
+
+  @override
+  String get refund_listHint => 'Les lignes sans matériel se retournent une par une sur la carte';
+
+  @override
+  String get refund_footerDrawerHint => 'les tiroirs s\'ouvriront';
+
+  @override
+  String get refund_hint_notRefundable => 'Cette ligne ne peut pas être retournée';
 
   @override
   String get refund_action_starting => 'Démarrage...';
@@ -10649,6 +11383,81 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cabinSelection_stripTitle => 'Cabines';
+
+  @override
+  String get cabinSelection_areaTitle => 'Zone des armoires';
+
+  @override
+  String get cabinSelection_allCabins => 'Toutes les armoires';
+
+  @override
+  String cabinSelection_drawerCount(String count) {
+    return '$count tiroirs';
+  }
+
+  @override
+  String cabinSelection_interiorTitle(String cabin) {
+    return '$cabin · disposition';
+  }
+
+  @override
+  String get cabinSelection_interiorTitleNoCabin => 'Disposition';
+
+  @override
+  String get cabinSelection_interiorHint => 'Touchez une case pour sélectionner · le titre du tiroir pour tout';
+
+  @override
+  String get cabinSelection_interiorHintDrawer => 'Touchez un tiroir pour sélectionner';
+
+  @override
+  String get cabinSelection_legendAssigned => 'Affecté';
+
+  @override
+  String get cabinSelection_legendSelected => 'Sélectionné';
+
+  @override
+  String get cabinSelection_legendEmpty => 'Non affecté';
+
+  @override
+  String get cabinSelection_legendFaulty => 'En panne';
+
+  @override
+  String cabinSelection_summaryItems(String count) {
+    return '$count lignes';
+  }
+
+  @override
+  String cabinSelection_summaryDrawers(String count) {
+    return '$count tiroirs';
+  }
+
+  @override
+  String cabinSelection_summaryCabins(String count) {
+    return '$count armoires';
+  }
+
+  @override
+  String get cabinSelection_clearSelection => 'Effacer la sélection';
+
+  @override
+  String cabinAssignmentList_footer(String count) {
+    return '$count lignes';
+  }
+
+  @override
+  String get cabinAssignmentList_limitsColumn => 'Min/Crit/Max';
+
+  @override
+  String get cabinAssignmentList_levelColumn => 'Niveau';
+
+  @override
+  String get cabinAssignmentList_levelCritical => 'Critique';
+
+  @override
+  String get cabinAssignmentList_levelLow => 'Bas';
+
+  @override
+  String get cabinAssignmentList_levelNormal => 'Normal';
 
   @override
   String get cabinSelection_stripHint => 'Touchez une cabine pour voir son agencement';

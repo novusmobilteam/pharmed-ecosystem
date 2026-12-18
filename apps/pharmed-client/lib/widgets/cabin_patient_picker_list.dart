@@ -33,7 +33,23 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 /// ```
 
 class CabinPatientPickerList extends StatefulWidget {
-  const CabinPatientPickerList({super.key, required this.assignments, required this.onSelected});
+  const CabinPatientPickerList({
+    super.key,
+    required this.assignments,
+    required this.onSelected,
+    this.title,
+    this.subtitle,
+    this.trailingOf,
+  });
+
+  /// Başlık — verilmezse "Hasta seçin" (B01).
+  final String? title;
+
+  /// Alt satır — verilmezse "Hasta seçilince gözü otomatik seçilir".
+  final String? subtitle;
+
+  /// Satırın sağındaki küçük rozet (örn. "3 ilaç").
+  final String? Function(BedAssignment assignment)? trailingOf;
 
   /// Seçilebilir hasta-yatak atamalarının listesi.
   ///
@@ -86,46 +102,62 @@ class _CabinPatientPickerListState extends State<CabinPatientPickerList> {
     }).toList();
   }
 
+  // Claude Design B01: başlık + alt satır, arama, kart satırlar.
   @override
   Widget build(BuildContext context) {
-    if (widget.assignments.isEmpty) {
-      return const EmptyStateWidget(variant: EmptyStateVariant.noPatient);
-    }
-
+    final l10n = context.l10n;
     final filtered = _filtered;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildSearchField(context),
-        Expanded(
-          child: filtered.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      context.l10n.common_search_noPatientResults,
-                      style: MedTextStyles.bodyMd(color: MedColors.text3),
-                      textAlign: TextAlign.center,
+        Text(
+          widget.title ?? l10n.mobileCabin_pickPatientTitle,
+          style: const TextStyle(
+            fontFamily: MedFonts.sans,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: MedColors.text,
+          ),
+        ),
+        Text(
+          widget.subtitle ?? l10n.mobileCabin_pickPatientSubtitle,
+          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+        ),
+        const SizedBox(height: 14),
+        if (widget.assignments.isEmpty)
+          const Expanded(child: EmptyStateWidget(variant: EmptyStateVariant.noPatient))
+        else ...[
+          MedSearchField(
+            controller: _searchController,
+            hintText: l10n.cabinPatientPicker_searchHint,
+            onChanged: (v) => setState(() => _query = v),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: filtered.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        l10n.common_search_noPatientResults,
+                        style: MedTextStyles.bodyMd(color: MedColors.text3),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (_, i) => CabinPatientPickerItem(
+                      assignment: filtered[i],
+                      trailing: widget.trailingOf?.call(filtered[i]),
+                      onTap: () => widget.onSelected(filtered[i]),
                     ),
                   ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  itemCount: filtered.length,
-                  itemBuilder: (_, i) =>
-                      CabinPatientPickerItem(assignment: filtered[i], onTap: () => widget.onSelected(filtered[i])),
-                ),
-        ),
+          ),
+        ],
       ],
-    );
-  }
-
-  Widget _buildSearchField(BuildContext context) {
-    return MedTextInputField(
-      controller: _searchController,
-      //prefixIcon: Icon(PhosphorIcons.magnifyingGlass()),
-      hintText: context.l10n.cabinPatientPicker_searchHint,
-      onChanged: (v) => setState(() => _query = v ?? ''),
     );
   }
 }
@@ -138,10 +170,13 @@ class _CabinPatientPickerListState extends State<CabinPatientPickerList> {
 /// Bu widget doğrudan kullanılmaz; [CabinPatientPickerList] tarafından
 /// yönetilir.
 class CabinPatientPickerItem extends StatelessWidget {
-  const CabinPatientPickerItem({super.key, required this.assignment, required this.onTap});
+  const CabinPatientPickerItem({super.key, required this.assignment, required this.onTap, this.trailing});
 
   final BedAssignment assignment;
   final VoidCallback onTap;
+
+  /// Sağdaki küçük rozet metni.
+  final String? trailing;
 
   /// Hasta adını döndürür. Hasta verisi yoksa `'Bilinmeyen Hasta'` gösterilir.
   String _name(BuildContext context) {
@@ -170,29 +205,71 @@ class CabinPatientPickerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            MedAvatar(
-              initials: assignment.hospitalization?.patient?.initials ?? '?',
-              palette: AvatarPalette.blue,
-              size: 32,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_name(context), style: MedTextStyles.titleSm(), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  if (_location != null) Text(_location!, style: MedTextStyles.monoMd(color: MedColors.text3)),
-                ],
+    final protocol = assignment.hospitalization?.patient?.protocolNo;
+    final details = [protocol, _location].whereType<String>().join(' · ');
+    return Material(
+      color: MedColors.surface,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: MedColors.border),
+          ),
+          child: Row(
+            children: [
+              MedAvatar(
+                initials: assignment.hospitalization?.patient?.initials ?? '?',
+                palette: AvatarPalette.blue,
+                size: 40,
               ),
-            ),
-            Icon(PhosphorIcons.caretRight(), size: 16, color: MedColors.text4),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _name(context),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: MedColors.text,
+                      ),
+                    ),
+                    if (details.isNotEmpty)
+                      Text(
+                        details,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 12, color: MedColors.text3),
+                      ),
+                  ],
+                ),
+              ),
+              if (trailing case final text?)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(6)),
+                  child: Text(
+                    text,
+                    style: const TextStyle(
+                      fontFamily: MedFonts.sans,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: MedColors.text2,
+                    ),
+                  ),
+                )
+              else
+                Icon(PhosphorIcons.caretRight(), size: 16, color: MedColors.text4),
+            ],
+          ),
         ),
       ),
     );

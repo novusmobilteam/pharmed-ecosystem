@@ -95,103 +95,126 @@ class PatientSelectionCard extends StatelessWidget {
     return null;
   }
 
+  /// C07/C21 hasta satırı: baş harf rozeti · ad · "protokol · oda · yatak"
+  /// (+ servis) · sağda eylem. Seçiliyken mavi zemin ve kalın mavi kenar.
   @override
   Widget build(BuildContext context) {
     final patient = hospitalization.patient;
     final bed = hospitalization.bed;
     final room = bed?.room?.name;
-    final service = hospitalization.physicalService;
-    final protocolNo = patient?.protocolNo;
-    final admissionDate = hospitalization.admissionDate;
+    final service = hospitalization.physicalService?.name;
+    final name = patient?.fullName ?? '—';
+    final initials = name
+        .split(' ')
+        .where((p) => p.isNotEmpty)
+        .take(2)
+        .map((p) => p.characters.first.toUpperCase())
+        .join();
+    final meta = [
+      patient?.protocolNo,
+      if (room != null && room.isNotEmpty) context.l10n.patientCard_room(room),
+      if (bed?.name case final b? when b.isNotEmpty) context.l10n.patientCard_bed(b),
+    ].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+    final trailing = _resolvedTrailing;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        decoration: BoxDecoration(
-          color: MedColors.surface,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: 1.5),
-          borderRadius: MedRadius.lgAll,
-          boxShadow: MedShadows.sm,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Padding(
-                padding: MedSpacing.insetXl,
-                child: Column(
-                  spacing: 2,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      patient?.fullName ?? '—',
-                      style: MedTextStyles.titleMd(color: isSelected ? MedColors.blue : MedColors.text),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+    return Material(
+      color: isSelected ? MedColors.blueLight : MedColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 76),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              spacing: 12,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isSelected ? MedColors.surface : MedColors.blueLight,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    initials,
+                    style: const TextStyle(
+                      fontFamily: MedFonts.title,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: MedColors.blueText,
                     ),
-                    if (protocolNo != null)
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 2,
+                    children: [
                       Text(
-                        '${context.l10n.patient_fieldProtocolNo}: $protocolNo',
-                        style: MedTextStyles.monoMd().copyWith(color: MedColors.text3),
-                      ),
-                    if (admissionDate != null)
-                      Text(
-                        '${context.l10n.hospitalization_fieldAdmissionDate}: ${admissionDate.formattedDate}',
-                        style: MedTextStyles.monoMd().copyWith(color: MedColors.text3),
-                      ),
-
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
-                      child: Row(
-                        spacing: 6.0,
-                        children: [
-                          if (service != null)
-                            MedChip(
-                              label: service.name ?? '',
-                              background: MedColors.blueLight,
-                              foreground: MedColors.blue,
-                              showBorder: false,
-                              shape: MedChipShape.pill,
-                            ),
-                          if (room != null)
-                            MedChip(
-                              label: room,
-                              background: MedColors.blueLight,
-                              foreground: MedColors.blue,
-                              showBorder: false,
-                              shape: MedChipShape.pill,
-                            ),
-
-                          if (bed?.name != null)
-                            MedChip(
-                              label: bed!.name!,
-                              background: MedColors.blueLight,
-                              foreground: MedColors.blue,
-                              showBorder: false,
-                              shape: MedChipShape.pill,
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    if (isRedirected)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8.0),
-                        child: MedChip(
-                          label: context.l10n.intake_status_redirected,
-                          background: MedColors.green,
-                          foreground: Colors.white,
-                          showBorder: false,
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: MedFonts.sans,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: isSelected ? MedColors.blueText : MedColors.text,
                         ),
                       ),
-                  ],
+                      if (meta.isNotEmpty)
+                        Text(
+                          meta,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+                        ),
+                      if ((service != null && service.isNotEmpty) || isRedirected)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              if (service != null && service.isNotEmpty) _Tag(label: service, tone: MedTone.info),
+                              if (isRedirected) _Tag(label: context.l10n.intake_status_redirected, tone: MedTone.success),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
+                ?trailing,
+              ],
             ),
-            if (_resolvedTrailing != null) ...[Padding(padding: const EdgeInsets.all(24.0), child: _resolvedTrailing)],
-          ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label, required this.tone});
+
+  final String label;
+  final MedTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MedSemanticColors.of(tone);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(color: c.background, borderRadius: BorderRadius.circular(10)),
+      child: Text(
+        label,
+        style: TextStyle(fontFamily: MedFonts.sans, fontSize: 12, fontWeight: FontWeight.w600, color: c.foreground),
       ),
     );
   }

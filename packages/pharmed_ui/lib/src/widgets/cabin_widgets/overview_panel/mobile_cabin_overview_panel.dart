@@ -13,6 +13,8 @@ class MobileCabinOverviewPanel extends StatelessWidget {
     required this.mode,
     required this.onSlotTap,
     this.selectedSlotId,
+    this.title,
+    this.subtitleOf,
   });
 
   final List<MobileSlotVisual> slots;
@@ -20,30 +22,80 @@ class MobileCabinOverviewPanel extends StatelessWidget {
   final void Function(MobileSlotVisual slot) onSlotTap;
   final int? selectedSlotId;
 
+  /// Kart başlığı — verilmezse "Mobil kabin".
+  final String? title;
+
+  /// Çekmece kartının alt satırı — verilmezse göz sayısı ("4 göz").
+  final String? Function(MobileSlotVisual slot)? subtitleOf;
+
+  // Claude Design B01: beyaz kart, başlık + çekmece sayısı, gri kuyu
+  // içinde çekmece kartları (sol vurgu çubuğu, Ç-kodu, alt satır).
   @override
   Widget build(BuildContext context) {
-    return _CabinContainer(
+    final l10n = context.l10n;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+      decoration: BoxDecoration(
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MedColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x0F1E325A), blurRadius: 3, offset: Offset(0, 1))],
+      ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _CabinPanelHeader(),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (int i = 0; i < slots.length; i++) ...[
-                  _MobileSlotItem(
-                    slot: slots[i],
-                    isSelected: slots[i].slotId == selectedSlotId,
-                    onTap: () => onSlotTap(slots[i]),
-                  ),
-                  if (i < slots.length - 1) const SizedBox(height: 5),
-                ],
-              ],
+          Text(
+            title ?? l10n.mobileCabin_title,
+            style: const TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: MedColors.text,
             ),
           ),
-          const _CabinPanelFooter(),
+          Text(
+            l10n.mobileCabin_drawerCount('${slots.length}'),
+            style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+          ),
+          const SizedBox(height: 14),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDCE3EE),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFC9D3E2)),
+              ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  const gap = 8.0;
+                  // Çekmeceler kuyuyu doldurur; çok çekmecede en az 72 px.
+                  final fit = slots.isEmpty
+                      ? 0.0
+                      : (constraints.maxHeight - gap * (slots.length - 1)) / slots.length;
+                  final height = fit.clamp(72.0, 120.0);
+                  return ListView.separated(
+                    padding: EdgeInsets.zero,
+                    itemCount: slots.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: gap),
+                    itemBuilder: (context, i) {
+                      final slot = slots[i];
+                      return SizedBox(
+                        height: height,
+                        child: _MobileSlotItem(
+                          code: l10n.mobileCabin_drawerCode('${i + 1}'),
+                          subtitle: subtitleOf?.call(slot) ?? l10n.mobileCabin_cellCount('${slot.totalCells}'),
+                          slot: slot,
+                          isSelected: slot.slotId == selectedSlotId,
+                          onTap: () => onSlotTap(slot),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -51,97 +103,98 @@ class MobileCabinOverviewPanel extends StatelessWidget {
 }
 
 class _MobileSlotItem extends StatelessWidget {
-  const _MobileSlotItem({required this.slot, required this.isSelected, required this.onTap});
+  const _MobileSlotItem({
+    required this.code,
+    required this.subtitle,
+    required this.slot,
+    required this.isSelected,
+    required this.onTap,
+  });
 
+  final String code;
+  final String subtitle;
   final MobileSlotVisual slot;
   final bool isSelected;
   final VoidCallback onTap;
 
-  // Fault durumuna göre renk
   bool get _hasFault => slot.workingStatus != null && slot.workingStatus != CabinWorkingStatus.working;
-
-  Color get _faultColor => slot.workingStatus == CabinWorkingStatus.maintenance ? MedColors.amber : MedColors.red;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        height: 60,
-        decoration: _hasFault
-            ? _drawerCardDecoration(isSelected, 60).copyWith(
-                // fault varsa border rengi override
-                border: Border.all(color: isSelected ? MedColors.blue : _faultColor, width: isSelected ? 2 : 1.5),
-              )
-            : _drawerCardDecoration(isSelected, 60),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(7, 5, 7, 4),
-              child: Row(
-                children: [
-                  Text(context.l10n.cabin_mobileTypeLabel, style: _typeLabelStyle),
-                  const Spacer(),
-                  // Fault ikonu veya göz sayısı
-                  if (_hasFault)
-                    Icon(
-                      slot.workingStatus == CabinWorkingStatus.maintenance
-                          ? Icons.build_circle_outlined
-                          : Icons.error_outline_rounded,
-                      size: 12,
-                      color: _faultColor,
-                    )
-                  else
-                    Text(context.l10n.cabin_cellCount(slot.totalCells), style: _subLabelStyle),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(7, 0, 7, 0),
-              child: _MobileRowPreview(
-                slot: slot,
-                isSelected: isSelected,
-                faultColor: _hasFault ? _faultColor : null, // eklendi
-              ),
-            ),
-            const Spacer(),
-            const _DrawerHandle(),
-            const SizedBox(height: 5),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MobileRowPreview extends StatelessWidget {
-  const _MobileRowPreview({
-    required this.slot,
-    required this.isSelected,
-    this.faultColor, // eklendi
-  });
-
-  final MobileSlotVisual slot;
-  final bool isSelected;
-  final Color? faultColor; // eklendi
+  bool get _isMaintenance => slot.workingStatus == CabinWorkingStatus.maintenance;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      spacing: 2,
-      children: slot.rowColumns.take(6).map((cols) {
-        return Expanded(
-          child: Container(
-            height: 5,
-            decoration: BoxDecoration(
-              color: faultColor?.withAlpha(128) ?? (isSelected ? MedColors.blue.withAlpha(102) : MedColors.border),
-              borderRadius: BorderRadius.circular(2),
+    final l10n = context.l10n;
+    final faultColor = _isMaintenance ? MedColors.amber : MedColors.red;
+    final accent = isSelected ? MedColors.blue : (_hasFault ? faultColor : MedColors.text4);
+
+    return Material(
+      color: isSelected ? MedColors.blueLight : MedColors.surface2,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          // Kenarlık önde çizilir: seçimde kalınlaşınca içerik kaymaz.
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isSelected ? MedColors.blue : (_hasFault ? faultColor : MedColors.border),
+              width: isSelected ? 2 : 1,
             ),
           ),
-        );
-      }).toList(),
+          child: Row(
+            children: [
+              Container(
+                width: 4,
+                height: 24,
+                decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(2)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      code,
+                      style: TextStyle(
+                        fontFamily: MedFonts.sans,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w500,
+                        color: isSelected ? MedColors.blue : MedColors.text,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 12, color: MedColors.text2),
+                    ),
+                  ],
+                ),
+              ),
+              if (_hasFault)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: _isMaintenance ? MedColors.amberLight : MedColors.redLight,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    _isMaintenance ? l10n.mobileCabin_drawerMaintenance : l10n.mobileCabin_drawerFaulty,
+                    style: TextStyle(
+                      fontFamily: MedFonts.sans,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _isMaintenance ? MedColors.amberText : MedColors.red,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

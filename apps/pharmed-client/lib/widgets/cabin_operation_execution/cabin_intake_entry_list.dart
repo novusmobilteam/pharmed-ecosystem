@@ -11,6 +11,7 @@ import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
 import '../../core/mixins/mixins.dart';
+import '../cabin_shell_widgets/selection/cabin_assignment_list_view.dart';
 import '../cabin_shell_widgets/selection/serum_location_label.dart';
 import 'cabin_operation_execution.dart';
 
@@ -46,10 +47,6 @@ class CabinIntakeEntryList extends StatelessWidget {
   }
 
   _IntakeCell _kubikCell() {
-    final units = drawerGroup?.units ?? const <DrawerUnit>[];
-    final visualUnits = kubikUnitsInVisualOrder(units);
-    final unitIndex = visualUnits.indexWhere((u) => u.id == target.assignment.drawerUnit?.id);
-
     // [#309] Serum avadanlığında rozet raf/avadanlık/göz başlığıdır.
     final cellId = target.assignment.cabinDrawerDetailId;
     final serum = drawerGroup != null && drawerGroup!.isSerum && cellId != null
@@ -57,7 +54,7 @@ class CabinIntakeEntryList extends StatelessWidget {
         : null;
 
     return _IntakeCell(
-      label: unitIndex >= 0 ? cubicCellLabel(unitIndex) : '-',
+      label: compactUnitLabel(target.assignment.drawerUnit, kubik: true),
       serumLocation: serum,
       take: target.cubicSecondary,
       count: target.cubicCount,
@@ -111,10 +108,10 @@ class _IntakeCellCard extends StatelessWidget {
     final isMissing = isBlind && cell.count == null;
 
     return Container(
-      padding: MedSpacing.insetLg,
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: MedColors.surface2,
-        borderRadius: MedRadius.mdAll,
+        color: MedColors.surface,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: isMissing ? MedColors.amber : MedColors.border),
       ),
       child: Column(
@@ -125,7 +122,7 @@ class _IntakeCellCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: MedColors.blue, borderRadius: MedRadius.smAll),
+                decoration: BoxDecoration(color: MedColors.blue, borderRadius: BorderRadius.circular(8)),
                 child: Text(
                   switch (cell.serumLocation) {
                     final location? => serumTargetTitle(context, location),
@@ -136,19 +133,16 @@ class _IntakeCellCard extends StatelessWidget {
               ),
             ],
           ),
-          IntrinsicHeight(
-            child: Row(
-              spacing: 12,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: _TakeBox(target: target, take: cell.take),
-                ),
+          Wrap(
+            spacing: 20,
+            runSpacing: 16,
+            children: [
+                SizedBox(width: 240, child: _TakeBox(target: target, take: cell.take)),
                 if (target.showsCount)
-                  Expanded(
-                    flex: 2,
+                  SizedBox(
+                    width: 260,
                     child: _CountBox(
+                      isBlind: isBlind,
                       count: cell.count,
                       recorded: cell.recorded,
                       // Kör sayımda kayıttaki miktar HİÇBİR yerde gösterilmez.
@@ -156,8 +150,7 @@ class _IntakeCellCard extends StatelessWidget {
                       onChanged: cell.onCountChanged,
                     ),
                   ),
-              ],
-            ),
+            ],
           ),
         ],
       ),
@@ -165,7 +158,7 @@ class _IntakeCellCard extends StatelessWidget {
   }
 }
 
-/// Bu gözden alınacak miktar — plandan, salt okunur.
+/// Bu gözden alınacak miktar — plandan, salt okunur (M06: kilitli gri kutu).
 class _TakeBox extends StatelessWidget {
   const _TakeBox({required this.target, required this.take});
 
@@ -174,29 +167,44 @@ class _TakeBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: MedSpacing.insetLg,
-      decoration: BoxDecoration(
-        color: MedColors.blueLight,
-        borderRadius: MedRadius.mdAll,
-        border: Border.all(color: MedColors.blue),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 6,
-        children: [
-          Text(
-            context.l10n.cabinEntry_takeLabel.toUpperCase(),
-            style: MedTextStyles.bodySm(color: MedColors.blue, weight: FontWeight.w600),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        Text(
+          context.l10n.cabinEntry_takeLabel,
+          style: const TextStyle(
+            fontFamily: MedFonts.sans,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: MedColors.text2,
           ),
-          Text(
-            // Ölçü birimli ilaç parça parça alınır: "40 ml" (#301).
-            target.assignment.medicine?.stockTotalText(take) ?? target.assignment.quantityLabel(take),
-            style: MedTextStyles.titleLg(color: MedColors.blue).copyWith(fontWeight: FontWeight.w700),
+        ),
+        Container(
+          height: CabinQuantityStepper.largeButtonSize + 10,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(color: MedColors.surface3, borderRadius: BorderRadius.circular(10)),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  // Ölçü birimli ilaç parça parça alınır: "40 ml" (#301).
+                  target.assignment.medicine?.stockTotalText(take) ?? target.assignment.quantityLabel(take),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: MedFonts.title,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: MedColors.text,
+                  ),
+                ),
+              ),
+              const Icon(Icons.lock_outline_rounded, size: 18, color: MedColors.text3),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -204,8 +212,15 @@ class _TakeBox extends StatelessWidget {
 /// Gözdeki miktarın sayımı — normal sayımda kayıtla dolu gelir, kör sayımda
 /// boş başlar ve girilmesi zorunludur.
 class _CountBox extends StatelessWidget {
-  const _CountBox({required this.count, required this.recorded, required this.revealRecorded, required this.onChanged});
+  const _CountBox({
+    required this.isBlind,
+    required this.count,
+    required this.recorded,
+    required this.revealRecorded,
+    required this.onChanged,
+  });
 
+  final bool isBlind;
   final double? count;
   final double recorded;
   final bool revealRecorded;
@@ -213,26 +228,23 @@ class _CountBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final current = count;
-
-    return Container(
-      padding: MedSpacing.insetLg,
-      decoration: BoxDecoration(
-        color: MedColors.surface,
-        borderRadius: MedRadius.mdAll,
-        border: Border.all(color: MedColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
-        children: [
-          Text(
-            context.l10n.refill_label_countQty.toUpperCase(),
-            style: MedTextStyles.bodySm(color: MedColors.text2, weight: FontWeight.w600),
+    final missing = isBlind && count == null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        Text(
+          context.l10n.refill_label_countQty,
+          style: TextStyle(
+            fontFamily: MedFonts.sans,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: missing ? MedColors.amberText : MedColors.text2,
           ),
-          CabinQuantityStepper(value: current, onChanged: onChanged, large: true, allowEmpty: true),
-        ],
-      ),
+        ),
+        CabinQuantityStepper(value: count, onChanged: onChanged, large: true, allowEmpty: true, emphasized: missing),
+      ],
     );
   }
 }

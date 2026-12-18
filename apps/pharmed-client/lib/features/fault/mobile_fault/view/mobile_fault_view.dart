@@ -12,6 +12,10 @@ class MobileFaultView extends ConsumerStatefulWidget {
 class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
   late final TextEditingController _descriptionController;
 
+  /// Gözlere atanmış yataklar/hastalar — orta panelde gösterilir (arıza
+  /// kaydı atamalara dokunmaz, yalnızca hangi hastaların etkileneceği görülür).
+  Map<MobileCellCoord, BedAssignment> _assignmentByCoord = const {};
+
   @override
   void initState() {
     super.initState();
@@ -38,7 +42,31 @@ class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(mobileFaultNotifierProvider.notifier).init(data);
+      _loadAssignments(data);
     });
+  }
+
+  Future<void> _loadAssignments(CabinVisualizerData data) async {
+    final result = await ref.read(getBedAssignmentsUseCaseProvider).call();
+    if (!mounted) return;
+    result.when(
+      ok: (assignments) {
+        final cellToCoord = <int, MobileCellCoord>{
+          for (final slot in data.mobileSlots)
+            for (final (u, unit) in slot.units.indexed)
+              for (final (c, cell) in unit.cells.indexed)
+                cell.id: (slot.id, u, c),
+        };
+        setState(() {
+          _assignmentByCoord = {
+            for (final a in assignments)
+              if (a.cellId != null && cellToCoord[a.cellId] != null) cellToCoord[a.cellId]!: a,
+          };
+        });
+      },
+      // Atamalar yalnızca bilgi amaçlı; alınamazsa gözler boş görünür.
+      error: (_) {},
+    );
   }
 
   void _syncDescriptionController(MobileFaultState state) {
@@ -84,10 +112,15 @@ class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
         selectedSlotId: state.selectedSlotId,
         onSlotTap: notifier.onSlotTap,
       ),
-      centerPanel: MobileCabinDrawerPanel(mode: CabinOperationMode.fault, slot: state.selectedSlot),
+      centerPanel: MobileCabinDrawerPanel(
+        drawerNo: mobileDrawerNo(state.slots, state.selectedSlotId),mode: CabinOperationMode.fault,
+        slot: state.selectedSlot,
+        assignmentByCoord: _assignmentByCoord,
+      ),
       rightPanel: OperationPanelBase(
         mode: CabinOperationMode.fault,
         child: FaultPanel(
+          header: _MobileFaultHeader(state: state),
           descriptionController: _descriptionController,
           isSaving: state is MobileFaultSaving,
           panelState: state is MobileFaultSlotSelected ? state : null,
@@ -99,6 +132,45 @@ class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
           },
         ),
       ),
+    );
+  }
+}
+
+/// B10: "Ç4  Çekmece 4 · 2 göz".
+class _MobileFaultHeader extends StatelessWidget {
+  const _MobileFaultHeader({required this.state});
+
+  final MobileFaultState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    if (s is! MobileFaultSlotSelected) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final no = mobileDrawerNo(s.slots, s.selectedSlot.slotId) ?? 0;
+    return Row(
+      spacing: 12,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(color: MedColors.blue, borderRadius: BorderRadius.circular(8)),
+          child: Text(
+            l10n.mobileCabin_drawerCode('$no'),
+            style: const TextStyle(fontFamily: MedFonts.mono, fontSize: 15, color: Colors.white),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            l10n.mobileFault_drawerTitle('$no', '${s.selectedSlot.totalCells}'),
+            style: const TextStyle(
+              fontFamily: MedFonts.title,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: MedColors.text,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
