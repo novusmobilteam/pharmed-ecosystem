@@ -219,9 +219,16 @@ class MedKeyboardScope extends InheritedNotifier<MedKeyboardController> {
 
 // ── Ana klavye widget'ı ───────────────────────────────────────────
 class MedOnScreenKeyboard extends StatelessWidget {
-  const MedOnScreenKeyboard({super.key, required this.controller});
+  const MedOnScreenKeyboard({super.key, required this.controller, this.floating = false, this.header});
 
   final MedKeyboardController controller;
+
+  /// true → ekranın altına yapışık şerit değil, kenarlıklı yüzen kart
+  /// (içerik yukarı kaymaz; konumu çağıran belirler).
+  final bool floating;
+
+  /// Yüzen kartta en üstte gösterilir (ör. sürükleme tutamacı).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +240,9 @@ class MedOnScreenKeyboard extends StatelessWidget {
           duration: MedMotion.medium,
           curve: const Cubic(0.4, 0, 0.2, 1),
           alignment: Alignment.bottomCenter,
-          child: controller.visible ? _KeyboardBody(controller: controller) : const SizedBox(width: double.infinity),
+          child: controller.visible
+              ? _KeyboardBody(controller: controller, floating: floating, header: header)
+              : SizedBox(width: floating ? 0 : double.infinity),
         );
       },
     );
@@ -241,8 +250,10 @@ class MedOnScreenKeyboard extends StatelessWidget {
 }
 
 class _KeyboardBody extends StatelessWidget {
-  const _KeyboardBody({required this.controller});
+  const _KeyboardBody({required this.controller, this.floating = false, this.header});
   final MedKeyboardController controller;
+  final bool floating;
+  final Widget? header;
 
   static const double _gap = 10;
 
@@ -250,18 +261,26 @@ class _KeyboardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: MedColors.surface2,
-        border: Border(top: BorderSide(color: MedColors.border, width: 2)),
-        boxShadow: [BoxShadow(color: Color(0x1F1E325A), blurRadius: 32, offset: Offset(0, -8))],
-      ),
+      decoration: floating
+          ? BoxDecoration(
+              color: MedColors.surface2,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: MedColors.border, width: 1.5),
+              boxShadow: const [BoxShadow(color: Color(0x331E325A), blurRadius: 40, offset: Offset(0, 12))],
+            )
+          : const BoxDecoration(
+              color: MedColors.surface2,
+              border: Border(top: BorderSide(color: MedColors.border, width: 2)),
+              boxShadow: [BoxShadow(color: Color(0x1F1E325A), blurRadius: 32, offset: Offset(0, -8))],
+            ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+          padding: floating ? const EdgeInsets.fromLTRB(16, 6, 16, 16) : const EdgeInsets.fromLTRB(20, 14, 20, 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              ?header,
               _PreviewStrip(controller: controller),
               const SizedBox(height: _gap),
               ..._rows(context),
