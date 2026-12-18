@@ -1864,6 +1864,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePassword_submitButton => 'Change Password';
 
   @override
+  String get changePassword_showPassword => 'Show password';
+
+  @override
+  String get changePassword_hidePassword => 'Hide password';
+
+  @override
   String get changePassword_settingsDescription =>
       'Change the password of the account you are signed in with. Your new password takes effect from your next sign-in.';
 

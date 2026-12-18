@@ -157,10 +157,9 @@ class _VisibilityToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      // Dokunmatik ekranda rahat basılabilsin.
-      constraints: const BoxConstraints(minWidth: MedSpacing.touchTarget, minHeight: MedSpacing.touchTarget),
-      icon: Icon(obscured ? PhosphorIcons.eye() : PhosphorIcons.eyeSlash(), size: 20, color: MedColors.text3),
+    return MedIconButton(
+      icon: obscured ? PhosphorIcons.eye() : PhosphorIcons.eyeSlash(),
+      tooltip: obscured ? context.l10n.changePassword_showPassword : context.l10n.changePassword_hidePassword,
       onPressed: onTap,
     );
   }

@@ -57,7 +57,7 @@ class PrinterSettingsView extends ConsumerWidget {
         const SizedBox(height: 18),
         Expanded(
           child: state.isLoading
-              ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+              ? const Center(child: MedLoadingIndicator())
               : SingleChildScrollView(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,10 +233,10 @@ class _ConnectionForm extends StatelessWidget {
         const SizedBox(height: 8),
         SettingsGroupLabel(
           '$listLabel · ${targets.length}',
-          trailing: IconButton(
+          trailing: MedIconButton(
+            icon: PhosphorIcons.arrowClockwise(),
             tooltip: l10n.printer_settings_refreshTooltip,
             onPressed: state.isBusy ? null : notifier.refreshTargets,
-            icon: Icon(PhosphorIcons.arrowClockwise(), size: 20, color: MedColors.blue),
           ),
         ),
         if (targets.isEmpty)

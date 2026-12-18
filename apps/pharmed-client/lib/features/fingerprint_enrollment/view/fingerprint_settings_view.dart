@@ -131,7 +131,7 @@ class _FingerprintSettingsViewState extends ConsumerState<FingerprintSettingsVie
                   if (_loading)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                      child: Center(child: MedLoadingIndicator()),
                     )
                   else if (_error != null)
                     SettingsNotice(tone: MedTone.error, title: _error!)

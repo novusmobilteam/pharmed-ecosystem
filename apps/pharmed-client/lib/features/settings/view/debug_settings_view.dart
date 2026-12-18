@@ -136,7 +136,7 @@ class _CabinSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: MedColors.blue));
+      return SizedBox(width: 20, height: 20, child: MedLoadingIndicator());
     }
 
     if (error != null) {

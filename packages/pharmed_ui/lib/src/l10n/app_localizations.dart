@@ -3537,6 +3537,18 @@ abstract class AppLocalizations {
   /// **'Change Password'**
   String get changePassword_submitButton;
 
+  /// Tooltip of the eye button on password fields (settings)
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get changePassword_showPassword;
+
+  /// Tooltip of the eye-slash button on password fields (settings)
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get changePassword_hidePassword;
+
   /// No description provided for @changePassword_settingsDescription.
   ///
   /// In en, this message translates to:

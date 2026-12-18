@@ -2118,6 +2118,10 @@
   "@changePassword_submitButton": {
     "description": "Submit button label on the change-password form"
   },
+  "changePassword_showPassword": "Şifreyi göster",
+  "@changePassword_showPassword": {"description": "Tooltip of the eye button on password fields (settings)"},
+  "changePassword_hidePassword": "Şifreyi gizle",
+  "@changePassword_hidePassword": {"description": "Tooltip of the eye-slash button on password fields (settings)"},
   "changePassword_settingsDescription": "Oturum açmış olduğunuz hesabın şifresini değiştirin. Yeni şifreniz bir sonraki girişinizden itibaren geçerli olur.",
   "@changePassword_settingsDescription": {
     "description": "Description paragraph of the client Settings › Change Password section."

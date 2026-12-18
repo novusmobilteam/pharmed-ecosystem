@@ -1875,6 +1875,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get changePassword_submitButton => 'Changer le mot de passe';
 
   @override
+  String get changePassword_showPassword => 'Afficher le mot de passe';
+
+  @override
+  String get changePassword_hidePassword => 'Masquer le mot de passe';
+
+  @override
   String get changePassword_settingsDescription =>
       'Modifiez le mot de passe du compte avec lequel vous êtes connecté. Le nouveau mot de passe s\'applique dès votre prochaine connexion.';
 

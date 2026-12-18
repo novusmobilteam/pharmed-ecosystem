@@ -1856,6 +1856,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get changePassword_submitButton => 'Şifre Değiştir';
 
   @override
+  String get changePassword_showPassword => 'Şifreyi göster';
+
+  @override
+  String get changePassword_hidePassword => 'Şifreyi gizle';
+
+  @override
   String get changePassword_settingsDescription =>
       'Oturum açmış olduğunuz hesabın şifresini değiştirin. Yeni şifreniz bir sonraki girişinizden itibaren geçerli olur.';
 
