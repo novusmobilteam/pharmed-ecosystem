@@ -151,7 +151,7 @@ class _Step2BasicInfoState extends ConsumerState<Step2View> {
         ),
         const SizedBox(width: 16),
         SizedBox(
-          width: 120,
+          width: 180,
           child: MedDropdownInputField<String>(
             label: context.l10n.wizard_portLabel,
             enabled: state.availablePorts.isNotEmpty,

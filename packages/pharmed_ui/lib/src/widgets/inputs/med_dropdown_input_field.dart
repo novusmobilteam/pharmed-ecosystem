@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
@@ -68,6 +70,10 @@ class _MedDropdownInputFieldState<T> extends State<MedDropdownInputField<T>> {
           enabled: widget.enabled,
           child: LayoutBuilder(
             builder: (context, constraints) {
+              // Menü alanın dış genişliği kadar (iç dolgu + menü öğesi dolgusu
+              // eklenir) ve en az 180 px; dar alanda (ör. COM port) seçenekler
+              // alt alta kırılmaz.
+              final menuWidth = math.max(constraints.maxWidth + 40, 180.0);
               return PopupMenuButton<Object>(
                 enabled: widget.enabled,
                 color: Colors.white,
@@ -77,7 +83,7 @@ class _MedDropdownInputFieldState<T> extends State<MedDropdownInputField<T>> {
                   field.didChange(newValue);
                   widget.onChanged(newValue);
                 },
-                constraints: BoxConstraints(minWidth: constraints.maxWidth, maxWidth: constraints.maxWidth),
+                constraints: BoxConstraints(minWidth: menuWidth, maxWidth: menuWidth),
                 offset: Offset(0, style.minHeight),
                 // Tasarım "04 · Form" (#500): 12 px köşe, ince kenar, büyük gölge,
                 // seçenek en az 48 px (manager 34), seçili öğe açık mavi + tik.
@@ -93,7 +99,7 @@ class _MedDropdownInputFieldState<T> extends State<MedDropdownInputField<T>> {
                     value: _toMenuValue(item),
                     height: compact ? 34 : 48,
                     child: Container(
-                      width: constraints.maxWidth,
+                      width: menuWidth - 32,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                       decoration: BoxDecoration(
                         color: selected ? MedColors.blueLight : null,
@@ -104,6 +110,8 @@ class _MedDropdownInputFieldState<T> extends State<MedDropdownInputField<T>> {
                           Expanded(
                             child: Text(
                               widget.labelBuilder(item) ?? '-',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontFamily: MedFonts.sans,
                                 fontSize: style.inputFontSize,
