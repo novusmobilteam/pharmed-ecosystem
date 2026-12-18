@@ -162,9 +162,9 @@ class _StationTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: isSelected ? MedColors.blueLight : MedColors.surface2,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 1.5 : 1),
           borderRadius: BorderRadius.circular(10),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 1.5 : 1)),
         child: Row(
           children: [
             AnimatedContainer(

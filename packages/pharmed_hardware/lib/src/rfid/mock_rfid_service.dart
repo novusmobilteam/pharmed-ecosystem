@@ -1,5 +1,7 @@
 // pharmed-client/core/hardware/service/rfid/mock_rfid_service.dart
 
+import 'dart:async';
+
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
 
@@ -37,6 +39,7 @@ class MockRfidService implements IRfidService {
 
   @override
   Future<void> disconnect() async {
+    await stopInventory();
     _connected = false;
   }
 
@@ -60,13 +63,45 @@ class MockRfidService implements IRfidService {
     return const Result.ok(RfidReaderInfo(firmwareVersion: '3.2', readerType: 1, maxPower: 30, currentPower: 22));
   }
 
+  StreamController<RfidTag>? _inventory;
+  Timer? _inventoryTimer;
+
+  /// Real-time mode taklidi: [mockTags] her 500 ms'de bir yeniden okunur.
+  /// Gerçek okuyucudaki 3 sn'lik kayıp zaman aşımına takılmasın diye
+  /// etiketler sürekli tazelenir; [mockTags] dışarıdan değiştirilirse
+  /// (etiket eklendi/çıkarıldı) sonraki okumalara yansır.
   @override
   Stream<RfidTag> startInventory() {
-    throw UnimplementedError();
+    if (!_connected) {
+      throw StateError('startInventory: bağlı değil. Önce connect() çağırın.');
+    }
+    if (_inventory != null) {
+      throw StateError('startInventory: zaten aktif. Önce stopInventory() çağırın.');
+    }
+    final controller = StreamController<RfidTag>();
+    _inventory = controller;
+    void emitAll() {
+      if (controller.isClosed) return;
+      for (final tag in List.of(mockTags)) {
+        controller.add(tag);
+      }
+    }
+
+    controller.onListen = () {
+      emitAll();
+      _inventoryTimer = Timer.periodic(const Duration(milliseconds: 500), (_) => emitAll());
+    };
+    return controller.stream;
   }
 
   @override
-  Future<Result<void>> stopInventory() {
-    throw UnimplementedError();
+  Future<Result<void>> stopInventory() async {
+    _inventoryTimer?.cancel();
+    _inventoryTimer = null;
+    final controller = _inventory;
+    _inventory = null;
+    // Dinleyici yoksa close() future'u tamamlanmaz — beklenmez.
+    unawaited(controller?.close());
+    return const Result.ok(null);
   }
 }

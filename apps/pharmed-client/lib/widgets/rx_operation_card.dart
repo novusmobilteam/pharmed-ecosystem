@@ -153,8 +153,8 @@ class RxOperationCard extends StatelessWidget {
               duration: const Duration(milliseconds: 150),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: _borderColor, width: isSelected ? 1.5 : 1),
               ),
+              foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: _borderColor, width: isSelected ? 1.5 : 1)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

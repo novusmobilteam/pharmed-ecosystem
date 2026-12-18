@@ -135,7 +135,8 @@ class _MobileSlotItem extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
+          // Kenarlık önde çizilir: seçimde kalınlaşınca içerik kaymaz.
+          foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: isSelected ? MedColors.blue : (_hasFault ? faultColor : MedColors.border),

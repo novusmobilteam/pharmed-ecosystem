@@ -475,9 +475,9 @@ class _FingerTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? MedColors.blueLight : MedColors.surface,
-          border: Border.all(color: selected ? MedColors.blue : MedColors.border, width: selected ? 2 : 1),
           borderRadius: MedRadius.mdAll,
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: selected ? MedColors.blue : MedColors.border, width: selected ? 2 : 1)),
         child: Row(
           children: [
             Icon(icon, size: 24, color: iconColor),

@@ -57,8 +57,8 @@ class CabinQuantityStepper extends StatelessWidget {
       decoration: BoxDecoration(
         color: MedColors.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: emphasized ? MedColors.blue : MedColors.border, width: emphasized ? 1.5 : 1),
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: emphasized ? MedColors.blue : MedColors.border, width: emphasized ? 1.5 : 1)),
       child: Row(
         children: [
           _StepButton(
@@ -143,8 +143,8 @@ class CabinMiadField extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: hasError ? MedColors.red : MedColors.border, width: hasError ? 1.5 : 1),
           ),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: hasError ? MedColors.red : MedColors.border, width: hasError ? 1.5 : 1)),
           child: Row(
             spacing: 10,
             children: [

@@ -253,9 +253,9 @@ class _MedTouchTableState<T> extends State<MedTouchTable<T>> {
       decoration: BoxDecoration(
         color: MedColors.surface,
         borderRadius: MedRadius.xl2All,
-        border: Border.all(color: MedColors.border),
         boxShadow: MedShadows.sm,
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: MedRadius.xl2All, border: Border.all(color: MedColors.border)),
       child: ClipRRect(
         borderRadius: MedRadius.xl2All,
         child: Column(
@@ -469,9 +469,9 @@ class MedTableDetailLayout extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: MedColors.surface,
                         borderRadius: MedRadius.xl2All,
-                        border: Border.all(color: MedColors.border),
                         boxShadow: MedShadows.sm,
                       ),
+                      foregroundDecoration: BoxDecoration(borderRadius: MedRadius.xl2All, border: Border.all(color: MedColors.border)),
                       child: ClipRRect(borderRadius: MedRadius.xl2All, child: detail),
                     ),
                   ),

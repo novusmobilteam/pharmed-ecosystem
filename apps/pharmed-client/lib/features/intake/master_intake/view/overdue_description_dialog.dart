@@ -272,8 +272,8 @@ class _ReasonChips extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? MedColors.blue : MedColors.border, width: selected ? 1.5 : 1),
           ),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: selected ? MedColors.blue : MedColors.border, width: selected ? 1.5 : 1)),
           child: Text(
             label,
             style: TextStyle(

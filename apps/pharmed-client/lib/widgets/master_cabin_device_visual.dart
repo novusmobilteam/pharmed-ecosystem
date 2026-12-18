@@ -155,9 +155,9 @@ class _DrawerFaceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: MedColors.surface,
           borderRadius: MedRadius.mdAll,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border2, width: isSelected ? 2 : 1),
           boxShadow: MedShadows.sm,
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: isSelected ? MedColors.blue : MedColors.border2, width: isSelected ? 2 : 1)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

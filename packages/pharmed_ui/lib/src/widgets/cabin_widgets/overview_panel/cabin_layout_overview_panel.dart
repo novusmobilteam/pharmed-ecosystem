@@ -376,8 +376,8 @@ class _MiniBody extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: border, width: state == _QCell.active ? 1.5 : 1),
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(4), border: Border.all(color: border, width: state == _QCell.active ? 1.5 : 1)),
       child: Text(
         label,
         maxLines: 1,

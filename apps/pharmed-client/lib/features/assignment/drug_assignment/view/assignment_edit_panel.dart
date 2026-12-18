@@ -267,8 +267,8 @@ class _MedicineSelectionPanel extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: MedColors.border),
             ),
+            foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: MedColors.border)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

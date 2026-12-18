@@ -279,9 +279,9 @@ class _CabinTypeContainer extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected ? MedColors.blueLight : (onTap == null ? MedColors.surface2 : null),
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
           borderRadius: MedRadius.mdAll,
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1)),
         child: Text(type.label, style: MedTextStyles.bodyMd(color: onTap == null && !isSelected ? MedColors.text4 : null)),
       ),
     );
@@ -305,9 +305,9 @@ class _CabinAddressContainer extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected ? MedColors.blueLight : null,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
           borderRadius: MedRadius.mdAll,
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1)),
         child: Text(address, style: MedTextStyles.bodyMd()),
       ),
     );
