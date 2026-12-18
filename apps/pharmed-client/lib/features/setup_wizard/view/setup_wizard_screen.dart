@@ -74,12 +74,16 @@ class WizardActiveView extends ConsumerWidget {
         children: [
           const _WizardTopBar(),
           const SizedBox(height: 24),
+          // Tam ekran değil: kartlar ortada, sınırlı genişlik ve yükseklikte.
           Expanded(
-            child: Row(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1180, maxHeight: 780),
+                child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: 400,
+                  width: 340,
                   child: _WizardCard(
                     child: StepSidebarView(currentStep: state.currentStep, completedSteps: state.completedSteps),
                   ),
@@ -87,6 +91,8 @@ class WizardActiveView extends ConsumerWidget {
                 const SizedBox(width: 20),
                 Expanded(child: _WizardCard(child: _buildStep(context, state: state, notifier: notifier))),
               ],
+                ),
+              ),
             ),
           ),
         ],
