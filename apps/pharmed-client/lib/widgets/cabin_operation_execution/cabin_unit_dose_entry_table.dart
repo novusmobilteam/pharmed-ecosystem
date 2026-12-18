@@ -141,8 +141,8 @@ class CabinUnitDoseEntryTable extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: MedColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: MedColors.border),
                 ),
+                foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: MedColors.border)),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

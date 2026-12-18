@@ -237,7 +237,8 @@ class _MobileCabinCell extends StatelessWidget {
       return GestureDetector(
         onTap: onTap,
         child: CustomPaint(
-          painter: _DashedBorderPainter(color: isSelected ? MedColors.blue : MedColors.text4),
+          // Kesikli çizgi önde: zeminin köşeleri çizgiyi kesmez.
+          foregroundPainter: _DashedBorderPainter(color: isSelected ? MedColors.blue : MedColors.text4),
           child: Container(
             decoration: BoxDecoration(
               color: isSelected ? MedColors.blueLight : MedColors.surface2,
@@ -284,8 +285,8 @@ class _MobileCabinCell extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1),
           ),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 2 : 1)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -193,8 +193,8 @@ class _MedicineGroupCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: MedColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: hasSelection ? MedColors.blue : MedColors.border, width: hasSelection ? 1.5 : 1),
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: hasSelection ? MedColors.blue : MedColors.border, width: hasSelection ? 1.5 : 1)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

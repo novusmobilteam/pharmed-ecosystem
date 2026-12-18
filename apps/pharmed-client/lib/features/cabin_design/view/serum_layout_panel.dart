@@ -612,9 +612,9 @@ class _ShelfTypeChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: selected ? MedColors.blueLight : MedColors.surface,
-          border: Border.all(color: selected ? MedColors.blue : MedColors.border, width: selected ? 2 : 1),
           borderRadius: MedRadius.mdAll,
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: selected ? MedColors.blue : MedColors.border, width: selected ? 2 : 1)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

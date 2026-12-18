@@ -90,8 +90,8 @@ class _KubikDetail extends StatelessWidget {
       final (bg, border, text) = _qColors(c.$2);
       return Container(
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: bg,
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+        foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: border, width: c.$2 == _QCell.active ? 2.5 : (c.$2 == _QCell.completed ? 1.5 : 1)),
         ),
@@ -175,9 +175,9 @@ class _ReturnBlock extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: bg,
-        border: Border.all(color: border, width: state == _QCell.active ? 2.5 : 1.5),
         borderRadius: BorderRadius.circular(8),
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: border, width: state == _QCell.active ? 2.5 : 1.5)),
       child: RotatedBox(
         quarterTurns: 3,
         child: Text(
@@ -215,8 +215,8 @@ class _UnitDoseDetail extends StatelessWidget {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: border, width: s == _QCell.active ? 2 : 1),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: border, width: s == _QCell.active ? 2 : 1)),
         child: Text('$stepNo', style: TextStyle(fontFamily: MedFonts.mono, fontSize: 13, color: s == _QCell.idle ? MedColors.text3 : text)),
       );
     }

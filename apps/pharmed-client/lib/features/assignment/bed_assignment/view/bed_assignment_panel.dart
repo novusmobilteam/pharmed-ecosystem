@@ -338,11 +338,11 @@ class _PickColumn<T> extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
+                          ),
+                          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(
                               color: isSelected ? MedColors.blue : MedColors.border,
                               width: isSelected ? 1.5 : 1,
-                            ),
-                          ),
+                            )),
                           child: Row(
                             children: [
                               Expanded(

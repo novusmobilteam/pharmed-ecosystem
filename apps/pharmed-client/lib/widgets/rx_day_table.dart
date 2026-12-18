@@ -95,8 +95,8 @@ class _DayCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: MedColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: MedColors.border),
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: MedColors.border)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

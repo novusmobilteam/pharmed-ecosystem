@@ -314,8 +314,8 @@ class _ActiveFaultTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? MedColors.blueLight : MedColors.surface,
           borderRadius: MedRadius.mdAll,
-          border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 1.5 : 1),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: MedRadius.mdAll, border: Border.all(color: isSelected ? MedColors.blue : MedColors.border, width: isSelected ? 1.5 : 1)),
         child: Row(
           spacing: 10,
           children: [
@@ -612,8 +612,8 @@ class _History extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: MedColors.border),
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: MedColors.border)),
       child: Column(
         children: [
           for (var i = 0; i < history.length; i++)
