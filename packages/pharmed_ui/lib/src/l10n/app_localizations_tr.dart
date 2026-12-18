@@ -1856,6 +1856,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get changePassword_submitButton => 'Şifre Değiştir';
 
   @override
+  String get changePassword_showPassword => 'Şifreyi göster';
+
+  @override
+  String get changePassword_hidePassword => 'Şifreyi gizle';
+
+  @override
   String get changePassword_settingsDescription =>
       'Oturum açmış olduğunuz hesabın şifresini değiştirin. Yeni şifreniz bir sonraki girişinizden itibaren geçerli olur.';
 
@@ -6824,6 +6830,94 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsView_title => 'Ayarlar';
+
+  @override
+  String get settingsPage_subtitle => 'Bu istasyona özel ayarlar';
+
+  @override
+  String get settingsPage_languageHint => 'Arayüz dili. Değişiklik hemen uygulanır.';
+
+  @override
+  String get settingsPage_debugDescription => 'Geliştirme ve saha tanılaması için araçlar. Buradaki ayarlar kabin işlemlerini etkilemez.';
+
+  @override
+  String get settingsPage_passwordSuccessHint => 'Bir sonraki girişte yeni şifrenizi kullanın.';
+
+  @override
+  String get settingsPage_noticeClearsHint => 'Form yeniden düzenlenince bu bildirim kalkar.';
+
+  @override
+  String get settingsPage_fingerprintDescription => 'Kayıtlı parmaklarınız. Yeni parmak tanıtmak 3 adımlı sihirbazı açar (şifre → KVKK onayı → okuma).';
+
+  @override
+  String get settingsPage_fingerDeleteTitle => 'Parmak izi silinsin mi?';
+
+  @override
+  String settingsPage_fingerDeleteMessage(String finger) {
+    return '$finger kaydı silinecek. Bu parmakla giriş yapılamaz.';
+  }
+
+  @override
+  String get settingsPage_fingerEnrollButton => 'Yeni parmak tanıt';
+
+  @override
+  String get settingsPage_fingerSaved => 'Kaydedildi';
+
+  @override
+  String settingsPage_fingerSavedOn(String date) {
+    return 'Kaydedildi $date';
+  }
+
+  @override
+  String get settingsPage_printerDescription => 'Bağlı yazıcı → test fişi → kaydet. Test fişi formdaki henüz kaydedilmemiş ayarla basılır.';
+
+  @override
+  String get settingsPage_saved => 'Kaydedildi';
+
+  @override
+  String get settingsPage_notSaved => 'Kaydedilmedi';
+
+  @override
+  String get settingsPage_stepSelect => 'Yazıcıyı seç';
+
+  @override
+  String get settingsPage_stepTest => 'Test fişi';
+
+  @override
+  String get settingsPage_stepSave => 'Kaydet';
+
+  @override
+  String get settingsPage_usbPrinters => 'Bağlı USB yazıcılar';
+
+  @override
+  String get settingsPage_serialPorts => 'Seri portlar';
+
+  @override
+  String get settingsPage_windowsPrinters => 'Windows yazıcıları';
+
+  @override
+  String get settingsPage_connectionCom => 'COM';
+
+  @override
+  String get settingsPage_comHint => 'Kabinin kendi COM portu listelenmez.';
+
+  @override
+  String get settingsPage_selected => 'Seçili';
+
+  @override
+  String get settingsPage_advanced => 'Gelişmiş';
+
+  @override
+  String get settingsPage_receiptPreview => 'Test fişi önizleme';
+
+  @override
+  String get settingsPage_testOkHint => 'Fiş düzgün çıktıysa kaydedin.';
+
+  @override
+  String get settingsPage_testAgain => 'Tekrar test fişi yazdır';
+
+  @override
+  String get settingsPage_saveAfterTest => 'Fiş düzgün çıktı, kaydet';
 
   @override
   String get settingsView_subtitle => 'SİSTEM YAPILANDIRMASI';

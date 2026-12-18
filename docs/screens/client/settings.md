@@ -24,13 +24,14 @@ Oturumdaki her kullanıcı. "Debug" bölümü yalnızca test cihazı kimliğiyle
 | Kabinin RS485 portu | Kurulum | Yazıcı listesinde gösterilmez |
 
 ## 4. Akış ve ekran durumları
-Sol bölüm listesi: **Görünüm** (dil) · **Şifre** ([`auth.md`](auth.md)) · **Parmak izi** ([`auth.md`](auth.md)) · **Yazıcı** · **Debug** (test sürümü).
+Ayarlar, dashboard'da üst barın altında açılan bir sayfadır (kullanıcı menüsü › Ayarlar; Claude Design C03/C04): başlıkta geri düğmesi ve "Ayarlar · Bu istasyona özel ayarlar", solda bölüm listesi, sağda bölüm içeriği. Bölümler: **Görünüm** (dil seçenekleri, hemen uygulanır) · **Şifre** ([`auth.md`](auth.md); başarı/hata bandı) · **Parmak izi** ([`auth.md`](auth.md); kayıtlı parmaklar tarih ve "Sil" ile, "Yeni parmak tanıt") · **Yazıcı** · **Debug**.
 
 **Yazıcı:**
 1. Kayıtlı ayar yoksa bağlantı türü USB gelir; tek USB yazıcı bağlıysa kendiliğinden seçilir.
 2. Birden çok USB yazıcıda kullanıcı seçer. COM seçeneğinde kabinin RS485 portu listelenmez.
 3. **Test fişi** formdaki (henüz kaydedilmemiş) ayarla basılır.
 4. **Kaydet**. Mock yazıcıda test fişi PNG önizleme olarak kaydedilir.
+5. Görünüm (C03): başlıkta "Kaydedildi / Kaydedilmedi" durumu; adım göstergesi (Yazıcıyı seç → Test fişi → Kaydet); solda bağlantı türü (USB · COM · Windows yazıcısı) ve bağlı yazıcılar seçilebilir kutular olarak (yenile düğmesiyle), COM'da baud "Gelişmiş" kutusunda; sağda test fişi önizlemesi ve sonuç bandı; altta test fişi / yazıcıyı kaldır / kaydet (başarılı testten sonra "Fiş düzgün çıktı, kaydet").
 
 ## 5. Servisler
 | Use case | Endpoint | Ne zaman |

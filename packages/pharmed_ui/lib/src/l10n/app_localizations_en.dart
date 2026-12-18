@@ -1864,6 +1864,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePassword_submitButton => 'Change Password';
 
   @override
+  String get changePassword_showPassword => 'Show password';
+
+  @override
+  String get changePassword_hidePassword => 'Hide password';
+
+  @override
   String get changePassword_settingsDescription =>
       'Change the password of the account you are signed in with. Your new password takes effect from your next sign-in.';
 
@@ -6843,6 +6849,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsView_title => 'Settings';
+
+  @override
+  String get settingsPage_subtitle => 'Settings for this station';
+
+  @override
+  String get settingsPage_languageHint => 'Interface language. The change applies immediately.';
+
+  @override
+  String get settingsPage_debugDescription => 'Tools for development and field diagnostics. These settings do not affect cabinet operations.';
+
+  @override
+  String get settingsPage_passwordSuccessHint => 'Use your new password next time you sign in.';
+
+  @override
+  String get settingsPage_noticeClearsHint => 'This notice clears when you edit the form.';
+
+  @override
+  String get settingsPage_fingerprintDescription => 'Your enrolled fingers. Enrolling a new finger opens a 3-step wizard (password → consent → scan).';
+
+  @override
+  String get settingsPage_fingerDeleteTitle => 'Delete fingerprint?';
+
+  @override
+  String settingsPage_fingerDeleteMessage(String finger) {
+    return 'The $finger record will be deleted. You will not be able to sign in with this finger.';
+  }
+
+  @override
+  String get settingsPage_fingerEnrollButton => 'Enroll new finger';
+
+  @override
+  String get settingsPage_fingerSaved => 'Saved';
+
+  @override
+  String settingsPage_fingerSavedOn(String date) {
+    return 'Saved $date';
+  }
+
+  @override
+  String get settingsPage_printerDescription => 'Connected printer → test receipt → save. The test receipt is printed with the unsaved settings in the form.';
+
+  @override
+  String get settingsPage_saved => 'Saved';
+
+  @override
+  String get settingsPage_notSaved => 'Not saved';
+
+  @override
+  String get settingsPage_stepSelect => 'Select printer';
+
+  @override
+  String get settingsPage_stepTest => 'Test receipt';
+
+  @override
+  String get settingsPage_stepSave => 'Save';
+
+  @override
+  String get settingsPage_usbPrinters => 'Connected USB printers';
+
+  @override
+  String get settingsPage_serialPorts => 'Serial ports';
+
+  @override
+  String get settingsPage_windowsPrinters => 'Windows printers';
+
+  @override
+  String get settingsPage_connectionCom => 'COM';
+
+  @override
+  String get settingsPage_comHint => 'The cabinet\'s own COM port is not listed.';
+
+  @override
+  String get settingsPage_selected => 'Selected';
+
+  @override
+  String get settingsPage_advanced => 'Advanced';
+
+  @override
+  String get settingsPage_receiptPreview => 'Test receipt preview';
+
+  @override
+  String get settingsPage_testOkHint => 'If the receipt printed correctly, save.';
+
+  @override
+  String get settingsPage_testAgain => 'Print test receipt again';
+
+  @override
+  String get settingsPage_saveAfterTest => 'Receipt is fine, save';
 
   @override
   String get settingsView_subtitle => 'SYSTEM CONFIGURATION';
