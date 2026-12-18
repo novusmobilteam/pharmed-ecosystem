@@ -171,6 +171,18 @@ abstract class AppLocalizations {
   /// **'Page Not Found'**
   String get common_pageNotFound;
 
+  /// Undefined route empty state description (C19)
+  ///
+  /// In en, this message translates to:
+  /// **'This screen is not in this version or you do not have access.'**
+  String get common_pageNotFoundDescription;
+
+  /// Undefined route empty state action (C19)
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get common_backToHomeButton;
+
   /// No description provided for @common_minLabel.
   ///
   /// In en, this message translates to:

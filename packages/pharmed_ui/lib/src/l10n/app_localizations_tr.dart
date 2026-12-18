@@ -48,6 +48,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get common_pageNotFound => 'Sayfa bulunamadı';
 
   @override
+  String get common_pageNotFoundDescription => 'Aradığınız ekran bu sürümde yok ya da yetkiniz yok.';
+
+  @override
+  String get common_backToHomeButton => 'Ana sayfaya dön';
+
+  @override
   String get common_minLabel => 'Min';
 
   @override

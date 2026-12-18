@@ -320,7 +320,11 @@ class _PickColumn<T> extends StatelessWidget {
               ? Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: MedColors.surface2, borderRadius: BorderRadius.circular(10)),
-                  child: Text(context.l10n.bedAssign_empty, style: MedTextStyles.bodySm(color: MedColors.text3)),
+                  child: EmptyStateWidget(
+                    size: EmptyStateSize.compact,
+                    icon: PhosphorIcons.bed(),
+                    title: context.l10n.bedAssign_empty,
+                  ),
                 )
               : ListView.separated(
                   itemCount: items.length,
