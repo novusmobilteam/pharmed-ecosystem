@@ -25,46 +25,33 @@ class StepSidebarView extends StatelessWidget {
       _StepDef(step: 5, title: context.l10n.wizard_step5SidebarTitle, desc: context.l10n.wizard_step5SidebarDesc),
     ];
 
-    return SizedBox(
-      width: 240,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(24, 28, 20, 20),
-        decoration: BoxDecoration(color: MedColors.surface2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.wizard_sidebarTitle,
-              style: const TextStyle(
-                fontFamily: MedFonts.title,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: MedColors.text,
-                height: 1.1,
-              ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.l10n.wizard_sidebarTitle,
+            style: const TextStyle(
+              fontFamily: MedFonts.title,
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              color: MedColors.text,
             ),
-            Text(
-              context.l10n.wizard_sidebarSubtitle,
-              style: const TextStyle(
-                fontFamily: MedFonts.sans,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: MedColors.text3,
-                height: 1.1,
-              ),
-            ),
-
-            const SizedBox(height: 40),
-            for (var i = 0; i < steps.length; i++) ...[
-              _StepItem(
-                def: steps[i],
-                isActive: steps[i].step == currentStep,
-                isDone: completedSteps.contains(steps[i].step),
-              ),
-              if (i < steps.length - 1) _StepConnector(isDone: completedSteps.contains(steps[i].step)),
-            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.wizard_sidebarSubtitle,
+            style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1, thickness: 1, color: MedColors.border2),
+          const SizedBox(height: 12),
+          for (final def in steps) ...[
+            _StepItem(def: def, isActive: def.step == currentStep, isDone: completedSteps.contains(def.step)),
+            const SizedBox(height: 6),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -79,54 +66,33 @@ class _StepItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color circleColor;
-    final Color textColor;
-    final Widget circleChild;
-
-    if (isDone) {
-      circleColor = MedColors.green;
-      textColor = MedColors.text2;
-      circleChild = const Icon(Icons.check_rounded, size: 12, color: Colors.white);
-    } else if (isActive) {
-      circleColor = MedColors.blue;
-      textColor = MedColors.text;
-      circleChild = Text(
-        '${def.step}',
-        style: const TextStyle(
-          fontFamily: MedFonts.title,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
-        ),
-      );
-    } else {
-      circleColor = MedColors.border;
-      textColor = MedColors.text3;
-      circleChild = Text(
-        '${def.step}',
-        style: const TextStyle(
-          fontFamily: MedFonts.title,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: MedColors.text3,
-        ),
-      );
-    }
+    final circleColor = isDone ? MedColors.green : (isActive ? MedColors.blue : MedColors.surface3);
+    final circleChild = isDone
+        ? Icon(PhosphorIcons.check(PhosphorIconsStyle.bold), size: 16, color: Colors.white)
+        : Text(
+            '${def.step}',
+            style: TextStyle(
+              fontFamily: MedFonts.sans,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: isActive ? Colors.white : MedColors.text2,
+            ),
+          );
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: isDone && !isActive ? 0 : 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: isActive ? MedColors.blueLight : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
-        spacing: 10.0,
+        spacing: 14,
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 24,
-            height: 24,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(color: circleColor, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: circleChild,
@@ -139,38 +105,16 @@ class _StepItem extends StatelessWidget {
                   def.title,
                   style: TextStyle(
                     fontFamily: MedFonts.sans,
-                    fontSize: 12,
-                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                    color: textColor,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: isActive || isDone ? MedColors.text : MedColors.text2,
                   ),
                 ),
-                Text(
-                  def.desc,
-                  style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 10, color: MedColors.text4),
-                ),
+                Text(def.desc, style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3)),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StepConnector extends StatelessWidget {
-  const _StepConnector({required this.isDone});
-
-  final bool isDone;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 21),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        width: 2,
-        height: 20,
-        color: isDone ? MedColors.green : MedColors.border,
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../notifier/setup_wizard_notifier.dart';
 
@@ -51,7 +52,7 @@ class InstallationFoundView extends ConsumerWidget {
 
     return _RestoreCard(
       maxWidth: 560,
-      icon: Icons.inventory_2_rounded,
+      icon: PhosphorIcons.package(),
       iconColor: MedColors.blue,
       iconBackground: MedColors.blueLight,
       title: context.l10n.wizard_restore_foundTitle,
@@ -86,7 +87,7 @@ class InstallationFoundView extends ConsumerWidget {
           size: MedButtonSize.lg,
           fullWidth: true,
           isLoading: isRestoring,
-          prefixIcon: const Icon(Icons.restore_rounded, size: 18),
+          prefixIcon: Icon(PhosphorIcons.clockCounterClockwise(), size: 18),
           onPressed: isRestoring ? null : notifier.restoreInstallation,
         ),
         const SizedBox(height: MedSpacing.md),
@@ -192,7 +193,7 @@ class _WarningBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber_rounded, size: 18, color: MedColors.amberStrong),
+          Icon(PhosphorIcons.warning(), size: 18, color: MedColors.amberStrong),
           const SizedBox(width: MedSpacing.md),
           Expanded(child: Text(message, style: MedTextStyles.bodySm(color: MedColors.text2).copyWith(fontSize: 12))),
         ],
@@ -213,7 +214,7 @@ class InstallationCheckErrorView extends ConsumerWidget {
 
     return _RestoreCard(
       maxWidth: 460,
-      icon: Icons.cloud_off_rounded,
+      icon: PhosphorIcons.cloudSlash(),
       iconColor: MedColors.red,
       iconBackground: MedColors.redLight,
       title: context.l10n.wizard_restore_checkErrorTitle,
@@ -224,7 +225,7 @@ class InstallationCheckErrorView extends ConsumerWidget {
           label: context.l10n.common_retryButton,
           size: MedButtonSize.lg,
           fullWidth: true,
-          prefixIcon: const Icon(Icons.refresh_rounded, size: 18),
+          prefixIcon: Icon(PhosphorIcons.arrowsClockwise(), size: 18),
           onPressed: notifier.checkInstallation,
         ),
         const SizedBox(height: MedSpacing.md),

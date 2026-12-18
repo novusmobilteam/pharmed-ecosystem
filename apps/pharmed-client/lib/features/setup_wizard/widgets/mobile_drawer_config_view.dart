@@ -233,7 +233,7 @@ class _DrawerConfigCardState extends State<_DrawerConfigCard> {
                   ),
                   const SizedBox(width: 8),
                   Icon(
-                    _expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                    _expanded ? PhosphorIcons.caretUp() : PhosphorIcons.caretDown(),
                     size: 20,
                     color: MedColors.text3,
                   ),
@@ -258,14 +258,14 @@ class _DrawerConfigCardState extends State<_DrawerConfigCard> {
                   Row(
                     children: [
                       _ActionChip(
-                        icon: Icons.add_rounded,
+                        icon: PhosphorIcons.plus(),
                         label: context.l10n.wizard_addRowButton,
                         enabled: drawer.rowCount < 8,
                         onTap: _addRow,
                       ),
                       const SizedBox(width: 8),
                       _ActionChip(
-                        icon: Icons.remove_rounded,
+                        icon: PhosphorIcons.minus(),
                         label: context.l10n.wizard_removeLastRowButton,
                         enabled: drawer.rowCount > 1,
                         danger: true,

@@ -38,7 +38,7 @@ class _RfidTestButton extends StatelessWidget {
             const SizedBox(
               width: 14,
               height: 14,
-              child: CircularProgressIndicator(strokeWidth: 2, color: MedColors.blue),
+              child: MedLoadingIndicator(size: 16),
             ),
             const SizedBox(width: 10),
             Text(
@@ -52,7 +52,7 @@ class _RfidTestButton extends StatelessWidget {
       // Başarılı — bilgi satırı göster
       RfidTestState.success => Row(
         children: [
-          const Icon(Icons.check_circle_rounded, size: 16, color: MedColors.green),
+          Icon(PhosphorIcons.checkCircle(), size: 16, color: MedColors.green),
           const SizedBox(width: 8),
           Text(
             context.l10n.wizard_connectionSuccessLabel,
@@ -98,7 +98,7 @@ class _RfidTestButton extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.error_outline_rounded, size: 13, color: MedColors.red),
+              Icon(PhosphorIcons.warningCircle(), size: 13, color: MedColors.red),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(

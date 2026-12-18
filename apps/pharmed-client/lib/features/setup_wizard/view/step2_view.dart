@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pharmed_core/pharmed_core.dart';
 import 'package:pharmed_ui/pharmed_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../notifier/setup_wizard_notifier.dart';
 import '../notifier/step2_notifier.dart';
@@ -150,7 +151,7 @@ class _Step2BasicInfoState extends ConsumerState<Step2View> {
         ),
         const SizedBox(width: 16),
         SizedBox(
-          width: 120,
+          width: 180,
           child: MedDropdownInputField<String>(
             label: context.l10n.wizard_portLabel,
             enabled: state.availablePorts.isNotEmpty,
