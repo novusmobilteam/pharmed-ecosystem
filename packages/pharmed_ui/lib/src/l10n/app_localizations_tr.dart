@@ -9210,6 +9210,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cabinExecution_targetQueued => 'Sırada';
 
   @override
+  String get mobileWaste_listTitle => 'Fire / imha edilebilir ilaçlar';
+
+  @override
+  String get mobileWaste_listSubtitle => 'Uygulanan dozdan kalan miktar fire ya da imha edilir';
+
+  @override
+  String get mobileRefund_listTitle => 'İade edilebilir ilaçlar';
+
+  @override
+  String get mobileRefund_listSubtitle => 'Alınmış ama uygulanmamış ilaçlar kabine iade edilir';
+
+  @override
   String get cabinExecution_takeGive_title => 'Al-Ver Doğrulaması';
 
   @override

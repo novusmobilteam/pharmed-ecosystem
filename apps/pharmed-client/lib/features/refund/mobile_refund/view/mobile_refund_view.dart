@@ -22,15 +22,16 @@ class MobileRefundView extends ConsumerWidget {
       return const EmptyStateWidget(variant: EmptyStateVariant.cabinData);
     }
 
-    return _MobileRefundBodyView(cabinId: cabinId, menu: menu);
+    return _MobileRefundBodyView(cabinId: cabinId, menu: menu, data: cabinData!);
   }
 }
 
 class _MobileRefundBodyView extends ConsumerStatefulWidget {
-  const _MobileRefundBodyView({required this.cabinId, required this.menu});
+  const _MobileRefundBodyView({required this.cabinId, required this.menu, required this.data});
 
   final int cabinId;
   final MenuItem menu;
+  final CabinVisualizerData data;
 
   @override
   ConsumerState<_MobileRefundBodyView> createState() => _MobileRefundBodyViewState();
@@ -89,21 +90,15 @@ class _MobileRefundBodyViewState extends ConsumerState<_MobileRefundBodyView> {
       );
     }
 
-    return CabinOperationSelectionLayout(
-      left: PatientSelectionGuide(
-        patients: state.hospitalizations,
+    // Claude Design B07: üç panel — çekmeceler · gözler · hasta + kalemler.
+    return MobileOperationPage(
+      menu: widget.menu,
+      child: MobileBedCabinLayout(
+        data: widget.data,
+        mode: CabinOperationMode.assign,
         selectedPatient: state.selectedPatient,
-        isPatientLoading: state.isPatientLoading,
-        search: state.search,
-        onPatientTap: notifier.onPatientTap,
-        onSearchChanged: notifier.onSearchChanged,
-      ),
-      right: _RightPanel(state: state, notifier: notifier),
-      footer: _RefundActionBar(
-        state: state,
-        onQuantityChanged: notifier.onQuantityChanged,
-        onRefund: notifier.refund,
-        onClear: notifier.clearSelection,
+        onPatientSelected: notifier.onPatientTap,
+        patientContent: _RightPanel(state: state, notifier: notifier),
       ),
     );
   }
@@ -129,59 +124,57 @@ class _RightPanel extends StatelessWidget {
       return const EmptyStateWidget(variant: EmptyStateVariant.noRefundableDrugs);
     }
 
-    return RxDrugPanel(
-      items: state.refundables,
-      selectedItem: state.selectedItem,
-      isBusy: state.isBusy,
-      onDrugTap: notifier.onDrugTap,
-    );
-  }
-}
-
-class _RefundActionBar extends StatelessWidget {
-  const _RefundActionBar({
-    required this.state,
-    required this.onQuantityChanged,
-    required this.onRefund,
-    required this.onClear,
-  });
-
-  final MobileRefundState state;
-  final ValueChanged<double> onQuantityChanged;
-  final VoidCallback onRefund;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedItem = state.selectedItem;
-    final isBusy = state.isBusy;
-    final canRefund = state.canRefund;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MedButton(
-          label: context.l10n.common_dismissButton,
-          variant: MedButtonVariant.ghost,
-          size: MedButtonSize.sm,
-          onPressed: selectedItem != null && !isBusy ? onClear : null,
+        Text(
+          l10n.mobileRefund_listTitle,
+          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 16, fontWeight: FontWeight.w600, color: MedColors.text),
         ),
-        const SizedBox(width: MedSpacing.md),
-        if (isBusy)
-          MedButton(
-            label: state.isChecking ? context.l10n.refund_action_checking : context.l10n.refund_action_refunding,
-            variant: MedButtonVariant.primary,
-            size: MedButtonSize.sm,
-            isLoading: true,
-            onPressed: null,
-          )
-        else
-          MedButton(
-            label: context.l10n.refund_action_refund,
-            variant: MedButtonVariant.primary,
-            size: MedButtonSize.sm,
-            onPressed: canRefund ? onRefund : null,
+        Text(
+          l10n.mobileRefund_listSubtitle,
+          style: const TextStyle(fontFamily: MedFonts.sans, fontSize: 13, color: MedColors.text3),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: ListView.separated(
+            itemCount: state.refundables.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (context, i) {
+              final item = state.refundables[i];
+              final isSelected = state.selectedItem?.id == item.id;
+              void select() {
+                if (!isSelected) notifier.onDrugTap(item);
+              }
+
+              return MobileActionItemCard(
+                item: item,
+                isSelected: isSelected,
+                quantity: state.quantity ?? 1,
+                maxQuantity: (item.dosePiece ?? 0).toDouble(),
+                locked: state.isBusy,
+                onSelect: select,
+                onQuantityChanged: notifier.onQuantityChanged,
+                actions: [
+                  MedButton(
+                    label: state.isChecking && isSelected
+                        ? l10n.refund_action_checking
+                        : l10n.refund_action_refund,
+                    prefixIcon: Icon(PhosphorIcons.arrowCounterClockwise()),
+                    isLoading: state.isBusy && isSelected,
+                    onPressed: state.isBusy
+                        ? null
+                        : () {
+                            select();
+                            notifier.refund();
+                          },
+                  ),
+                ],
+              );
+            },
           ),
+        ),
       ],
     );
   }

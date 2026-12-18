@@ -17001,6 +17001,30 @@ abstract class AppLocalizations {
   /// **'Queued'**
   String get cabinExecution_targetQueued;
 
+  /// Mobile waste right panel list title
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines that can be wasted / destroyed'**
+  String get mobileWaste_listTitle;
+
+  /// Mobile waste right panel list subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'The amount left from the applied dose is wasted or destroyed'**
+  String get mobileWaste_listSubtitle;
+
+  /// Mobile refund right panel list title
+  ///
+  /// In en, this message translates to:
+  /// **'Refundable medicines'**
+  String get mobileRefund_listTitle;
+
+  /// Mobile refund right panel list subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines taken but not applied are returned to the cabin'**
+  String get mobileRefund_listSubtitle;
+
   /// No description provided for @cabinExecution_takeGive_title.
   ///
   /// In en, this message translates to:

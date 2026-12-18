@@ -20,7 +20,10 @@ class RefundView extends ConsumerWidget {
 
     return switch (deviceMode) {
       CabinType.master => MasterRefundView(stationContext: stationContext!),
-      CabinType.mobile => MobileRefundView(menu: menu!),
+      CabinType.mobile => MobileRefundView(
+        menu: menu!,
+        cabinData: stationContext!.dataFor(stationContext!.cabins.firstOrNull?.id),
+      ),
       _ => const Center(child: MedLoadingIndicator()),
     };
   }

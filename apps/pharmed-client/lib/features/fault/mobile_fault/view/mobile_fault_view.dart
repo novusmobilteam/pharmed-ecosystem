@@ -12,6 +12,10 @@ class MobileFaultView extends ConsumerStatefulWidget {
 class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
   late final TextEditingController _descriptionController;
 
+  /// Gözlere atanmış yataklar/hastalar — orta panelde gösterilir (arıza
+  /// kaydı atamalara dokunmaz, yalnızca hangi hastaların etkileneceği görülür).
+  Map<MobileCellCoord, BedAssignment> _assignmentByCoord = const {};
+
   @override
   void initState() {
     super.initState();
@@ -38,7 +42,31 @@ class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(mobileFaultNotifierProvider.notifier).init(data);
+      _loadAssignments(data);
     });
+  }
+
+  Future<void> _loadAssignments(CabinVisualizerData data) async {
+    final result = await ref.read(getBedAssignmentsUseCaseProvider).call();
+    if (!mounted) return;
+    result.when(
+      ok: (assignments) {
+        final cellToCoord = <int, MobileCellCoord>{
+          for (final slot in data.mobileSlots)
+            for (final (u, unit) in slot.units.indexed)
+              for (final (c, cell) in unit.cells.indexed)
+                cell.id: (slot.id, u, c),
+        };
+        setState(() {
+          _assignmentByCoord = {
+            for (final a in assignments)
+              if (a.cellId != null && cellToCoord[a.cellId] != null) cellToCoord[a.cellId]!: a,
+          };
+        });
+      },
+      // Atamalar yalnızca bilgi amaçlı; alınamazsa gözler boş görünür.
+      error: (_) {},
+    );
   }
 
   void _syncDescriptionController(MobileFaultState state) {
@@ -85,7 +113,10 @@ class _MobileFaultViewState extends ConsumerState<MobileFaultView> {
         onSlotTap: notifier.onSlotTap,
       ),
       centerPanel: MobileCabinDrawerPanel(
-        drawerNo: mobileDrawerNo(state.slots, state.selectedSlotId),mode: CabinOperationMode.fault, slot: state.selectedSlot),
+        drawerNo: mobileDrawerNo(state.slots, state.selectedSlotId),mode: CabinOperationMode.fault,
+        slot: state.selectedSlot,
+        assignmentByCoord: _assignmentByCoord,
+      ),
       rightPanel: OperationPanelBase(
         mode: CabinOperationMode.fault,
         child: FaultPanel(

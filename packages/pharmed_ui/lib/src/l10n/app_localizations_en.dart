@@ -9266,6 +9266,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cabinExecution_targetQueued => 'Queued';
 
   @override
+  String get mobileWaste_listTitle => 'Medicines that can be wasted / destroyed';
+
+  @override
+  String get mobileWaste_listSubtitle => 'The amount left from the applied dose is wasted or destroyed';
+
+  @override
+  String get mobileRefund_listTitle => 'Refundable medicines';
+
+  @override
+  String get mobileRefund_listSubtitle => 'Medicines taken but not applied are returned to the cabin';
+
+  @override
   String get cabinExecution_takeGive_title => 'Take-Give Verification';
 
   @override

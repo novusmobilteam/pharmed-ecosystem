@@ -9304,6 +9304,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cabinExecution_targetQueued => 'En attente';
 
   @override
+  String get mobileWaste_listTitle => 'Médicaments pouvant être perdus / détruits';
+
+  @override
+  String get mobileWaste_listSubtitle => 'La quantité restante de la dose appliquée est perdue ou détruite';
+
+  @override
+  String get mobileRefund_listTitle => 'Médicaments remboursables';
+
+  @override
+  String get mobileRefund_listSubtitle => 'Les médicaments pris mais non appliqués sont retournés';
+
+  @override
   String get cabinExecution_takeGive_title => 'Vérification Prendre-Rendre';
 
   @override
